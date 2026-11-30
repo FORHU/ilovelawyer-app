@@ -4,6 +4,7 @@ import { LandingNavbar } from "@/components/landing/navbar";
 import { ScrollSmootherProvider } from "@/components/landing/scroll-smoother-provider";
 import { NeutralLandingSplash } from "@/components/landing/neutral-splash";
 import { CapabilitiesSection } from "@/components/landing/capabilities-section";
+import { CaseWorkflowSection } from "@/components/landing/case-workflow-section";
 import { HeroSectionBase } from "@/components/landing/hero-section-base";
 import { FirmQuoteSectionBase } from "@/components/landing/firm-quote-section-base";
 import { TerminalShowcaseSectionBase } from "@/components/landing/terminal-showcase-section-base";
@@ -29,18 +30,16 @@ const SHOW_TESTIMONIALS = false;
 // cookie/header carries the in-app language choice to the server).
 const TENANT_SEO: Record<TenantCode, { title: string; description: string }> = {
   UK: {
-    title: "ilovelawyer UK — AI Legal Intelligence for Lawyers",
-    description:
-      "Case management, AI consultation with cited UK precedent, and a Legal Terminal built for practicing lawyers.",
+    title: "Case preparation software for UK solicitors | ilovelawyer",
+    description: "Explore a sample matter in which a solicitor compares a contract clause with a UK Supreme Court judgment and records the differences before drafting advice.",
   },
   PH: {
-    title: "ilovelawyer — AI Legal Intelligence for Philippine Lawyers",
-    description:
-      "Case management, AI consultation with cited Philippine jurisprudence, and a Legal Terminal built for practicing lawyers.",
+    title: "Case preparation for Philippine lawyers | ilovelawyer",
+    description: "See how a Philippine lawyer organises a case timeline, reads a Supreme Court decision and checks which facts still need evidence before drafting.",
   },
   KR: {
-    title: "ilovelawyer 코리아 — 변호사를 위한 AI 리걸 인텔리전스",
-    description: "사건 관리, 국내 판례·법령을 인용하는 AI 자문, 그리고 변호사를 위해 만든 리걸 터미널.",
+    title: "변호사를 위한 사건 관리와 판례 검토 | ilovelawyer 코리아",
+    description: "임대차 사건 예시로 사건 일지를 정리하고, 대법원 판결문 원문에서 가압류와 주택 양도의 순서를 대조하는 과정을 살펴보세요.",
   },
 };
 
@@ -180,6 +179,7 @@ export default async function LandingPage() {
             gap below stays click-through to the portaled footer. */}
         <main className="flex-1 pointer-events-auto">
           <HeroSectionBase tenantCode={tenantCode} />
+          <CaseWorkflowSection tenantCode={tenantCode} />
           <CapabilitiesSection />
           {SHOW_TESTIMONIALS && <FirmQuoteSectionBase tenantCode={tenantCode} />}
           <TerminalShowcaseSectionBase tenantCode={tenantCode} />

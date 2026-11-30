@@ -15,6 +15,35 @@
     "searchPlaceholder": "Ask a legal question",
     "searchLabel": "Ask a legal question"
   },
+  "casePreparation": {
+    "PH": {
+      "heading": "Case preparation for Philippine lawyers",
+      "lede": "Organise case documents and check Philippine jurisprudence before citing it in a draft.",
+      "cta": "See the Philippine case example",
+      "workflow": "Prepare a case with Philippine sources",
+      "document": "In this fictional employment file, a payroll statement lists the date of an award and the date it was paid. Put both dates in the case timeline and mark the date the judgment became final as unknown.",
+      "review": "Open Nacar v. Gallery Frames. Compare the sequence of dates in the decision with the sample file. Record which date still needs evidence before using the passage in a draft.",
+      "source": "Read Nacar v. Gallery Frames · G.R. No. 189871"
+    },
+    "UK": {
+      "heading": "Case preparation for UK solicitors",
+      "lede": "Bring a matter’s documents and source-linked legal research together for a solicitor’s review.",
+      "cta": "See the workflow",
+      "workflow": "Review a contract clause against a UK judgment",
+      "document": "A fictional share purchase agreement says that some payments will stop if the seller breaches a restriction. Copy the wording into a matter note and mark which payment the clause affects.",
+      "review": "Open the UK Supreme Court judgment in Cavendish v Makdessi. Find the part about the share sale, compare the wording with the sample clause and record the differences before drafting advice.",
+      "source": "Read Cavendish v Makdessi · [2015] UKSC 67"
+    },
+    "KR": {
+      "heading": "Case preparation and precedent review for Korean lawyers",
+      "lede": "Organise the documents in a matter and read the original Korean judgment before citing it.",
+      "cta": "See the review process",
+      "workflow": "Organise the file and check the Korean judgment",
+      "document": "In a fictional lease file, a tenant receives a notice that the home has been sold. Record the transfer date from the notice and leave the attachment date blank until the court document is available.",
+      "review": "Open Supreme Court decision 2011Da49523. Compare the order of the attachment and transfer in the judgment with the sample timeline. Mark any missing date before citing a passage.",
+      "source": "Read Supreme Court decision 2011Da49523"
+    }
+  },
   "hero": {
     "slideOne": {
       "line1": "Where",
