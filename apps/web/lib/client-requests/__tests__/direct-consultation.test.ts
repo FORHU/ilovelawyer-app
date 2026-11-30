@@ -23,11 +23,12 @@ describe("Korean direct consultation", () => {
     expect(directConsultationStage({ status: "WITHDRAWN", claim: held }, now)).toBe("ended")
   })
 
-  it("shows approved matter access only to the lawyer with a current engagement", () => {
+  it("separates the engaged lawyer’s active request from their closed history", () => {
     const approved = { ...held, outcome: "ENGAGED" as const }
     expect(directConsultationStage({ status: "ENGAGED", claim: approved }, now)).toBe("approved")
     expect(directConsultationStage({ status: "ENGAGED", claim: { ...approved, byMe: false } }, now)).toBe("ended")
-    expect(directConsultationStage({ status: "CLOSED", claim: approved }, now)).toBe("ended")
+    expect(directConsultationStage({ status: "CLOSED", claim: approved }, now)).toBe("closed")
+    expect(directConsultationStage({ status: "CLOSED", claim: { ...approved, byMe: false } }, now)).toBe("ended")
   })
 
   const engagement: Engagement = {

@@ -469,6 +469,19 @@
     "releaseInfo": "Releasing the request ends your access to these names.",
     "release": "Release this request",
     "approvedInfo": "The client can see your approval. Agree any appointment or engagement separately with them.",
+    "finish": "Finish consultation",
+    "finishHint": "Ask the client to confirm the work is finished, or end the consultation if you cannot continue.",
+    "completionEffect": "You can keep messaging until the client confirms or the consultation closes automatically after seven days.",
+    "exitEffect": "The consultation will close immediately. You and the client can still read your messages.",
+    "waitingHint": "You asked on {{asked}}. If the client does not respond, the consultation closes on {{closes}}.",
+    "declinedHint": "When the remaining work is done, ask the client to confirm again.",
+    "closed": {
+      "byClient": "The client ended this consultation.",
+      "byLawyer": "You ended this consultation.",
+      "byLawyerExit": "You ended this consultation because you could not continue.",
+      "confirmedByClient": "The client confirmed the work was finished. The consultation is closed.",
+      "confirmedAuto": "The consultation closed automatically after seven days without a response from the client."
+    },
     "openMatter": "Open my case",
     "matterUnavailable": "The lawyer-owned case is unavailable in this workspace. Reopen this request from the workspace where you accepted it.",
     "error": "The request could not be updated. Refresh its status and try again.",
@@ -476,6 +489,7 @@
       "open": "Consultation request",
       "review": "Conflict review",
       "approved": "Consultation request approved",
+      "closed": "Consultation closed",
       "ended": "Consultation request closed"
     }
   }

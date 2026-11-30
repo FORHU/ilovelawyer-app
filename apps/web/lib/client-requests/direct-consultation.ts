@@ -2,7 +2,10 @@ import type { ClientRequestForLawyer, Engagement } from "./types"
 
 export function directConsultationStage(request: Pick<ClientRequestForLawyer, "claim" | "status">, now = Date.now()) {
   const mine = request.claim?.byMe === true
-  if (mine && request.status === "ENGAGED" && request.claim?.outcome === "ENGAGED") return "approved"
+  if (mine && request.claim?.outcome === "ENGAGED") {
+    if (request.status === "ENGAGED") return "approved"
+    if (request.status === "CLOSED") return "closed"
+  }
   if (!request.claim) return request.status === "ROUTED" ? "open" : "ended"
   // The detail API presents a held ROUTED request to its lawyer as CLAIMED.
   if ((request.status !== "CLAIMED" && request.status !== "ROUTED") || request.claim.outcome != null) return "ended"

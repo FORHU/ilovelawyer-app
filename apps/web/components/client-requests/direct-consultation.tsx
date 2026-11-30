@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "sonner"
 import { ClientFile } from "./client-file"
+import { ClosedEngagementReason, CloseEngagementControl, CompletionBanner } from "./engagement-completion"
+import { EngagementMessages } from "./engagement-messages"
 import { RequestTags } from "./request-tags"
 import { ConfirmAcceptModal } from "./confirm-accept-modal"
 import { directConsultationStage, directMatterTarget } from "@/lib/client-requests/direct-consultation"
@@ -58,7 +60,9 @@ export function DirectConsultation({ request }: { request: ClientRequestForLawye
   const organizationId = useAuthStore((state) => state.organization?.id)
   const now = useNow(1000)
   const stage = directConsultationStage(request, now)
-  const target = directMatterTarget(request.engagement, organizationId)
+  const engagement = request.engagement
+  const target = directMatterTarget(engagement, organizationId)
+  const closed = stage === "closed"
   return (
     <div className="flex flex-col gap-5">
       <h1 className="font-display text-3xl">{t(`direct.stages.${stage}`)}</h1>
@@ -75,13 +79,17 @@ export function DirectConsultation({ request }: { request: ClientRequestForLawye
           onConfirm={() => claim.mutate(request.id, { onSettled: () => setConfirm(false), onError: () => toast.error(t("direct.error")) })} />
       </section>}
       {stage === "review" && <ConflictReview key={request.id} id={request.id} />}
-      {stage === "approved" && <>
+      {stage === "approved" && !engagement && <p role="status">{t("direct.matterUnavailable")}</p>}
+      {(stage === "approved" || closed) && engagement && <>
         <section className={panel}>
-          <p>{t("direct.approvedInfo")}</p>
+          <p>{closed ? <ClosedEngagementReason direct engagement={engagement} /> : t("direct.approvedInfo")}</p>
+          {!closed && engagement.completion && <CompletionBanner direct completion={engagement.completion} />}
+          <EngagementMessages requestId={request.id} clientName={engagement.clientName} closed={closed} />
           {target ? <Button variant="accent" onClick={() => { switchWorkspace(target.workspace); router.push(target.href) }}>{t("direct.openMatter")}</Button>
             : <p role="status">{t("direct.matterUnavailable")}</p>}
+          {!closed && <CloseEngagementControl request={request} />}
         </section>
-        <ClientFile requestId={request.id} />
+        {!closed && <ClientFile requestId={request.id} />}
       </>}
     </div>
   )

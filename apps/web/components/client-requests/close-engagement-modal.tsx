@@ -16,6 +16,8 @@ const CLAIM_NOTE_MAX_LENGTH = 500
 interface CloseEngagementModalProps {
   open: boolean
   isPending: boolean
+  /** Direct consultations end without a quotation, refund or payout. */
+  direct?: boolean
   /** The client paid through ilovelawyer: what can be refunded, and what the lawyer may claim. */
   paid: boolean
   /** The lawyer's share of the fee: the most they can claim for work done. */
@@ -42,8 +44,8 @@ export function CloseEngagementModal(props: CloseEngagementModalProps) {
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onClose()}>
       <DialogContent role="alertdialog" className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("closeEngagement.title")}</DialogTitle>
-          <DialogDescription>{t("closeEngagement.description")}</DialogDescription>
+          <DialogTitle>{t(props.direct ? "direct.finish" : "closeEngagement.title")}</DialogTitle>
+          <DialogDescription>{t(props.direct ? "direct.finishHint" : "closeEngagement.description")}</DialogDescription>
         </DialogHeader>
         {/* Mounts each time the dialog opens, so what was typed never carries over. */}
         {open && <CloseForm {...props} />}
@@ -89,7 +91,7 @@ function Pill({ selected, disabled, onClick, children }: { selected: boolean; di
   )
 }
 
-function CloseForm({ isPending, paid, maxClaimMinor, currency = "GBP", completionPending, onConfirm, onClose }: CloseEngagementModalProps) {
+function CloseForm({ isPending, direct, paid, maxClaimMinor, currency = "GBP", completionPending, onConfirm, onClose }: CloseEngagementModalProps) {
   const { t } = useTranslation("client-request")
   const [outcome, setOutcome] = useState<CloseOutcome | null>(completionPending ? "CANT_CONTINUE" : null)
   const [reason, setReason] = useState<ReleaseReason | null>(null)
@@ -113,9 +115,9 @@ function CloseForm({ isPending, paid, maxClaimMinor, currency = "GBP", completio
   const effect = !outcome
     ? null
     : outcome === "WORK_FINISHED"
-      ? t(paid ? "closeEngagement.effect.finished" : "closeEngagement.effect.finishedUnpaid")
+      ? t(direct ? "direct.completionEffect" : paid ? "closeEngagement.effect.finished" : "closeEngagement.effect.finishedUnpaid")
       : !paid
-        ? t("closeEngagement.effect.exitUnpaid")
+        ? t(direct ? "direct.exitEffect" : "closeEngagement.effect.exitUnpaid")
         : workDone === null
           ? null
           : workDone
@@ -249,7 +251,7 @@ function CloseForm({ isPending, paid, maxClaimMinor, currency = "GBP", completio
           {t("detail.back")}
         </Button>
         <Button type="button" variant="accent" isPending={isPending} onClick={confirm}>
-          {t(outcome === "WORK_FINISHED" ? "closeEngagement.askClient" : "detail.engaged.close")}
+          {t(outcome === "WORK_FINISHED" ? "closeEngagement.askClient" : direct ? "direct.finish" : "detail.engaged.close")}
         </Button>
       </DialogFooter>
     </>
