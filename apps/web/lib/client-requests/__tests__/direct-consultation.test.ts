@@ -14,6 +14,9 @@ describe("Korean direct consultation", () => {
   it("exposes conflict review only to the lawyer holding a live routed request", () => {
     expect(directConsultationStage({ status: "ROUTED", claim: null }, now)).toBe("open")
     expect(directConsultationStage({ status: "ROUTED", claim: held }, now)).toBe("review")
+    expect(directConsultationStage({ status: "CLAIMED", claim: held }, now)).toBe("review")
+    expect(directConsultationStage({ status: "CLAIMED", claim: null }, now)).toBe("ended")
+    expect(directConsultationStage({ status: "CLAIMED", claim: { ...held, byMe: false } }, now)).toBe("ended")
     expect(directConsultationStage({ status: "ROUTED", claim: { ...held, byMe: false } }, now)).toBe("ended")
     expect(directConsultationStage({ status: "ROUTED", claim: held }, Date.parse(held.claimExpiresAt!))).toBe("ended")
     expect(directConsultationStage({ status: "ROUTED", claim: { ...held, outcome: "RELEASED" } }, now)).toBe("ended")
