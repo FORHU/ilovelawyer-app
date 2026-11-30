@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { getTenantCodeConfig, tenantI18nContext } from "@/config/tenant-codes";
 import { EASE_EXPO_OUT, LANDING_DURATIONS, LANDING_STAGGERS } from "@/lib/landing/motion-tokens";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { smoothScrollToHash } from "@/lib/landing/smooth-scroll-to";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
 
@@ -18,24 +19,6 @@ const SLIDE_KEYS = ["slideOne", "slideTwo", "slideThree"] as const;
 // How long a still-image slide (a tenant with no hero videos) stays up before the next one.
 const IMAGE_SLIDE_MS = 7000;
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#221f1a]";
-
-// The animated slide headlines below are decoration (they rotate, and only the first slide is in
-// the server HTML), so the page's single <h1> is this fixed, keyword-bearing line instead.
-// Hardcoded rather than routed through i18next for the same reason as TENANT_SEO in app/page.tsx.
-const HERO_H1: Record<TenantCode, { heading: string; lede: string }> = {
-  PH: {
-    heading: "ilovelawyer: AI legal intelligence for Philippine lawyers",
-    lede: "Case management, AI consultation with cited Philippine jurisprudence, and the Legal Terminal.",
-  },
-  UK: {
-    heading: "ilovelawyer UK: AI legal intelligence for lawyers",
-    lede: "Case management, AI consultation with cited UK precedent, and the Legal Terminal.",
-  },
-  KR: {
-    heading: "ilovelawyer 코리아: 변호사를 위한 AI 리걸 인텔리전스",
-    lede: "사건 관리, 국내 판례·법령을 인용하는 AI 자문, 그리고 리걸 터미널.",
-  },
-};
 
 const lineVariants = {
   hidden: { y: "110%", opacity: 0 },
@@ -60,7 +43,8 @@ const lineVariants = {
 export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
   const { t } = useTranslation("landing");
   const tCtx = tenantI18nContext(tenantCode);
-  const reduce = useReducedMotion();
+  const { t: copy } = useTranslation("landing", { keyPrefix: `casePreparation.${tenantCode}` });
+  const reduce = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const { heroVideos, heroPosters } = getTenantCodeConfig(tenantCode).landingAssets;
@@ -138,9 +122,23 @@ export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
       <div className="absolute inset-0 bg-gradient-to-b from-black/32 via-black/5 to-black/42" />
       <div className="absolute inset-x-0 bottom-0 h-[180px] bg-gradient-to-t from-[#0b0b0b] to-transparent" />
 
-      <div className="absolute left-6 md:left-16 top-[18%] z-10 max-w-[min(420px,calc(100%-7rem))] text-white">
-        <h1 className="text-sm font-medium leading-[1.35]">{HERO_H1[tenantCode].heading}</h1>
-        <p className="mt-1 text-[13px] leading-[1.4] text-white/80">{HERO_H1[tenantCode].lede}</p>
+      <div className="absolute left-6 md:left-16 top-[18%] z-20 max-w-[min(420px,calc(100%-7rem))] text-white">
+        <h1 className="text-xl md:text-2xl font-medium leading-tight">{copy("heading")}</h1>
+        <p className="mt-1 text-[13px] leading-[1.4] text-white/80">{copy("lede")}</p>
+        <a
+          href="#case-workflow"
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const hash = event.currentTarget.hash;
+            if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+            document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
+            smoothScrollToHash(hash);
+          }}
+          className={`mt-3 inline-block rounded-sm text-sm font-semibold underline underline-offset-4 ${FOCUS_RING}`}
+        >
+          {copy("cta")} <span aria-hidden="true">↓</span>
+        </a>
       </div>
 
       <div className="relative z-10 w-full px-6 pb-16 pt-24">

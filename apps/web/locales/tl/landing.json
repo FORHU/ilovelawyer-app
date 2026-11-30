@@ -14,6 +14,17 @@
     "searchPlaceholder": "Magtanong ng legal na tanong",
     "searchLabel": "Magtanong ng legal na tanong"
   },
+  "casePreparation": {
+    "PH": {
+      "heading": "Paghahanda ng kaso para sa mga abogado sa Pilipinas",
+      "lede": "Ayusin ang mga dokumento ng kaso at basahin ang orihinal na desisyon ng hukuman bago ito sipiin sa burador.",
+      "cta": "Tingnan ang halimbawang kaso",
+      "workflow": "Paghahanda ng kaso gamit ang desisyon ng Korte Suprema",
+      "document": "Sa kathang-isip na kasong ito tungkol sa trabaho, may tala ng petsa ng paggawad at ng petsa ng pagbabayad. Ilagay sa talaan ang petsa ng paggawad at ng pagbabayad. Markahang hindi pa tiyak kung kailan naging pinal ang desisyon.",
+      "review": "Buksan ang Nacar v. Gallery Frames at ihambing ang pagkakasunod-sunod ng mga petsa sa dalawang kaso. Bago sumipi sa burador, itala kung aling petsa ang kailangan pang patunayan.",
+      "source": "Basahin ang Nacar v. Gallery Frames · G.R. No. 189871"
+    }
+  },
   "hero": {
     "slideOne": {
       "line1": "Kung saan",
