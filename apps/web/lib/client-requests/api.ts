@@ -21,7 +21,7 @@ export function getClientRequest(id: string) {
 }
 
 export function getRequestParties(id: string) {
-  return apiFetch<{ parties: { name: string; role: string }[] }>(`/api/client-requests/${id}/parties`)
+  return apiFetch<{ parties: { name: string; role?: string }[] }>(`/api/client-requests/${id}/parties`)
 }
 
 export function approveClientRequest(id: string) {
