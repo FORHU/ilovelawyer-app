@@ -20,6 +20,24 @@ export function getClientRequest(id: string) {
   return apiFetch<ClientRequestForLawyer>(`/api/client-requests/${id}`)
 }
 
+export function getRequestParties(id: string) {
+  return apiFetch<{ parties: { name: string; role?: string }[] }>(`/api/client-requests/${id}/parties`)
+}
+
+export function approveClientRequest(id: string) {
+  return apiFetch<ClientRequestForLawyer>(`/api/client-requests/${id}/approve`, {
+    method: "POST",
+    body: JSON.stringify({ noConflict: true }),
+  })
+}
+
+export function releaseConflictedRequest(id: string) {
+  return apiFetch<unknown>(`/api/client-requests/${id}/release`, {
+    method: "POST",
+    body: JSON.stringify({ reason: "CONFLICT" }),
+  })
+}
+
 export function claimClientRequest(id: string) {
   return apiFetch<ClientRequestForLawyer>(`/api/client-requests/${id}/claim`, { method: "POST" })
 }

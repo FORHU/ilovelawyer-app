@@ -176,6 +176,9 @@ export interface ChargeSummary {
 }
 
 export interface Engagement {
+  /** The independently owned lawyer matter created on direct consultation approval. */
+  lawyerCaseId?: string | null
+  lawyerCaseOrganizationId?: string | null
   /** The client's case, open read-only through /my-cases/{caseId}. */
   caseId: string
   /** The client's workspace the case lives in: opened as a shared workspace (X-Organization-Id). */
@@ -197,6 +200,8 @@ export interface Engagement {
 }
 
 export interface ClientRequestForLawyer {
+  /** Set by the API for the consent version agreed when this request was created. */
+  workflow?: "KR_DIRECT" | "LEGACY"
   id: string
   status: ClientRequestStatus
   brief: CaseBrief
