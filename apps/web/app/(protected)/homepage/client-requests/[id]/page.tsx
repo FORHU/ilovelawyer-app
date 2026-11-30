@@ -10,6 +10,7 @@ import { PageShell } from "@/components/page-shell";
 import { AddCardModal } from "@/components/client-requests/add-card-modal";
 import { AnonymisedIntake } from "@/components/client-requests/anonymised-intake";
 import { ConfirmPassModal } from "@/components/client-requests/confirm-pass-modal";
+import { DirectConsultation } from "@/components/client-requests/direct-consultation";
 import { ClientFile } from "@/components/client-requests/client-file";
 import { ConfirmAcceptModal } from "@/components/client-requests/confirm-accept-modal";
 import { CloseEngagementModal } from "@/components/client-requests/close-engagement-modal";
@@ -727,7 +728,9 @@ export default function ClientRequestDetailPage() {
           // none of its actions are shown any more.
           <EmptyState icon={<Users />} title={t("detail.notFound")} description={t("detail.notFoundDescription")} />
         ) : (
-          <RequestDetail request={request} />
+          request.workflow === "KR_DIRECT"
+            ? <DirectConsultation key={request.id} request={request} />
+            : <RequestDetail request={request} />
         )}
       </main>
     </PageShell>

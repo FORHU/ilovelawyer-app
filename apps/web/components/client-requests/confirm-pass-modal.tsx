@@ -9,6 +9,7 @@ import { PASS_NOTE_MAX_LENGTH, PASS_REASONS, type PassReason } from "@/lib/clien
 import type { PassInput } from "@/lib/client-requests/api"
 
 interface ConfirmPassModalProps {
+  direct?: boolean
   open: boolean
   isPending: boolean
   onConfirm: (input: PassInput) => void
@@ -20,14 +21,14 @@ interface ConfirmPassModalProps {
  * lawyer may say why (a reason, a note, both or neither); Pass never waits on it. What they say is
  * kept for ilovelawyer staff only.
  */
-export function ConfirmPassModal({ open, isPending, onConfirm, onClose }: ConfirmPassModalProps) {
+export function ConfirmPassModal({ direct, open, isPending, onConfirm, onClose }: ConfirmPassModalProps) {
   const { t } = useTranslation("client-request")
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onClose()}>
       <DialogContent role="alertdialog" className="max-w-md">
         <DialogHeader>
           <DialogTitle>{t("confirmPass.title")}</DialogTitle>
-          <DialogDescription>{t("confirmPass.description")}</DialogDescription>
+          <DialogDescription>{t(direct ? "direct.passInfo" : "confirmPass.description")}</DialogDescription>
         </DialogHeader>
         {/* Mounts each time the dialog opens, so what was typed for one request never reaches the next. */}
         <PassForm isPending={isPending} onConfirm={onConfirm} onClose={onClose} />

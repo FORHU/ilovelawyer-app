@@ -449,5 +449,34 @@
     "closing": "Closing soonest",
     "newest": "Newest first",
     "pageOnly": "Sorts the requests on this page only."
+  },
+  "direct": {
+    "chosen": "The client chose you to receive this consultation request.",
+    "inboxHint": "Review the summary of each consultation request.",
+    "passInfo": "If you decline this consultation request, you cannot accept it later.",
+    "inbox": "Review the consultations clients have sent to you.",
+    "summary": "Consultation summary",
+    "start": "Start conflict review",
+    "reviewInfo": "Reviewing shows the parties’ names for a conflict check. The complete case is shared after you approve the consultation request.",
+    "pass": "Decline this request",
+    "parties": "Parties for the conflict check",
+    "purpose": "Use these names only to check for a conflict of interest.",
+    "loading": "Loading party names…",
+    "namesError": "The parties could not be shown. Try again before approving.",
+    "consent": "I have checked the parties and confirm I have no conflict of interest.",
+    "approve": "Approve consultation request",
+    "conflict": "I have a conflict",
+    "releaseInfo": "Releasing the request ends your access to these names.",
+    "release": "Release this request",
+    "approvedInfo": "The client can see your approval. Agree any appointment or engagement separately with them.",
+    "openMatter": "Open my case",
+    "matterUnavailable": "The lawyer-owned case is unavailable in this workspace. Reopen this request from the workspace where you accepted it.",
+    "error": "The request could not be updated. Refresh its status and try again.",
+    "stages": {
+      "open": "Consultation request",
+      "review": "Conflict review",
+      "approved": "Consultation request approved",
+      "ended": "Consultation request closed"
+    }
   }
 }

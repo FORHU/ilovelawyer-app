@@ -2,7 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isNotFoundError } from "@/lib/fetch"
 import { clientRequestKeys } from "@/lib/query-keys"
 import {
+  approveClientRequest,
   closeClientRequest,
+  getRequestParties,
+  releaseConflictedRequest,
   copyClientRequestCase,
   getClientRequest,
   getIntakePackage,
@@ -40,6 +43,26 @@ export function useIntakePackageQuery(id: string, enabled: boolean) {
 function invalidateRequest(queryClient: ReturnType<typeof useQueryClient>, id: string) {
   queryClient.invalidateQueries({ queryKey: clientRequestKeys.detail(id) })
   queryClient.invalidateQueries({ queryKey: clientRequestKeys.lists() })
+}
+
+/** Names are just for a held conflict check. Discard them when its component unmounts. */
+export function useRequestPartiesQuery(id: string) {
+  return useQuery({
+    queryKey: [...clientRequestKeys.detail(id), "parties"],
+    queryFn: () => getRequestParties(id),
+    retry: false,
+    refetchOnWindowFocus: false,
+    gcTime: 0,
+  })
+}
+
+export function useDirectReviewMutation(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (outcome: "approve" | "conflict") =>
+      outcome === "approve" ? approveClientRequest(id) : releaseConflictedRequest(id),
+    onSettled: () => invalidateRequest(queryClient, id),
+  })
 }
 
 export function useQuoteClientRequestMutation(id: string) {

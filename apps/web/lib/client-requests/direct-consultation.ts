@@ -1,0 +1,19 @@
+import type { ClientRequestForLawyer, Engagement } from "./types"
+
+export function directConsultationStage(request: Pick<ClientRequestForLawyer, "claim" | "status">, now = Date.now()) {
+  const mine = request.claim?.byMe === true
+  if (mine && request.status === "ENGAGED" && request.claim?.outcome === "ENGAGED") return "approved"
+  if (request.status !== "ROUTED" || request.claim?.outcome != null) return "ended"
+  if (!request.claim) return "open"
+  const expires = request.claim.claimExpiresAt
+  return mine && (!expires || Date.parse(expires) > now) ? "review" : "ended"
+}
+
+/** The client's case, and any manually copied historical case, have different ownership. */
+export function directMatterTarget(engagement: Engagement | null, currentOrganizationId?: string) {
+  const id = engagement?.lawyerCaseId
+  if (!id || engagement.lawyerCaseOrganizationId === undefined) return null
+  const org = engagement.lawyerCaseOrganizationId
+  if (org !== null && org !== currentOrganizationId) return null
+  return { href: `/homepage/case-portfolio/${encodeURIComponent(id)}`, workspace: org === null ? "portfolio" as const : "organization" as const }
+}
