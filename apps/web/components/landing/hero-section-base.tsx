@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { getTenantCodeConfig, tenantI18nContext } from "@/config/tenant-codes";
 import { EASE_EXPO_OUT, LANDING_DURATIONS, LANDING_STAGGERS } from "@/lib/landing/motion-tokens";
-import { useCasePreparation } from "@/components/landing/case-workflow-section";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { smoothScrollToHash } from "@/lib/landing/smooth-scroll-to";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
 
@@ -43,8 +43,8 @@ const lineVariants = {
 export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
   const { t } = useTranslation("landing");
   const tCtx = tenantI18nContext(tenantCode);
-  const copy = useCasePreparation(tenantCode);
-  const reduce = useReducedMotion();
+  const { t: copy } = useTranslation("landing", { keyPrefix: `casePreparation.${tenantCode}` });
+  const reduce = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const { heroVideos, heroPosters } = getTenantCodeConfig(tenantCode).landingAssets;

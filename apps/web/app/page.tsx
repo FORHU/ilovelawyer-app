@@ -4,6 +4,7 @@ import { LandingNavbar } from "@/components/landing/navbar";
 import { ScrollSmootherProvider } from "@/components/landing/scroll-smoother-provider";
 import { NeutralLandingSplash } from "@/components/landing/neutral-splash";
 import { CapabilitiesSection } from "@/components/landing/capabilities-section";
+import { LandingLocaleProvider } from "@/components/landing/landing-locale-provider";
 import { CaseWorkflowSection } from "@/components/landing/case-workflow-section";
 import { HeroSectionBase } from "@/components/landing/hero-section-base";
 import { FirmQuoteSectionBase } from "@/components/landing/firm-quote-section-base";
@@ -166,7 +167,7 @@ export default async function LandingPage() {
   // One layout for every tenant: each section takes the tenant code and reads its own copy
   // (i18n `_UK` / `_KR` variants), assets and per-tenant data from it.
   return (
-    <div className="flex flex-col min-h-screen w-full bg-background">
+    <LandingLocaleProvider tenantCode={tenantCode}>
       {jsonLdScript}
       <LandingNavbar />
       {/* Portal target for the fixed, ScrollSmoother-safe footer (footer-reveal-portal.tsx)
@@ -189,6 +190,6 @@ export default async function LandingPage() {
         </main>
         <FooterSectionBase tenantCode={tenantCode} />
       </ScrollSmootherProvider>
-    </div>
+    </LandingLocaleProvider>
   );
 }

@@ -1,9 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { getTenantCodeConfig } from "@/config/tenant-codes";
-import { useLanguageStore } from "@/lib/store/language.store";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
 
 const JUDGMENTS: Record<TenantCode, string> = {
@@ -12,19 +9,8 @@ const JUDGMENTS: Record<TenantCode, string> = {
   KR: "https://www.law.go.kr/판례/(2011다49523)",
 };
 
-export function useCasePreparation(tenantCode: TenantCode) {
-  const { languages, defaultLanguage } = getTenantCodeConfig(tenantCode);
-  // The initial HTML and hydration must use the host language even before a saved preference loads.
-  const language = useSyncExternalStore(useLanguageStore.subscribe, () => useLanguageStore.getState().language, () => defaultLanguage);
-  const { t } = useTranslation("landing", {
-    lng: languages.includes(language) ? language : defaultLanguage,
-    keyPrefix: `casePreparation.${tenantCode}`,
-  });
-  return t;
-}
-
 export function CaseWorkflowSection({ tenantCode }: { tenantCode: TenantCode }) {
-  const copy = useCasePreparation(tenantCode);
+  const { t: copy } = useTranslation("landing", { keyPrefix: `casePreparation.${tenantCode}` });
   return (
     <section id="case-workflow" aria-labelledby="case-workflow-title" tabIndex={-1} className="scroll-mt-20 bg-brand-navy-950 px-6 py-16 text-white md:px-16 md:py-20">
       <div className="mx-auto grid max-w-[1176px] gap-6 border-b border-white/20 pb-12 lg:grid-cols-2 lg:gap-16">
