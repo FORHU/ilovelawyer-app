@@ -1,0 +1,86 @@
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
+import { DirectConsultation } from "@/components/client-requests/direct-consultation"
+import type { ClientRequestForLawyer } from "../types"
+import type { EngagementCompletion } from "@/lib/client-handoff"
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+vi.mock("@/lib/store/auth.store", () => ({ useAuthStore: () => undefined }))
+vi.mock("@/lib/organizations/mutations", () => ({ useSwitchWorkspace: () => vi.fn() }))
+vi.mock("../inbox", () => ({ useClaimClientRequestMutation: () => ({}) }))
+vi.mock("../detail", () => ({ useCloseClientRequestMutation: () => ({}) }))
+vi.mock("@/lib/i18n/date-locale", () => ({ useDateLocale: () => "ko-KR" }))
+vi.mock("@/components/client-requests/client-file", () => ({ ClientFile: () => "live-client-file" }))
+vi.mock("@/components/client-requests/request-tags", () => ({ RequestTags: () => null }))
+vi.mock("@/components/client-requests/confirm-accept-modal", () => ({ ConfirmAcceptModal: () => null }))
+vi.mock("@/components/client-requests/close-engagement-modal", () => ({ CloseEngagementModal: () => null }))
+vi.mock("@/components/client-requests/engagement-messages", () => ({
+  EngagementMessages: ({ requestId, clientName, closed }: { requestId: string; clientName: string; closed?: boolean }) =>
+    `${requestId}/${clientName}/${closed ? "history" : "reply"}`,
+}))
+
+const claim = { byMe: true, claimedAt: "2026-01-01", claimExpiresAt: null, outcome: "ENGAGED" } as const
+const engagement = {
+  clientName: "Client A", caseId: "source", workspaceId: "client-space", copyCaseId: null,
+  lawyerCaseId: "owned-case", lawyerCaseOrganizationId: null, engagedAt: "2026-01-01", closedAt: null, closedBy: null,
+}
+const money = { amountMinor: 0, currency: "GBP" } as const
+const request: ClientRequestForLawyer = {
+  id: "request-a", workflow: "KR_DIRECT", status: "ENGAGED", claim, engagement,
+  brief: { summary: "Summary", caseAreas: [], ukJurisdiction: null, urgency: "ROUTINE",
+    knownDeadline: null, clientNote: "", generatedAt: "2026-01-01", intake: null },
+  routedAt: null, routingExpiresAt: null, assignedTo: null, quote: null, quotation: null, charge: null,
+  quoteTerms: { platformFeeBps: 0, minPlatformFee: money }, perCaseFee: money,
+}
+const completion: EngagementCompletion = {
+  requestedAt: null, autoClosesAt: null, confirmedBy: null, declinedAt: null, declineReason: null, note: null,
+}
+function render(changes: Partial<ClientRequestForLawyer> = {}) {
+  return renderToStaticMarkup(createElement(DirectConsultation, { request: { ...request, ...changes } }))
+}
+
+describe("Korean lawyer consultation screen", () => {
+  it("opens the active client’s thread, completion action, and lawyer-owned case from the approved request", () => {
+    const html = render()
+    expect(html).toContain("request-a/Client A/reply")
+    expect(html).toContain("direct.finish")
+    expect(html).toContain("direct.openMatter")
+    expect(html).toContain("live-client-file")
+  })
+
+  it("shows pending confirmation and a client’s reason for declining on a fresh read", () => {
+    const waiting = { ...completion, requestedAt: "2026-01-03" }
+    expect(render({ engagement: { ...engagement, completion: waiting } })).toContain("detail.engaged.completion.waiting")
+    const declined = { ...completion, declinedAt: "2026-01-04", declineReason: "Please check the last page" }
+    const html = render({ engagement: { ...engagement, completion: declined } })
+    expect(html).toContain(declined.declineReason)
+    expect(html).toContain("direct.declinedHint")
+    expect(html).toContain("direct.finish")
+  })
+
+  it("keeps the closed thread read-only and identifies who confirmed the result", () => {
+    const html = render({ status: "CLOSED", engagement: { ...engagement, closedBy: "LAWYER",
+      completion: { ...completion, requestedAt: "2026-01-03", confirmedBy: "CLIENT" } } })
+    expect(html).toContain("direct.closed.confirmedByClient")
+    expect(html).toContain("request-a/Client A/history")
+    expect(html).toContain("direct.openMatter")
+    expect(html).not.toContain("direct.finish")
+    expect(html).not.toContain("live-client-file")
+    expect(html).not.toContain("detail.engaged.completion.waiting")
+  })
+
+  it("keeps private history and completion controls out of other and unapproved requests", () => {
+    for (const changes of [
+      { status: "CLOSED", claim: { ...claim, byMe: false } },
+      { status: "CLOSED", claim: { ...claim, outcome: "RELEASED" } },
+      { status: "WITHDRAWN", claim },
+    ] as const) {
+      const html = render(changes)
+      expect(html).not.toContain("request-a/Client A/")
+      expect(html).not.toContain("direct.openMatter")
+      expect(html).not.toContain("direct.finish")
+    }
+  })
+})

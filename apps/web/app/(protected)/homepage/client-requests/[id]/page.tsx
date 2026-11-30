@@ -13,7 +13,7 @@ import { ConfirmPassModal } from "@/components/client-requests/confirm-pass-moda
 import { DirectConsultation } from "@/components/client-requests/direct-consultation";
 import { ClientFile } from "@/components/client-requests/client-file";
 import { ConfirmAcceptModal } from "@/components/client-requests/confirm-accept-modal";
-import { CloseEngagementModal } from "@/components/client-requests/close-engagement-modal";
+import { ClosedEngagementReason, CloseEngagementControl, CompletionBanner } from "@/components/client-requests/engagement-completion";
 import { EngagementAiMeter } from "@/components/client-requests/engagement-ai-budget";
 import { EngagementInvoice } from "@/components/client-requests/engagement-invoice";
 import { EngagementMessages } from "@/components/client-requests/engagement-messages";
@@ -26,7 +26,6 @@ import type { QuoteType } from "@/lib/client-handoff";
 import { useClaimClientRequestMutation, usePassClientRequestMutation } from "@/lib/client-requests/inbox";
 import {
   useClientRequestQuery,
-  useCloseClientRequestMutation,
   useCopyClientRequestCaseMutation,
   useQuoteClientRequestMutation,
   useRetryClientRequestChargeMutation,
@@ -420,43 +419,11 @@ function ConfirmedCard({ request }: { request: ClientRequestForLawyer }) {
   );
 }
 
-/** The lawyer's "the work is finished" on an open engagement: waiting on the client (and when it
- * closes by itself), or the client's last "it isn't finished yet", with what's left. */
-function CompletionBanner({ completion }: { completion: NonNullable<NonNullable<ClientRequestForLawyer["engagement"]>["completion"]> }) {
-  const { t } = useTranslation("client-request");
-  const locale = useDateLocale();
-  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
-  if (completion.requestedAt) {
-    return (
-      <div role="status" className="flex flex-col gap-1 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3.5 py-3 text-[13px]">
-        <div className="font-semibold text-foreground">{t("detail.engaged.completion.waiting")}</div>
-        <div className="text-muted-foreground">
-          {completion.autoClosesAt
-            ? t("detail.engaged.completion.waitingHint", { asked: day(completion.requestedAt), closes: day(completion.autoClosesAt) })
-            : t("detail.engaged.completion.asked", { asked: day(completion.requestedAt) })}
-        </div>
-      </div>
-    );
-  }
-  if (completion.declinedAt) {
-    return (
-      <div role="status" className="flex flex-col gap-1 rounded-xl border border-red-500/30 bg-red-500/5 px-3.5 py-3 text-[13px]">
-        <div className="font-semibold text-foreground">{t("detail.engaged.completion.declined", { date: day(completion.declinedAt) })}</div>
-        {completion.declineReason && <p className="whitespace-pre-wrap break-words text-muted-foreground">{completion.declineReason}</p>}
-        <div className="text-[12px] text-muted-foreground">{t("detail.engaged.completion.declinedHint")}</div>
-      </div>
-    );
-  }
-  return null;
-}
-
 function EngagedCard({ request }: { request: ClientRequestForLawyer }) {
   const { t } = useTranslation("client-request");
   const router = useRouter();
   const copy = useCopyClientRequestCaseMutation(request.id);
-  const close = useCloseClientRequestMutation(request.id);
   const enterSharedWorkspace = useEnterSharedWorkspace();
-  const [closing, setClosing] = useState(false);
   if (!request.engagement) return null;
   const engagement = request.engagement;
 
@@ -503,39 +470,7 @@ function EngagedCard({ request }: { request: ClientRequestForLawyer }) {
           </Tooltip>
         )}
       </div>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            className="self-start border-red-500/30 text-[11px] font-semibold tracking-[1.2px] uppercase text-red-600 hover:border-red-500/60 hover:bg-red-500/5"
-            onClick={() => setClosing(true)}
-          >
-            {t("detail.engaged.close")}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{t("detail.engaged.closeTooltip")}</TooltipContent>
-      </Tooltip>
-      <CloseEngagementModal
-        open={closing}
-        isPending={close.isPending}
-        // An older API leaves `paid` out: ask for the outcome anyway, which it ignores.
-        paid={engagement.paid ?? true}
-        maxClaimMinor={request.quotation?.serviceFee.amountMinor ?? 0}
-        currency={request.quotation?.serviceFee.currency ?? request.quoteTerms.minPlatformFee.currency}
-        completionPending={!!engagement.completion?.requestedAt}
-        onClose={() => setClosing(false)}
-        onConfirm={(input) =>
-          close.mutate(input, {
-            onSuccess: (after) => {
-              setClosing(false);
-              // "The work is finished" doesn't close it: it waits on the client.
-              if (after.status === "ENGAGED") toast.success(t("detail.engaged.completion.sent"));
-            },
-            onError: (err) => toast.error(err instanceof Error ? err.message : t("loadError")),
-          })
-        }
-      />
+      <CloseEngagementControl request={request} />
     </section>
   );
 }
@@ -557,19 +492,10 @@ function ExitSummary({ exit }: { exit: NonNullable<NonNullable<ClientRequestForL
 }
 
 function ClosedCard({ request }: { request: ClientRequestForLawyer }) {
-  const { t } = useTranslation("client-request");
   return (
     <section className={cn(CARD, "flex flex-col items-start gap-3")}>
       <div className="text-[13px] text-muted-foreground">
-        {request.engagement?.closedBy === "CLIENT"
-          ? t("detail.closed.byClient")
-          : request.engagement?.exit
-            ? t("detail.closed.byLawyerExit")
-            : request.engagement?.completion?.confirmedBy === "CLIENT"
-              ? t("detail.closed.confirmedByClient")
-              : request.engagement?.completion?.confirmedBy === "AUTO"
-                ? t("detail.closed.confirmedAuto")
-                : t("detail.closed.byLawyer")}
+        <ClosedEngagementReason engagement={request.engagement} />
       </div>
       {request.engagement?.exit && <ExitSummary exit={request.engagement.exit} />}
       {/* The thread stays readable after close (ilovelawyer-api#517). */}
