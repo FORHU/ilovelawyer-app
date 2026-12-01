@@ -1,4 +1,10 @@
 {
+  "noticeReview": {
+    "message": "Please review the current privacy notice.",
+    "link": "Read the privacy notice",
+    "dismiss": "Dismiss",
+    "error": "We couldn't save your response. Please try again."
+  },
   "title": "Practitioner Profile",
   "subtitle": "Manage the account details and credentials tied to your ilovelawyer workspace.",
   "loadingAccount": "Loading account…",
@@ -105,7 +111,8 @@
       "switchingOff": "Switching off…",
       "cancel": "Keep it on",
       "closeModal": "Close"
-    }
+    },
+    "privacyNotice": "Read the Privacy Notice"
   },
   "aiConsentPrompt": {
     "title": "AI on ilovelawyer",
@@ -114,7 +121,8 @@
     "change": "You can change this at any time in Profile > Your Data.",
     "readTerms": "Read the Terms of Service",
     "keepOn": "Keep it on",
-    "switchOff": "Switch off"
+    "switchOff": "Switch off",
+    "readPrivacy": "Read the Privacy Notice"
   },
   "dangerZone": {
     "heading": "Danger Zone",
@@ -283,7 +291,8 @@
       "specialtiesHelp": "Areas registered with the Korean Bar Association (전문분야).",
       "specialtiesPlaceholder": "Type an area, then press Enter",
       "removeSpecialty": "Remove {{specialty}}",
-      "feeKR": "First consultation fee (₩)"
+      "feeKR": "First consultation fee (₩)",
+      "registrationPrivacy": "We use your Roll and IBP details only to verify your registration."
     },
     "copy": {
       "UK": {

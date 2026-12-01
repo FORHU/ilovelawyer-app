@@ -10,6 +10,7 @@ import type { PlanGateState } from "@/lib/user/plan-gate"
 export const ACCOUNT_DELETION_GRACE_PERIOD_DAYS = 30
 
 export interface CurrentUser {
+  privacyNoticeNeedsReview?: boolean
   id: string
   username: string
   email: string
@@ -40,6 +41,18 @@ export interface CurrentUser {
   /** Verify before plan (ilovelawyer-api's PlanGateSvc): only GET /me and the setup-complete and
    * solo responses carry it; the other updates below keep the cached one. */
   planGate?: PlanGateState
+}
+
+export function useMarkPrivacyNoticeSeen() {
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: async (userId: string) => ({
+      userId,
+      notice: await apiFetch<{ privacyNoticeNeedsReview: boolean }>("/api/users/me/privacy-notice-seen", { method: "POST" }),
+    }),
+    onSuccess: ({ notice, userId }) => cache.setQueryData<CurrentUser>(userKeys.me(), (user) =>
+      user?.id === userId ? { ...user, ...notice } : user),
+  })
 }
 
 /** Puts an updated account in the cache, keeping what only GET /me carries (planGate). */

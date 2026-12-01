@@ -1,4 +1,10 @@
 {
+  "noticeReview": {
+    "message": "현재 개인정보처리방침을 확인해 주세요.",
+    "link": "개인정보처리방침 읽기",
+    "dismiss": "닫기",
+    "error": "응답을 저장하지 못했습니다. 다시 시도해 주세요."
+  },
   "title": "실무자 프로필",
   "subtitle": "ilovelawyer 워크스페이스에 연결된 계정 정보와 자격 증명을 관리하세요.",
   "loadingAccount": "계정 불러오는 중…",
@@ -105,7 +111,8 @@
       "switchingOff": "끄는 중…",
       "cancel": "켜 두기",
       "closeModal": "닫기"
-    }
+    },
+    "privacyNotice": "개인정보처리방침 보기"
   },
   "aiConsentPrompt": {
     "title": "ilovelawyer의 AI",
@@ -114,7 +121,8 @@
     "change": "언제든지 프로필 > 내 데이터에서 변경할 수 있습니다.",
     "readTerms": "이용약관 읽기",
     "keepOn": "켜 두기",
-    "switchOff": "끄기"
+    "switchOff": "끄기",
+    "readPrivacy": "개인정보처리방침 보기"
   },
   "dangerZone": {
     "heading": "위험 구역",
@@ -283,7 +291,8 @@
       "specialtiesHelp": "대한변호사협회에 등록한 전문분야입니다.",
       "specialtiesPlaceholder": "분야를 입력한 뒤 Enter를 누르세요",
       "removeSpecialty": "{{specialty}} 삭제",
-      "feeKR": "첫 상담료 (₩)"
+      "feeKR": "첫 상담료 (₩)",
+      "registrationPrivacy": "변호사 명부와 IBP 정보는 등록 확인에만 사용합니다."
     },
     "copy": {
       "UK": {

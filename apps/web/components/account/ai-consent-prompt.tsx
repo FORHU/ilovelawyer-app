@@ -48,6 +48,10 @@ export default function AiConsentPrompt() {
               <Link href="/homepage/term" target="_blank" className="underline underline-offset-2 hover:text-foreground">
                 {t("aiConsentPrompt.readTerms")}
               </Link>
+              {" · "}
+              <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-foreground">
+                {t("aiConsentPrompt.readPrivacy")}
+              </Link>
             </p>
             {setConsent.isError && (
               <p className="text-[13px] text-red-600 dark:text-red-400" role="alert">
