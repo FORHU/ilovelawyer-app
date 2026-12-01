@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
+import { LawyerAddendumLink } from "@/components/account/lawyer-addendum";
 import { AtSign, CalendarDays, Camera, Check, Clock, Download, KeyRound, LogOut, Mail, Pencil, ShieldCheck, Sparkles, Trash2, User } from "lucide-react";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useTranslation } from "react-i18next";
@@ -779,7 +780,8 @@ export default function ProfilePage() {
               {t("yourData.subheading")}{" "}
               <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-foreground">
                 {t("yourData.privacyNotice")}
-              </Link>
+              </Link>{" "}
+              <LawyerAddendumLink />
             </p>
           </div>
 

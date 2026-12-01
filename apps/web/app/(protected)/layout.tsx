@@ -15,6 +15,7 @@ import { SharedWorkspaceGuard } from "@/components/shared-workspace"
 import { WorkspaceSetup } from "@/app/(auth)/_components/workspace-setup"
 import { OnboardingLoading, OnboardingShell } from "@/components/onboarding/onboarding-shell"
 import AiConsentPrompt from "@/components/account/ai-consent-prompt"
+import { LawyerAddendum } from "@/components/account/lawyer-addendum"
 import { FeedbackDrawer } from "@/components/feedback/feedback-drawer"
 
 const ORGANIZATION_PATH = "/homepage/organization"
@@ -250,6 +251,8 @@ function CurrentUserSync({
   // Viewing the portfolio (restored after a reload): resource requests must go to it, so wait
   // until it's known rather than let children fetch the organization's data first.
   const portfolioUnknown = workspace === "portfolio" && inOrganization && !portfolio && !portfolioQuery.isError
+
+  if (!hydrating && currentUser?.lawyerAddendum?.required) return <LawyerAddendum account={currentUser} />
 
   if (hydrating || (accessToken && !user && !isError) || statusUnknown || needsApproval || needsSetup || isAuthError || orgUnknown || portfolioUnknown || heldOut)
     // On /onboarding or /verification (or on the way to either), keep setup's own layout instead of
