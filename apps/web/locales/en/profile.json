@@ -1,4 +1,10 @@
 {
+  "noticeReview": {
+    "message": "Please review the current privacy notice.",
+    "link": "Read the privacy notice",
+    "dismiss": "Dismiss",
+    "error": "We couldn't save your response. Please try again."
+  },
   "title": "Practitioner Profile",
   "subtitle": "Manage the account details and credentials tied to your ilovelawyer workspace.",
   "loadingAccount": "Loading account…",

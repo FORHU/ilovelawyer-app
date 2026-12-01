@@ -1,4 +1,10 @@
 {
+  "noticeReview": {
+    "message": "Pakibasa ang kasalukuyang abiso sa privacy.",
+    "link": "Basahin ang abiso sa privacy",
+    "dismiss": "Isara",
+    "error": "Hindi na-save ang iyong tugon. Pakisubukang muli."
+  },
   "title": "Profile ng Practitioner",
   "subtitle": "Pamahalaan ang mga detalye ng account at kredensyal na naka-link sa iyong ilovelawyer workspace.",
   "loadingAccount": "Nilo-load ang account…",
