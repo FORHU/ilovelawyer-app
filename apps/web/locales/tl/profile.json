@@ -1,4 +1,14 @@
 {
+  "privacyComplaint": {
+    "uk": "Maghain ng reklamo tungkol sa proteksyon ng datos",
+    "ph": "Reklamo o kahilingan tungkol sa privacy",
+    "receipt": "Natanggap namin ang iyong kahilingan. Sanggunian:",
+    "deadline": "Kukumpirmahin namin ang pagtanggap ng iyong reklamo sa loob ng 30 araw.",
+    "label": "Ilarawan ang iyong alalahanin o kahilingan tungkol sa privacy",
+    "failed": "Hindi namin makumpirma ang pagtanggap. Pakisubukang muli.",
+    "sending": "Ipinapadala…",
+    "send": "Ipadala ang kahilingan"
+  },
   "noticeReview": {
     "message": "Pakibasa ang kasalukuyang abiso sa privacy.",
     "link": "Basahin ang abiso sa privacy",

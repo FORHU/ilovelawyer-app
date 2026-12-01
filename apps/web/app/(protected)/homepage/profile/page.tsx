@@ -3,6 +3,8 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { LawyerAddendumLink } from "@/components/account/lawyer-addendum";
+import { PrivacyComplaintForm } from "@/components/account/privacy-complaint-form";
+import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { AtSign, CalendarDays, Camera, Check, Clock, Download, KeyRound, LogOut, Mail, Pencil, ShieldCheck, Sparkles, Trash2, User } from "lucide-react";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useTranslation } from "react-i18next";
@@ -159,7 +161,10 @@ export default function ProfilePage() {
   const storeUser = useAuthStore((s) => s.user);
   // Receiving clients from the client app is UK only.
   // The Lawyer Application: UK and PH (each with its own fields). Client requests stay UK only.
-  const showClientRequests = isFeatureEnabled(useAuthStore((s) => s.organization?.tenantCode), "lawyerApplication");
+  const orgTenant = useAuthStore((s) => s.organization?.tenantCode);
+  const hostTenant = useTenantCodeHint();
+  const site = orgTenant ?? hostTenant;
+  const showClientRequests = isFeatureEnabled(orgTenant, "lawyerApplication");
   // A solo lawyer has no organization to keep a card: the per-case fee for a client who confirms
   // them is charged to their own, kept here (a firm's is on the Organization page).
   const solo = useAuthStore((s) => s.organization?.id === OWN_WORKSPACE_ID);
@@ -785,6 +790,7 @@ export default function ProfilePage() {
             </p>
           </div>
 
+          {currentUser && (site === "UK" || site === "PH") && <PrivacyComplaintForm key={currentUser.id} site={site} />}
           <div className="flex flex-col divide-y divide-border">
             <div className="px-6 md:px-8 py-5 flex items-center justify-between gap-4 flex-wrap">
               <div className="flex flex-1 min-w-[16rem] gap-4 items-center">
