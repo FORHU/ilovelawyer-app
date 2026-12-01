@@ -14,6 +14,7 @@ export interface CurrentUser {
   lawyerAddendum?: { required: boolean; version: string | null; acceptedAt: string | null }
   privacyNoticeNeedsReview?: boolean
   privacyNoticeCurrentVersion?: string | null
+  tenant?: { code: string } | null
   id: string
   username: string
   email: string

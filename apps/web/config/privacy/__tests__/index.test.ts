@@ -8,12 +8,13 @@ describe("lawyer privacy notices", () => {
   it("allows dismissal only for the exact version the host serves", () => {
     for (const site of TENANT_CODES) {
       const version = PRIVACY_NOTICES[site].version
-      expect(reviewableVersion(site, version)).toBe(version)
-      expect(reviewableVersion(site, "newer")).toBeNull()
-      expect(reviewableVersion(site)).toBeNull()
-      expect(reviewableVersion(null, version)).toBeNull()
+      expect(reviewableVersion(site, site, version)).toBe(version)
+      expect(reviewableVersion(site, site, "newer")).toBeNull()
+      expect(reviewableVersion(site, site)).toBeNull()
+      expect(reviewableVersion(null, site, version)).toBeNull()
     }
-    expect(reviewableVersion("PH", PRIVACY_NOTICES.UK.version)).toBeNull()
+    expect(reviewableVersion("PH", "PH", PRIVACY_NOTICES.UK.version)).toBeNull()
+    expect(reviewableVersion("PH", "UK", PRIVACY_NOTICES.PH.version)).toBeNull()
   })
 
   it("has an entry for every site", () => {

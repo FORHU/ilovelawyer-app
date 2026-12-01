@@ -9,7 +9,7 @@ export function PrivacyNoticeBanner() {
   const { t } = useTranslation("profile")
   const { data: user } = useCurrentUserQuery()
   const seen = useMarkPrivacyNoticeSeen()
-  const version = reviewableVersion(useTenantCodeHint(), user?.privacyNoticeCurrentVersion)
+  const version = reviewableVersion(useTenantCodeHint(), user?.tenant?.code, user?.privacyNoticeCurrentVersion)
   if (!user?.privacyNoticeNeedsReview || !version) return null
 
   return (
