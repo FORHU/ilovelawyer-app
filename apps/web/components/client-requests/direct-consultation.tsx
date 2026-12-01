@@ -69,7 +69,7 @@ export function DirectConsultation({ request }: { request: ClientRequestForLawye
       {stage !== "ended" && (
         <section className={panel}>
           <h2 className="text-lg font-semibold">{t("direct.summary")}</h2>
-          <RequestTags brief={request.brief} /><p>{request.brief.summary}</p>
+          <RequestTags brief={request.brief} /><p>{request.brief?.summary ?? t("noBrief")}</p>
         </section>
       )}
       {stage === "open" && <section className={panel}>

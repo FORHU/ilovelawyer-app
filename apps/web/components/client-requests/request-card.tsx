@@ -58,8 +58,8 @@ export function RequestCard({ request, onPass, onAccept, passPending, acceptPend
           </Tooltip>
         )}
         <RequestTags brief={request.brief} />
-        <p className="max-w-[860px] text-[15px] leading-relaxed text-foreground">{request.brief.summary}</p>
-        {!direct && request.brief.clientNote && (
+        <p className="max-w-[860px] text-[15px] leading-relaxed text-foreground">{request.brief?.summary ?? t("noBrief")}</p>
+        {!direct && request.brief?.clientNote && (
           <p className="max-w-[860px] text-[14px] leading-relaxed text-muted-foreground italic">“{request.brief.clientNote}”</p>
         )}
         <p className={cn("flex flex-wrap gap-x-4 gap-y-1", META)}>

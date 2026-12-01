@@ -2,6 +2,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { DirectConsultation } from "@/components/client-requests/direct-consultation"
+import { RequestCard } from "@/components/client-requests/request-card"
 import type { ClientRequestForLawyer } from "../types"
 import type { EngagementCompletion } from "@/lib/client-handoff"
 
@@ -13,7 +14,6 @@ vi.mock("../inbox", () => ({ useClaimClientRequestMutation: () => ({}) }))
 vi.mock("../detail", () => ({ useCloseClientRequestMutation: () => ({}) }))
 vi.mock("@/lib/i18n/date-locale", () => ({ useDateLocale: () => "ko-KR" }))
 vi.mock("@/components/client-requests/client-file", () => ({ ClientFile: () => "live-client-file" }))
-vi.mock("@/components/client-requests/request-tags", () => ({ RequestTags: () => null }))
 vi.mock("@/components/client-requests/confirm-accept-modal", () => ({ ConfirmAcceptModal: () => null }))
 vi.mock("@/components/client-requests/close-engagement-modal", () => ({ CloseEngagementModal: () => null }))
 vi.mock("@/components/client-requests/engagement-messages", () => ({
@@ -41,7 +41,28 @@ function render(changes: Partial<ClientRequestForLawyer> = {}) {
   return renderToStaticMarkup(createElement(DirectConsultation, { request: { ...request, ...changes } }))
 }
 
+describe("accepted request cards", () => {
+  it("keeps an own-lawyer engagement and a request with a summary visible together", () => {
+    const cards = renderToStaticMarkup(createElement("section", null,
+      createElement(RequestCard, { request: { ...request, workflow: "LEGACY", brief: null } }),
+      createElement(RequestCard, { request }),
+    ))
+    expect(cards).toContain("noBrief")
+    expect(cards).toContain("detail.status.ENGAGED")
+    expect(cards).toContain("Summary")
+  })
+})
+
 describe("Korean lawyer consultation screen", () => {
+  it("keeps an engaged request without a brief visible in Mine and opens its case from the detail screen", () => {
+    const card = renderToStaticMarkup(createElement(RequestCard, { request: { ...request, brief: null } }))
+    expect(card).toContain("noBrief")
+    expect(card).toContain("direct.stages.approved")
+    const detail = render({ brief: null })
+    expect(detail).toContain("noBrief")
+    expect(detail).toContain("direct.openMatter")
+  })
+
   it("opens the active client’s thread, completion action, and lawyer-owned case from the approved request", () => {
     const html = render()
     expect(html).toContain("request-a/Client A/reply")

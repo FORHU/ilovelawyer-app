@@ -26,7 +26,7 @@ export function leftToShow(ms: number): { hours: number } | { minutes: number } 
 
 /** How many of the intake's lawyer-readiness criteria are met, or null before the check has run. */
 export function readiness(request: Pick<ClientRequestForLawyer, "brief">): { met: number; total: number } | null {
-  const criteria = request.brief.intake?.completeness?.criteria
+  const criteria = request.brief?.intake?.completeness?.criteria
   if (!criteria?.length) return null
   return { met: criteria.filter((c) => c.met).length, total: criteria.length }
 }

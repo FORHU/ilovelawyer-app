@@ -46,6 +46,7 @@ describe("readiness", () => {
     expect(readiness(withCriteria([{ key: "a", label: "A", met: true }, { key: "b", label: "B", met: false }]))).toEqual({ met: 1, total: 2 })
   })
   it("is null before the check has run", () => {
+    expect(readiness({ brief: null })).toBeNull()
     expect(readiness(withCriteria(undefined))).toBeNull()
     expect(readiness(withCriteria([]))).toBeNull()
   })

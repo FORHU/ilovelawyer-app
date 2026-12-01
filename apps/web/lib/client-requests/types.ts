@@ -204,7 +204,8 @@ export interface ClientRequestForLawyer {
   workflow?: "KR_DIRECT" | "LEGACY"
   id: string
   status: ClientRequestStatus
-  brief: CaseBrief
+  /** Own-lawyer invitations can create an engagement without a marketplace brief. */
+  brief: CaseBrief | null
   routedAt: string | null
   /** 48h after routing: until then, lawyers can join while a place is free. */
   routingExpiresAt: string | null
