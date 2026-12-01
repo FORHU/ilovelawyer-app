@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest"
 import { TENANT_CODES } from "@/lib/tenant-code/resolve-host"
-import { PRIVACY_NOTICES, privacyNoticeFor, type PrivacyNotice } from "../index"
+import { PRIVACY_NOTICES, privacyNoticeFor, reviewableVersion, type PrivacyNotice } from "../index"
 
 const text = (n: PrivacyNotice) => [n.effectiveDate, ...n.sections.flatMap((s) => [s.title, ...s.paragraphs])].join("\n")
 
 describe("lawyer privacy notices", () => {
+  it("allows dismissal only for the exact version the host serves", () => {
+    for (const site of TENANT_CODES) {
+      const version = PRIVACY_NOTICES[site].version
+      expect(reviewableVersion(site, version)).toBe(version)
+      expect(reviewableVersion(site, "newer")).toBeNull()
+      expect(reviewableVersion(site)).toBeNull()
+      expect(reviewableVersion(null, version)).toBeNull()
+    }
+    expect(reviewableVersion("PH", PRIVACY_NOTICES.UK.version)).toBeNull()
+  })
+
   it("has an entry for every site", () => {
     for (const site of TENANT_CODES) expect(PRIVACY_NOTICES).toHaveProperty(site)
   })

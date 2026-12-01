@@ -13,6 +13,7 @@ export interface CurrentUser {
   lawyerTerms?: { site: "UK" | "PH"; version: string; required: boolean } | null
   lawyerAddendum?: { required: boolean; version: string | null; acceptedAt: string | null }
   privacyNoticeNeedsReview?: boolean
+  privacyNoticeCurrentVersion?: string | null
   id: string
   username: string
   email: string
@@ -48,12 +49,17 @@ export interface CurrentUser {
 export function useMarkPrivacyNoticeSeen() {
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: async (userId: string) => ({
-      userId,
-      notice: await apiFetch<{ privacyNoticeNeedsReview: boolean }>("/api/users/me/privacy-notice-seen", { method: "POST" }),
-    }),
-    onSuccess: ({ notice, userId }) => cache.setQueryData<CurrentUser>(userKeys.me(), (user) =>
-      user?.id === userId ? { ...user, ...notice } : user),
+    mutationFn: ({ version }: { userId: string; version: string }) =>
+      apiFetch<Pick<CurrentUser, "privacyNoticeNeedsReview" | "privacyNoticeCurrentVersion">>(
+        "/api/users/me/privacy-notice-seen", { method: "POST", body: JSON.stringify({ version }) }),
+    onSuccess: (notice, { userId, version }) => cache.setQueryData<CurrentUser>(userKeys.me(), (user) =>
+      user?.id === userId && user.privacyNoticeCurrentVersion === version ? { ...user, ...notice } : user),
+    onError: (_error, { userId }) => {
+      if (cache.getQueryData<CurrentUser>(userKeys.me())?.id === userId) {
+        return cache.invalidateQueries({ queryKey: userKeys.me(), exact: true })
+      }
+    },
+    retry: false,
   })
 }
 
