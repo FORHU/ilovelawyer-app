@@ -1,4 +1,10 @@
 {
+  "noticeReview": {
+    "message": "현재 개인정보처리방침을 확인해 주세요.",
+    "link": "개인정보처리방침 읽기",
+    "dismiss": "닫기",
+    "error": "응답을 저장하지 못했습니다. 다시 시도해 주세요."
+  },
   "title": "실무자 프로필",
   "subtitle": "ilovelawyer 워크스페이스에 연결된 계정 정보와 자격 증명을 관리하세요.",
   "loadingAccount": "계정 불러오는 중…",

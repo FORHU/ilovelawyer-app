@@ -4,6 +4,7 @@ import { useSelectedLayoutSegments } from "next/navigation"
 import GlobalHeader, { ACTIVE_TABS, type ActiveTab } from "@/components/global-header"
 import { PageTransition } from "@/components/page-transition"
 import { TrialBanner } from "@/components/trial/trial-banner"
+import { PrivacyNoticeBanner } from "@/components/account/privacy-notice-banner"
 import { TrialLocked } from "@/components/trial/trial-locked"
 import { useTrial } from "@/lib/trial"
 
@@ -44,6 +45,7 @@ export default function HomepageLayout({ children }: { children: React.ReactNode
   return (
     <>
       <GlobalHeader activeTab={toActiveTab(segments[0])} />
+      <PrivacyNoticeBanner />
       <PageTransition>{locked ? <TrialLocked /> : children}</PageTransition>
       <TrialBanner />
     </>
