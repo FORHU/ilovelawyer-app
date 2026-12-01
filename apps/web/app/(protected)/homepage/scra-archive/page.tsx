@@ -22,33 +22,18 @@ export default function ScraArchivePage() {
     <LegalCodePage
       eyebrow="Research · Jurisprudence"
       title={<>SCRA <span className="italic">Archive.</span></>}
-      subtitle="Supreme Court Reports Annotated — the full-text archive of En Banc and Division decisions, indexed and cross-referenced so the doctrine behind every ruling is one query away."
+      subtitle="Explore a sample of Philippine Supreme Court decisions by case name, G.R. number and doctrine."
       aiCta={{
         icon: Landmark,
-        heading: "Search the archive with AI",
+        heading: "Search the Library with AI",
         body: "Query by G.R. number, case name, or doctrine and get a citation-linked answer from the Library.",
         href: "/homepage/library?q=Supreme%20Court%20decisions",
         tooltip: "Search Supreme Court decisions with AI",
       }}
     >
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-card rounded-xl border border-border shadow-sm p-6">
-          <p className="font-['Libre_Caslon_Text',serif] text-3xl text-foreground">100k+</p>
-          <p className="text-[13px] text-muted-foreground mt-1">Full-text decisions indexed</p>
-        </div>
-        <div className="bg-card rounded-xl border border-border shadow-sm p-6">
-          <p className="font-['Libre_Caslon_Text',serif] text-3xl text-foreground">En Banc</p>
-          <p className="text-[13px] text-muted-foreground mt-1">&amp; Division decisions, both covered</p>
-        </div>
-        <div className="bg-card rounded-xl border border-border shadow-sm p-6">
-          <p className="font-['Libre_Caslon_Text',serif] text-3xl text-foreground">AI</p>
-          <p className="text-[13px] text-muted-foreground mt-1">Doctrine extraction on every result</p>
-        </div>
-      </section>
-
       <section className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="px-6 md:px-8 py-5 border-b border-border">
-          <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">Landmark Decisions</h2>
+          <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">Sample landmark decisions</h2>
           <p className="text-[13px] text-muted-foreground mt-0.5">Foundational rulings that shaped Philippine jurisprudence.</p>
         </div>
 
