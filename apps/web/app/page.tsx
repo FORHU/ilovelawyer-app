@@ -31,22 +31,27 @@ const SHOW_TESTIMONIALS = false;
 // cookie/header carries the in-app language choice to the server).
 const TENANT_SEO: Record<TenantCode, { title: string; description: string }> = {
   UK: {
-    title: "Case preparation software for UK solicitors | ilovelawyer",
-    description: "Explore a sample matter in which a solicitor compares a contract clause with a UK Supreme Court judgment and records the differences before drafting advice.",
+    title: "AI legal research & case preparation for UK solicitors | ilovelawyer",
+    description: "AI legal research and a Legal Terminal for UK solicitors: compare a contract clause with a UK Supreme Court judgment and record the differences before drafting advice.",
   },
   PH: {
-    title: "Case preparation for Philippine lawyers | ilovelawyer",
-    description: "See how a Philippine lawyer organises a case timeline, reads a Supreme Court decision and checks which facts still need evidence before drafting.",
+    title: "AI legal research & case preparation for Philippine lawyers | ilovelawyer",
+    description: "AI legal research and a Legal Terminal for Philippine lawyers: organise a case timeline, read a Supreme Court decision and check which facts still need evidence.",
   },
   KR: {
-    title: "변호사를 위한 사건 관리와 판례 검토 | ilovelawyer 코리아",
-    description: "임대차 사건 예시로 사건 일지를 정리하고, 대법원 판결문 원문에서 가압류와 주택 양도의 순서를 대조하는 과정을 살펴보세요.",
+    title: "변호사를 위한 AI 법률 리서치와 사건 관리 | ilovelawyer 코리아",
+    description: "변호사를 위한 AI 법률 리서치와 리걸 터미널. 임대차 사건 예시로 사건 일지를 정리하고, 대법원 판결문 원문에서 가압류와 주택 양도의 순서를 대조해 보세요.",
   },
 };
 
 // ISO 3166-1 alpha-2, per schema.org's `areaServed` convention — not the tenant code itself
 // ("UK" isn't the ISO country code; "GB" is). KR happens to match.
 const AREA_SERVED: Record<TenantCode, string> = { UK: "GB", PH: "PH", KR: "KR" };
+
+// Per-site link-preview image (Open Graph/Twitter, plus the structured data's `image`) — a
+// localized headline over that site's own hero photo. app/opengraph-image.png stays the
+// fallback for every other route.
+const OG_IMAGE: Record<TenantCode, string> = { UK: "/og/uk.jpg", PH: "/og/ph.jpg", KR: "/og/kr.jpg" };
 
 // This is a SaaS product used BY lawyers, not a provider of legal services to the public —
 // deliberately `SoftwareApplication`, not schema.org's `LegalService` type, so the structured
@@ -63,7 +68,7 @@ function buildStructuredData(tenantCode: TenantCode, origin: string) {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: `${origin}/`,
-    image: `${origin}/opengraph-image.png`,
+    image: `${origin}${OG_IMAGE[tenantCode]}`,
     description,
     areaServed: AREA_SERVED[tenantCode],
     inLanguage: config.locale,
@@ -117,11 +122,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "ilovelawyer",
       locale: config.locale,
       type: "website",
+      images: [{ url: OG_IMAGE[tenantCode], width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [OG_IMAGE[tenantCode]],
     },
     robots: { index: true, follow: true }, // overrides the root layout's default-deny
   };

@@ -25,6 +25,11 @@ export const krTenantCodeConfig: TenantCodeConfig = {
   // only shows in the testimonial section, which is switched off.
   landingAssets: {
     heroPosters: ["/landing/kr/hero-1.jpg", "/landing/kr/hero-2.jpg", "/landing/kr/hero-3.jpg"],
+    heroAlts: [
+      "법률사무소에서 사건 서류를 함께 검토하는 두 변호사",
+      "사무실에서 노트북으로 사건 자료를 정리하는 변호사",
+      "정의의 여신상 옆에서 노트북으로 법률 리서치를 하는 변호사",
+    ],
     firmWorkspace: "/landing/uk/firm-workspace.jpg",
   },
   ui: {

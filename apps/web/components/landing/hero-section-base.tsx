@@ -47,7 +47,7 @@ export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
   const reduce = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const { heroVideos, heroPosters } = getTenantCodeConfig(tenantCode).landingAssets;
+  const { heroVideos, heroPosters, heroAlts } = getTenantCodeConfig(tenantCode).landingAssets;
   const hasVideos = !!heroVideos;
 
   // Loads/restarts the active slide's video. With reduced motion on, nothing autoplays.
@@ -109,7 +109,7 @@ export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
               {/* eslint-disable-next-line @next/next/no-img-element -- a full-bleed hero still; next/image would add a layout wrapper */}
               <img
                 src={src}
-                alt=""
+                alt={heroAlts?.[i] ?? ""}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 loading={i === 0 ? "eager" : "lazy"}
                 className="absolute inset-0 w-full h-full object-cover"
