@@ -1,4 +1,9 @@
 {
+  "renewal": {
+    "changed": "The Terms have been updated. Reload to get the current version.",
+    "reload": "Reload",
+    "error": "Your agreement could not be saved. Please try again."
+  },
   "addendum": {
     "title": "Korean lawyer processing agreement",
     "preparing": "The agreement and subprocessor list are being prepared.",
