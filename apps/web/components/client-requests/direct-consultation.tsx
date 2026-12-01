@@ -20,16 +20,16 @@ import { useAuthStore } from "@/lib/store/auth.store"
 
 const panel = "flex flex-col items-start gap-3 rounded-2xl border border-border bg-card p-5"
 
-function ConflictReview({ id }: { id: string }) {
+function ConflictReview({ id, approvalConsented }: { id: string; approvalConsented: boolean }) {
   const { t } = useTranslation("client-request")
   const names = useRequestPartiesQuery(id)
   const review = useDirectReviewMutation(id)
   const [checked, setChecked] = useState(false)
   const [confirmRelease, setConfirmRelease] = useState(false)
   const parties = names.data?.parties ?? []
-  const ready = !names.isError && parties.length > 0
+  const ready = names.isSuccess
   function submit(outcome: "approve" | "conflict") {
-    if (outcome === "approve" && (!ready || !checked)) return
+    if (outcome === "approve" && (!approvalConsented || !ready || !checked)) return
     review.mutate(outcome, { onError: () => toast.error(t("direct.error")) })
   }
   return (
@@ -37,13 +37,14 @@ function ConflictReview({ id }: { id: string }) {
       <h2 className="text-lg font-semibold">{t("direct.parties")}</h2>
       <p>{t("direct.purpose")}</p>
       {names.isPending ? <p role="status">{t("direct.loading")}</p> : ready ? (
-        <ul className="list-disc pl-6">{parties.map((p, i) => <li key={`${i}-${p.name}`}>{p.name}</li>)}</ul>
+        parties.length === 0 ? <p>{t("direct.noNames")}</p> : <ul className="list-disc pl-6">{parties.map((p, i) => <li key={`${i}-${p.name}`}>{p.name}</li>)}</ul>
       ) : (
         <div role="alert"><p>{t("direct.namesError")}</p><Button variant="outline" onClick={() => names.refetch()}>{t("retry")}</Button></div>
       )}
+      {!approvalConsented && <p role="status">{t("direct.waitingForConsent")}</p>}
       <label className="flex items-start gap-3"><input className="mt-1" type="checkbox" checked={checked} disabled={!ready || review.isPending} onChange={(event) => setChecked(event.target.checked)} />{t("direct.consent")}</label>
       <div className="flex flex-wrap gap-2">
-        <Button variant="accent" disabled={!checked || !ready || review.isPending || confirmRelease} onClick={() => submit("approve")}>{t("direct.approve")}</Button>
+        <Button variant="accent" disabled={!approvalConsented || !checked || !ready || review.isPending || confirmRelease} onClick={() => submit("approve")}>{t("direct.approve")}</Button>
         <Button variant="outline" disabled={review.isPending} onClick={() => setConfirmRelease(!confirmRelease)}>{t(confirmRelease ? "confirmAccept.cancel" : "direct.conflict")}</Button>
       </div>
       {confirmRelease && <div><p>{t("direct.releaseInfo")}</p><Button variant="outline" disabled={review.isPending} onClick={() => submit("conflict")}>{t("direct.release")}</Button></div>}
@@ -78,7 +79,7 @@ export function DirectConsultation({ request }: { request: ClientRequestForLawye
         <ConfirmAcceptModal direct open={confirm} isPending={claim.isPending} onClose={() => setConfirm(false)}
           onConfirm={() => claim.mutate(request.id, { onSettled: () => setConfirm(false), onError: () => toast.error(t("direct.error")) })} />
       </section>}
-      {stage === "review" && <ConflictReview key={request.id} id={request.id} />}
+      {stage === "review" && <ConflictReview key={request.id} id={request.id} approvalConsented={request.approvalConsented === true} />}
       {stage === "approved" && !engagement && <p role="status">{t("direct.matterUnavailable")}</p>}
       {(stage === "approved" || closed) && engagement && <>
         <section className={panel}>
