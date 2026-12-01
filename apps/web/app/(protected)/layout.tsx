@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { refreshAccessToken } from "@/lib/fetch"
 import { useAuthStore, type AuthUser } from "@/lib/store/auth.store"
+import { useClientRequestProfileQuery } from "@/lib/client-requests/profile"
+import { hasFreeKrRequestAccess, isRequestInboxPath } from "@/lib/client-requests/plan-choice"
 import { useCurrentUserQuery } from "@/lib/user/mutations"
 import { useOrganizationsQuery, useMyInviteQuery, usePortfolioQuery } from "@/lib/organizations/queries"
 import { toActiveOrg, toOwnWorkspace } from "@/lib/auth/mutations"
@@ -153,12 +155,17 @@ function CurrentUserSync({
   // a plan since — and a held lawyer belongs on /verification. Who is held is the API's call alone;
   // this only keeps the order of the steps: account setup first, then waiting for approval, then
   // this.
+  const checkFreeRequests = currentUser?.planGate === "CHOOSE_PLAN" &&
+    (organization?.tenantCode ?? hostTenantCode) === "KR" && isRequestInboxPath(pathname)
+  const requestProfile = useClientRequestProfileQuery(checkFreeRequests)
+  const awaitingRequestProfile = checkFreeRequests && requestProfile.isPending
+  const freeRequests = checkFreeRequests && hasFreeKrRequestAccess(requestProfile.data)
   const heldOut =
     !!currentUser?.planGate &&
     currentUser.planGate !== "OPEN" &&
     currentUser.approvalStatus === "ACTIVE" &&
     setupDone &&
-    pathname !== VERIFICATION_PATH
+    pathname !== VERIFICATION_PATH && !awaitingRequestProfile && !freeRequests
 
   useEffect(() => {
     if (heldOut) router.replace(VERIFICATION_PATH)
@@ -254,7 +261,7 @@ function CurrentUserSync({
 
   if (!hydrating && currentUser?.lawyerAddendum?.required) return <LawyerAddendum account={currentUser} />
 
-  if (hydrating || (accessToken && !user && !isError) || statusUnknown || needsApproval || needsSetup || isAuthError || orgUnknown || portfolioUnknown || heldOut)
+  if (hydrating || (accessToken && !user && !isError) || statusUnknown || needsApproval || needsSetup || isAuthError || orgUnknown || portfolioUnknown || awaitingRequestProfile || heldOut)
     // On /onboarding or /verification (or on the way to either), keep setup's own layout instead of
     // the full-screen loader, so the steps don't flash between two different screens.
     return pathname === ONBOARDING_PATH || pathname === VERIFICATION_PATH || needsSetup || heldOut ? <OnboardingLoading /> : <LoadingScreen />

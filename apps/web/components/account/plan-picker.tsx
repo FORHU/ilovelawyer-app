@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { useTranslation } from "react-i18next";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
@@ -61,14 +62,15 @@ function PlanCard({
 }) {
   const { t } = useTranslation("onboarding");
   // Client requests come from the client app on the UK site only.
-  const tenantCode = useAuthStore((s) => s.organization?.tenantCode);
+  const hostTenant = useTenantCodeHint();
+  const tenantCode = useAuthStore((s) => s.organization?.tenantCode) ?? hostTenant;
   const clientRequests = isFeatureEnabled(tenantCode, "clientRequests");
   // The plan's own currency (won on KR), grouped the site's way; the AI usage is shown in it too.
   const fee = formatPrice(plan.price, { locale: getTenantCodeConfig(tenantCode).locale });
   const features = [
     plan.caseLimit > 0 ? t("plan.cases", { count: plan.caseLimit }) : t("plan.casesUnlimited"),
     t("plan.aiUsage", { amount: formatPrice(plan.aiUsage, { locale: getTenantCodeConfig(tenantCode).locale }) }),
-    ...(clientRequests
+    ...(tenantCode === "KR" ? [t("plan.krRequestAccess")] : clientRequests
       ? [plan.clientRequestLimit > 0 ? t("plan.clientRequests", { count: plan.clientRequestLimit }) : t("plan.clientRequestsUnlimited")]
       : []),
   ];
