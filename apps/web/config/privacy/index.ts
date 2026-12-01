@@ -1,4 +1,7 @@
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
+import { krLawyerNotice } from "./kr"
+import { phLawyerNotice } from "./ph"
+import { ukLawyerNotice } from "./uk"
 
 export interface PrivacySection {
   title: string
@@ -12,15 +15,10 @@ export interface PrivacyNotice {
   sections: PrivacySection[]
 }
 
-/**
- * Each site's own privacy notice for lawyers; null while its text is with counsel (#1035). Every site
- * needs an entry, and none may borrow another's. Not in the i18n files on purpose: a missing `_UK`/`_KR`
- * variant there falls back to the PH copy. KR text needs counsel review before it goes in.
- */
-export const PRIVACY_NOTICES: Record<TenantCode, PrivacyNotice | null> = {
-  PH: null,
-  UK: null,
-  KR: null,
+export const PRIVACY_NOTICES: Record<TenantCode, PrivacyNotice> = {
+  PH: phLawyerNotice,
+  UK: ukLawyerNotice,
+  KR: krLawyerNotice,
 }
 
 /** The host's own notice, or null ("being prepared") — also for an unknown host, never PH by default. */

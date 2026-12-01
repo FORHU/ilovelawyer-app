@@ -9,9 +9,13 @@ describe("lawyer privacy notices", () => {
     for (const site of TENANT_CODES) expect(PRIVACY_NOTICES).toHaveProperty(site)
   })
 
-  it.each(TENANT_CODES)("leaves no [placeholder] in the %s notice", (site) => {
-    const notice = PRIVACY_NOTICES[site]
-    if (notice) expect(text(notice)).not.toMatch(/\[[^\]]*\]/)
+  it.each([["UK", "solicitor"], ["PH", "Roll of Attorneys"], ["KR", "대한변호사협회"]] as const)(
+    "publishes the %s lawyer notice with market-specific registration details", (site, registration) => {
+      const notice = privacyNoticeFor(site)!
+      expect(notice.version).toMatch(new RegExp(`^${site.toLowerCase()}-lawyer-`))
+      expect(text(notice)).toContain(registration)
+      expect(text(notice)).toContain("ilovelawyer@forhu.ai")
+      expect(text(notice)).not.toMatch(/[[\]]/)
   })
 
   it("shows no two sites the same notice", () => {
