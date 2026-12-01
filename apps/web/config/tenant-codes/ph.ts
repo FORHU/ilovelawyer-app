@@ -9,7 +9,7 @@ export const phTenantCodeConfig: TenantCodeConfig = {
   defaultLanguage: "en",
   currency: "PHP",
   i18nContext: null,
-  paysLawyerDirectly: false,
+  paysLawyerDirectly: true,
   weekStartsOn: 0,
   trial: false,
   branding: {
