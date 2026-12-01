@@ -463,6 +463,8 @@
     "parties": "Parties for the conflict check",
     "purpose": "Use these names only to check for a conflict of interest.",
     "loading": "Loading party names…",
+    "waitingForConsent": "You can approve after the client agrees to share the case materials.",
+    "noNames": "The client supplied no names for this check.",
     "namesError": "The parties could not be shown. Try again before approving.",
     "consent": "I have checked the parties and confirm I have no conflict of interest.",
     "approve": "Approve consultation request",
