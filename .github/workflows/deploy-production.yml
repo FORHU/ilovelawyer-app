@@ -1,4 +1,4 @@
-name: Deploy Production (dev host)
+name: Deploy Production
 
 # ilovelawyer-app production on the shared host, replacing the SSH deploy to
 # i-09ee0651b89dbdca5.
@@ -42,10 +42,10 @@ concurrency:
 env:
   AWS_REGION: ap-southeast-1
   ACCOUNT_ID: "617163942417"
-  INSTANCE_ID: i-0f95a93145ea25e7a
+  INSTANCE_ID: i-0a9a91eafe89b59bb
   ECR_REPOSITORY: ilovelawyer-app
   CONTAINER: ilovelawyer-app
-  NETWORK: forhu-dev
+  NETWORK: ilovelawyer-prod
   HOST_PORT: "4033"
   APP_PORT: "3002"
   NODE_ENV: production
