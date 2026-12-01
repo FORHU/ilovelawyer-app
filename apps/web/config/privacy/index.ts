@@ -25,3 +25,10 @@ export const PRIVACY_NOTICES: Record<TenantCode, PrivacyNotice> = {
 export function privacyNoticeFor(tenantCode: TenantCode | null): PrivacyNotice | null {
   return tenantCode ? PRIVACY_NOTICES[tenantCode] : null
 }
+
+/** Only the revision served by this host's /privacy page can be marked seen. */
+export function reviewableVersion(tenant: TenantCode | null, accountSite: string | undefined, current?: string | null) {
+  if (tenant !== accountSite) return null
+  const version = privacyNoticeFor(tenant)?.version
+  return version && version === current ? version : null
+}
