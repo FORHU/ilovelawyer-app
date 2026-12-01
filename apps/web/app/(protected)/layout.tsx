@@ -9,6 +9,7 @@ import { hasFreeKrRequestAccess, isRequestInboxPath } from "@/lib/client-request
 import { useCurrentUserQuery } from "@/lib/user/mutations"
 import { useOrganizationsQuery, useMyInviteQuery, usePortfolioQuery } from "@/lib/organizations/queries"
 import { toActiveOrg, toOwnWorkspace } from "@/lib/auth/mutations"
+import { PhAiModelNotice } from "@/components/account/ph-ai-model-notice"
 import { useTenantCodeHint } from "@/components/tenant-code-provider"
 import { hostForTenantCode } from "@/lib/tenant-code/resolve-host"
 import { LoadingScreen } from "@/components/loading-screen"
@@ -279,6 +280,7 @@ function CurrentUserSync({
   return (
     <>
       {/* Page transitions live in homepage/layout.tsx, below its persistent header. */}
+      {currentUser && (organization?.tenantCode ?? hostTenantCode) === "PH" && <PhAiModelNotice key={currentUser.id} userId={currentUser.id} />}
       {children}
       <SharedWorkspaceGuard />
       {/* The onboarding tour and Ask the guide, over every signed-in page. */}
