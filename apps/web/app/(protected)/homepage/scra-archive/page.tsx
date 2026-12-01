@@ -22,7 +22,7 @@ export default function ScraArchivePage() {
     <LegalCodePage
       eyebrow="Research · Jurisprudence"
       title={<>SCRA <span className="italic">Archive.</span></>}
-      subtitle="Supreme Court Reports Annotated — the full-text archive of En Banc and Division decisions, indexed and cross-referenced so the doctrine behind every ruling is one query away."
+      subtitle="Explore a sample of Philippine Supreme Court decisions by case name, G.R. number and doctrine."
       aiCta={{
         icon: Landmark,
         heading: "Search the Library with AI",
