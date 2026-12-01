@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LawyerAddendumLink } from "@/components/account/lawyer-addendum";
 import { useTranslation } from "react-i18next";
 import { PageShell } from "@/components/page-shell";
 import { Logo } from "@/components/logo";
@@ -43,6 +44,7 @@ export default function PrivacyPage() {
           ))}
 
           <nav className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-6 py-6 text-xs text-muted-foreground sm:px-14">
+            <LawyerAddendumLink />
             <Link href="/terms" className="hover:text-foreground">
               {t("footerLinks.termsOfService")}
             </Link>
