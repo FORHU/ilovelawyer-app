@@ -160,6 +160,7 @@
     "KR": "인증을 신청하세요. 승인되면 ilovelawyer를 이용할 수 있습니다."
   },
   "verification": {
+    "openFreeRequests": "요금제를 선택하지 않고 상담 요청 보기",
     "pendingTitle": "신청서를 확인하고 있습니다",
     "pendingBody": "관리자가 감독 기관에 등록된 정보를 확인하고 있습니다. 인증이 완료되면 바로 이메일로 알려 드리며, 이후 요금제를 선택하고 ilovelawyer를 사용할 수 있습니다.",
     "rejectedTitle": "신청서 수정이 필요합니다",

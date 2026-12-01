@@ -1,5 +1,8 @@
 "use client"
 
+import Link from "next/link"
+import { useTenantCodeHint } from "@/components/tenant-code-provider"
+import { hasFreeKrRequestAccess, requestInboxPath } from "@/lib/client-requests/plan-choice"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslation } from "react-i18next"
@@ -27,7 +30,9 @@ export default function VerificationPage() {
   const organization = useAuthStore((s) => s.organization)
   const gateQuery = usePlanGateQuery()
   const state = gateQuery.data?.state
-  const profileQuery = useClientRequestProfileQuery(state === "AWAITING_VERIFICATION", { pollWhilePending: true })
+  const hostTenant = useTenantCodeHint()
+  const krPlanChoice = state === "CHOOSE_PLAN" && (organization?.tenantCode ?? hostTenant) === "KR"
+  const profileQuery = useClientRequestProfileQuery(state === "AWAITING_VERIFICATION" || krPlanChoice, { pollWhilePending: true })
   const start = useStartWithoutPayingMutation()
   const logout = useLogoutMutation()
 
@@ -69,6 +74,11 @@ export default function VerificationPage() {
     const solo = !organization || organization.isPersonal
     return (
       <OnboardingShell wide>
+        {krPlanChoice && hasFreeKrRequestAccess(profileQuery.data) && (
+          <Link href={requestInboxPath} className={setupSecondaryButtonClass}>
+            {t("verification.openFreeRequests")}
+          </Link>
+        )}
         {/* Subscribed: the gate is already open, so ask it again and the effect above moves them on.
             Skipped: the API starts the trial (or the unpaid plan) and answers OPEN. */}
         <PlanStep

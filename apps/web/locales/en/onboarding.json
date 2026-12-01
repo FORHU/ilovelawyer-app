@@ -163,6 +163,7 @@
     "KR": "Apply to get verified. You can start using ilovelawyer once it's approved."
   },
   "verification": {
+    "openFreeRequests": "Open client requests without choosing a plan",
     "pendingTitle": "We're checking your application",
     "pendingBody": "An admin is checking your registration with your regulator. We'll email you as soon as it's verified, and then you can choose your plan and start using ilovelawyer.",
     "rejectedTitle": "Your application needs changes",
