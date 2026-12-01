@@ -1,5 +1,6 @@
 "use client";
 
+import { isDirectConsultation } from "@/lib/client-requests/direct-consultation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -47,7 +48,7 @@ export function CloseEngagementControl({ request }: { request: ClientRequestForL
   const [closing, setClosing] = useState(false);
   const engagement = request.engagement;
   if (!engagement) return null;
-  const direct = request.workflow === "KR_DIRECT";
+  const direct = isDirectConsultation(request);
   return (
     <>
       <Tooltip>

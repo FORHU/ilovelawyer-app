@@ -1,5 +1,6 @@
 "use client";
 
+import { isDirectConsultation } from "@/lib/client-requests/direct-consultation";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -27,7 +28,7 @@ const META = "text-[10px] font-semibold tracking-[1px] uppercase text-muted-fore
 export function RequestCard({ request, onPass, onAccept, passPending, acceptPending }: RequestCardProps) {
   const { t } = useTranslation("client-request");
   const actionable = !!onPass && !!onAccept;
-  const direct = request.workflow === "KR_DIRECT";
+  const direct = isDirectConsultation(request);
   const ready = readiness(request);
   // Only an unclaimed request is still counting down to its 48-hour expiry. Re-read every minute, so
   // the time left stays true and a request that has run out stops being acceptable.

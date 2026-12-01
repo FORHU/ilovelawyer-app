@@ -1,5 +1,6 @@
 "use client"
 
+import { useTenantCodeHint } from "@/components/tenant-code-provider"
 import { useState } from "react"
 import { Printer, ReceiptText } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -35,6 +36,7 @@ function Line({ label, note, amount, strong }: { label: string; note?: string; a
 
 /** The invoice itself, as the dialog shows and prints it. */
 function InvoiceDocument({ invoice }: { invoice: QuotationInvoice }) {
+  const site = useTenantCodeHint()
   const { t } = useTranslation("client-request")
   const locale = useDateLocale()
   const issued = new Date(invoice.issuedAt).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })
@@ -82,7 +84,7 @@ function InvoiceDocument({ invoice }: { invoice: QuotationInvoice }) {
       <div className="flex items-center justify-between gap-4 rounded-2xl bg-muted/50 px-4 py-3 print:border print:border-border">
         <div>
           <div className="font-semibold text-foreground">{t("invoice.yourFee")}</div>
-          <div className="text-[12px] text-muted-foreground">{t("invoice.yourFeeNote", { fee: formatMoney(invoice.platformFee.amountMinor, invoice.platformFee.currency) })}</div>
+          {site !== "UK" && <div className="text-[12px] text-muted-foreground">{t("invoice.yourFeeNote", { fee: formatMoney(invoice.platformFee.amountMinor, invoice.platformFee.currency) })}</div>}
         </div>
         <div className="text-[15px] font-semibold text-foreground tabular-nums">{formatMoney(yourFee, invoice.total.currency)}</div>
       </div>

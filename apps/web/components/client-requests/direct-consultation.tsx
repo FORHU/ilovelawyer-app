@@ -79,7 +79,7 @@ export function DirectConsultation({ request }: { request: ClientRequestForLawye
         <ConfirmAcceptModal direct open={confirm} isPending={claim.isPending} onClose={() => setConfirm(false)}
           onConfirm={() => claim.mutate(request.id, { onSettled: () => setConfirm(false), onError: () => toast.error(t("direct.error")) })} />
       </section>}
-      {stage === "review" && <ConflictReview key={request.id} id={request.id} approvalConsented={request.approvalConsented === true} />}
+      {stage === "review" && <ConflictReview key={request.id} id={request.id} approvalConsented={request.workflow === "DIRECT" || request.approvalConsented === true} />}
       {stage === "approved" && !engagement && <p role="status">{t("direct.matterUnavailable")}</p>}
       {(stage === "approved" || closed) && engagement && <>
         <section className={panel}>

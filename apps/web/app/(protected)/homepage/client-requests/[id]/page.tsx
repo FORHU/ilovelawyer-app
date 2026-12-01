@@ -1,5 +1,6 @@
 "use client";
 
+import { isDirectConsultation } from "@/lib/client-requests/direct-consultation";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -654,7 +655,7 @@ export default function ClientRequestDetailPage() {
           // none of its actions are shown any more.
           <EmptyState icon={<Users />} title={t("detail.notFound")} description={t("detail.notFoundDescription")} />
         ) : (
-          request.workflow === "KR_DIRECT"
+          isDirectConsultation(request)
             ? <DirectConsultation key={request.id} request={request} />
             : <RequestDetail request={request} />
         )}
