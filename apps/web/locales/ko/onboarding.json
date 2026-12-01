@@ -88,6 +88,7 @@
     "cases_other": "사건 최대 {{count}}건 생성",
     "casesUnlimited": "사건 무제한",
     "clientRequests_other": "매월 의뢰인 사건 최대 {{count}}건 수임",
+    "krRequestAccess": "이용 요금제는 변호사가 받는 의뢰인 상담 요청에 영향을 주지 않습니다.",
     "clientRequestsUnlimited": "의뢰인 사건 무제한",
     "aiUsage": "AI 사용량 {{amount}}",
     "choose": "{{plan}} 선택",

@@ -90,6 +90,7 @@
     "casesUnlimited": "Unlimited cases",
     "clientRequests_one": "Take on {{count}} client case a month",
     "clientRequests_other": "Take on up to {{count}} client cases a month",
+    "krRequestAccess": "Your plan does not affect which client requests you receive.",
     "clientRequestsUnlimited": "Unlimited client cases",
     "aiUsage": "{{amount}} of AI usage",
     "choose": "Choose {{plan}}",
