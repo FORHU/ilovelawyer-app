@@ -575,12 +575,12 @@ function RequestDetail({ request }: { request: ClientRequestForLawyer }) {
               <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-semibold tracking-[1px] text-background">{t("detail.ai")}</span>
               <span className={LABEL}>{t("detail.aiSummary")}</span>
             </p>
-            <p className="text-[15px] leading-relaxed text-foreground">{request.brief.summary}</p>
+            <p className="text-[15px] leading-relaxed text-foreground">{request.brief?.summary ?? t("noBrief")}</p>
           </section>
 
-          {request.brief.intake && <AnonymisedIntake intake={request.brief.intake} />}
+          {request.brief?.intake && <AnonymisedIntake intake={request.brief.intake} />}
 
-          {request.brief.clientNote && (
+          {request.brief?.clientNote && (
             <section className={cn(CARD, "bg-muted/40")}>
               <h2 className={cn(LABEL, "mb-2")}>{t("detail.clientNote")}</h2>
               <p className="text-[14px] leading-relaxed text-foreground">{request.brief.clientNote}</p>
