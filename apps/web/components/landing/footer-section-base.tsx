@@ -53,8 +53,8 @@ const PH_COLUMNS = [
     links: [
       { key: "aboutUs", href: "#" },
       { key: "careers", href: "#" },
-      { key: "termsOfService", href: "#" },
-      { key: "privacyPolicy", href: "#" },
+      { key: "termsOfService", href: "/terms" },
+      { key: "privacyPolicy", href: "/privacy" },
       { key: "accessibility", href: "#" },
     ],
   },
@@ -98,9 +98,9 @@ const COLUMNS: Record<TenantCode, typeof PH_COLUMNS | typeof UK_COLUMNS | typeof
 
 export function FooterSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
   const { t } = useTranslation("landing");
-  // The Company links (About, Careers, Terms, Privacy, Accessibility) have no public page yet —
-  // a link to "#" went nowhere, so they're left out until those pages exist, and a column with
-  // nothing left in it is dropped.
+  // Company links with no public page yet (About, Careers, Accessibility) point to "#" — a link that
+  // went nowhere — so they're left out until those pages exist, and a column with nothing left in it
+  // is dropped.
   const columns = (COLUMNS[tenantCode] as readonly { columnKey: string; links: readonly { key: string; href: string }[] }[])
     .map((col) => ({ ...col, links: col.links.filter((link) => (link.href as string) !== "#") }))
     .filter((col) => col.links.length > 0);

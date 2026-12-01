@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@workspace/ui/components/command";
@@ -289,6 +290,14 @@ export function LawyerApplicationFields({
     <div className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-5">
         <legend className={sectionTitle}>{t("clientRequests.dialog.sections.registration")}</legend>
+        {country === "PH" && (
+          <p className="-mt-2 text-[13px] text-muted-foreground">
+            {t("clientRequests.fields.registrationPrivacy")}{" "}
+            <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-foreground">
+              {t("yourData.privacyNotice")}
+            </Link>
+          </p>
+        )}
         {country === "PH" ? (
           <div className={pairs}>
             <TextField

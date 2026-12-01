@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { AtSign, CalendarDays, Camera, Check, Clock, Download, KeyRound, LogOut, Mail, Pencil, ShieldCheck, Sparkles, Trash2, User } from "lucide-react";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useTranslation } from "react-i18next";
@@ -774,7 +775,12 @@ export default function ProfilePage() {
         <section className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
           <div className="px-6 md:px-8 py-5 border-b border-border">
             <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">{t("yourData.heading")}</h2>
-            <p className="text-[13px] text-muted-foreground mt-0.5">{t("yourData.subheading")}</p>
+            <p className="text-[13px] text-muted-foreground mt-0.5">
+              {t("yourData.subheading")}{" "}
+              <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-foreground">
+                {t("yourData.privacyNotice")}
+              </Link>
+            </p>
           </div>
 
           <div className="flex flex-col divide-y divide-border">

@@ -1287,6 +1287,14 @@ function UnifiedAuthContent() {
                         .
                       </p>
                     </div>
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener"
+                      className="-mt-2 pl-8 text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    >
+                      {t("signup.privacyLink")}
+                    </a>
 
                     <TermsReviewDialog
                       open={termsDialogOpen}
@@ -1454,12 +1462,15 @@ function UnifiedAuthContent() {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold underline decoration-border cursor-pointer bg-transparent border-0 hover:text-foreground transition-colors"
+                  <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener"
+                    className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold underline decoration-border cursor-pointer hover:text-foreground transition-colors"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     {t("footer.privacy")}
-                  </button>
+                  </a>
                 </TooltipTrigger>
                 <TooltipContent>View the privacy policy</TooltipContent>
               </Tooltip>

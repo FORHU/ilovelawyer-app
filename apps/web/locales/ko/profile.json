@@ -105,7 +105,8 @@
       "switchingOff": "끄는 중…",
       "cancel": "켜 두기",
       "closeModal": "닫기"
-    }
+    },
+    "privacyNotice": "개인정보처리방침 보기"
   },
   "aiConsentPrompt": {
     "title": "ilovelawyer의 AI",
@@ -114,7 +115,8 @@
     "change": "언제든지 프로필 > 내 데이터에서 변경할 수 있습니다.",
     "readTerms": "이용약관 읽기",
     "keepOn": "켜 두기",
-    "switchOff": "끄기"
+    "switchOff": "끄기",
+    "readPrivacy": "개인정보처리방침 보기"
   },
   "dangerZone": {
     "heading": "위험 구역",
@@ -283,7 +285,8 @@
       "specialtiesHelp": "대한변호사협회에 등록한 전문분야입니다.",
       "specialtiesPlaceholder": "분야를 입력한 뒤 Enter를 누르세요",
       "removeSpecialty": "{{specialty}} 삭제",
-      "feeKR": "첫 상담료 (₩)"
+      "feeKR": "첫 상담료 (₩)",
+      "registrationPrivacy": "변호사 명부와 IBP 정보는 등록 확인에만 사용합니다."
     },
     "copy": {
       "UK": {
