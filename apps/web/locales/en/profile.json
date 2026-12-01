@@ -1,4 +1,14 @@
 {
+  "privacyComplaint": {
+    "uk": "Make a data protection complaint",
+    "ph": "Complaint or privacy request",
+    "receipt": "We received your request. Reference:",
+    "deadline": "We will acknowledge your complaint within 30 days of receipt.",
+    "label": "Describe your privacy concern or request",
+    "failed": "We could not confirm receipt. Please try again.",
+    "sending": "Sending…",
+    "send": "Send request"
+  },
   "noticeReview": {
     "message": "Please review the current privacy notice.",
     "link": "Read the privacy notice",
