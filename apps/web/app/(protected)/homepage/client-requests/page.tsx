@@ -1,5 +1,6 @@
 "use client";
 
+import { isDirectConsultation } from "@/lib/client-requests/direct-consultation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,8 +8,6 @@ import { FileText, Hourglass, ShieldAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PageShell } from "@/components/page-shell";
-import { useTenantCodeHint } from "@/components/tenant-code-provider";
-import { tenantI18nContext } from "@/config/tenant-codes";
 import { ConfirmAcceptModal } from "@/components/client-requests/confirm-accept-modal";
 import { ConfirmPassModal } from "@/components/client-requests/confirm-pass-modal";
 import { LAWYER_APPLICATION_SECTION_ID } from "@/components/account/client-requests-settings";
@@ -66,8 +65,6 @@ function RequestListSkeleton() {
 export default function ClientRequestsPage() {
   const { t } = useTranslation("client-request");
   const router = useRouter();
-  // The fee note has a KR version (feeNote_KR): there, clients pay lawyers directly.
-  const tenantCode = useTenantCodeHint();
 
   const [view, setView] = useState<ClientRequestInboxView>("inbox");
   const [page, setPage] = useState(1);
@@ -179,7 +176,7 @@ export default function ClientRequestsPage() {
     <PageShell>
       <main className={`mx-auto w-full ${CONTENT_WIDTH_LG} flex-1 px-6 pb-16 pt-24 md:px-16`}>
         {/* Accepting can't be turned on before verification (the API refuses it), so it isn't offered. */}
-        <PageHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t(tenantCode === "KR" ? "direct.inbox" : "subtitle")} action={notVerified ? undefined : acceptingPill} />
+        <PageHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("direct.inbox")} action={notVerified ? undefined : acceptingPill} />
 
         <div className="mt-6 flex gap-2">
           {VIEWS.map((v) => (
@@ -236,7 +233,7 @@ export default function ClientRequestsPage() {
               {view === "inbox" && (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <h2 className="text-[15px] font-semibold text-foreground">
-                    {t("openRequests.title")} <span className="ml-1.5 text-[13px] font-normal text-muted-foreground">{t(tenantCode === "KR" ? "direct.inboxHint" : "openRequests.hint")}</span>
+                    {t("openRequests.title")} <span className="ml-1.5 text-[13px] font-normal text-muted-foreground">{t("direct.inboxHint")}</span>
                   </h2>
                   {requests.length > 0 && (
                     <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
@@ -275,14 +272,13 @@ export default function ClientRequestsPage() {
                 )}
               </div>
               <Pagination page={page} totalPages={totalPages} onPageChange={setPage} labels={{ previous: t("pagination.previous"), next: t("pagination.next") }} className="mt-6" />
-              {view === "inbox" && !requests.every((r) => r.workflow === "KR_DIRECT") && <p className="mt-5 text-xs text-muted-foreground">{t("feeNote", tenantI18nContext(tenantCode))}</p>}
             </>
           )}
         </div>
       </main>
 
       <ConfirmAcceptModal
-        direct={requests.some((r) => r.id === confirmAcceptFor && r.workflow === "KR_DIRECT")}
+        direct={requests.some((r) => r.id === confirmAcceptFor && isDirectConsultation(r))}
         open={!!confirmAcceptFor}
         isPending={claim.isPending}
         onConfirm={() => confirmAcceptFor && confirmAccept(confirmAcceptFor)}
@@ -290,7 +286,7 @@ export default function ClientRequestsPage() {
       />
 
       <ConfirmPassModal
-        direct={requests.some((r) => r.id === confirmPassFor && r.workflow === "KR_DIRECT")}
+        direct={requests.some((r) => r.id === confirmPassFor && isDirectConsultation(r))}
         open={!!confirmPassFor}
         isPending={pass.isPending}
         onConfirm={(said) => confirmPassFor && confirmPass(confirmPassFor, said)}

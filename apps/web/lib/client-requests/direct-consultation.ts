@@ -1,5 +1,9 @@
 import type { ClientRequestForLawyer, Engagement } from "./types"
 
+export function isDirectConsultation(request: Pick<ClientRequestForLawyer, "workflow">) {
+  return request.workflow === "DIRECT" || request.workflow === "KR_DIRECT"
+}
+
 export function directConsultationStage(request: Pick<ClientRequestForLawyer, "claim" | "status">, now = Date.now()) {
   const mine = request.claim?.byMe === true
   if (mine && request.claim?.outcome === "ENGAGED") {
