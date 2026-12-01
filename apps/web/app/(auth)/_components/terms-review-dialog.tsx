@@ -33,10 +33,16 @@ export function TermsReviewDialog({
   open,
   onOpenChange,
   onAgree,
+  required = false,
+  saving = false,
+  error,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAgree: () => void;
+  required?: boolean;
+  saving?: boolean;
+  error?: string;
 }) {
   const { t } = useTranslation("term");
   const { t: tAuth } = useTranslation("auth");
@@ -69,7 +75,7 @@ export function TermsReviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 p-0">
+      <DialogContent showCloseButton={!required} className="flex max-h-[85vh] max-w-2xl flex-col gap-0 p-0">
         <DialogHeader className="border-b border-border px-6 pb-4 pt-6">
           <DialogTitle className="font-['Libre_Caslon_Text'] text-2xl font-normal">{t("title")}</DialogTitle>
           <DialogDescription>{effectiveDate}</DialogDescription>
@@ -120,14 +126,16 @@ export function TermsReviewDialog({
         </div>
 
         <DialogFooter className="items-center border-t border-border px-6 py-4">
+          {error && <p role="alert">{error}</p>}
           {reachedEnd ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => {
                     onAgree();
-                    onOpenChange(false);
+                    if (!required) onOpenChange(false);
                   }}
                   className="cursor-pointer rounded-md bg-brand-navy-950 px-5 py-2.5 text-xs font-medium uppercase tracking-[1px] text-white transition-colors hover:bg-brand-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy-950/40 focus-visible:ring-offset-2"
                 >

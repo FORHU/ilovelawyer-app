@@ -1,4 +1,9 @@
 {
+  "renewal": {
+    "changed": "Na-update ang mga Tuntunin. I-reload ang pahina para makita ang kasalukuyang bersyon.",
+    "reload": "I-reload",
+    "error": "Hindi na-save ang iyong pagsang-ayon. Subukang muli."
+  },
   "legalGovernanceModule": "Legal Governance Module",
   "title": "Mga Tuntunin at Kondisyon",
   "effectiveDate": "Petsa ng Pagkakabisa: Oktubre 24, 2024. Hurisdiksyon: Republika ng Pilipinas.",

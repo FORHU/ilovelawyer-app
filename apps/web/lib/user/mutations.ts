@@ -10,6 +10,7 @@ import type { PlanGateState } from "@/lib/user/plan-gate"
 export const ACCOUNT_DELETION_GRACE_PERIOD_DAYS = 30
 
 export interface CurrentUser {
+  lawyerTerms?: { site: "UK" | "PH"; version: string; required: boolean } | null
   lawyerAddendum?: { required: boolean; version: string | null; acceptedAt: string | null }
   privacyNoticeNeedsReview?: boolean
   id: string

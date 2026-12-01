@@ -18,6 +18,7 @@ import { WorkspaceSetup } from "@/app/(auth)/_components/workspace-setup"
 import { OnboardingLoading, OnboardingShell } from "@/components/onboarding/onboarding-shell"
 import AiConsentPrompt from "@/components/account/ai-consent-prompt"
 import { LawyerAddendum } from "@/components/account/lawyer-addendum"
+import { LawyerTermsGate } from "@/components/account/lawyer-terms-gate"
 import { FeedbackDrawer } from "@/components/feedback/feedback-drawer"
 
 const ORGANIZATION_PATH = "/homepage/organization"
@@ -260,6 +261,8 @@ function CurrentUserSync({
   const portfolioUnknown = workspace === "portfolio" && inOrganization && !portfolio && !portfolioQuery.isError
 
   if (!hydrating && currentUser?.lawyerAddendum?.required) return <LawyerAddendum account={currentUser} />
+  if (!hydrating && currentUser?.lawyerTerms?.required)
+    return <LawyerTermsGate key={`${currentUser.id}/${currentUser.lawyerTerms.version}`} userId={currentUser.id} review={currentUser.lawyerTerms} />
 
   if (hydrating || (accessToken && !user && !isError) || statusUnknown || needsApproval || needsSetup || isAuthError || orgUnknown || portfolioUnknown || awaitingRequestProfile || heldOut)
     // On /onboarding or /verification (or on the way to either), keep setup's own layout instead of
