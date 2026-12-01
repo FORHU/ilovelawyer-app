@@ -200,6 +200,7 @@ export interface Engagement {
 }
 
 export interface ClientRequestForLawyer {
+  approvalConsented?: boolean
   /** Set by the API for the consent version agreed when this request was created. */
   workflow?: "KR_DIRECT" | "LEGACY"
   id: string
