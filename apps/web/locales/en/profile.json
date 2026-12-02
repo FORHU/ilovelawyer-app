@@ -4,6 +4,7 @@
     "ph": "Complaint or privacy request",
     "receipt": "We received your request. Reference:",
     "deadline": "We will acknowledge your complaint within 30 days of receipt.",
+    "dueBy": "Our deadline to acknowledge it is {{date}}.",
     "label": "Describe your privacy concern or request",
     "failed": "We could not confirm receipt. Please try again.",
     "sending": "Sending…",
