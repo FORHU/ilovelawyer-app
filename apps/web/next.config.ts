@@ -61,10 +61,15 @@ const nextConfig: NextConfig = {
     ]
   },
   async rewrites() {
-    return AUTH_PATHS.map((p) => {
-      const versionedPath = versioned(p)
-      return { source: versionedPath, destination: `${API_URL}${versionedPath}` }
-    })
+    const previewPath = versioned("/api/case-lawyer-invites/:token/preview")
+    return [
+      ...AUTH_PATHS.map((p) => {
+        const versionedPath = versioned(p)
+        return { source: versionedPath, destination: `${API_URL}${versionedPath}` }
+      }),
+      // isCookieProxiedPath (lib/api-version.ts) matches this same shape at request time.
+      { source: previewPath, destination: `${API_URL}${previewPath}` },
+    ]
   },
 }
 
