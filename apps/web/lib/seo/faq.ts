@@ -46,7 +46,7 @@ const SHARED: FaqItem[] = [
   {
     question: "What is the ilovelawyer Legal Terminal?",
     answer:
-      "The Legal Terminal is a configurable litigation cockpit where you arrange up to nineteen panes of case intelligence, save the layout and reload it on any machine.",
+      "The Legal Terminal is a configurable litigation cockpit where you arrange panes of case intelligence, save the layout and reload it on any machine.",
     detail:
       "Panes include Red Team (the argument the opposing side will likely make), Case Reconstruction (client, court and opposing narratives of the same case), Decisions (the conclusions the AI reached, the rule applied and the evidence for and against), Visual Strategy Map, Mind Map and Timeline.",
   },

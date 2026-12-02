@@ -36,7 +36,9 @@ export function buildOrganizationJsonLd() {
     name: BRAND_NAME,
     alternateName: BRAND_ALTERNATE_NAMES,
     url: `${BRAND_ORIGIN}/`,
-    logo: `${BRAND_ORIGIN}/opengraph-image.png`,
+    // Square mark (512×512, transparent, readable on white) — Google's Organization logo must be
+    // square-ish and ≥112px, so not the 1200×630 Open Graph photo.
+    logo: `${BRAND_ORIGIN}/favicon/ilovelawyer-mark-light.png`,
     description: BRAND_DESCRIPTION,
     parentOrganization: DEVELOPER,
     ...(BRAND_SAME_AS.length > 0 && { sameAs: BRAND_SAME_AS }),

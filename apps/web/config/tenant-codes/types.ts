@@ -77,6 +77,9 @@ export interface TenantCodeConfig {
     /** Poster frames shown before each hero video's first frame decodes, or the slides
      * themselves when there are no videos. */
     heroPosters: [string, string, string]
+    /** Alt text for each still hero slide (only used when there are no videos), in the site's
+     * default language — read by Google Images and screen readers. Omit to keep them decorative. */
+    heroAlts?: [string, string, string]
     firmWorkspace: string
   }
   ui: {

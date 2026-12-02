@@ -101,7 +101,7 @@ _Avoid_: "podcast" in code/schema naming (fine in conversation) — Audio Overvi
 
 ## Legal Terminal
 
-A separate multi-pane case workspace from Case Workspace (above) — freeform rather than a fixed three-panel layout, and with a much larger catalog of panes (18, vs. Case Workspace's 3 Studio tiles). The two features share no code and are never shown on the same page, but their names collide enough in writing that this glossary always qualifies "workspace" — see Terminal Workspace, below.
+A separate multi-pane case workspace from Case Workspace (above) — freeform rather than a fixed three-panel layout, and with a much larger catalog of panes (the current set is `PANEL_IDS` in `lib/terminal/types.ts`, minus the hidden `dates`) than Case Workspace’s Studio tiles. The two features share no code and are never shown on the same page, but their names collide enough in writing that this glossary always qualifies "workspace" — see Terminal Workspace, below.
 
 **Pane**
 A single draggable/resizable tile in the Legal Terminal grid (`/homepage/terminal/[caseId]`), rendering one Panel Catalog entry's content. Freely positioned, not confined to a fixed grid cell — moved by dragging its header's grip handle, resized from any edge or corner.

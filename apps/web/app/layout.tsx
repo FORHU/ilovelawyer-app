@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers"
 import { cn } from "@workspace/ui/lib/utils";
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { getRequestOrigin } from "@/lib/tenant-code/get-request-origin"
+import { getTenantCodeConfig } from "@/config/tenant-codes"
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'})
 
@@ -133,7 +134,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang={tenantCodeHint ? getTenantCodeConfig(tenantCodeHint).locale : "en"}
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, libreCaslonText.variable, readingSerif.variable)}
     >
