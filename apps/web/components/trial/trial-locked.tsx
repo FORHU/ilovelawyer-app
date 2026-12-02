@@ -2,19 +2,25 @@
 
 import { useTranslation } from "react-i18next"
 import { useCreateAccountFromTrial } from "@/components/trial/trial-banner"
+import { usePreview } from "@/lib/preview"
 
-/** What a trial guest sees in place of every page but the consultation. */
+/** What a trial guest sees in place of every page but the consultation — or, for an
+ * invited-lawyer-preview guest, every page but the case/Terminal/library they were invited to
+ * (homepage/layout.tsx's `allowed` list). */
 export function TrialLocked() {
   const { t } = useTranslation("landing")
   const createAccount = useCreateAccountFromTrial()
+  const { isPreview } = usePreview()
 
   return (
     <div className="flex min-h-[70vh] w-full items-center px-6 pt-16 md:px-16">
       <div className="mx-auto flex w-full max-w-[1100px] flex-col items-start gap-5">
         <h1 className="m-0 max-w-[16ch] font-['Libre_Caslon_Text'] text-[clamp(32px,5vw,56px)] font-light leading-[1] tracking-[-0.02em] text-balance text-foreground">
-          {t("trial.lockedHeading")}
+          {t(isPreview ? "trial.previewLockedHeading" : "trial.lockedHeading")}
         </h1>
-        <p className="m-0 max-w-[52ch] text-base leading-relaxed text-muted-foreground">{t("trial.lockedBody")}</p>
+        <p className="m-0 max-w-[52ch] text-base leading-relaxed text-muted-foreground">
+          {t(isPreview ? "trial.previewLockedBody" : "trial.lockedBody")}
+        </p>
         <button
           type="button"
           onClick={createAccount}

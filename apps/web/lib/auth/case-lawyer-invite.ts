@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { apiFetch } from "@/lib/fetch"
 import { useAuthStore } from "@/lib/store/auth.store"
+import { storePreviewInviteToken } from "@/lib/preview"
 
 export type CaseLawyerInviteStatus = "valid" | "expired" | "revoked" | "accepted"
 
@@ -52,6 +53,7 @@ export function useStartCaseLawyerInvitePreviewMutation(token: string) {
         skipAuthRefresh: true,
       }),
     onSuccess: (data) => {
+      storePreviewInviteToken(token)
       setAccessToken(data.accessToken)
       router.replace(`/homepage/terminal/${data.caseId}`)
     },

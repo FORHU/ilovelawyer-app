@@ -7,6 +7,7 @@ import { TrialBanner } from "@/components/trial/trial-banner"
 import { PrivacyNoticeBanner } from "@/components/account/privacy-notice-banner"
 import { TrialLocked } from "@/components/trial/trial-locked"
 import { useTrial } from "@/lib/trial"
+import { usePreview } from "@/lib/preview"
 
 // Routes whose first segment doesn't match their nav tab by name.
 const TAB_ALIASES: Record<string, ActiveTab> = {
@@ -30,6 +31,7 @@ function toActiveTab(segment: string | undefined): ActiveTab | undefined {
 export default function HomepageLayout({ children }: { children: React.ReactNode }) {
   const segments = useSelectedLayoutSegments()
   const trial = useTrial()
+  const { isPreview } = usePreview()
 
   // The Terminal's pop-out window for a secondary screen and its Document Viewer tab are
   // deliberately chrome-less — see terminal/[caseId]/canvas/[screenIndex]/page.tsx and
@@ -40,7 +42,14 @@ export default function HomepageLayout({ children }: { children: React.ReactNode
   // A guest who chose the sample case also gets the shared sample case, read-only (it opens as a
   // case shared to view): its case page and its Terminal. Plus the read-only sample-case tour
   // (Guide links). Profile and organization are greyed out in the header.
-  const locked = !!trial && !!segments[0] && !["case-portfolio", "terminal", "sample-case"].includes(segments[0])
+  //
+  // An invited-lawyer-preview guest is also a trial guest underneath (startPreview sets
+  // trialExpiresAt, same as TrialSvc.start — see createPreviewGuest's own comment), so it hits
+  // this same lock; it also gets the research library (invited-lawyer-preview, T13) — Studio,
+  // Library and Terminal are the whole point of what they were invited to see, not just the one
+  // case page.
+  const allowed = isPreview ? ["case-portfolio", "terminal", "sample-case", "library"] : ["case-portfolio", "terminal", "sample-case"]
+  const locked = !!trial && !!segments[0] && !allowed.includes(segments[0])
 
   return (
     <>

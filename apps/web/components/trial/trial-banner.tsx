@@ -5,19 +5,30 @@ import { useTranslation } from "react-i18next"
 import { useLogoutMutation } from "@/lib/auth/mutations"
 import { useTrial } from "@/lib/trial"
 import { useAuthStore } from "@/lib/store/auth.store"
+import { usePreview } from "@/lib/preview"
 
-/** Ends the guest session, then opens the sign-up tab, so the account they make is a real one. */
+/** Ends the guest session, then opens the sign-up tab — a plain one, or (for an
+ * invited-lawyer-preview guest) one still carrying the invite's token, so the account they make
+ * redeems the same case they were just previewing (CaseLawyerInviteSvc.redeem's transfer path,
+ * T9) instead of starting caseless. */
 export function useCreateAccountFromTrial() {
   const router = useRouter()
   const logout = useLogoutMutation()
-  return () => logout.mutate(undefined, { onSettled: () => router.push("/login?tab=signup") })
+  const { inviteToken } = usePreview()
+  return () =>
+    logout.mutate(undefined, {
+      onSettled: () => router.push(inviteToken ? `/login?tab=signup&caseInviteToken=${encodeURIComponent(inviteToken)}` : "/login?tab=signup"),
+    })
 }
 
 /** Answers left and the way out of the trial, over every page a guest can open. Inside the shared
- * sample case (opened as a shared workspace) there is nothing to answer, so only the way out shows. */
+ * sample case (opened as a shared workspace) there is nothing to answer, so only the way out shows.
+ * An invited-lawyer-preview guest is a trial guest underneath (see homepage/layout.tsx's comment)
+ * but never had an answer limit, so it shows the preview-specific line instead. */
 export function TrialBanner() {
   const { t } = useTranslation("landing")
   const trial = useTrial()
+  const { isPreview } = usePreview()
   const inSampleCase = useAuthStore((s) => s.workspace === "shared")
   const createAccount = useCreateAccountFromTrial()
   if (!trial) return null
@@ -28,7 +39,13 @@ export function TrialBanner() {
       className={`fixed bottom-4 right-4 z-(--z-sidebar) flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-border bg-card py-1.5 ${inSampleCase ? "pl-1.5" : "pl-4"} pr-1.5 text-[12.5px] text-card-foreground shadow-lg`}
     >
       {!inSampleCase && (
-        <span>{trial.answersLeft > 0 ? t("trial.answersLeft", { count: trial.answersLeft }) : t("trial.noAnswersLeft")}</span>
+        <span>
+          {isPreview
+            ? t("trial.previewBanner")
+            : trial.answersLeft > 0
+              ? t("trial.answersLeft", { count: trial.answersLeft })
+              : t("trial.noAnswersLeft")}
+        </span>
       )}
       <button
         type="button"
