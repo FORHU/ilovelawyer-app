@@ -15,7 +15,8 @@ import { ShareCaseDialog } from "@/components/cases/share-case-dialog";
 import { SharedCasesList } from "@/components/cases/shared-cases-list";
 import { useSharedCasesQuery } from "@/lib/cases/shared";
 import { Search, Briefcase, Archive, ArchiveRestore, ArrowDown, ArrowUp, ArrowUpDown, CheckSquare, Loader2, Pencil, Trash2, ArrowUpRight, MoreHorizontal, X, Building2, Lock, AlertTriangle, Users, Share2 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/fetch";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -406,7 +407,19 @@ export default function CaseManagerDashboard() {
     !isLoading && !isError && statusFilter === "ACTIVE" && debouncedSearch === "" && !(createdByMe && !inPortfolio) && data?.total === 0;
   // No cases and no consultations either: show what the account will look like instead of the
   // three-step card, and move the steps under the call to action.
-  const isNewAccount = useIsNewAccount(isPortfolioEmpty);
+  // A firm founder invited by a client lands in the empty firm while that client's case was copied
+  // into "My work" (#735): point there instead of showing the sample account.
+  const ownCases = useQuery({
+    enabled: isPortfolioEmpty && hasPortfolioTab && !inPortfolio && !!currentUserId,
+    queryKey: [...caseKeys.all, "own-total", currentUserId],
+    queryFn: () =>
+      apiFetch<{ total: number }>("/api/my-cases?page=1&limit=1&status=ACTIVE", {
+        headers: { "X-Organization-Id": `user:${currentUserId}` },
+      }),
+  });
+  const hasOwnCases = (ownCases.data?.total ?? 0) > 0;
+  // Waits for the count, so the sample doesn't flash before the card replaces it.
+  const isNewAccount = useIsNewAccount(isPortfolioEmpty) && !hasOwnCases && !ownCases.isLoading;
   const emptySteps = [
     { n: "I", title: t("emptyState.step1Title"), body: t("emptyState.step1Body") },
     { n: "II", title: t("emptyState.step2Title"), body: t("emptyState.step2Body") },
@@ -978,6 +991,23 @@ export default function CaseManagerDashboard() {
             <p className="text-muted-foreground text-[15px] max-w-[320px]">
               {t("noArchivedCasesHint")}
             </p>
+          </div>
+        )}
+
+        {isPortfolioEmpty && hasOwnCases && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-gold/40 bg-card px-5 py-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-medium text-foreground">{t("portfolioView.ownCasesTitle")}</span>
+              <span className="text-[13px] text-muted-foreground">{t("portfolioView.ownCasesBody")}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => openWorkspace("portfolio")}
+              className="flex items-center gap-2 rounded-full bg-brand-gold px-5 h-10 text-[11px] font-semibold uppercase tracking-[1.2px] text-brand-gold-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50"
+            >
+              {t("portfolioView.ownCasesOpen")}
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
         )}
 

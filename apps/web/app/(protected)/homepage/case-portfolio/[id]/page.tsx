@@ -247,8 +247,9 @@ export default function CaseDetailPage() {
         ) : (
           <div className="min-h-0 flex-1">
             <CaseWorkspace caseId={id} />
-            {/* First visit to any case's Workspace: its tour, on the sample case. */}
-            {!sharedWithMe && <SampleTourAutoStart track="studio" />}
+            {/* First visit to any case's Workspace: its tour, on the sample case. Not on a case copied
+                from a client's invitation (#735): the lawyer came for that case, not the sample. */}
+            {!sharedWithMe && caseRecord && !caseRecord.copiedFromCaseId && <SampleTourAutoStart track="studio" />}
           </div>
         )}
       </div>

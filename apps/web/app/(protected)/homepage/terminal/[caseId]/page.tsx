@@ -12,7 +12,7 @@ import { SampleTourAutoStart } from "@/components/sample-case/sample-tour-autost
 export default function TerminalWorkspacePage() {
   const params = useParams<{ caseId: string }>()
   useMarkCaseOpened(params.caseId)
-  const { error: caseError } = useCaseQuery(params.caseId)
+  const { data: caseRecord, error: caseError } = useCaseQuery(params.caseId)
 
   if (isCaseUnavailableError(caseError)) {
     return (
@@ -29,10 +29,13 @@ export default function TerminalWorkspacePage() {
           <LegalTerminal caseId={params.caseId} />
         </TerminalDisplayProvider>
       </div>
-      {/* First visit to any case's Terminal: its tour, on the sample case. */}
-      <Suspense>
-        <SampleTourAutoStart track="terminal" />
-      </Suspense>
+      {/* First visit to any case's Terminal: its tour, on the sample case. Not on a case copied from
+          a client's invitation (#735). */}
+      {caseRecord && !caseRecord.copiedFromCaseId && (
+        <Suspense>
+          <SampleTourAutoStart track="terminal" />
+        </Suspense>
+      )}
     </PageShell>
   )
 }
