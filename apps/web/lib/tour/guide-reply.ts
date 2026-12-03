@@ -11,26 +11,32 @@ type T = (key: string, options?: Record<string, unknown>) => string
 export function guideReply(t: T, answer: GuideAnswer, stage: "answer" | "next"): GuideReply
 export function guideReply(t: T, answer: GuideAnswer, stage: "blocked", missing: Prerequisite): GuideReply
 export function guideReply(t: T, answer: GuideAnswer, stage: "answer" | "blocked" | "next", missing?: Prerequisite): GuideReply {
-  const topic = t(`helpTopics.${answer.topic}`)
+  const topicKey = `helpTopics.${answer.topic}`
+  const topic = t(topicKey)
 
   if (stage === "blocked" && missing) {
     const prerequisite = PREREQUISITES[missing]
     const label = t(`targets.${prerequisite.target}`)
     return {
+      textKey: `answers.${answer.id}_blocked`,
       text: t(`answers.${answer.id}_blocked`),
+      topicKey,
       topic,
-      highlight: { target: prerequisite.target, route: prerequisite.route, label, title: label, body: t(`prerequisites.${missing}.body`) },
+      highlight: { target: prerequisite.target, route: prerequisite.route, label, title: label, bodyKey: `prerequisites.${missing}.body`, body: t(`prerequisites.${missing}.body`) },
       path: guidePath(answer, false),
       sample: answer.sample,
     }
   }
 
-  const text = t(stage === "next" ? `answers.${answer.id}_next` : `answers.${answer.id}`)
+  const textKey = stage === "next" ? `answers.${answer.id}_next` : `answers.${answer.id}`
+  const text = t(textKey)
   const label = t(`targets.${answer.target}`)
   return {
+    textKey,
+    topicKey,
     text,
     topic,
-    highlight: { target: answer.target, route: answer.route, label, title: label, body: text.replace(/\*\*/g, "") },
+    highlight: { target: answer.target, route: answer.route, label, title: label, bodyKey: textKey, body: text.replace(/\*\*/g, "") },
     ...(stage === "next" && { path: guidePath(answer, true), sample: answer.sample }),
   }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import ko from "@/locales/ko/tour.json"
 import en from "@/locales/en/tour.json"
 import { placeTip, TIP_WIDTH } from "@/lib/tour/placement"
 import {
@@ -32,10 +33,21 @@ describe("copy", () => {
   })
 
   it("answers every suggested question with a how-to answer, not the fallback", () => {
-    for (const q of Object.values(en.suggestions)) expect(matchGuideAnswer(q).kind, q).toBe("answer")
+    for (const q of [...Object.values(en.suggestions), ...Object.values(ko.suggestions)]) expect(matchGuideAnswer(q).kind, q).toBe("answer")
   })
 })
 
+it.each([
+  ["사건은 어떻게 정렬하나요?", "sortCases"],
+  ["보관된 사건은 어디에 있나요?", "statusFilter"],
+  ["사건은 어떻게 찾나요?", "findCase"],
+  ["최종 수정일순 정렬", "sortUpdated"],
+  ["최근 열람일순 정렬", "sortOpened"],
+  ["생성일순 정렬", "sortCreated"],
+])("answers %s with the intended Korean guide target", (prompt, expected) => {
+  const result = matchGuideAnswer(prompt, { case: true })
+  expect(result.kind === "answer" && result.answer.id).toBe(expected)
+})
 describe("prerequisite copy", () => {
   it("explains every prerequisite and labels the suggestions that need it", () => {
     for (const id of Object.keys(PREREQUISITES) as Prerequisite[]) {

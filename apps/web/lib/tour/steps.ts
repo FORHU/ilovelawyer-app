@@ -1,3 +1,4 @@
+import koreanKeywords from "@/locales/ko/tour-keywords.json"
 // The controls the page tours and "Ask the guide" can point at, and the guide's answers. Tours
 // target elements by their `data-tour-id`, never by coordinates, so a layout change moves the
 // spotlight with it. Copy lives in locales/<lang>/tour.json; this file only holds keys. The page
@@ -174,7 +175,8 @@ export type GuideMatch =
 
 export function matchGuideAnswer(question: string, met: MetPrerequisites = {}): GuideMatch {
   const q = question.toLowerCase()
-  const answer = GUIDE_ANSWERS.find((a) => a.keys.some((k) => q.includes(k)))
+  const ko: Record<string, string[]> = koreanKeywords
+  const answer = GUIDE_ANSWERS.find((a) => [...a.keys, ...(ko[a.id] ?? [])].some((key) => q.includes(key)))
   if (answer) {
     const missing = missingPrerequisite(answer.target, met)
     return missing ? { kind: "blocked", answer, missing } : { kind: "answer", answer }

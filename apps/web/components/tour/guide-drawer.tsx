@@ -137,7 +137,8 @@ export function GuideDrawer({ phone }: { phone: boolean }) {
       setPendingGoal({ answerId: match.answer.id })
       return
     }
-    ask(q, { text: match.kind === "legal" ? t("guide.legalAnswer") : t("guide.fallbackAnswer"), handoff: match.kind === "legal" })
+    const textKey = match.kind === "legal" ? "guide.legalAnswer" : "guide.fallbackAnswer"
+    ask(q, { textKey, text: t(textKey), handoff: match.kind === "legal" })
   }
 
   const pageGuide = pageGuideFor(pathname)
@@ -246,7 +247,7 @@ export function GuideDrawer({ phone }: { phone: boolean }) {
             ) : (
               <div key={m.id} className="flex flex-col gap-2 animate-in fade-in-0 duration-200">
                 <span className="text-[13px] leading-relaxed text-pretty">
-                  <AnswerText text={m.text.slice(0, m.shown)} />
+                  <AnswerText text={(m.textKey ? t(m.textKey) : m.text).slice(0, m.done ? undefined : m.shown)} />
                   {!m.done && (
                     <span aria-hidden="true" className="ml-0.5 inline-block h-3.5 w-[7px] animate-pulse bg-foreground align-[-2px]" />
                   )}
@@ -255,7 +256,7 @@ export function GuideDrawer({ phone }: { phone: boolean }) {
                 {m.done && m.highlight && (
                   <button type="button" onClick={() => show(m.highlight!)} className={`${pill} h-7 border-foreground`}>
                     <span aria-hidden="true" className="size-1.5 rounded-full bg-foreground" />
-                    {t("guide.showing", { label: m.highlight.label })}
+                    {t("guide.showing", { label: t(`targets.${m.highlight.target}`) })}
                   </button>
                 )}
                 {m.done && m.sample && (
@@ -266,7 +267,7 @@ export function GuideDrawer({ phone }: { phone: boolean }) {
                 {m.done && m.topic && (
                   <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                     <FileText className="size-3" aria-hidden="true" />
-                    {t("guide.helpDoc", { topic: m.topic })}
+                    {t("guide.helpDoc", { topic: m.topicKey ? t(m.topicKey) : m.topic })}
                   </span>
                 )}
                 {m.done && m.handoff && (
