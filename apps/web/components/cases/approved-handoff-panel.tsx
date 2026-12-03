@@ -33,7 +33,7 @@ function Source({ source, label, onRetry, retrying, failed }: SourceProps) {
       {source.note && (
         <p className="mt-1 whitespace-pre-wrap">
           <span className="font-medium">
-            {t(source.noteBy === "AI" ? "handoff.aiNote" : "handoff.clientNote")}{" "}
+            {t(source.noteDisposition === "EDITED" ? "handoff.editedNote" : source.noteBy === "AI" ? "handoff.aiNote" : "handoff.clientNote")}{" "}
           </span>
           {source.note}
         </p>

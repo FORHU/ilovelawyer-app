@@ -7,6 +7,7 @@
     "people": "관련자: {{names}}",
     "heldBy": "보관자: {{name}}",
     "aiNote": "의뢰인이 수락한 AI 메모:",
+    "editedNote": "의뢰인이 수정한 AI 메모:",
     "clientNote": "의뢰인의 메모:",
     "noEvents": "승인 시점에 의뢰인이 확인한 사건 경과가 없습니다.",
     "other_other": "사건 경과에 연결되지 않은 증거 ({{count}}개)",

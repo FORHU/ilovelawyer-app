@@ -64,10 +64,16 @@ describe("approved evidence in the lawyer case", () => {
     expect(html).toContain("scan.pdf · 1")
     expect(html).toContain("scan.pdf · 2")
     expect(html).toContain("handoff.status.COPY_FAILED")
-    expect(html).toContain("handoff.clientNote")
+    expect(html).toContain("handoff.editedNote")
     expect(html).toContain("handoff.disputed")
     expect(html).toContain("2026-03")
     expect(html).not.toContain("2026-03-01")
+  })
+  it.each([
+    ["ACCEPTED", "AI", "handoff.aiNote"],
+    ["MANUAL", "CLIENT", "handoff.clientNote"],
+  ] as const)("labels %s notes", (noteDisposition, noteBy, label) => {
+    expect(render({ ...snapshot, sources: [{ ...source, noteDisposition, noteBy }] })).toContain(label)
   })
   it("renders retry only for editable cases with outstanding recoverable copies", () => {
     expect(render(snapshot)).toContain("handoff.retry")

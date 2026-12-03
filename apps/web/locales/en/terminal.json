@@ -7,6 +7,7 @@
     "people": "People involved: {{names}}",
     "heldBy": "Held by {{name}}",
     "aiNote": "AI note accepted by client:",
+    "editedNote": "AI note corrected by client:",
     "clientNote": "Client’s note:",
     "noEvents": "The client had no confirmed timeline events at approval.",
     "other_one": "Evidence outside these events ({{count}})",
