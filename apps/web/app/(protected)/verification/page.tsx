@@ -21,7 +21,7 @@ import { usePlanGateQuery, useStartWithoutPayingMutation } from "@/lib/user/plan
  * waits for the bar check they see its status: the form to send it (or send it again with the
  * admin's reason, if it was rejected), or that it's being checked — polled, so a verification or a
  * rejection shows without a reload. Once it's verified, the plan step: subscribe, or go on without
- * paying (a solo lawyer's 14-day trial starts then). Then into the app. Every step can log out, and
+ * paying (a solo lawyer's free trial starts then). Then into the app. Every step can log out, and
  * a failed lookup offers Retry rather than spinning.
  */
 export default function VerificationPage() {
