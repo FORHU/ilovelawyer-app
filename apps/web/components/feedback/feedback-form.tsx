@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
 import { useAuthStore } from "@/lib/store/auth.store"
 import { useSubmitFeedbackMutation } from "@/lib/feedback/mutations"
+import type { FeedbackDraft } from "@/lib/store/feedback.store"
 import {
   FEEDBACK_CATEGORIES,
   FEEDBACK_COMMENT_MAX_CHARS,
@@ -33,24 +34,31 @@ interface FeedbackFormProps {
   onCancel: () => void
   /** Extra classes for the button row, e.g. room for the Guide launcher that floats over a drawer's corner. */
   footerClassName?: string
+  /** Picks up an unsent draft, and reports each change to it, so it outlives the form. */
+  draft?: FeedbackDraft
+  onDraftChange?: (draft: FeedbackDraft) => void
 }
 
 /** The one feedback form: the header drawer, a thumb on a chat answer and the flag on a Terminal pane
  * all use it. Sends ids and the person's own words only, never answer or pane text. */
-export function FeedbackForm({ source, rating, refs, layout, onSent, onCancel, footerClassName }: FeedbackFormProps) {
+export function FeedbackForm({ source, rating, refs, layout, onSent, onCancel, footerClassName, draft, onDraftChange }: FeedbackFormProps) {
   const { t } = useTranslation("common")
   const pathname = usePathname()
   // The firm only: a solo lawyer's own workspace has no organization.
   const organizationId = useAuthStore((s) => (s.organization && !s.organization.isPersonal ? s.organization.id : undefined))
   const submit = useSubmitFeedbackMutation()
-  const [category, setCategory] = useState<FeedbackCategory | null>(null)
-  const [comment, setComment] = useState("")
+  const [category, setCategory] = useState<FeedbackCategory | null>(draft?.category ?? null)
+  const [comment, setComment] = useState(draft?.comment ?? "")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const counterId = useId()
 
   useEffect(() => {
     textareaRef.current?.focus()
   }, [])
+
+  useEffect(() => {
+    onDraftChange?.({ category, comment })
+  }, [category, comment, onDraftChange])
 
   const commentOptional = source === "CHAT_ANSWER" && rating === "UP"
   const sendable = isFeedbackSendable({ source, rating, category, comment })

@@ -112,6 +112,10 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
   const router = useRouter();
   const openGuide = useTourStore((s) => s.setGuideOpen);
   const setFeedbackOpen = useFeedbackStore((s) => s.setOpen);
+  const guideOpen = useTourStore((s) => s.guideOpen);
+  const feedbackOpen = useFeedbackStore((s) => s.open);
+  const pillClass = (active: boolean) =>
+    `inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border pl-2.5 pr-3 text-[10px] uppercase tracking-[1px] text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "border-foreground bg-muted" : "border-border"}`;
   // Both are right-hand drawers, so opening one closes the other.
   const openFeedback = () => {
     openGuide(false);
@@ -316,7 +320,8 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 onClick={openFeedback}
                 data-tour-id="header-feedback"
                 aria-label={t("feedback.open", { defaultValue: "Send feedback" })}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border pl-2.5 pr-3 text-[10px] uppercase tracking-[1px] text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-pressed={feedbackOpen}
+                className={pillClass(feedbackOpen)}
               >
                 <MessageSquareText className="size-3" aria-hidden="true" />
                 {t("feedback.button", { defaultValue: "Feedback" })}
@@ -332,7 +337,8 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 data-tour-id="header-guide"
                 onClick={() => openGuide(true)}
                 aria-label={tTour("guide.open")}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border pl-2.5 pr-3 text-[10px] uppercase tracking-[1px] text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-pressed={guideOpen}
+                className={pillClass(guideOpen)}
               >
                 <Sparkles className="size-3" aria-hidden="true" />
                 {tTour("guide.button")}

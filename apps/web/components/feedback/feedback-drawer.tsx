@@ -12,6 +12,8 @@ export function FeedbackDrawer() {
   const { t } = useTranslation("common")
   const open = useFeedbackStore((s) => s.open)
   const setOpen = useFeedbackStore((s) => s.setOpen)
+  const setDraft = useFeedbackStore((s) => s.setDraft)
+  const clearDraft = useFeedbackStore((s) => s.clearDraft)
 
   useEffect(() => {
     if (!open) return
@@ -24,6 +26,11 @@ export function FeedbackDrawer() {
 
   if (!open) return null
   const close = () => setOpen(false)
+  // Sent or cancelled: the draft is done with. Closing any other way keeps it for next time.
+  const finish = () => {
+    clearDraft()
+    close()
+  }
   const title = t("feedback.title", { defaultValue: "Tell us what happened" })
 
   return (
@@ -49,7 +56,15 @@ export function FeedbackDrawer() {
           </button>
         </div>
         {/* pr-20 keeps Send clear of the Guide launcher that floats over this corner. */}
-        <FeedbackForm layout="drawer" source="GENERAL" onSent={close} onCancel={close} footerClassName="pr-20" />
+        <FeedbackForm
+          layout="drawer"
+          source="GENERAL"
+          onSent={finish}
+          onCancel={finish}
+          footerClassName="pr-20"
+          draft={useFeedbackStore.getState().draft}
+          onDraftChange={setDraft}
+        />
       </aside>
     </>
   )

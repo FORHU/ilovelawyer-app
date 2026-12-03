@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { useFeedbackStore } from "@/lib/store/feedback.store"
 import type { GuidePathStep, TourTargetId } from "@/lib/tour/steps"
 import type { SampleTourTrack } from "@/lib/sample-case/tours"
 
@@ -105,7 +106,12 @@ const finishStreaming = (messages: GuideMessage[]) => messages.map((m) => (m.don
 
 export const useTourStore = create<TourUiState>((set, get) => ({
   guideOpen: false,
-  setGuideOpen: (guideOpen) => set({ guideOpen }),
+  // Guide and Feedback share the right-hand side: opening the guide, from any of its buttons, swaps
+  // Feedback out (#1048). The header's Feedback button does the reverse.
+  setGuideOpen: (guideOpen) => {
+    if (guideOpen) useFeedbackStore.getState().setOpen(false)
+    set({ guideOpen })
+  },
   guideSpot: null,
   setGuideSpot: (guideSpot) => set({ guideSpot }),
   guideMinimized: false,

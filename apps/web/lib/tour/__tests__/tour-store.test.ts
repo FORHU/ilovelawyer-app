@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { useTourStore } from "@/lib/store/tour.store"
+import { useFeedbackStore } from "@/lib/store/feedback.store"
 
 describe("tour store", () => {
   beforeEach(() => {
@@ -9,6 +10,27 @@ describe("tour store", () => {
   afterEach(() => {
     useTourStore.getState().reset()
     vi.useRealTimers()
+  })
+
+  it("swaps Feedback out when the guide opens, and leaves it alone when the guide closes (#1048)", () => {
+    useFeedbackStore.getState().setOpen(true)
+    useTourStore.getState().setGuideOpen(true)
+    expect(useFeedbackStore.getState().open).toBe(false)
+    expect(useTourStore.getState().guideOpen).toBe(true)
+
+    useFeedbackStore.getState().setOpen(true)
+    useTourStore.getState().setGuideOpen(false)
+    expect(useFeedbackStore.getState().open).toBe(true)
+    useFeedbackStore.getState().setOpen(false)
+  })
+
+  it("keeps an unsent feedback draft through a swap to the guide, until it's cleared (#1048)", () => {
+    useFeedbackStore.getState().setOpen(true)
+    useFeedbackStore.getState().setDraft({ category: null, comment: "The export button is missing" })
+    useTourStore.getState().setGuideOpen(true)
+    expect(useFeedbackStore.getState().draft.comment).toBe("The export button is missing")
+    useFeedbackStore.getState().clearDraft()
+    expect(useFeedbackStore.getState().draft).toEqual({ category: null, comment: "" })
   })
 
   it("adds the next step as a guide message nobody asked for, streamed in", () => {
