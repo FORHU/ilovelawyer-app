@@ -3,7 +3,7 @@
 import { isDirectConsultation } from "@/lib/client-requests/direct-consultation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FileText, Hourglass, ShieldAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -35,6 +35,7 @@ import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 
 const LIMIT = 10;
 const VIEWS: ClientRequestInboxView[] = ["inbox", "mine", "history"];
+const viewOf = (param: string | null): ClientRequestInboxView => VIEWS.find((v) => v === param) ?? "inbox";
 
 /** Where an unverified lawyer stands with their Lawyer Application, as the inbox explains it. */
 const NOT_VERIFIED = {
@@ -66,8 +67,18 @@ export default function ClientRequestsPage() {
   const { t } = useTranslation("client-request");
   const router = useRouter();
 
-  const [view, setView] = useState<ClientRequestInboxView>("inbox");
+  // A notification can open a tab with ?view=history (#1046), also while the page is already open.
+  const viewParam = useSearchParams().get("view");
+  const [view, setView] = useState<ClientRequestInboxView>(() => viewOf(viewParam));
   const [page, setPage] = useState(1);
+  const [seenViewParam, setSeenViewParam] = useState(viewParam);
+  if (viewParam !== seenViewParam) {
+    setSeenViewParam(viewParam);
+    if (viewParam) {
+      setView(viewOf(viewParam));
+      setPage(1);
+    }
+  }
   // Newest first is the API's own order, so the list doesn't reshuffle until the lawyer asks.
   const [sort, setSort] = useState<InboxSort>("newest");
   // The tab the lawyer is on already knows its total; only the other tab needs its own request.
