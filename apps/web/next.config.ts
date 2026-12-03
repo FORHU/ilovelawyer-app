@@ -69,6 +69,11 @@ const nextConfig: NextConfig = {
       }),
       // isCookieProxiedPath (lib/api-version.ts) matches this same shape at request time.
       { source: previewPath, destination: `${API_URL}${previewPath}` },
+      // File URLs are emitted by the API and opened directly by the browser viewer.
+      {
+        source: "/api/auth/approved-original/:caseId/:documentId",
+        destination: `${API_URL}${versioned("/api/auth/approved-original/:caseId/:documentId")}`,
+      },
     ]
   },
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { ApprovedHandoffPanel } from "@/components/cases/approved-handoff-panel"
 import { DocumentLink } from "@/components/shared/document-viewer"
 import { useTranslation } from "react-i18next"
 import { Loader2, RefreshCw } from "lucide-react"
@@ -294,6 +295,7 @@ export function CaseTimelineView({
             </div>
           </div>
         ) : null}
+        <ApprovedHandoffPanel caseId={caseId} className="mb-4" />
         {isLoading ? (
           <p className="py-16 text-center text-sm text-muted-foreground">
             {t("timeline.loading", { defaultValue: "Loading timeline…" })}
