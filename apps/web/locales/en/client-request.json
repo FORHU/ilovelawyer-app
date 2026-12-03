@@ -43,7 +43,8 @@
     "acceptGone": "This request is no longer available. The client may have deleted it.",
     "passError": "Couldn’t pass on this request. Try again.",
     "closed": "Closing now",
-    "expired": "Closed"
+    "expired": "Closed",
+    "view": "Open this request"
   },
   "confirmAccept": {
     "title": "Accept this request?",
@@ -88,6 +89,16 @@
   },
   "loadError": "Couldn’t load client requests.",
   "retry": "Retry",
+  "unavailable": {
+    "NOT_A_LAWYER": {
+      "title": "Client requests are for lawyers",
+      "description": "This account isn’t a lawyer account, so it has no client requests."
+    },
+    "NOT_UK_TENANT": {
+      "title": "Not available on this site yet",
+      "description": "Client requests aren’t open on your site yet. We’ll let you know when they are."
+    }
+  },
   "notVerified": {
     "PENDING": {
       "title": "Your application is under review",

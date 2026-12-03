@@ -132,9 +132,14 @@ export default async function RootLayout({
 }>) {
   const tenantCodeHint = await getTenantCodeHint()
 
+  // translate="no": the app localises itself (ko/en/tl via i18next). Browser page translation
+  // (Chrome/Edge Translate) rewrites text nodes into its own <font> wrappers before and after
+  // hydration, which surfaces as hydration mismatches and "insertBefore … not a child of this
+  // node" crashes whenever React adds or removes an element next to translated text.
   return (
     <html
       lang={tenantCodeHint ? getTenantCodeConfig(tenantCodeHint).locale : "en"}
+      translate="no"
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, libreCaslonText.variable, readingSerif.variable)}
     >

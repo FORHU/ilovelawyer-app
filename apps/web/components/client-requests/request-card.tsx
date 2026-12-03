@@ -1,6 +1,7 @@
 "use client";
 
 import { isDirectConsultation } from "@/lib/client-requests/direct-consultation";
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -16,6 +17,9 @@ import { claimEndedKey } from "@/lib/client-requests/claim-ended";
 
 interface RequestCardProps {
   request: ClientRequestForLawyer;
+  /** Where tapping the card goes (its detail page). The whole card is the link; its own buttons and
+   * tooltips sit above it, so tapping Pass or Accept never also opens it. */
+  href?: string;
   /** Omitted outside the inbox view (mine/history): those are read-only lists. */
   onPass?: (id: string) => void;
   onAccept?: (id: string) => void;
@@ -25,7 +29,10 @@ interface RequestCardProps {
 
 const META = "text-[10px] font-semibold tracking-[1px] uppercase text-muted-foreground";
 
-export function RequestCard({ request, onPass, onAccept, passPending, acceptPending }: RequestCardProps) {
+/** Lifts a control above the card's own link (href), so it gets its own taps and hovers. */
+const ABOVE_LINK = "relative z-10";
+
+export function RequestCard({ request, href, onPass, onAccept, passPending, acceptPending }: RequestCardProps) {
   const { t } = useTranslation("client-request");
   const actionable = !!onPass && !!onAccept;
   const direct = isDirectConsultation(request);
@@ -46,12 +53,25 @@ export function RequestCard({ request, onPass, onAccept, passPending, acceptPend
 
   return (
     // One markup for both breakpoints: actions stack under the copy on mobile, sit to its right from md.
-    <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card px-5 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
+    <article
+      className={cn(
+        "flex flex-col gap-4 rounded-2xl border border-border bg-card px-5 py-4 md:flex-row md:items-center md:justify-between md:gap-6",
+        href && "relative transition-colors hover:border-foreground/40"
+      )}
+    >
+      {href && (
+        // Stretched over the whole card: a tap anywhere but its buttons opens the request.
+        <Link
+          href={href}
+          aria-label={t("card.view")}
+          className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         {request.askedForYou && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Badge shape="pill" className="self-start py-1 tracking-[1px]">
+              <Badge shape="pill" className={cn("self-start py-1 tracking-[1px]", href && ABOVE_LINK)}>
                 {t("card.askedForYou")}
               </Badge>
             </TooltipTrigger>
@@ -84,7 +104,7 @@ export function RequestCard({ request, onPass, onAccept, passPending, acceptPend
           {direct ? t(`direct.stages.${directConsultationStage(request, now)}`) : claimEndedKey(request.claim) ? t(`${claimEndedKey(request.claim)}.badge`) : t(`detail.status.${request.status}`)}
         </Badge>
       ) : (
-        <div className="flex shrink-0 items-center gap-2">
+        <div className={cn("flex shrink-0 items-center gap-2", href && ABOVE_LINK)}>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

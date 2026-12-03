@@ -4,7 +4,7 @@ import { isDirectConsultation } from "@/lib/client-requests/direct-consultation"
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileText, Hourglass, ShieldAlert, Users } from "lucide-react";
+import { Ban, FileText, Hourglass, ShieldAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PageShell } from "@/components/page-shell";
@@ -19,6 +19,7 @@ import {
   useClaimClientRequestMutation,
   useClientRequestCountQuery,
   isNotVerifiedError,
+  unavailableReason,
   useClientRequestInboxQuery,
   usePassClientRequestMutation,
   type ClientRequestInboxView,
@@ -138,6 +139,8 @@ export default function ClientRequestsPage() {
   const verificationStatus = profileQuery.data?.verification.status;
   const notVerifiedKey = verificationStatus === "REJECTED" || verificationStatus === "UNSUBMITTED" ? verificationStatus : "PENDING";
   const NotVerifiedIcon = NOT_VERIFIED[notVerifiedKey];
+  // Not a lawyer account, or client requests aren't open on this site: nothing to retry.
+  const unavailable = unavailableReason(requestsQuery.error);
 
   const accepting = profileQuery.data?.acceptingRequests ?? false;
   const capacity = profileQuery.data?.capacityLimit;
@@ -176,7 +179,7 @@ export default function ClientRequestsPage() {
     <PageShell>
       <main className={`mx-auto w-full ${CONTENT_WIDTH_LG} flex-1 px-6 pb-16 pt-24 md:px-16`}>
         {/* Accepting can't be turned on before verification (the API refuses it), so it isn't offered. */}
-        <PageHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("direct.inbox")} action={notVerified ? undefined : acceptingPill} />
+        <PageHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("direct.inbox")} action={notVerified || unavailable ? undefined : acceptingPill} />
 
         <div className="mt-6 flex gap-2">
           {VIEWS.map((v) => (
@@ -202,6 +205,8 @@ export default function ClientRequestsPage() {
                 </Link>
               }
             />
+          ) : unavailable ? (
+            <EmptyState className="py-24" icon={<Ban />} title={t(`unavailable.${unavailable}.title`)} description={t(`unavailable.${unavailable}.description`)} />
           ) : requestsQuery.isError ? (
             <ErrorState message={t("loadError")} retryLabel={t("retry")} onRetry={() => requestsQuery.refetch()} />
           ) : showSkeleton ? (
@@ -254,11 +259,12 @@ export default function ClientRequestsPage() {
               <div className="flex flex-col gap-3">
                 {requests.map((request) =>
                   view === "inbox" ? (
-                    // Pass/Accept are the row's only actions in the inbox — there's nothing more
-                    // to see on the detail page before a claim than the card already shows.
+                    // Tapping the card opens the request (its intake and the same Pass/Accept);
+                    // Pass and Accept on the card still act right here.
                     <RequestCard
                       key={request.id}
                       request={request}
+                      href={`/homepage/client-requests/${request.id}`}
                       onPass={onPass}
                       onAccept={onAccept}
                       passPending={pass.isPending && pass.variables?.id === request.id}
