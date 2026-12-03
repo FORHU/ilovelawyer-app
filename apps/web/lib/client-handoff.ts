@@ -258,7 +258,9 @@ export const CLIENT_HANDOFF_ERROR_CODES = {
   DISCLOSURE_NOT_ACKNOWLEDGED: "DISCLOSURE_NOT_ACKNOWLEDGED", // 400: confirm without the referral-fee disclosure
   LAWYER_LEFT_CASE: "LAWYER_LEFT_CASE", // 422: the lawyer asked for by name stopped acting on this case (a Lawyer Exit)
   // Lawyer app
-  NOT_UK_TENANT: "NOT_UK_TENANT", // 403
+  NOT_UK_TENANT: "NOT_UK_TENANT", // 403: client requests aren't open on the lawyer's site
+  NOT_A_LAWYER: "NOT_A_LAWYER", // 403: the account isn't a lawyer account
+  CAPACITY_REACHED: "CAPACITY_REACHED", // 409: accepting would go over the lawyer's own limit (details.capacityLimit)
   PROFILE_INCOMPLETE: "PROFILE_INCOMPLETE", // 422: details.missing lists the fields
   LAWYER_NOT_VERIFIED: "LAWYER_NOT_VERIFIED", // 403
   REQUEST_FULL: "REQUEST_FULL", // 409: 3 lawyers are already on the request (several lawyers, phase 5)

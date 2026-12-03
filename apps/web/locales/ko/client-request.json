@@ -42,7 +42,8 @@
     "passGone": "이 요청은 이미 받은 요청함에서 사라졌습니다.",
     "passError": "이 요청을 넘기지 못했습니다. 다시 시도하세요.",
     "closed": "곧 마감",
-    "expired": "마감됨"
+    "expired": "마감됨",
+    "view": "이 요청 열기"
   },
   "confirmAccept": {
     "title": "이 요청을 수락하시겠습니까?",
@@ -87,6 +88,16 @@
   },
   "loadError": "의뢰인 요청을 불러오지 못했습니다.",
   "retry": "다시 시도",
+  "unavailable": {
+    "NOT_A_LAWYER": {
+      "title": "의뢰인 요청은 변호사 전용입니다",
+      "description": "이 계정은 변호사 계정이 아니므로 의뢰인 요청이 없습니다."
+    },
+    "NOT_UK_TENANT": {
+      "title": "아직 이 사이트에서는 이용할 수 없습니다",
+      "description": "회원님의 사이트에서는 아직 의뢰인 요청을 받을 수 없습니다. 이용할 수 있게 되면 알려 드리겠습니다."
+    }
+  },
   "notVerified": {
     "PENDING": {
       "title": "신청서를 검토하고 있습니다",
