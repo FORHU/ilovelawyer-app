@@ -25,6 +25,8 @@ export interface PaymentPlan {
 }
 
 export interface PaymentPlanOptions {
+  /** Configured duration for a new solo trial on this site. */
+  planTrialDays: number
   /** The tenant's active tiers, cheapest first. */
   plans: PaymentPlan[]
   /** The tier the account is on now (a new account starts on the cheapest, unpaid), or null. */

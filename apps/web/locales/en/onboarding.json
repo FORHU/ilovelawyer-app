@@ -102,10 +102,12 @@
     "continue": "Continue",
     "skip": "Skip for now",
     "skipNote": "Your account starts on the cheapest plan, with nothing charged, until you choose one.",
-    "subtitleTrial": "Pick the plan that fits your practice, or try it free for 14 days first.",
+    "subtitleTrial": "Pick the plan that fits your practice, or start with a free trial.",
+    "skipNoteTrialPending": "After the free trial, your account becomes read-only until you choose a plan.",
+    "skipNoteTrialEnd": "Your free trial end date is {{date}}. After that your account is read-only until you choose a plan.",
     "skipTrial": "Start my free trial",
-    "skipNoteTrial": "You get 14 days of the cheapest plan free, from when your account is approved. Nothing is charged. After that your account becomes read-only until you choose a plan.",
-    "skipNoteTrialNow": "Your 14 days of the cheapest plan start now, free. Nothing is charged. After that your account becomes read-only until you choose a plan."
+    "skipNoteTrial": "You get {{duration}} of the cheapest plan free, from when your account is approved. Nothing is charged. After that your account becomes read-only until you choose a plan.",
+    "skipNoteTrialNow": "Your free trial of the cheapest plan starts now and lasts {{duration}}. Nothing is charged. After that your account becomes read-only until you choose a plan."
   },
   "planChange": {
     "title": "Your plan",
