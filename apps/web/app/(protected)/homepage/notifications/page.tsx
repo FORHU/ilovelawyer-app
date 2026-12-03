@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 import { ErrorState } from "@/components/error-state";
+import { lawyerNotificationHref } from "@/lib/notifications/link";
 
 // Mirrors NotificationItem's non-dense row shape (7x7 icon circle + title +
 // message + timestamp lines, px-4 py-3.5) so the swap to real rows doesn't
@@ -53,7 +54,7 @@ export default function NotificationsPage() {
 
   function handleOpenNotification(notification: Notification) {
     if (!notification.isRead) markRead.mutate(notification.id);
-    if (notification.link) router.push(notification.link);
+    if (notification.link) router.push(lawyerNotificationHref(notification.link));
   }
 
   return (
