@@ -1,6 +1,7 @@
 "use client"
 import { useRouter } from "next/navigation"
 import { useMobileNavStore } from "@/lib/store/mobile-nav.store"
+import { lawyerNotificationHref } from "@/lib/notifications/link"
 import {
   useNotificationsQuery,
   useUnreadCountQuery,
@@ -43,7 +44,7 @@ export function useNotificationBellState(open: boolean, onClose: () => void) {
     if (!notification.isRead) markRead.mutate(notification.id)
     onClose()
     closeMobileMenu()
-    if (notification.link) router.push(notification.link)
+    if (notification.link) router.push(lawyerNotificationHref(notification.link))
   }
 
   function handleViewAll() {
