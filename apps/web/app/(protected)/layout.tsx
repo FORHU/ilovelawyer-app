@@ -261,8 +261,13 @@ function CurrentUserSync({
   // until it's known rather than let children fetch the organization's data first.
   const portfolioUnknown = workspace === "portfolio" && inOrganization && !portfolio && !portfolioQuery.isError
 
-  if (!hydrating && currentUser?.lawyerAddendum?.required) return <LawyerAddendum account={currentUser} />
-  if (!hydrating && currentUser?.lawyerTerms?.required)
+  // A previewOnly guest can never clear any of these: accepting one is a write, and
+  // previewOnlyDenyWrites blocks every write for this account on the server, by design. Showing a
+  // gate that can't be dismissed would dead-end the preview instead of refusing one write — so
+  // skip them for this account the same way LawyerAddendumSvc/lawyerTermsReview already skip a
+  // trial guest (reusing that same signal, trialExpiresAt).
+  if (!hydrating && !currentUser?.previewOnly && currentUser?.lawyerAddendum?.required) return <LawyerAddendum account={currentUser} />
+  if (!hydrating && !currentUser?.previewOnly && currentUser?.lawyerTerms?.required)
     return <LawyerTermsGate key={`${currentUser.id}/${currentUser.lawyerTerms.version}`} userId={currentUser.id} review={currentUser.lawyerTerms} />
 
   if (hydrating || (accessToken && !user && !isError) || statusUnknown || needsApproval || needsSetup || isAuthError || orgUnknown || portfolioUnknown || awaitingRequestProfile || heldOut)
@@ -288,8 +293,12 @@ function CurrentUserSync({
       {/* The header's Feedback drawer. */}
       <FeedbackDrawer />
       {/* First login: everyone answers for AI processing once. Not during account setup: it waits
-          until the lawyer reaches the app, so it never covers a setup step. */}
-      {pathname !== ONBOARDING_PATH && pathname !== VERIFICATION_PATH && <AiConsentPrompt />}
+          until the lawyer reaches the app, so it never covers a setup step. Not for a previewOnly
+          guest either: answering is a write, which previewOnlyDenyWrites always refuses for this
+          account, so the prompt could never be dismissed — and there's no durable account to
+          record the answer against anyway. ConsentSvc.isAllowed already falls back to "allowed"
+          for AI_PROCESSING when unanswered, so skipping this changes nothing about what runs. */}
+      {pathname !== ONBOARDING_PATH && pathname !== VERIFICATION_PATH && !currentUser?.previewOnly && <AiConsentPrompt />}
     </>
   )
 }

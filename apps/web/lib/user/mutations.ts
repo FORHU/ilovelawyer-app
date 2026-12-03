@@ -34,6 +34,11 @@ export interface CurrentUser {
    * are left (the API owns the limit). Null for a real account. */
   trialExpiresAt: string | null
   trialMessagesLeft: number | null
+  /** An invited-lawyer-preview guest, or a signed-up-but-unverified lawyer who came through one,
+   * until verification clears it (ilovelawyer-api's User.previewOnly). Read-only everywhere the
+   * API enforces it already (previewOnlyDenyWrites, planGate's read allowance); usePreview wraps
+   * this for the app's own UI-side read-only treatment. */
+  previewOnly: boolean
   /** The free AI credit (USD) the account got at sign-up; null for accounts created before it existed. */
   freeCreditUsd?: number | null
   /** Account setup after sign-up (/onboarding) was finished or skipped. Null: the protected

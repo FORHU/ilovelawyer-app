@@ -1,6 +1,7 @@
 import { useAuthStore, type Workspace } from "@/lib/store/auth.store"
 import type { OrganizationRole } from "@/lib/organizations/queries"
 import { useCaseAccessQuery } from "@/lib/cases/sharing"
+import { usePreview } from "@/lib/preview"
 
 type CaseEditState = {
   workspace: Workspace
@@ -39,10 +40,15 @@ export function useCanEditCase(caseId: string | undefined): boolean {
  * transcription, regenerate or edit the case mind map. Mirrors the API's
  * CaseAccess.assertCanContribute: anyone who can open an ordinary case may, but a confidential one
  * takes edit access — there "Can view" is read-only. Until GET /access arrives, allows it and
- * leaves a refusal to the API. */
+ * leaves a refusal to the API — except for a previewOnly guest (invited-lawyer-preview, T13),
+ * whose GET /access answer is already known in every case (organization.service's
+ * listAccess/listPortfolioAccess force canContribute: false for one): defaulting such a guest's
+ * controls open for one render, only to disable them the instant the answer lands, is worse than
+ * showing them disabled from the start. */
 export function useCanContributeToCase(caseId: string | undefined): boolean {
+  const { isPreview } = usePreview()
   const { data } = useCaseAccessQuery(caseId)
-  if (!data) return true
+  if (!data) return !isPreview
   // The API's own answer, which also covers a read-only share of a portfolio case.
   if (data.canContribute !== undefined) return data.canContribute
   return !data.confidential || data.canEdit

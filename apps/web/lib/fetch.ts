@@ -1,5 +1,5 @@
 import { activeWorkspaceId, useAuthStore } from "@/lib/store/auth.store"
-import { AUTH_PATHS, versioned } from "@/lib/api-version"
+import { isCookieProxiedPath, versioned } from "@/lib/api-version"
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "")
 
@@ -17,11 +17,9 @@ export const API_BASE_URL = API_URL
 // buffers the whole thing before relaying it to the browser.
 // Listed as the pre-version paths call sites actually pass in — versioned() is applied after
 // this check, in resolveUrl below.
-const COOKIE_PROXIED_PATHS = new Set<string>(AUTH_PATHS)
-
 function resolveUrl(path: string): string {
   const versionedPath = versioned(path)
-  return COOKIE_PROXIED_PATHS.has(path) ? versionedPath : `${API_URL}${versionedPath}`
+  return isCookieProxiedPath(path) ? versionedPath : `${API_URL}${versionedPath}`
 }
 
 type FetchOptions = Omit<RequestInit, "credentials"> & { skipAuthRefresh?: boolean }

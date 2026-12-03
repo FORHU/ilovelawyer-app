@@ -735,7 +735,10 @@
     "noAnswersLeft": "Trial answers used up",
     "createAccount": "Create account",
     "lockedHeading": "This is part of the full workspace",
-    "lockedBody": "The trial covers consultation only. Create an account to open cases, the Legal Terminal, the library and the rest of the workspace."
+    "lockedBody": "The trial covers consultation only. Create an account to open cases, the Legal Terminal, the library and the rest of the workspace.",
+    "previewBanner": "You're previewing this case — read-only",
+    "previewLockedHeading": "This is part of the full workspace",
+    "previewLockedBody": "You're previewing the case you were invited to. Create an account to work on it, upload documents and the rest of the workspace."
   },
   "consultation": {
     "heading": "Ask once. Get the law behind it.",
