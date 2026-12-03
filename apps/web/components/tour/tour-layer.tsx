@@ -216,10 +216,10 @@ export function TourLayer() {
           >
             <span className={label}>{t("tip.guideKicker")}</span>
             <span id="guide-tip-title" className="font-['Libre_Caslon_Text'] text-xl font-light leading-tight tracking-[-0.01em]">
-              {guideSpot.title}
+              {t(`targets.${guideSpot.target}`)}
             </span>
             <span id="guide-tip-body" className="text-[13px] leading-relaxed text-muted-foreground text-pretty">
-              {guideSpot.body}
+              {guideSpot.bodyKey ? t(guideSpot.bodyKey).replace(/\*\*/g, "") : guideSpot.body}
             </span>
             <div className="mt-2 flex items-center gap-2">
               <button

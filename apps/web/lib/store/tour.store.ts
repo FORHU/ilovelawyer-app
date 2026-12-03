@@ -12,17 +12,20 @@ export interface GuideSpot {
   target: TourTargetId
   route: string | null
   title: string
+  bodyKey?: string
   body: string
 }
 
 export interface GuideMessage {
   id: string
   role: "user" | "guide"
+  textKey?: string
   text: string
   /** Guide messages stream in word by word: how many characters are showing so far. */
   shown: number
   done: boolean
   highlight?: GuideSpot & { label: string }
+  topicKey?: string
   topic?: string
   /** A legal question — the guide offers to take it to Consultation instead. */
   handoff?: boolean
