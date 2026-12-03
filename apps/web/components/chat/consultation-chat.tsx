@@ -42,6 +42,7 @@ import { confidenceSpansOf, type ConfidenceSpan } from "@/lib/chat/confidence";
 import { MessageAttachments, type MessageAttachment } from "@/components/chat/message-attachments";
 import FilePreviewModal from "@/components/chat/file-preview-modal";
 import { MindMap } from "@/components/chat/mind-map";
+import { DocumentViewerProvider } from "@/components/shared/document-viewer";
 import { CaseTimelineView } from "@/components/cases/case-timeline";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
@@ -2528,7 +2529,7 @@ export default function ConsultationChat({
               </div>
             ) : showTimelinePane && caseId ? (
               <div className="flex-1 min-h-0">
-                <CaseTimelineView caseId={caseId} />
+                <DocumentViewerProvider caseId={caseId}><CaseTimelineView caseId={caseId} /></DocumentViewerProvider>
               </div>
             ) : isEmptyChatLanding ? (
               /* No consultation yet — heading and input are centered together, like Gemini's landing state.

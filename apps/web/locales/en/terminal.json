@@ -1,4 +1,30 @@
 {
+  "handoff": {
+    "title": "Client’s evidence at approval",
+    "unknownDate": "Date unknown",
+    "approximate": "Approximate",
+    "disputed": "Disputed",
+    "people": "People involved: {{names}}",
+    "heldBy": "Held by {{name}}",
+    "aiNote": "AI note accepted by client:",
+    "clientNote": "Client’s note:",
+    "noEvents": "The client had no confirmed timeline events at approval.",
+    "other_one": "Evidence outside these events ({{count}})",
+    "other_other": "Evidence outside these events ({{count}})",
+    "unnamed": "Unidentified evidence",
+    "retry": "Retry copying {{name}}",
+    "retrying": "Retrying copy…",
+    "retryError": "Couldn’t retry this file. Try again.",
+    "loadError": "Couldn’t load the client’s evidence at approval.",
+    "status": {
+      "AVAILABLE": "Original unavailable",
+      "HELD_ELSEWHERE": "Held elsewhere",
+      "INELIGIBLE": "Excluded because document processing failed",
+      "MISSING": "Original unavailable",
+      "PENDING": "File transfer pending",
+      "COPY_FAILED": "File transfer failed"
+    }
+  },
   "landing": {
     "title": "Legal Terminal",
     "subtitle": "Pick a case to open in the terminal, or create a new one.",

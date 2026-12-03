@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { CaseWorkspace } from "@/components/case-workspace/case-workspace";
+import { ApprovedHandoffPanel } from "@/components/cases/approved-handoff-panel"
 import { DocumentLink, DocumentViewerProvider } from "@/components/shared/document-viewer";
 import { useIsSharedWorkspace } from "@/lib/cases/shared";
 import CustomSelect from "@/components/ui/custom-select";
@@ -551,6 +552,7 @@ function OverviewTab({
           {caseRecord && <ClientSideSelect id={id} value={caseRecord.clientSide ?? null} />}
         </div>
 
+        <ApprovedHandoffPanel caseId={id} className="lg:col-span-3" />
         <Card title={t("overview.upcoming")} className="lg:col-span-2">
           {isSnapshotLoading ? (
             <LoadingRow />
