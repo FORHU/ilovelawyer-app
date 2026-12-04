@@ -4,7 +4,22 @@
     "subheading": "Secure, AI-powered na legal analysis at case drafting para sa modernong practitioner.",
     "summarizeDocumentPrompt": "Ibuod ang \"{{fileName}}\""
   },
+  "consultationFiles": {
+    "open": "Mga file",
+    "title": "Mga file sa konsultasyong ito",
+    "summary": "{{count}} file · {{size}}",
+    "path": "Daan ng folder",
+    "root": "Lahat ng file",
+    "loading": "Naglo-load…",
+    "emptyFolder": "Walang laman ang folder na ito.",
+    "empty": "Wala pang file. Mag-attach ng mga file o folder sa chat."
+  },
   "input": {
+    "folderDestination": "mensaheng ito",
+    "attachFiles": "Mag-upload ng mga file",
+    "attachFolder": "Mag-upload ng folder",
+    "folderChip": "{{name}} · {{count}} file · {{size}}",
+    "folderFilesSkipped": "{{count}} file ang nilaktawan — hindi suportadong uri.",
     "placeholder": "I-draft ang iyong legal na katanungan o mga detalye ng kaso dito...",
     "attachFile": "Maglakip ng file",
     "viewCaseFiles": "View case files",

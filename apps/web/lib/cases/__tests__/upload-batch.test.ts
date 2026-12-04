@@ -2,13 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   ALLOWED_EXTENSIONS,
   ALLOWED_FILE_TYPES_LABEL,
-  assertWithinBatchLimit,
   checkUploadSelection,
   isAllowedFileType,
   resolveContentType,
   UNSUPPORTED_FILE_TYPE_MESSAGE,
   formatBytes,
-  MAX_BATCH_SIZE_BYTES,
   putFileToS3,
 } from "@/lib/cases/upload-batch"
 
@@ -21,65 +19,63 @@ function fakeFile(name: string, size: number): File {
   return file
 }
 
+const GB = 1024 * MB
+
 describe("checkUploadSelection", () => {
-  it("accepts a selection of exactly 1 GB", () => {
-    const files = [fakeFile("a.pdf", MAX_BATCH_SIZE_BYTES / 2), fakeFile("b.pdf", MAX_BATCH_SIZE_BYTES / 2)]
+  it("has no size cap when free storage is unknown or unlimited", () => {
+    const files = [fakeFile("hearing.mp4", 30 * GB), fakeFile("b.pdf", 900 * MB)]
     const result = checkUploadSelection(files)
-    expect(result.batchTooLarge).toBe(false)
+    expect(result.exceedsFreeStorage).toBe(false)
     expect(result.accepted).toEqual(files)
-    expect(result.totalBytes).toBe(MAX_BATCH_SIZE_BYTES)
+    expect(result.totalBytes).toBe(30 * GB + 900 * MB)
   })
 
-  it("rejects the whole selection 1 byte over — nothing is accepted", () => {
-    const files = [fakeFile("a.pdf", MAX_BATCH_SIZE_BYTES / 2), fakeFile("b.pdf", MAX_BATCH_SIZE_BYTES / 2 + 1)]
-    const result = checkUploadSelection(files)
-    expect(result.batchTooLarge).toBe(true)
+  it("accepts a selection that exactly fills the free storage", () => {
+    const files = [fakeFile("a.pdf", 2 * GB), fakeFile("b.pdf", 1 * GB)]
+    const result = checkUploadSelection(files, 0, 3 * GB)
+    expect(result.exceedsFreeStorage).toBe(false)
+    expect(result.accepted).toEqual(files)
+  })
+
+  it("rejects the whole selection 1 byte over the free storage — nothing is accepted", () => {
+    const files = [fakeFile("a.pdf", 2 * GB), fakeFile("b.pdf", 1 * GB + 1)]
+    const result = checkUploadSelection(files, 0, 3 * GB)
+    expect(result.exceedsFreeStorage).toBe(true)
     expect(result.accepted).toEqual([])
-    expect(result.totalBytes).toBe(MAX_BATCH_SIZE_BYTES + 1)
+    expect(result.totalBytes).toBe(3 * GB + 1)
   })
 
-  it("has no per-file cap: one 900 MB file is accepted", () => {
-    const result = checkUploadSelection([fakeFile("hearing.mp4", 900 * MB)])
-    expect(result.batchTooLarge).toBe(false)
-    expect(result.accepted).toHaveLength(1)
-  })
-
-  it("counts files already queued: 600 MB queued + 500 MB added is rejected", () => {
-    const result = checkUploadSelection([fakeFile("b.pdf", 500 * MB)], 600 * MB)
-    expect(result.batchTooLarge).toBe(true)
+  it("counts files already queued against the free storage", () => {
+    const result = checkUploadSelection([fakeFile("b.pdf", 500 * MB)], 600 * MB, 1 * GB)
+    expect(result.exceedsFreeStorage).toBe(true)
     expect(result.totalBytes).toBe(1100 * MB)
     expect(result.accepted).toEqual([])
   })
 
   it("drops unsupported types before taking the total", () => {
-    const exe = fakeFile("setup.exe", 2 * MAX_BATCH_SIZE_BYTES)
+    const exe = fakeFile("setup.exe", 20 * GB)
     const pdf = fakeFile("brief.pdf", 10 * MB)
-    const result = checkUploadSelection([exe, pdf])
+    const result = checkUploadSelection([exe, pdf], 0, 1 * GB)
     expect(result.unsupported).toEqual([exe])
-    expect(result.batchTooLarge).toBe(false)
+    expect(result.exceedsFreeStorage).toBe(false)
     expect(result.accepted).toEqual([pdf])
     expect(result.totalBytes).toBe(10 * MB)
   })
 
   it("allows zero-byte files", () => {
-    const result = checkUploadSelection([fakeFile("empty.txt", 0)])
+    const result = checkUploadSelection([fakeFile("empty.txt", 0)], 0, 0)
     expect(result.accepted).toHaveLength(1)
   })
 })
 
-describe("assertWithinBatchLimit", () => {
-  it("throws only over 1 GB", () => {
-    expect(() => assertWithinBatchLimit([fakeFile("a.pdf", MAX_BATCH_SIZE_BYTES)])).not.toThrow()
-    expect(() => assertWithinBatchLimit([fakeFile("a.pdf", MAX_BATCH_SIZE_BYTES + 1)])).toThrow(/limit is 1 GB/)
-  })
-})
-
 describe("formatBytes", () => {
-  it("uses binary units", () => {
+  it("uses binary units, up to TB", () => {
     expect(formatBytes(0)).toBe("0 B")
     expect(formatBytes(1536)).toBe("1.5 KB")
     expect(formatBytes(350 * MB)).toBe("350 MB")
-    expect(formatBytes(1.4 * MAX_BATCH_SIZE_BYTES)).toBe("1.4 GB")
+    expect(formatBytes(1.4 * GB)).toBe("1.4 GB")
+    expect(formatBytes(15 * GB)).toBe("15 GB")
+    expect(formatBytes(1024 * GB)).toBe("1 TB")
   })
 })
 

@@ -8,14 +8,27 @@ import {
   ArchiveRestore,
   CheckSquare,
   ChevronLeft,
+  ChevronRight,
   ExternalLink,
+  FileUp,
+  FolderInput,
   FolderPlus,
+  FolderUp,
+  MoreVertical,
+  Pencil,
   Loader2,
   Plus,
   Trash2,
   X,
 } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 import {
   useArchivedCaseDocumentsQuery,
   useArchiveCaseDocumentMutation,
@@ -29,10 +42,24 @@ import {
 } from "@/lib/cases/mutations"
 import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection } from "@/lib/cases/upload-batch"
 import { UploadLimitBanner } from "@/components/cases/upload-limit-banner"
+import { useFreeStorageBytes } from "@/lib/storage/queries"
+import {
+  useArchiveFolderMutation,
+  useCreateFolderMutation,
+  useFolderPathQuery,
+  useFoldersQuery,
+  useMoveDocumentsMutation,
+  useUpdateFolderMutation,
+  type FolderSummary,
+} from "@/lib/folders/queries"
+import { useUploadFolderMutation } from "@/lib/uploads/use-upload-folder"
+import { type CollectedUpload } from "@/lib/uploads/collect-entries"
 import { useFileDrop } from "@/hooks/use-file-drop"
 import { useCanEditCase, useCanContributeToCase } from "@/lib/cases/permissions"
 import { DocumentFolderCard } from "@/components/cases/document-folder-card"
 import { DocumentFileCard } from "@/components/cases/document-file-card"
+import { MoveToFolderDialog, RenameFolderDialog } from "@/components/cases/move-to-folder-dialog"
+import { FolderUploadModal } from "@/components/uploads/folder-upload-modal"
 import DeleteDocumentModal from "@/components/cases/delete-document-modal"
 import BulkDeleteDocumentsModal from "@/components/cases/bulk-delete-documents-modal"
 import BulkArchiveDocumentsModal from "@/components/cases/bulk-archive-documents-modal"
@@ -42,21 +69,21 @@ import RestoreDocumentModal from "@/components/cases/restore-document-modal"
 import { AttachmentPreview } from "@/components/chat/attachment-preview"
 import type { MessageAttachment } from "@/components/chat/message-attachments"
 
-type View = { kind: "root" } | { kind: "folder"; name: string }
+type View = { kind: "root" } | { kind: "folder"; id: string; name: string }
 
-/** Drive-style folder grid for a case's documents: categories render as folder cards, documents
- * with no category render as loose file cards alongside them. Dragging files onto a folder card
- * (or into an open folder) uploads straight into that category — see
- * useUploadCaseDocumentsMutation's `category` param, which makes the backend skip its AI
- * auto-categorization step for these uploads. Folders are purely derived from documents' existing
- * `category` values (no separate "categories" entity) — a brand-new folder only starts existing
- * once a file has actually been uploaded into it, so "creating" one just opens its (empty) folder
- * view and waits for a drop/pick.
- *
- * Owns its own header + "+ Add" trigger (root: unscoped, old AI-categorize path; inside a folder:
- * scoped to that folder) instead of leaving a caller-rendered add button above it — a button that
- * doesn't know whether a folder is open would silently upload without a category while the user
- * thinks they're adding to the folder they're looking at. */
+/** Whether this browser can pick a whole folder (`<input webkitdirectory>`); mobile browsers can't. */
+function supportsFolderPicker(): boolean {
+  if (typeof document === "undefined") return false
+  return "webkitdirectory" in document.createElement("input")
+}
+
+/** Drive-style browser for a case's documents: real, nested folders (ilovelawyer-api Folder) with
+ * breadcrumbs, the documents in the open folder beside them, and a New menu — New folder, File
+ * upload, Folder upload. Dropping files onto a folder card (or into an open folder) uploads into
+ * that folder; dropping a whole folder recreates its tree there (useUploadFolderMutation, original
+ * names kept). Files uploaded at the top level are still sorted by the AI into its category
+ * folders (marked AI); files put in a folder stay where they were put. Uploads show in the
+ * app-wide upload panel. Storage is the only upload limit (checkUploadSelection). */
 export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; variant: "full" | "compact" }) {
   // Archive/restore/delete/exhibit need edit access to the case (see useCanEditCase) — without it
   // the cards are read-only and there's no select mode, since every bulk action is one of those.
@@ -75,18 +102,28 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     variables: deletingVars,
   } = useDeleteCaseDocumentMutation()
   const { mutate: updateDocument, isPending: isUpdating, variables: updatingVars } = useUpdateCaseDocumentMutation()
-  const { mutate: uploadDocuments, isPending: isUploading, data: uploadResult } = useUploadCaseDocumentsMutation()
+  const { mutate: uploadDocuments, isPending: isUploadingFiles, data: uploadResult } = useUploadCaseDocumentsMutation()
+  const { mutate: uploadFolder, isPending: isUploadingFolder } = useUploadFolderMutation()
+  const createFolder = useCreateFolderMutation()
+  const { mutateAsync: archiveFolderAsync } = useArchiveFolderMutation()
+  const updateFolder = useUpdateFolderMutation()
+  const moveDocuments = useMoveDocumentsMutation()
+  /** Items the Move dialog is moving: chosen from a card's Move, or the current selection. */
+  const [moving, setMoving] = useState<{ docIds: string[]; folderIds: string[]; title: string } | null>(null)
+  const [isMoving, setIsMoving] = useState(false)
+  const [renamingFolder, setRenamingFolder] = useState<FolderSummary | null>(null)
+  const isUploading = isUploadingFiles || isUploadingFolder
+  const freeStorageBytes = useFreeStorageBytes()
   const hasUploadFailures = (uploadResult?.failed.length ?? 0) > 0
 
   const [view, setView] = useState<View>({ kind: "root" })
+  const currentFolderId = view.kind === "folder" ? view.id : null
   const [namingFolder, setNamingFolder] = useState(false)
   const [newFolderName, setNewFolderName] = useState("")
   const [previewDoc, setPreviewDoc] = useState<MessageAttachment | null>(null)
   const [deletingDoc, setDeletingDoc] = useState<UserDocument | null>(null)
-  // Bulk selection: document ids selected directly (loose files at root, or any file inside an
-  // open folder) plus folder names selected at root — a folder has no id of its own (see the
-  // module doc comment on why folders are purely derived), so acting on a selected folder (delete
-  // or archive) means resolving it to every document currently filed under that category first.
+  // Bulk selection: document ids and folder ids on screen. Acting on a folder (archive) acts on
+  // it and everything in it, through the folder endpoints.
   const [selectMode, setSelectMode] = useState(false)
   const [selectedDocIds, setSelectedDocIds] = useState<Set<string>>(new Set())
   const [selectedFolders, setSelectedFolders] = useState<Set<string>>(new Set())
@@ -98,10 +135,15 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   const [isBulkRestoring, setIsBulkRestoring] = useState(false)
   const [archivingDoc, setArchivingDoc] = useState<UserDocument | null>(null)
   const [restoringDoc, setRestoringDoc] = useState<UserDocument | null>(null)
-  /** Total of the last selection rejected for being over the 1 GB batch limit; null when none. */
+  /** Total of the last selection rejected for not fitting in the free storage; null when none. */
   const [limitNoticeBytes, setLimitNoticeBytes] = useState<number | null>(null)
   const [showArchived, setShowArchived] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [folderModalOpen, setFolderModalOpen] = useState(false)
+  const [canPickFolders] = useState(supportsFolderPicker)
+
+  const { data: folders, isLoading: isLoadingFolders } = useFoldersQuery({ caseId }, currentFolderId, !showArchived)
+  const { data: folderPath } = useFolderPathQuery(currentFolderId)
 
   const {
     data: archivedDocuments,
@@ -121,23 +163,27 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   } = useUnarchiveCaseDocumentMutation()
   const { mutateAsync: bulkUnarchiveDocumentsAsync } = useBulkUnarchiveCaseDocumentsMutation()
 
-  const upload = (files: File[], category?: string) => {
-    const { accepted, unsupported, batchTooLarge, totalBytes } = checkUploadSelection(files)
-    if (unsupported.length > 0) {
-      toast.error(
-        t("detail.attachmentUnsupportedType", {
-          defaultValue: `${unsupported.map((f) => f.name).join(", ")} — unsupported file type, wasn't added. Supported formats: ${ALLOWED_FILE_TYPES_LABEL}.`,
-          fileNames: unsupported.map((f) => f.name).join(", "),
-          formats: ALLOWED_FILE_TYPES_LABEL,
-        })
-      )
-    }
+  const toastUnsupported = (unsupported: File[]) => {
+    if (unsupported.length === 0) return
+    toast.error(
+      t("detail.attachmentUnsupportedType", {
+        defaultValue: `${unsupported.map((f) => f.name).join(", ")} — unsupported file type, wasn't added. Supported formats: ${ALLOWED_FILE_TYPES_LABEL}.`,
+        fileNames: unsupported.map((f) => f.name).join(", "),
+        formats: ALLOWED_FILE_TYPES_LABEL,
+      }),
+    )
+  }
 
-    setLimitNoticeBytes(batchTooLarge ? totalBytes : null)
+  /** Files into a folder (`targetFolderId`, or the open one; null = the top level, where the AI
+   * sorts them into its category folders). */
+  const upload = (files: File[], targetFolderId?: string) => {
+    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(files, 0, freeStorageBytes)
+    toastUnsupported(unsupported)
+    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null)
     if (accepted.length === 0) return
 
     uploadDocuments(
-      { files: accepted, caseId, category },
+      { files: accepted, caseId, folderId: targetFolderId ?? currentFolderId },
       {
         onSuccess: (result) => {
           result.failed.forEach(({ file, reason }) => {
@@ -148,17 +194,43 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     )
   }
 
+  /** A whole folder (picked or dropped), recreated under `targetFolderId` or the open folder. */
+  const uploadCollected = (collected: CollectedUpload, targetFolderId?: string) => {
+    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(
+      collected.files.map((f) => f.file),
+      0,
+      freeStorageBytes,
+    )
+    if (unsupported.length > 0) {
+      const kinds = [...new Set(unsupported.map((f) => `.${f.name.split(".").pop()?.toLowerCase() ?? ""}`))].join(", ")
+      toast.warning(
+        t("detail.folderFilesSkipped", {
+          defaultValue: `${unsupported.length} file(s) skipped (${kinds}) — unsupported type. The rest are uploading.`,
+          count: unsupported.length,
+          kinds,
+        }),
+      )
+    }
+    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null)
+    if (exceedsFreeStorage) return
+    const keep = new Set(accepted)
+    uploadFolder(
+      { caseId, parentId: targetFolderId ?? currentFolderId, collected: { ...collected, files: collected.files.filter((f) => keep.has(f.file)) } },
+      { onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.uploadError")) },
+    )
+  }
+
   const exitSelectMode = () => {
     setSelectMode(false)
     setSelectedDocIds(new Set())
     setSelectedFolders(new Set())
   }
 
-  // Navigating between root and a folder changes which items are on screen, so any in-flight
-  // selection no longer means what it did — clear it rather than carry stale ids/folder names
-  // across views.
+  // Navigating changes which items are on screen, so any in-flight selection no longer means
+  // what it did — clear it rather than carry stale ids across views.
   const changeView = (next: View) => {
     exitSelectMode()
+    setNamingFolder(false)
     setView(next)
   }
 
@@ -171,20 +243,24 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     })
   }
 
-  const toggleFolderSelected = (name: string) => {
+  const toggleFolderSelected = (id: string) => {
     setSelectedFolders((prev) => {
       const next = new Set(prev)
-      if (next.has(name)) next.delete(name)
-      else next.add(name)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       return next
     })
   }
 
-  // Root-level (and empty-state) drops have no open folder to target, so the payload goes to the
-  // case's root directory (category undefined); an open folder targets itself unless the drop
-  // resolves to a more specific folder card via `data-drop-target` (see useFileDrop).
-  const defaultDropTarget = view.kind === "folder" ? view.name : undefined
-  const { isDragOver, hoverTarget, dragHandlers } = useFileDrop(upload, defaultDropTarget)
+  // A drop on a folder card targets that folder (its id, via data-drop-target); anywhere else
+  // targets the open folder, or the top level.
+  const { isDragOver, hoverTarget, dragHandlers } = useFileDrop(
+    upload,
+    currentFolderId ?? undefined,
+    (collecting, target) => {
+      collecting.then((collected) => uploadCollected(collected, target)).catch(() => toast.error(t("detail.uploadError")))
+    },
+  )
   // Uploads always land as ACTIVE documents (see useUploadCaseDocumentsMutation) — dropping
   // files while looking at the Archived list would silently upload into the wrong context, so
   // drag/drop upload is disabled there.
@@ -193,68 +269,37 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   const openPreview = (doc: UserDocument) =>
     setPreviewDoc({ id: doc.id, name: doc.name, url: doc.fileUrl, mimeType: doc.mimeType ?? null })
 
-  // Grouped unconditionally (not just inside the root-view render branch) so both the header's
-  // select-all row and the body below can share one derivation of what's currently on screen.
-  const folderMap = new Map<string, UserDocument[]>()
-  const looseFiles: UserDocument[] = []
-  for (const doc of documents ?? []) {
-    const category = doc.category?.trim()
-    if (category) {
-      const bucket = folderMap.get(category)
-      if (bucket) bucket.push(doc)
-      else folderMap.set(category, [doc])
-    } else {
-      looseFiles.push(doc)
-    }
-  }
-  const sortedFolders = [...folderMap.entries()].sort(([a], [b]) => a.localeCompare(b))
-  const folderDocs =
-    view.kind === "folder" ? (documents ?? []).filter((doc) => (doc.category?.trim() || null) === view.name) : []
+  const visibleFolders = folders ?? []
+  const visibleDocs = (documents ?? []).filter((doc) => (doc.folderId ?? null) === currentFolderId)
+  const folderById = new Map(visibleFolders.map((f) => [f.id, f]))
 
-  // Archived documents render as one flat grid (no folder grouping — see the archived body
-  // branch below), so their select-all is just every id in `archivedDocuments`, unlike the
-  // active view's folder-aware count.
-  const activeSelectableCount = view.kind === "folder" ? folderDocs.length : sortedFolders.length + looseFiles.length
+  // Archived documents render as one flat grid (no folders), so their select-all is just every id
+  // in `archivedDocuments`.
+  const activeSelectableCount = visibleFolders.length + visibleDocs.length
   const archivedSelectableCount = archivedDocuments?.length ?? 0
   const selectableCount = showArchived ? archivedSelectableCount : activeSelectableCount
-  const selectedCount = showArchived || view.kind === "folder" ? selectedDocIds.size : selectedDocIds.size + selectedFolders.size
+  const selectedCount = showArchived ? selectedDocIds.size : selectedDocIds.size + selectedFolders.size
   const allSelected = selectableCount > 0 && selectedCount === selectableCount
+  // What a bulk action reaches: the selected documents, plus every document in a selected folder.
+  const selectedDocumentTotal =
+    selectedDocIds.size + [...selectedFolders].reduce((n, id) => n + (folderById.get(id)?.documentCount ?? 0), 0)
 
-  // Clears on any nonzero selection (not just a full one) so this one control — paired with
-  // `checked={allSelected}` below — covers what a separate "Deselect all" button used to: with
-  // some items picked, `allSelected` is false and the checkbox renders unchecked, but clicking
-  // it still means "get me back to nothing selected," not "select everything," since a partial
-  // pick is closer to "some are on" than to "none are on."
+  // Clears on any nonzero selection (not just a full one), so this one control covers "deselect
+  // all" too: with some items picked, clicking it means "back to nothing selected".
   const toggleSelectAll = () => {
     if (selectedCount > 0) {
       setSelectedDocIds(new Set())
       setSelectedFolders(new Set())
     } else if (showArchived) {
       setSelectedDocIds(new Set((archivedDocuments ?? []).map((d) => d.id)))
-    } else if (view.kind === "folder") {
-      setSelectedDocIds(new Set(folderDocs.map((d) => d.id)))
     } else {
-      setSelectedDocIds(new Set(looseFiles.map((d) => d.id)))
-      setSelectedFolders(new Set(sortedFolders.map(([name]) => name)))
+      setSelectedDocIds(new Set(visibleDocs.map((d) => d.id)))
+      setSelectedFolders(new Set(visibleFolders.map((f) => f.id)))
     }
-  }
-
-  // A selected folder has no id of its own — it resolves to every document currently filed under
-  // that category, unioned with any individually-selected document ids. Shared by both the bulk
-  // delete and bulk archive flows below.
-  const resolveSelectedDocumentIds = (): string[] => {
-    const ids = new Set(selectedDocIds)
-    if (documents) {
-      for (const doc of documents) {
-        const category = doc.category?.trim() || null
-        if (category && selectedFolders.has(category)) ids.add(doc.id)
-      }
-    }
-    return [...ids]
   }
 
   const handleBulkDelete = async () => {
-    const ids = resolveSelectedDocumentIds()
+    const ids = [...selectedDocIds]
     setIsBulkDeleting(true)
     const results = await Promise.allSettled(ids.map((documentId) => deleteDocumentAsync({ documentId, caseId })))
     setIsBulkDeleting(false)
@@ -264,10 +309,18 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     if (failed > 0) toast.error(t("detail.deleteDocumentsError", { count: failed }))
   }
 
+  // Selected documents one by one; selected folders through the folder endpoint, which archives
+  // the folder, its subfolders and everything in them.
   const handleBulkArchive = async () => {
-    const ids = resolveSelectedDocumentIds()
     setIsBulkArchiving(true)
-    const results = await Promise.allSettled(ids.map((documentId) => archiveDocumentAsync({ documentId, caseId })))
+    const results = await Promise.allSettled([
+      ...[...selectedDocIds].map((documentId) => archiveDocumentAsync({ documentId, caseId })),
+      ...[...selectedFolders].map((folderId) =>
+        archiveFolderAsync({ folderId, caseId }).then((r) => {
+          if (r.failed.length) throw new Error(`${r.failed.length} failed`)
+        }),
+      ),
+    ])
     setIsBulkArchiving(false)
     setConfirmingBulkArchive(false)
     exitSelectMode()
@@ -275,13 +328,31 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     if (failed > 0) toast.error(t("detail.archiveDocumentsError", { count: failed }))
   }
 
-  // Archived documents have no folders (resolveSelectedDocumentIds' folder union is a no-op here
-  // — selectedFolders never gets populated while showArchived, see toggleSelectAll above), so this
-  // is just selectedDocIds. One request via the backend's bulk endpoint (DocumentSvc.unarchiveMany)
-  // rather than N parallel single-item calls, since this bulk flow — unlike archive/delete above —
-  // was built with that endpoint already in place.
+  // Move: documents in one request per 50 (POST /api/documents/move), folders one by one
+  // (PATCH parentId; the API refuses a move into the folder's own subfolders, or past 10 deep).
+  const handleMove = async (target: string | null) => {
+    if (!moving) return
+    setIsMoving(true)
+    const results = await Promise.allSettled([
+      ...(moving.docIds.length
+        ? [
+            moveDocuments.mutateAsync({ ids: moving.docIds, folderId: target, caseId }).then((r) => {
+              if (r.failed.length) throw new Error(r.failed[0]!.error)
+            }),
+          ]
+        : []),
+      ...moving.folderIds.map((folderId) => updateFolder.mutateAsync({ folderId, parentId: target, caseId })),
+    ])
+    setIsMoving(false)
+    setMoving(null)
+    exitSelectMode()
+    const failure = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined
+    if (failure) toast.error(failure.reason instanceof Error ? failure.reason.message : t("detail.moveError", { defaultValue: "Some items couldn't be moved" }))
+  }
+
+  // Archived documents have no folders, so this is just selectedDocIds, in one request.
   const handleBulkRestore = async () => {
-    const ids = resolveSelectedDocumentIds()
+    const ids = [...selectedDocIds]
     setIsBulkRestoring(true)
     const result = await bulkUnarchiveDocumentsAsync({ documentIds: ids, caseId })
     setIsBulkRestoring(false)
@@ -292,24 +363,45 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     }
   }
 
+  // Ancestors of the open folder, top level first, for the breadcrumb (the open folder itself is
+  // the last crumb and isn't a link).
+  const ancestors = view.kind === "folder" ? (folderPath ?? []).slice(0, -1) : []
+
   const header = (
     <div className="@container flex min-w-0 flex-col gap-1">
-      {/* One row: title on the left, action buttons flush right on the same line. Below `@sm` the
-       * buttons show only their icon (label lives in the tooltip/aria-label) so title + buttons
-       * fit without wrapping or pushing the row wider than the panel; at `@sm`+ they show their
-       * full text. `@container`, not a viewport breakpoint, because this renders inside Studio's
-       * resizable dock as often as a real narrow viewport. */}
+      {/* One row: title or breadcrumb on the left, action buttons flush right. Below `@sm` the
+       * buttons show only their icon (label in the tooltip/aria-label). `@container`, not a
+       * viewport breakpoint, because this renders inside Studio's resizable dock as often as a
+       * real narrow viewport. */}
       <div className="flex items-center justify-between gap-2">
         {view.kind === "folder" ? (
-          <button
-            type="button"
-            onClick={() => changeView({ kind: "root" })}
-            aria-label={t("detail.backToFolders")}
-            className="flex min-w-0 items-center gap-1 rounded-md py-0.5 text-left text-sm font-semibold text-foreground hover:text-brand-gold"
-          >
-            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{view.name}</span>
-          </button>
+          <nav aria-label={t("detail.folderPath", { defaultValue: "Folder path" })} className="flex min-w-0 items-center gap-0.5 text-sm">
+            <button
+              type="button"
+              onClick={() => changeView({ kind: "root" })}
+              aria-label={t("detail.backToFolders")}
+              className="flex shrink-0 items-center gap-1 rounded-md py-0.5 text-xs font-bold tracking-wider text-muted-foreground uppercase hover:text-brand-gold"
+            >
+              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t("detail.documents")}
+            </button>
+            {ancestors.map((crumb) => (
+              <span key={crumb.id} className="flex min-w-0 items-center gap-0.5">
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => changeView({ kind: "folder", id: crumb.id, name: crumb.name })}
+                  className="max-w-[8rem] truncate rounded-md py-0.5 text-muted-foreground hover:text-brand-gold"
+                >
+                  {crumb.name}
+                </button>
+              </span>
+            ))}
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="truncate font-semibold text-foreground" aria-current="page">
+              {view.name}
+            </span>
+          </nav>
         ) : showArchived ? (
           <button
             type="button"
@@ -350,28 +442,42 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
             </Tooltip>
           )}
           {!showArchived && canUpload && (
-            <Tooltip>
-              <TooltipTrigger asChild>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  disabled={isUploading}
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label={isUploading ? t("detail.uploading") : t("detail.addDocument")}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-gold/30 bg-brand-gold/10 p-1.5 text-[11px] font-semibold text-brand-gold transition-colors hover:border-brand-gold/50 hover:bg-brand-gold/15 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 @sm:px-2 @sm:py-1"
+                  aria-label={t("detail.new", { defaultValue: "New" })}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-gold/30 bg-brand-gold/10 p-1.5 text-[11px] font-semibold text-brand-gold transition-colors hover:border-brand-gold/50 hover:bg-brand-gold/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 @sm:px-2 @sm:py-1"
                 >
-                  {isUploading ? (
-                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Plus className="h-3 w-3" aria-hidden="true" />
-                  )}
-                  <span className="hidden @sm:inline">{isUploading ? t("detail.uploading") : t("detail.addDocument")}</span>
+                  {isUploading ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : <Plus className="h-3 w-3" aria-hidden="true" />}
+                  <span className="hidden @sm:inline">{t("detail.new", { defaultValue: "New" })}</span>
                 </button>
-              </TooltipTrigger>
-              <TooltipContent>{view.kind === "folder" ? t("detail.dropToUpload") : "Upload one or more documents to this case"}</TooltipContent>
-            </Tooltip>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={() => {
+                    exitSelectMode()
+                    setNamingFolder(true)
+                  }}
+                >
+                  <FolderPlus className="h-4 w-4" aria-hidden="true" />
+                  {t("detail.newFolder")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => fileInputRef.current?.click()}>
+                  <FileUp className="h-4 w-4" aria-hidden="true" />
+                  {t("detail.fileUpload", { defaultValue: "File upload" })}
+                </DropdownMenuItem>
+                {canPickFolders && (
+                  <DropdownMenuItem onSelect={() => setFolderModalOpen(true)}>
+                    <FolderUp className="h-4 w-4" aria-hidden="true" />
+                    {t("detail.folderUpload", { defaultValue: "Folder upload" })}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-          {/* Lives here (alongside Archived/+Add) rather than as its own row above the grid —
-           * the same button both enters and exits select mode (re-tap to cancel), so there's no
+          {/* The same button both enters and exits select mode (re-tap to cancel), so there's no
            * separate "X"/cancel control to keep in sync with it. */}
           {canEdit && selectableCount > 0 && (
             <Tooltip>
@@ -424,7 +530,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
         onChange={(e) => {
           const files = Array.from(e.target.files ?? [])
           e.target.value = ""
-          if (files.length > 0) upload(files, view.kind === "folder" ? view.name : undefined)
+          if (files.length > 0) upload(files)
         }}
       />
     </div>
@@ -451,12 +557,20 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
         setNamingFolder(false)
         setNewFolderName("")
       }}
+      isCreating={createFolder.isPending}
       onConfirm={() => {
         const trimmed = newFolderName.trim()
         if (!trimmed) return
-        changeView({ kind: "folder", name: trimmed })
-        setNamingFolder(false)
-        setNewFolderName("")
+        createFolder.mutate(
+          { owner: { caseId }, parentId: currentFolderId, name: trimmed },
+          {
+            onSuccess: () => {
+              setNamingFolder(false)
+              setNewFolderName("")
+            },
+            onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.createFolderError", { defaultValue: "Couldn't create the folder" })),
+          },
+        )
       }}
     />
   )
@@ -464,8 +578,8 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   // The "Select all"/action row above the grid, shown only once select mode is on (the header's
   // own Select/Cancel toggle button — see `header` above — owns entering and exiting it, so
   // there's no separate standalone-button state to render here anymore). Folders and documents
-  // share this bar since acting on a folder just means bulk-acting on the documents in it (see
-  // resolveSelectedDocumentIds above). Active and Archived share this bar but get different
+  // share this bar; archiving a selected folder archives it and everything in it (see
+  // handleBulkArchive above). Active and Archived share this bar but get different
   // action buttons below (Archive vs. Restore/Delete) — selectableCount/selectedCount switch
   // source (active `documents` vs. `archivedDocuments`) based on showArchived, see their
   // derivation above.
@@ -536,6 +650,27 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
             </Tooltip>
           </>
         ) : (
+          <>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                disabled={selectedCount === 0 || isBulkArchiving || isMoving}
+                onClick={() =>
+                  setMoving({
+                    docIds: [...selectedDocIds],
+                    folderIds: [...selectedFolders],
+                    title: t("detail.moveCount", { defaultValue: "Move {{count}} items", count: selectedCount }),
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background p-1.5 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:border-primary/30 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 @xs:py-1 @xs:pr-3 @xs:pl-2.5"
+              >
+                <FolderInput className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden @xs:inline">{t("detail.moveSelected", { defaultValue: "Move" })}</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{t("detail.moveSelected", { defaultValue: "Move" })}</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -554,6 +689,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
             </TooltipTrigger>
             <TooltipContent>{t("detail.archiveSelected")}</TooltipContent>
           </Tooltip>
+          </>
         )}
       </div>
     </div>
@@ -604,56 +740,61 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     // result. Blanking the whole folder view on every such blip made files intermittently "vanish"
     // during indexing despite nothing actually changing server-side.
     body = <p className="text-sm text-red-600 dark:text-red-400">{t("detail.loadDocumentsError")}</p>
-  } else if (view.kind === "folder") {
-    body =
-      folderDocs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border p-8 text-center">
-          <span className="text-sm text-muted-foreground">{canUpload ? t("detail.dropToUpload") : t("detail.noDocuments")}</span>
-        </div>
-      ) : (
-        <div className={gridClass}>
-          {folderDocs.map((doc) => (
-            <DocumentFileCard
-              key={doc.id}
-              doc={doc}
-              onPreview={() => openPreview(doc)}
-              onDelete={() => setDeletingDoc(doc)}
-              isDeleting={isDeleting && deletingVars?.documentId === doc.id}
-              onToggleExhibit={(isExhibit) => updateDocument({ documentId: doc.id, caseId, isExhibit })}
-              isTogglingExhibit={isUpdating && updatingVars?.documentId === doc.id}
-              onToggleArchive={() => setArchivingDoc(doc)}
-              isTogglingArchive={isArchiving && archivingVars?.documentId === doc.id}
-              selectable={selectMode}
-              selected={selectedDocIds.has(doc.id)}
-              onToggleSelect={() => toggleDocSelected(doc.id)}
-              readOnly={!canEdit}
-            />
-          ))}
-        </div>
-      )
-  } else if (!documents || documents.length === 0) {
+  } else if (isLoadingFolders && !folders) {
+    body = <p className="text-sm text-muted-foreground">{t("detail.loading")}</p>
+  } else if (visibleFolders.length === 0 && visibleDocs.length === 0) {
     body = (
       <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border p-8 text-center">
-        <span className="text-sm text-muted-foreground">{t("detail.noDocuments")}</span>
-        {newFolderCard}
+        <span className="text-sm text-muted-foreground">
+          {view.kind === "folder" ? (canUpload ? t("detail.dropToUpload") : t("detail.noDocuments")) : t("detail.noDocuments")}
+        </span>
+        {canUpload && newFolderCard}
       </div>
     )
   } else {
     body = (
       <div className={gridClass}>
-        {sortedFolders.map(([name, docs]) => (
+        {visibleFolders.map((folder) => (
           <DocumentFolderCard
-            key={name}
-            name={name}
-            count={docs.length}
-            onOpen={() => changeView({ kind: "folder", name })}
-            isDragOver={hoverTarget === name}
+            key={folder.id}
+            id={folder.id}
+            name={folder.name}
+            count={folder.documentCount}
+            totalBytes={folder.totalBytes}
+            isAi={folder.origin === "AI"}
+            onOpen={() => changeView({ kind: "folder", id: folder.id, name: folder.name })}
+            isDragOver={hoverTarget === folder.id}
             selectable={selectMode}
-            selected={selectedFolders.has(name)}
-            onToggleSelect={() => toggleFolderSelected(name)}
+            selected={selectedFolders.has(folder.id)}
+            onToggleSelect={() => toggleFolderSelected(folder.id)}
+            actions={
+              canUpload && !selectMode ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={t("detail.folderActions", { defaultValue: "Folder actions for {{folderName}}", folderName: folder.name })}
+                      className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    >
+                      <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => setRenamingFolder(folder)}>
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                      {t("detail.rename", { defaultValue: "Rename" })}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setMoving({ docIds: [], folderIds: [folder.id], title: t("detail.moveNamed", { defaultValue: "Move {{name}}", name: folder.name }) })}>
+                      <FolderInput className="h-4 w-4" aria-hidden="true" />
+                      {t("detail.moveTo", { defaultValue: "Move to…" })}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : undefined
+            }
           />
         ))}
-        {looseFiles.map((doc) => (
+        {visibleDocs.map((doc) => (
           <DocumentFileCard
             key={doc.id}
             doc={doc}
@@ -668,9 +809,10 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
             selected={selectedDocIds.has(doc.id)}
             onToggleSelect={() => toggleDocSelected(doc.id)}
             readOnly={!canEdit}
+            onMove={() => setMoving({ docIds: [doc.id], folderIds: [], title: t("detail.moveNamed", { defaultValue: "Move {{name}}", name: doc.name }) })}
           />
         ))}
-        {!selectMode && newFolderCard}
+        {!selectMode && canUpload && newFolderCard}
       </div>
     )
   }
@@ -761,7 +903,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
       )}
       {confirmingBulkDelete && (
         <BulkDeleteDocumentsModal
-          count={resolveSelectedDocumentIds().length}
+          count={selectedDocIds.size}
           isDeleting={isBulkDeleting}
           onConfirm={handleBulkDelete}
           onClose={() => setConfirmingBulkDelete(false)}
@@ -769,7 +911,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
       )}
       {confirmingBulkArchive && (
         <BulkArchiveDocumentsModal
-          count={resolveSelectedDocumentIds().length}
+          count={selectedDocumentTotal}
           isArchiving={isBulkArchiving}
           onConfirm={handleBulkArchive}
           onClose={() => setConfirmingBulkArchive(false)}
@@ -777,7 +919,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
       )}
       {confirmingBulkRestore && (
         <BulkRestoreDocumentsModal
-          count={resolveSelectedDocumentIds().length}
+          count={selectedDocIds.size}
           isRestoring={isBulkRestoring}
           onConfirm={handleBulkRestore}
           onClose={() => setConfirmingBulkRestore(false)}
@@ -793,6 +935,42 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
             setArchivingDoc(null)
           }}
           onClose={() => setArchivingDoc(null)}
+        />
+      )}
+      <FolderUploadModal
+        open={folderModalOpen}
+        onClose={() => setFolderModalOpen(false)}
+        destination={view.kind === "folder" ? `${t("detail.documents")} › ${view.name}` : t("detail.documents")}
+        onUpload={(collected) => uploadCollected(collected)}
+      />
+      {moving && (
+        <MoveToFolderDialog
+          caseId={caseId}
+          open
+          title={moving.title}
+          startFolderId={currentFolderId}
+          hiddenFolderIds={new Set(moving.folderIds)}
+          isMoving={isMoving}
+          onClose={() => setMoving(null)}
+          onMove={handleMove}
+        />
+      )}
+      {renamingFolder && (
+        <RenameFolderDialog
+          key={renamingFolder.id}
+          open
+          initialName={renamingFolder.name}
+          isSaving={updateFolder.isPending}
+          onClose={() => setRenamingFolder(null)}
+          onSave={(name) =>
+            updateFolder.mutate(
+              { folderId: renamingFolder.id, name, caseId },
+              {
+                onSuccess: () => setRenamingFolder(null),
+                onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.renameError", { defaultValue: "Couldn't rename the folder" })),
+              },
+            )
+          }
         />
       )}
       {restoringDoc && (
@@ -818,6 +996,7 @@ function NewFolderCard({
   onStart,
   onCancel,
   onConfirm,
+  isCreating = false,
 }: {
   naming: boolean
   name: string
@@ -825,6 +1004,7 @@ function NewFolderCard({
   onStart: () => void
   onCancel: () => void
   onConfirm: () => void
+  isCreating?: boolean
 }) {
   const { t } = useTranslation("case-portfolio")
 
@@ -847,8 +1027,9 @@ function NewFolderCard({
           <button type="button" onClick={onCancel} className="text-muted-foreground hover:text-foreground">
             {t("editModal.cancel")}
           </button>
-          <button type="button" onClick={onConfirm} className="font-semibold text-brand-gold hover:underline">
-            {t("detail.addDocument")}
+          <button type="button" onClick={onConfirm} disabled={isCreating} className="inline-flex items-center gap-1 font-semibold text-brand-gold hover:underline disabled:opacity-60">
+            {isCreating && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+            {t("detail.createFolder", { defaultValue: "Create" })}
           </button>
         </div>
       </div>

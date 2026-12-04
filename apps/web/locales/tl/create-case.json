@@ -32,6 +32,11 @@
     "clientSideHint": "Isinusulat ang mga kahinaan at kalakasan mula sa panig na ito. Mababago mo ito mamaya."
   },
   "sectionEvidence": {
+    "folderDestination": "mga dokumento ng kasong ito",
+    "folderProgress": "{{done}} sa {{count}}",
+    "folderFiles": "{{count}} file",
+    "chooseFolder": "O pumili ng folder",
+    "folderFilesSkipped": "{{count}} file ang nilaktawan — hindi suportadong uri.",
     "heading": "III. Mga Ebidensyang Isusumite",
     "subheading": "Maglakip ng anumang dokumento na iindeks kasama ng filing na ito.",
     "depositCaseFiles": "Idiposito ang mga Case File",

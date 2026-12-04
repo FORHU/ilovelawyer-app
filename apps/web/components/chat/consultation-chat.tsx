@@ -11,7 +11,7 @@ import { useFreeCredit } from "@/lib/free-credit";
 import { useCreateAccountFromTrial } from "@/components/trial/trial-banner";
 import { useIsSharedWorkspace } from "@/lib/cases/shared";
 import { isNotFoundError } from "@/lib/fetch";
-import { Paperclip, X, Plus, ArrowUpRight, Loader2, AlertCircle, CheckCircle2, RotateCcw, Workflow, MessageSquare, Clock, Grid2x2, PanelLeft, FolderOpen, Copy, Check, MoreVertical, ListTree, SquarePen, Square, Lock } from "lucide-react";
+import { Paperclip, X, Plus, Folder, FileUp, FolderUp, ArrowUpRight, Loader2, AlertCircle, CheckCircle2, RotateCcw, Workflow, MessageSquare, Clock, Grid2x2, PanelLeft, FolderOpen, Copy, Check, MoreVertical, ListTree, SquarePen, Square, Lock } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -23,6 +23,8 @@ import AssistantMessage, { ThinkingIndicator, cleanAssistantContent } from "@/co
 import { DecisionDrawer } from "@/components/chat/decision-drawer";
 import type { DecisionRecordPayload } from "@/lib/terminal/types";
 import ConsultationSidebar from "@/components/chat/consultation-sidebar";
+import { ConsultationFilesSheet } from "@/components/chat/consultation-files-sheet";
+import { FolderUploadModal } from "@/components/uploads/folder-upload-modal";
 import TopicNavigator from "@/components/chat/topic-navigator";
 import VoiceDictate from "@/components/chat/voice-dictate";
 import { AUTO_MINDMAP_PROMPT, AUTO_AUDIO_OVERVIEW_PROMPT } from "@/lib/chat/auto-prompts";
@@ -66,8 +68,11 @@ import { useMindMapExpansion, type MindMapExpansionTarget } from "@/lib/chat/use
 import { ResearchTraceList } from "@/components/chat/research-trace-list";
 import { MessageFeedback } from "@/components/feedback/message-feedback";
 import { useCaseQuery, useCaseDocumentsQuery, useConsultationDocumentsQuery, useUploadDocumentsMutation } from "@/lib/cases/mutations";
-import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection } from "@/lib/cases/upload-batch";
+import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection, formatBytes } from "@/lib/cases/upload-batch";
+import { createFolderTree } from "@/lib/folders/queries";
+import { collectFromEntries, dropHasDirectory, takeDropEntries, topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries";
 import { UploadLimitBanner } from "@/components/cases/upload-limit-banner";
+import { useFreeStorageBytes } from "@/lib/storage/queries";
 import { useCaseSnapshotQuery, useAiJobStatus } from "@/lib/terminal/mutations";
 import {
   useUploadAudioMutation,
@@ -164,6 +169,7 @@ interface DisplayMessage {
 // Matches the ChatGPT/Claude convention — generous for a batch of case exhibits without
 // the attachment-chip row or upload/indexing time getting unwieldy.
 const MAX_ATTACHED_FILES = 10;
+// An attached folder counts as one of these, however many files it holds.
 /** Expanded width of the Terminal chat pane's Topics panel — fixed, unlike Case Workspace's
  * resizable one, since a Terminal pane is itself resized as a whole. */
 const TERMINAL_TOPICS_WIDTH = 260;
@@ -468,13 +474,20 @@ export default function ConsultationChat({
       status: "pending" | "uploading" | "uploaded" | "error";
       /** S3 upload progress while "uploading", whole percent 0–100. */
       progress?: number;
+      /** The folder it came from when a whole folder was attached ("Evidence/2024"); such
+       * files show as one chip per top-level folder and are filed into that folder tree. */
+      dir?: string;
+      /** The folder created for `dir` once Send made the tree — kept so a retry reuses it. */
+      folderId?: string;
       doc?: { id: string; name: string; aiSummary: string | null; ragStatus?: "PENDING" | "READY" | "FAILED" };
     }>
   >([]);
-  /** Total of the last selection rejected for being over the 1 GB batch limit; null when none. */
+  /** Total of the last selection rejected for not fitting in the free storage; null when none. */
   const [limitNoticeBytes, setLimitNoticeBytes] = useState<number | null>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [folderModalOpen, setFolderModalOpen] = useState(false);
+  const [filesOpen, setFilesOpen] = useState(false);
   // The attachment chip currently open in FilePreviewModal, or null when the modal is closed.
   const [previewAttachment, setPreviewAttachment] = useState<MessageAttachment | null>(null);
   // Blob URLs minted for just-sent attachments (see handleSendMessage) so this session's own
@@ -492,6 +505,7 @@ export default function ConsultationChat({
   const startSending = useSendingConsultationsStore((s) => s.startSending);
   const stopSending = useSendingConsultationsStore((s) => s.stopSending);
   const uploadDocuments = useUploadDocumentsMutation();
+  const freeStorageBytes = useFreeStorageBytes();
   const uploadAudio = useUploadAudioMutation();
   const createTranscription = useCreateTranscriptionMutation();
   const startTranscriptionJob = useStartTranscriptionJobMutation();
@@ -1297,9 +1311,9 @@ export default function ConsultationChat({
       return;
     }
 
-    // Files already attached count toward the same 1 GB: they all upload together on Send.
+    // Files already attached count too: they all upload together on Send, into the same free storage.
     const queuedBytes = queuedFiles.reduce((sum, f) => sum + f.file.size, 0);
-    const { accepted: withinBatchLimit, unsupported, batchTooLarge, totalBytes } = checkUploadSelection(list, queuedBytes);
+    const { accepted: withinBatchLimit, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(list, queuedBytes, freeStorageBytes);
     if (unsupported.length > 0) {
       toast.error(
         t("input.attachmentUnsupportedType", {
@@ -1310,9 +1324,9 @@ export default function ConsultationChat({
       );
     }
 
-    setLimitNoticeBytes(batchTooLarge ? totalBytes : null);
+    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
 
-    const remaining = Math.max(0, MAX_ATTACHED_FILES - queuedFiles.length);
+    const remaining = Math.max(0, MAX_ATTACHED_FILES - attachmentCount);
     const accepted = withinBatchLimit.slice(0, remaining);
     if (accepted.length < withinBatchLimit.length) {
       toast.warning(
@@ -1326,6 +1340,46 @@ export default function ConsultationChat({
     ]);
   };
 
+  // Attaches a whole folder (picked or dropped) as one chip. Its files keep their folder paths
+  // and, on Send, land in the same folder tree in the consultation (or its case), with the
+  // original names; unsupported files are skipped with one summary.
+  const addFolder = (collected: CollectedUpload) => {
+    if (isBusy) {
+      toast.warning(t("input.attachmentBusy", { defaultValue: "Wait for the current response to finish before attaching files." }));
+      return;
+    }
+    const tops = new Set(collected.files.map((f) => topLevelFolder(f.dir)).filter(Boolean));
+    if (attachmentCount + tops.size > MAX_ATTACHED_FILES) {
+      toast.warning(
+        t("input.attachmentLimitHit", { defaultValue: `Only ${MAX_ATTACHED_FILES} files can be attached at once — the rest weren't added.`, max: MAX_ATTACHED_FILES })
+      );
+      return;
+    }
+    const queuedBytes = queuedFiles.reduce((sum, f) => sum + f.file.size, 0);
+    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(
+      collected.files.map((f) => f.file),
+      queuedBytes,
+      freeStorageBytes,
+    );
+    if (unsupported.length > 0) {
+      toast.warning(
+        t("input.folderFilesSkipped", {
+          defaultValue: `${unsupported.length} file(s) skipped — unsupported type.`,
+          count: unsupported.length,
+        })
+      );
+    }
+    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
+    if (accepted.length === 0) return;
+    const keep = new Set(accepted);
+    setQueuedFiles((prev) => [
+      ...prev,
+      ...collected.files
+        .filter((f) => keep.has(f.file))
+        .map(({ file, dir }) => ({ id: generateId(), file, dir: dir || undefined, status: "pending" as const })),
+    ]);
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // input.files is a live FileList tied to the element — it must be materialized into a
     // plain array before resetting .value, otherwise clearing the selection empties this
@@ -1333,10 +1387,6 @@ export default function ConsultationChat({
     const files = e.currentTarget.files ? Array.from(e.currentTarget.files) : [];
     e.currentTarget.value = "";
     addFiles(files);
-  };
-
-  const handleRemoveFile = (id: string) => {
-    setQueuedFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
   // Only a drag that actually carries files is an attach gesture — selecting text in the textarea
@@ -1367,6 +1417,13 @@ export default function ConsultationChat({
     e.preventDefault();
     setIsDraggingOver(false);
     if (trial) return; // a trial guest can't upload; the drop is swallowed so the browser doesn't open the file
+    if (dropHasDirectory(e.dataTransfer)) {
+      // Entries must be taken now: the browser empties dataTransfer once this handler returns.
+      collectFromEntries(takeDropEntries(e.dataTransfer))
+        .then(addFolder)
+        .catch(() => toast.error(t("input.attachmentUploadError")));
+      return;
+    }
     if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
   };
 
@@ -1411,11 +1468,25 @@ export default function ConsultationChat({
     let confirmed: ConfirmResult["confirmed"];
     let succeededFiles: ConfirmResult["succeededFiles"];
     try {
+      // Attached folders: make their tree first (once — a retry reuses it), in the case when the
+      // chat is on one, else in the consultation. Original names, never merged.
+      const needTree = entries.filter((e) => e.dir && !e.folderId);
+      if (needTree.length > 0) {
+        const owner = linkedCaseId ? { caseId: linkedCaseId } : { consultationId: consultationId! };
+        const { folders } = await createFolderTree(owner, null, [...new Set(needTree.map((e) => e.dir!))]);
+        entries = entries.map((e) => (e.dir && !e.folderId ? { ...e, folderId: folders[e.dir] } : e));
+        const withFolder = new Map(entries.map((e) => [e.id, e]));
+        setQueuedFiles((prev) => prev.map((f) => (withFolder.get(f.id)?.folderId ? { ...f, folderId: withFolder.get(f.id)!.folderId } : f)));
+      }
+      const placementByFile = new Map(
+        entries.filter((e) => e.folderId).map((e) => [e.file, { folderId: e.folderId, category: topLevelFolder(e.dir ?? "") }]),
+      );
       ({ confirmed, succeededFiles } = await uploadDocuments.mutateAsync({
         files: entries.map((e) => e.file),
         caseId: linkedCaseId ?? undefined,
         consultationId,
         onFileProgress,
+        perFile: placementByFile.size ? (file) => placementByFile.get(file) ?? {} : undefined,
       }));
     } catch (error) {
       console.error("Failed to confirm document upload:", error);
@@ -1442,12 +1513,34 @@ export default function ConsultationChat({
     return updated;
   };
 
-  const retryUpload = (id: string) => {
-    const entry = queuedFiles.find((f) => f.id === id);
+  const retryUpload = (ids: string[]) => {
+    const entries = queuedFiles.filter((f) => ids.includes(f.id) && f.status !== "uploaded");
     // A prior attempt already resolved (or is resolving) a consultation id for this send —
     // reuse it rather than creating a second consultation on retry.
-    if (entry) void uploadQueuedFiles([entry], consultationId ?? resolvedConsultationIdRef.current ?? undefined);
+    if (entries.length) void uploadQueuedFiles(entries, consultationId ?? resolvedConsultationIdRef.current ?? undefined);
   };
+
+  // One chip per loose file, and one per attached top-level folder (its files grouped).
+  const attachmentChips = (() => {
+    const chips: { key: string; label: string; isFolder: boolean; entries: typeof queuedFiles }[] = [];
+    const byFolder = new Map<string, (typeof chips)[number]>();
+    for (const f of queuedFiles) {
+      const top = f.dir ? topLevelFolder(f.dir)! : null;
+      if (!top) {
+        chips.push({ key: f.id, label: f.file.name, isFolder: false, entries: [f] });
+        continue;
+      }
+      let chip = byFolder.get(top);
+      if (!chip) {
+        chip = { key: `folder:${top}`, label: top, isFolder: true, entries: [] };
+        byFolder.set(top, chip);
+        chips.push(chip);
+      }
+      chip.entries.push(f);
+    }
+    return chips;
+  })();
+  const attachmentCount = attachmentChips.length;
 
   const doSend = async (
     text: string,
@@ -1964,7 +2057,7 @@ export default function ConsultationChat({
 
         {queuedFiles.length > 0 && (
           <div className="flex flex-col gap-1.5 pt-1.5 px-2 pb-0.5">
-            {queuedFiles.length > 1 && (
+            {attachmentCount > 1 && (
               <button
                 type="button"
                 onClick={() => setQueuedFiles([])}
@@ -1974,58 +2067,85 @@ export default function ConsultationChat({
               </button>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {queuedFiles.map((f) => (
-                <span
-                  key={f.id}
-                  className="flex items-center gap-2 min-w-0 rounded-full border border-border bg-background text-foreground/85 text-[12.5px] font-['Inter'] pl-3 pr-1.5 py-[5px]"
-                >
-                  {f.status === "uploading" ? (
-                    <Loader2 className="w-3 h-3 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
-                  ) : f.status === "uploaded" && resolvedRagStatus(f) === "PENDING" ? (
-                    <Loader2 className="w-3 h-3 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
-                  ) : f.status === "uploaded" && resolvedRagStatus(f) === "FAILED" ? (
-                    <AlertCircle className="w-3 h-3 shrink-0 text-red-500" aria-hidden="true" />
-                  ) : f.status === "uploaded" ? (
-                    <CheckCircle2 className="w-3 h-3 shrink-0 text-green-500" aria-hidden="true" />
-                  ) : f.status === "error" ? (
-                    <AlertCircle className="w-3 h-3 shrink-0 text-red-500" aria-hidden="true" />
-                  ) : (
-                    <Paperclip className="w-3 h-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  )}
-                  <span className="truncate flex-1 min-w-0" title={f.file.name}>{f.file.name}</span>
-                  {f.status === "uploading" && (
-                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{f.progress ?? 0}%</span>
-                  )}
-                  {f.status === "error" && (
+              {attachmentChips.map((chip) => {
+                const entries = chip.entries;
+                const first = entries[0]!;
+                const uploading = entries.some((f) => f.status === "uploading");
+                const failed = entries.some((f) => f.status === "error");
+                const allUploaded = entries.every((f) => f.status === "uploaded");
+                const indexing = allUploaded && entries.some((f) => resolvedRagStatus(f) === "PENDING");
+                const indexFailed = allUploaded && entries.some((f) => resolvedRagStatus(f) === "FAILED");
+                const bytes = entries.reduce((n, f) => n + f.file.size, 0);
+                // A folder's progress: bytes sent across its files.
+                const progress = uploading
+                  ? Math.floor(
+                      (entries.reduce((n, f) => n + (f.status === "uploaded" ? f.file.size : f.status === "uploading" ? (f.file.size * (f.progress ?? 0)) / 100 : 0), 0) /
+                        Math.max(bytes, 1)) *
+                        100,
+                    )
+                  : 0;
+                const label = chip.isFolder
+                  ? t("input.folderChip", {
+                      defaultValue: `${chip.label} · ${entries.length} files · ${formatBytes(bytes)}`,
+                      name: chip.label,
+                      count: entries.length,
+                      size: formatBytes(bytes),
+                    })
+                  : chip.label;
+                return (
+                  <span
+                    key={chip.key}
+                    className="flex items-center gap-2 min-w-0 rounded-full border border-border bg-background text-foreground/85 text-[12.5px] font-['Inter'] pl-3 pr-1.5 py-[5px]"
+                  >
+                    {uploading || indexing ? (
+                      <Loader2 className="w-3 h-3 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+                    ) : failed || indexFailed ? (
+                      <AlertCircle className="w-3 h-3 shrink-0 text-red-500" aria-hidden="true" />
+                    ) : allUploaded ? (
+                      <CheckCircle2 className="w-3 h-3 shrink-0 text-green-500" aria-hidden="true" />
+                    ) : chip.isFolder ? (
+                      <Folder className="w-3 h-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    ) : (
+                      <Paperclip className="w-3 h-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    )}
+                    <span className="truncate flex-1 min-w-0" title={label}>{label}</span>
+                    {uploading && (
+                      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{chip.isFolder ? progress : (first.progress ?? 0)}%</span>
+                    )}
+                    {failed && !uploading && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => retryUpload(entries.map((f) => f.id))}
+                            className="w-5 h-5 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-card dark:hover:bg-overlay-hover shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                            aria-label={t("input.retryUpload", { fileName: chip.label })}
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>{t("input.retryUpload", { fileName: chip.label })}</TooltipContent>
+                      </Tooltip>
+                    )}
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button
                           type="button"
-                          onClick={() => retryUpload(f.id)}
+                          onClick={() => {
+                            const ids = new Set(entries.map((f) => f.id));
+                            setQueuedFiles((prev) => prev.filter((f) => !ids.has(f.id)));
+                          }}
                           className="w-5 h-5 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-card dark:hover:bg-overlay-hover shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                          aria-label={t("input.retryUpload", { fileName: f.file.name })}
+                          aria-label={t("input.removeFile", { fileName: chip.label })}
                         >
-                          <RotateCcw className="w-3 h-3" />
+                          <X className="w-3 h-3" />
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{t("input.retryUpload", { fileName: f.file.name })}</TooltipContent>
+                      <TooltipContent>{t("input.removeFile", { fileName: chip.label })}</TooltipContent>
                     </Tooltip>
-                  )}
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveFile(f.id)}
-                        className="w-5 h-5 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-card dark:hover:bg-overlay-hover shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                        aria-label={t("input.removeFile", { fileName: f.file.name })}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t("input.removeFile", { fileName: f.file.name })}</TooltipContent>
-                  </Tooltip>
-                </span>
-              ))}
+                  </span>
+                );
+              })}
             </div>
             {queuedFiles.some((f) => f.status === "error") && (
               <span className="text-[10.5px] text-red-500 pl-1">{t("input.attachmentUploadError")}</span>
@@ -2157,21 +2277,34 @@ export default function ConsultationChat({
           {embedded ? (
             <>
               {!trial && !isRecording && !transcribingId && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={handleClipClick}
-                      disabled={isBusy || queuedFiles.length >= MAX_ATTACHED_FILES}
-                      aria-label={t("input.attachFile")}
-                      data-tour-id="composer-attach"
-                      className="order-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40 disabled:pointer-events-none"
-                    >
-                      <Paperclip className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>{t("input.attachFile")}</TooltipContent>
-                </Tooltip>
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={isBusy || attachmentCount >= MAX_ATTACHED_FILES}
+                          aria-label={t("input.attachFile")}
+                          data-tour-id="composer-attach"
+                          className="order-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          <Paperclip className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>{t("input.attachFile")}</TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent align="start">
+                    <DropdownMenuItem onSelect={handleClipClick}>
+                      <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("input.attachFiles", { defaultValue: "Upload files" })}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setFolderModalOpen(true)}>
+                      <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("input.attachFolder", { defaultValue: "Upload folder" })}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
 
               {filesLinkHref && (
@@ -2256,21 +2389,34 @@ export default function ConsultationChat({
                   `sm` or while isComposerMultiline (row 2, after the textarea's basis-full row),
                   sm:order-1 (leftmost) only for the compact `sm`+ short-prompt single-row case. */}
               {!trial && !isRecording && !transcribingId && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={handleClipClick}
-                      disabled={isBusy || queuedFiles.length >= MAX_ATTACHED_FILES}
-                      aria-label={t("input.attachFile")}
-                      data-tour-id="composer-attach"
-                      className={`order-2 ${isComposerMultiline ? "" : "sm:order-1"} w-9 h-9 shrink-0 flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40 disabled:pointer-events-none`}
-                    >
-                      <Plus className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>{t("input.attachFile")}</TooltipContent>
-                </Tooltip>
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={isBusy || attachmentCount >= MAX_ATTACHED_FILES}
+                          aria-label={t("input.attachFile")}
+                          data-tour-id="composer-attach"
+                          className={`order-2 ${isComposerMultiline ? "" : "sm:order-1"} w-9 h-9 shrink-0 flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-40 disabled:pointer-events-none`}
+                        >
+                          <Plus className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>{t("input.attachFile")}</TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent align="start">
+                    <DropdownMenuItem onSelect={handleClipClick}>
+                      <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("input.attachFiles", { defaultValue: "Upload files" })}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setFolderModalOpen(true)}>
+                      <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("input.attachFolder", { defaultValue: "Upload folder" })}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
 
               {!trial && !transcribingId && (
@@ -2627,6 +2773,18 @@ export default function ConsultationChat({
                       </Link>
                     </div>
                   )}
+                  {/* A standalone consultation's own files, as a folder tree (desktop). A case-linked
+                      one keeps its files in the case, reached through "Open case". */}
+                  {consultationId && !linkedCaseId && (
+                    <button
+                      type="button"
+                      onClick={() => setFilesOpen(true)}
+                      className="hidden lg:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[10px] uppercase tracking-[1px] text-foreground transition-colors hover:border-foreground/60"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("consultationFiles.open", { defaultValue: "Files" })}
+                    </button>
+                  )}
                   {/* Confidence view toggle (desktop) — only once a reply here actually has spans. */}
                   {hasConfidence && (
                     <div className="hidden lg:flex shrink-0">
@@ -2652,7 +2810,7 @@ export default function ConsultationChat({
                       <SquarePen className="h-4 w-4" aria-hidden="true" />
                     </button>
                     )}
-                    {(linkedCaseId || hasTopics) && (
+                    {(linkedCaseId || hasTopics || consultationId) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
@@ -2670,6 +2828,12 @@ export default function ConsultationChat({
                                 <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                                 {t("caseHub.openCase", { defaultValue: "Open case" })}
                               </Link>
+                            </DropdownMenuItem>
+                          )}
+                          {consultationId && !linkedCaseId && (
+                            <DropdownMenuItem onSelect={() => setFilesOpen(true)}>
+                              <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t("consultationFiles.open", { defaultValue: "Files" })}
                             </DropdownMenuItem>
                           )}
                           {hasTopics && (
@@ -2966,6 +3130,15 @@ export default function ConsultationChat({
       )}
 
       <DecisionDrawer decision={openDecision} onOpenChange={(open) => !open && setOpenDecision(null)} />
+      <FolderUploadModal
+        open={folderModalOpen}
+        onClose={() => setFolderModalOpen(false)}
+        destination={t("input.folderDestination", { defaultValue: "this message" })}
+        onUpload={addFolder}
+      />
+      {consultationId && !linkedCaseId && (
+        <ConsultationFilesSheet consultationId={consultationId} open={filesOpen} onOpenChange={setFilesOpen} />
+      )}
     </div>
   );
 }

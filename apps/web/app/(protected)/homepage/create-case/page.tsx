@@ -10,6 +10,8 @@ import CustomSelect from "@/components/ui/custom-select";
 import {
   UploadCloud, FileText, X, CheckCircle2, AlertCircle, Plus, RotateCw, Loader2,
   ArrowLeft, ArrowRight, ArrowUpRight, CircleCheck, Lock,
+  FolderUp,
+  Folder,
 } from "lucide-react";
 import {
   useCreateCaseMutation,
@@ -18,6 +20,10 @@ import {
 } from "@/lib/cases/mutations";
 import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection, formatBytes } from "@/lib/cases/upload-batch";
 import { UploadLimitBanner } from "@/components/cases/upload-limit-banner";
+import { createFolderTree } from "@/lib/folders/queries";
+import { FolderUploadModal } from "@/components/uploads/folder-upload-modal";
+import { collectFromEntries, dropHasDirectory, takeDropEntries, topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries";
+import { useFreeStorageBytes } from "@/lib/storage/queries";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { generateId } from "@/lib/id";
 import { CASE_NAME_MAX_LENGTH, PARTY_NAME_MAX_LENGTH } from "@/lib/cases/limits";
@@ -56,6 +62,10 @@ interface UploadedFile {
   progress?: number;
   documentId?: string;
   error?: string;
+  /** The folder it came from when a whole folder was added ("Evidence/2024"). */
+  dir?: string;
+  /** The folder made for `dir` in the new case — kept so a retry reuses it. */
+  folderId?: string;
 }
 
 // Parties listed in the filing summary before the rest fold behind "+N more".
@@ -126,6 +136,7 @@ function CreateCasePageContent() {
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode);
   const tenantConfig = getTenantCodeConfig(tenantCode);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [folderModalOpen, setFolderModalOpen] = useState(false);
   // An organization case can be walled off from the rest of the firm from the start; a portfolio
   // case is already private. Not saved with the draft, so it's always a deliberate choice.
   const inPortfolio = useInPortfolio();
@@ -144,7 +155,7 @@ function CreateCasePageContent() {
   const [showAllParties, setShowAllParties] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  /** Total of the last selection rejected for being over the 1 GB batch limit; null when none. */
+  /** Total of the last selection rejected for not fitting in the free storage; null when none. */
   const [limitNoticeBytes, setLimitNoticeBytes] = useState<number | null>(null);
   // Set once the case is created on first submit. Kept across retries so a resubmit after a
   // partial upload failure reuses the existing case instead of creating a duplicate.
@@ -160,6 +171,7 @@ function CreateCasePageContent() {
   const stepEnteredAtRef = useRef(Date.now());
 
   const { mutateAsync: uploadDocuments } = useUploadCaseDocumentsMutation();
+  const freeStorageBytes = useFreeStorageBytes();
   const { mutateAsync: createCase, isPending: isSubmitting } = useCreateCaseMutation();
 
   // A draft left behind (a refresh, or a case started earlier and abandoned) is offered, never
@@ -310,10 +322,22 @@ function CreateCasePageContent() {
     };
 
     try {
+      // Added folders: their tree is made in the new case first (once — a retry reuses it),
+      // with the original names; each file then goes into its folder and skips AI sorting.
+      const needTree = entries.filter((e) => e.dir && !e.folderId);
+      if (needTree.length > 0) {
+        const { folders } = await createFolderTree({ caseId }, null, [...new Set(needTree.map((e) => e.dir!))]);
+        entries = entries.map((e) => (e.dir && !e.folderId ? { ...e, folderId: folders[e.dir] } : e));
+        entries.forEach((e) => e.folderId && updateUploadedFile(e.id, { folderId: e.folderId }));
+      }
+      const placementByFile = new Map(
+        entries.filter((e) => e.folderId).map((e) => [e.file, { folderId: e.folderId, category: topLevelFolder(e.dir ?? "") }]),
+      );
       const { confirmed, failed, succeededFiles } = await uploadDocuments({
         files: entries.map((entry) => entry.file),
         caseId,
         onFileProgress,
+        perFile: placementByFile.size ? (file) => placementByFile.get(file) ?? {} : undefined,
       });
 
       succeededFiles.forEach((file, i) => {
@@ -345,9 +369,9 @@ function CreateCasePageContent() {
     const incoming = Array.from(files);
     if (incoming.length === 0) return;
 
-    // Files already listed count toward the same 1 GB: they all upload together on submit.
+    // Files already listed count too: they all upload together on submit, into the same free storage.
     const queuedBytes = formData.uploadedFiles.reduce((sum, f) => sum + f.file.size, 0);
-    const { accepted, unsupported, batchTooLarge, totalBytes } = checkUploadSelection(incoming, queuedBytes);
+    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(incoming, queuedBytes, freeStorageBytes);
     if (unsupported.length > 0) {
       toast.error(
         t("sectionEvidence.unsupportedFileType", {
@@ -358,7 +382,7 @@ function CreateCasePageContent() {
       );
     }
 
-    setLimitNoticeBytes(batchTooLarge ? totalBytes : null);
+    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
     if (accepted.length === 0) return;
 
     const entries: UploadedFile[] = accepted.map((file) => ({
@@ -377,21 +401,62 @@ function CreateCasePageContent() {
     e.target.value = "";
   };
 
-  const removeFile = (id: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      uploadedFiles: prev.uploadedFiles.filter((f) => f.id !== id),
-    }));
+  // A whole folder (picked or dropped): its files are queued with their folder paths, and the
+  // tree is recreated in the case on submit. Unsupported files are skipped with one summary.
+  const addFolder = (collected: CollectedUpload) => {
+    const queuedBytes = formData.uploadedFiles.reduce((sum, f) => sum + f.file.size, 0);
+    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(
+      collected.files.map((f) => f.file),
+      queuedBytes,
+      freeStorageBytes,
+    );
+    if (unsupported.length > 0) {
+      toast.warning(
+        t("sectionEvidence.folderFilesSkipped", {
+          defaultValue: `${unsupported.length} file(s) skipped — unsupported type.`,
+          count: unsupported.length,
+        })
+      );
+    }
+    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
+    if (accepted.length === 0) return;
+    const keep = new Set(accepted);
+    const entries: UploadedFile[] = collected.files
+      .filter((f) => keep.has(f.file))
+      .map(({ file, dir }) => ({ id: generateId(), file, dir: dir || undefined, status: "pending" }));
+    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...entries] }));
   };
+
 
   // Only reachable once a submit attempt has already run (that's the only way a file can be
   // in "error" state), so createdCaseId is guaranteed to be set here.
-  const retryUpload = (id: string) => {
+  const retryUpload = (ids: string[]) => {
     if (!createdCaseId) return;
-    const entry = formData.uploadedFiles.find((f) => f.id === id);
-    if (!entry) return;
-    void uploadBatch([entry], createdCaseId);
+    const entries = formData.uploadedFiles.filter((f) => ids.includes(f.id) && f.status === "error");
+    if (entries.length === 0) return;
+    void uploadBatch(entries, createdCaseId);
   };
+
+  // Drive-style list: a loose file is its own row; an added folder is one row for all its files.
+  const attachedRows = (() => {
+    const rows: { key: string; name: string; isFolder: boolean; entries: UploadedFile[] }[] = [];
+    const byFolder = new Map<string, (typeof rows)[number]>();
+    for (const f of formData.uploadedFiles) {
+      const top = f.dir ? topLevelFolder(f.dir)! : null;
+      if (!top) {
+        rows.push({ key: f.id, name: f.file.name, isFolder: false, entries: [f] });
+        continue;
+      }
+      let row = byFolder.get(top);
+      if (!row) {
+        row = { key: `folder:${top}`, name: top, isFolder: true, entries: [] };
+        byFolder.set(top, row);
+        rows.push(row);
+      }
+      row.entries.push(f);
+    }
+    return rows;
+  })();
 
   const triggerFileSelect = () => {
     fileInputRef.current?.click();
@@ -410,6 +475,13 @@ function CreateCasePageContent() {
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragActive(false);
+    if (dropHasDirectory(e.dataTransfer)) {
+      // Entries must be taken now: the browser empties dataTransfer once this handler returns.
+      collectFromEntries(takeDropEntries(e.dataTransfer))
+        .then(addFolder)
+        .catch(() => toast.error(t("sectionEvidence.uploadFailed")));
+      return;
+    }
     addFiles(e.dataTransfer.files);
   };
 
@@ -919,14 +991,32 @@ function CreateCasePageContent() {
                     <p className="text-muted-foreground text-[12.5px]">
                       {t("sectionEvidence.dropHint")}
                     </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        // Inside the drop zone, whose own click opens the file picker.
+                        e.stopPropagation();
+                        setFolderModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[12px] text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                    >
+                      <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("sectionEvidence.chooseFolder", { defaultValue: "Or choose a folder" })}
+                    </button>
                   </div>
 
                   <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={() => setLimitNoticeBytes(null)} />
+                  <FolderUploadModal
+                    open={folderModalOpen}
+                    onClose={() => setFolderModalOpen(false)}
+                    destination={t("sectionEvidence.folderDestination", { defaultValue: "this case's documents" })}
+                    onUpload={addFolder}
+                  />
 
                   {formData.uploadedFiles.length > 0 && (
                     <div className="flex flex-col gap-2 shrink-0">
                       <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                        {t("sectionEvidence.attachedDossiers", { count: formData.uploadedFiles.length })}
+                        {t("sectionEvidence.attachedDossiers", { count: attachedRows.length })}
                       </span>
 
                       {/* Bounded + scrollable instead of growing the page forever — a handful of
@@ -934,50 +1024,79 @@ function CreateCasePageContent() {
                           shrink-0 on the wrapper stops the parent flex column (itself height-capped
                           on md+) from squashing this list down to a single row. */}
                       <div className="flex flex-col border border-border rounded-xl overflow-y-auto max-h-72">
-                        {formData.uploadedFiles.map((f) => (
-                        <div key={f.id} className="flex items-center gap-3 px-4 py-3 border-b border-border last:border-b-0 text-[13px]">
-                          <FileText className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
-                          <span className="flex-1 min-w-0 truncate">{f.file.name}</span>
-                          <span className="text-[11px] text-muted-foreground">{formatBytes(f.file.size)}</span>
-                          {f.status === "uploading" && (
+                        {attachedRows.map((row) => {
+                          const { entries } = row;
+                          const bytes = entries.reduce((n, f) => n + f.file.size, 0);
+                          const uploading = entries.some((f) => f.status === "uploading");
+                          const failed = entries.filter((f) => f.status === "error");
+                          const uploaded = entries.filter((f) => f.status === "uploaded").length;
+                          const allUploaded = uploaded === entries.length;
+                          const percent = Math.floor(
+                            (entries.reduce((n, f) => n + (f.status === "uploaded" ? f.file.size : f.status === "uploading" ? (f.file.size * (f.progress ?? 0)) / 100 : 0), 0) /
+                              Math.max(bytes, 1)) *
+                              100,
+                          );
+                          const Icon = row.isFolder ? Folder : FileText;
+                          return (
+                        <div key={row.key} className="flex items-center gap-3 px-4 py-3 border-b border-border last:border-b-0 text-[13px]">
+                          <Icon className={`w-4 h-4 shrink-0 ${row.isFolder ? "text-brand-gold" : "text-muted-foreground"}`} aria-hidden="true" />
+                          <span className="flex-1 min-w-0 truncate" title={failed[0]?.error ?? row.name}>
+                            {row.name}
+                          </span>
+                          {row.isFolder && (
+                            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                              {uploading || uploaded > 0
+                                ? t("sectionEvidence.folderProgress", { defaultValue: "{{done}} of {{count}}", done: uploaded, count: entries.length })
+                                : t("sectionEvidence.folderFiles", { defaultValue: "{{count}} files", count: entries.length })}
+                            </span>
+                          )}
+                          <span className="shrink-0 text-[11px] text-muted-foreground">{formatBytes(bytes)}</span>
+                          {uploading && (
                             <>
-                              <span className="text-[11px] tabular-nums text-muted-foreground">{f.progress ?? 0}%</span>
+                              <span className="text-[11px] tabular-nums text-muted-foreground">{percent}%</span>
                               <Loader2 className="w-3.5 h-3.5 text-muted-foreground shrink-0 animate-spin" aria-hidden="true" />
                             </>
                           )}
-                          {f.status === "uploaded" && (
+                          {!uploading && allUploaded && (
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                           )}
-                          {f.status === "error" && (
+                          {!uploading && failed.length > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <button
                                   type="button"
-                                  onClick={() => retryUpload(f.id)}
+                                  onClick={() => retryUpload(failed.map((f) => f.id))}
                                   className="flex items-center gap-1 rounded p-0.5 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/30"
-                                  aria-label={t("sectionEvidence.retryUpload", { fileName: f.file.name })}
+                                  aria-label={t("sectionEvidence.retryUpload", { fileName: row.name })}
                                 >
                                   <RotateCw className="w-3.5 h-3.5" />
                                 </button>
                               </TooltipTrigger>
-                              <TooltipContent>{t("sectionEvidence.retryUpload", { fileName: f.file.name })}</TooltipContent>
+                              <TooltipContent>
+                                {t("sectionEvidence.retryUpload", { fileName: row.name })}
+                                {failed[0]?.error ? ` — ${failed[0].error}` : ""}
+                              </TooltipContent>
                             </Tooltip>
                           )}
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
                                 type="button"
-                                onClick={() => removeFile(f.id)}
+                                onClick={() => {
+                                  const ids = new Set(entries.map((f) => f.id));
+                                  setFormData((prev) => ({ ...prev, uploadedFiles: prev.uploadedFiles.filter((f) => !ids.has(f.id)) }));
+                                }}
                                 className="rounded p-0.5 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
-                                aria-label={t("sectionEvidence.removeFile", { fileName: f.file.name })}
+                                aria-label={t("sectionEvidence.removeFile", { fileName: row.name })}
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
                             </TooltipTrigger>
-                            <TooltipContent>{t("sectionEvidence.removeFile", { fileName: f.file.name })}</TooltipContent>
+                            <TooltipContent>{t("sectionEvidence.removeFile", { fileName: row.name })}</TooltipContent>
                           </Tooltip>
                         </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   )}

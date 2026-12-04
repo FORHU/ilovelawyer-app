@@ -1,4 +1,5 @@
-/** Matches ilovelawyer-api DOCUMENT_UPLOAD_BATCH_MAX — confirm/presign reject larger arrays. */
+/** Files per presign/confirm request (ilovelawyer-api DOCUMENT_UPLOAD_BATCH_MAX). Only how a selection is
+ * chunked into requests — not a limit on how many files can be uploaded. */
 export const CONFIRM_BATCH_SIZE = 50
 
 /** Concurrent S3 PUTs (and per-file work after a batch presign). Stay inside the browser's ~6–10 connection pool. */
@@ -84,16 +85,9 @@ export function isAllowedFileType(file: File): boolean {
   return !!ext && ALLOWED_EXTENSIONS.includes(ext)
 }
 
-/** Most one upload — everything a person picks or drops at once, plus files already queued on
- * the same screen — may total. There is no separate per-file cap. Matches ilovelawyer-api's
- * DOCUMENT_UPLOAD_BATCH_MAX_BYTES, which the API checks per presign/confirm request (up to
- * CONFIRM_BATCH_SIZE files); only this client sees a whole selection, so the 1 GB across a
- * selection split into several requests is enforced here alone. */
-export const MAX_BATCH_SIZE_BYTES = 1024 ** 3
-
-/** "1.4 GB", "350 MB" — binary units, matching how MAX_BATCH_SIZE_BYTES is defined. */
+/** "1 TB", "1.4 GB", "350 MB" — binary units. */
 export function formatBytes(bytes: number): string {
-  const units = ["B", "KB", "MB", "GB"]
+  const units = ["B", "KB", "MB", "GB", "TB"]
   let value = bytes
   let unit = 0
   while (value >= 1024 && unit < units.length - 1) {
@@ -105,34 +99,27 @@ export function formatBytes(bytes: number): string {
 }
 
 export interface UploadSelectionCheck {
-  /** Files to upload — empty when the selection is over the limit (it's rejected whole). */
+  /** Files to upload — empty when the selection doesn't fit in the free storage (it's rejected whole). */
   accepted: File[]
   /** Unsupported file types, dropped before the total is taken. */
   unsupported: File[]
-  /** The supported files plus `alreadyQueuedBytes` total over MAX_BATCH_SIZE_BYTES. */
-  batchTooLarge: boolean
+  /** The supported files plus `alreadyQueuedBytes` total more than the storage left. */
+  exceedsFreeStorage: boolean
   /** Supported files' bytes plus `alreadyQueuedBytes`. */
   totalBytes: number
 }
 
 /** The one pre-upload check every upload surface runs: drop unsupported types, then reject the
  * whole selection if it — together with files already queued on that screen (Create Case's list,
- * chat's attachments) — totals over MAX_BATCH_SIZE_BYTES. Nothing half-uploads. */
-export function checkUploadSelection(files: readonly File[], alreadyQueuedBytes = 0): UploadSelectionCheck {
+ * chat's attachments) — doesn't fit in the lawyer's free storage. Storage is the only upload limit
+ * (no per-upload or per-file cap); `freeBytes` null = unlimited or not known yet, and the API's
+ * 413 STORAGE_LIMIT_REACHED stays the final check. Nothing half-uploads. */
+export function checkUploadSelection(files: readonly File[], alreadyQueuedBytes = 0, freeBytes: number | null = null): UploadSelectionCheck {
   const supported = files.filter(isAllowedFileType)
   const unsupported = files.filter((f) => !isAllowedFileType(f))
   const totalBytes = supported.reduce((sum, f) => sum + f.size, alreadyQueuedBytes)
-  const batchTooLarge = totalBytes > MAX_BATCH_SIZE_BYTES
-  return { accepted: batchTooLarge ? [] : supported, unsupported, batchTooLarge, totalBytes }
-}
-
-/** Backstop for the upload mutations: throws if `files` total over MAX_BATCH_SIZE_BYTES, in case
- * a caller skipped checkUploadSelection. */
-export function assertWithinBatchLimit(files: readonly File[]): void {
-  const total = files.reduce((sum, f) => sum + f.size, 0)
-  if (total > MAX_BATCH_SIZE_BYTES) {
-    throw new Error(`These files total ${formatBytes(total)} — the limit is ${formatBytes(MAX_BATCH_SIZE_BYTES)} per upload.`)
-  }
+  const exceedsFreeStorage = freeBytes !== null && totalBytes > freeBytes
+  return { accepted: exceedsFreeStorage ? [] : supported, unsupported, exceedsFreeStorage, totalBytes }
 }
 
 /** Straight to S3 — not apiFetch, so we never attach the API bearer token to a third-party URL.
@@ -143,30 +130,66 @@ export function assertWithinBatchLimit(files: readonly File[]): void {
  * which a file of several hundred MB needs to not look stuck. */
 export function putFileToS3(
   uploadUrl: string,
-  file: File,
+  file: Blob,
   contentType: string,
   onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<void> {
+  return xhrPut(uploadUrl, file, contentType, onProgress, signal).then(() => undefined)
+}
+
+/** One part of a multipart upload (ilovelawyer-api LawyerUploadSvc), to its presigned part URL.
+ * Resolves with the part's ETag, which completing the upload needs — S3 sends it only if the
+ * bucket's CORS config exposes the ETag header. */
+export async function putPartToS3(
+  partUrl: string,
+  part: Blob,
+  onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  const etag = await xhrPut(partUrl, part, undefined, onProgress, signal)
+  if (!etag) throw new Error("Storage didn't return the uploaded part's ETag (the bucket's CORS config must expose ETag)")
+  return etag
+}
+
+function xhrPut(
+  url: string,
+  body: Blob,
+  contentType: string | undefined,
+  onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
+): Promise<string | null> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new Error("Upload to storage was cancelled"))
     const xhr = new XMLHttpRequest()
-    xhr.open("PUT", uploadUrl)
-    xhr.setRequestHeader("Content-Type", contentType)
+    xhr.open("PUT", url)
+    if (contentType) xhr.setRequestHeader("Content-Type", contentType)
     if (onProgress) {
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total)
       }
     }
+    const onAbort = () => xhr.abort()
+    signal?.addEventListener("abort", onAbort, { once: true })
+    const cleanup = () => signal?.removeEventListener("abort", onAbort)
     xhr.onload = () => {
+      cleanup()
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress?.(1)
-        resolve()
+        resolve(typeof xhr.getResponseHeader === "function" ? xhr.getResponseHeader("ETag") : null)
         return
       }
-      const body = typeof xhr.responseText === "string" ? xhr.responseText : ""
-      reject(new Error(`Upload to storage failed (${xhr.status})${body ? `: ${body.slice(0, 200)}` : ""}`))
+      const text = typeof xhr.responseText === "string" ? xhr.responseText : ""
+      reject(new Error(`Upload to storage failed (${xhr.status})${text ? `: ${text.slice(0, 200)}` : ""}`))
     }
-    xhr.onerror = () => reject(new Error("Network error uploading to storage"))
-    xhr.onabort = () => reject(new Error("Upload to storage was cancelled"))
-    xhr.send(file)
+    xhr.onerror = () => {
+      cleanup()
+      reject(new Error("Network error uploading to storage"))
+    }
+    xhr.onabort = () => {
+      cleanup()
+      reject(new Error("Upload to storage was cancelled"))
+    }
+    xhr.send(body)
   })
 }

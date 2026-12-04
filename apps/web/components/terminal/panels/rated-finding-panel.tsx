@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { DocumentLink } from "@/components/shared/document-viewer"
 import { useTranslation } from "react-i18next"
-import { Check, FileText, Loader2, Paperclip, ShieldCheck, Sparkles, Trash2, TriangleAlert } from "lucide-react"
+import { Check, FileText, Loader2, Paperclip, ShieldCheck, Sparkles, Trash2, TriangleAlert, FolderUp } from "lucide-react"
 import {
   useAiJobStatus,
   useCreateFindingMutation,
@@ -51,6 +51,7 @@ import {
   type Tone,
 } from "@/components/terminal/panel-kit"
 import { cn } from "@workspace/ui/lib/utils"
+import { FolderUploadModal } from "@/components/uploads/folder-upload-modal"
 
 /** What makes one rated-finding panel (Legal Issues, Weaknesses, …) different from another. */
 export interface RatedFindingConfig {
@@ -163,7 +164,8 @@ export function RatedFindingPanel({
   const [open, setOpen] = useState<string | null>(null)
   const [detail, setDetail] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const { upload, isUploading, canUpload, limitNoticeBytes, dismissLimitNotice } = useCaseDocumentUpload(caseId)
+  const [folderModalOpen, setFolderModalOpen] = useState(false)
+  const { upload, uploadFolder, isUploading, canUpload, limitNoticeBytes, dismissLimitNotice } = useCaseDocumentUpload(caseId)
 
   const styleOf = (tag: FindingTag | null) => config.tags.find((s) => s.tag === tag) ?? null
   const rows = [...items].sort(byPanelOrder(config.doneTag))
@@ -469,6 +471,12 @@ export function RatedFindingPanel({
       {!viewOnly && (
         <div className="mt-auto flex flex-col gap-2">
           <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={dismissLimitNotice} />
+        <FolderUploadModal
+          open={folderModalOpen}
+          onClose={() => setFolderModalOpen(false)}
+          destination={t("caseDocuments", { defaultValue: "the case's documents" })}
+          onUpload={uploadFolder}
+        />
           <form
             className="flex flex-wrap gap-2"
             onSubmit={(e) => {
@@ -509,6 +517,16 @@ export function RatedFindingPanel({
                   ) : (
                     <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
+                </button>
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => setFolderModalOpen(true)}
+                  aria-label={t("uploadFolder", { defaultValue: "Upload a folder" })}
+                  title={t("uploadFolder", { defaultValue: "Upload a folder" })}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground disabled:cursor-wait disabled:opacity-60"
+                >
+                  <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </>
             ) : null}

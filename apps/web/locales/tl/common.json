@@ -67,8 +67,52 @@
       "contactUs": "Makipag-ugnayan"
     }
   },
+  "storage": {
+    "title": "Storage",
+    "usedOfLimit": "{{used}} sa {{limit}} ang nagamit",
+    "used": "{{used}} ang nagamit",
+    "full": "Puno na ang storage",
+    "breakdown": "Pinakamalalaking kaso",
+    "noCase": "Wala sa kaso"
+  },
+  "folderUpload": {
+    "title": "Mag-upload ng folder",
+    "into": "Mapupunta ang mga folder at file nito sa {{destination}}, buo ang mga pangalan.",
+    "hint": "Mananatili ang mga folder at file nito.",
+    "drop": "I-drag ang folder dito",
+    "browse": "O maghanap ng folder",
+    "browserAsks": "Kapag naghanap ka, magtatanong minsan ang browser mo para kumpirmahin. Walang tanong kapag nag-drag.",
+    "severalFolders": "{{count}} folder",
+    "summary": "{{files}} file · {{folders}} folder · {{size}}",
+    "pickAnother": "Pumili ng ibang folder",
+    "skipped": "Lalaktawan ang {{count}} file na hindi suportadong uri.",
+    "nothing": "Walang maa-upload sa folder na ito.",
+    "cancel": "Kanselahin",
+    "upload": "I-upload"
+  },
+  "uploads": {
+    "folderOf": "{{done}} sa {{count}}",
+    "panel": "Mga upload",
+    "uploadingCount": "Nag-a-upload ng {{count}} item",
+    "complete": "Tapos na ang mga upload",
+    "cancel": "Kanselahin ang upload",
+    "retry": "Subukang muli ang mga pumalyang file",
+    "dismiss": "Isara",
+    "close": "Isara",
+    "expand": "Ipakita ang mga upload",
+    "collapse": "Itago ang mga upload",
+    "cancelled": "Kinansela",
+    "done": "{{count}} na-upload · {{size}}",
+    "someFailed": "{{done}} na-upload, {{failed}} pumalya",
+    "showFailures": "Ipakita ang mga pumalyang file",
+    "hideFailures": "Itago ang mga pumalyang file",
+    "secondsLeft": "{{count}} seg na lang",
+    "minutesLeft": "{{count}} min na lang",
+    "hoursLeft": "{{count}} oras na lang"
+  },
   "uploadLimit": {
-    "batchTooLarge": "Ang kabuuang laki ng mga file na ito ay {{total}} — hanggang {{limit}} lang ang maaaring i-upload nang sabay-sabay. Mag-alis ng ilang file o i-upload ang mga ito nang paunti-unti.",
+    "notEnoughStorage": "Ang kabuuang laki ng mga file na ito ay {{total}}, pero {{free}} na lang ang natitirang storage mo ({{limit}} sa iyong plan). Mag-alis ng ilang file, o magbakante ng espasyo sa pagbura ng mga dokumentong hindi mo na kailangan.",
+    "notEnoughStorageUnlimited": "Ang kabuuang laki ng mga file na ito ay {{total}}, pero {{free}} na lang ang natitirang storage mo. Mag-alis ng ilang file, o magbakante ng espasyo sa pagbura ng mga dokumentong hindi mo na kailangan.",
     "dismiss": "Isara"
   }
 }

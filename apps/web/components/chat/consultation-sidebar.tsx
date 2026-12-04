@@ -8,6 +8,7 @@ import { ArchivedConsultationsButton, useArchiveConsultation } from "@/component
 import { useAuthStore } from "@/lib/store/auth.store";
 import { useSendingConsultationsStore } from "@/lib/store/sending-consultations.store";
 import { MobileDrawer } from "@/components/mobile-drawer";
+import { StorageUsageBar } from "@/components/storage/storage-usage-bar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
 interface ConsultationSidebarProps {
@@ -300,12 +301,18 @@ export default function ConsultationSidebar({
         </div>
       )}
 
-      {(expanded || isMobile) && organization && !organization.isPersonal && (
-        <div className="mt-auto shrink-0 border-t border-border px-3 pt-4 flex flex-col gap-1">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-            {t("sidebar.organization", { defaultValue: "Organization" })}
-          </p>
-          <p className="truncate text-[13px] text-foreground">{organization.name}</p>
+      {(expanded || isMobile) && (
+        <div className="mt-auto shrink-0 border-t border-border px-3 pt-4 flex flex-col gap-3">
+          {organization && !organization.isPersonal && (
+            <div className="flex flex-col gap-1">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                {t("sidebar.organization", { defaultValue: "Organization" })}
+              </p>
+              <p className="truncate text-[13px] text-foreground">{organization.name}</p>
+            </div>
+          )}
+          {/* Drive-style storage bar: the lawyer's own storage, the only limit on uploads. */}
+          <StorageUsageBar />
         </div>
       )}
     </>

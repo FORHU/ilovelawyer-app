@@ -1,18 +1,7 @@
 import { createElement, useRef, useState, type ReactNode } from "react"
 import { ViewDocumentButton } from "@/components/shared/document-viewer"
 import { useTranslation } from "react-i18next"
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  ChevronDown,
-  ChevronRight,
-  Folder,
-  Loader2,
-  Plus,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react"
+import { Archive, ArchiveRestore, ArrowLeft, ChevronDown, ChevronRight, Folder, Loader2, Plus, Trash2, type LucideIcon, FolderUp } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { CaseTimelineView } from "@/components/cases/case-timeline"
@@ -44,6 +33,7 @@ import type {
 } from "@/lib/terminal/types"
 import { EmptyNote, labelTextClass, MutationError, PanelBody, RegenerateButton } from "@/components/terminal/panel-kit"
 import { usePaneRegenerate } from "@/lib/terminal/mutations"
+import { FolderUploadModal } from "@/components/uploads/folder-upload-modal"
 
 export const PRIVILEGE_STATUS_KEYS: Record<PrivilegeStatus, string> = {
   NONE: "privilegeNone",
@@ -216,7 +206,8 @@ export function EvidencePanel({
   const [deletingDoc, setDeletingDoc] = useState<UserDocument | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const { upload, isUploading, canUpload, limitNoticeBytes, dismissLimitNotice } = useCaseDocumentUpload(caseId)
+  const [folderModalOpen, setFolderModalOpen] = useState(false)
+  const { upload, uploadFolder, isUploading, canUpload, limitNoticeBytes, dismissLimitNotice } = useCaseDocumentUpload(caseId)
   const { isDragOver, dragHandlers } = useFileDrop(upload, undefined)
 
   const archived = useArchivedCaseDocumentsQuery(caseId, showArchived)
@@ -314,6 +305,22 @@ export function EvidencePanel({
                     <TooltipContent>{t("dropToUpload")}</TooltipContent>
                   </Tooltip>
                 )}
+                {canUpload && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={isUploading}
+                        onClick={() => setFolderModalOpen(true)}
+                        aria-label={t("uploadFolder", { defaultValue: "Upload a folder" })}
+                        className="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand-gold/30 bg-brand-gold/10 text-brand-gold transition-colors hover:border-brand-gold/50 hover:bg-brand-gold/15 disabled:cursor-wait disabled:opacity-60"
+                      >
+                        <FolderUp className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>{t("uploadFolder", { defaultValue: "Upload a folder" })}</TooltipContent>
+                  </Tooltip>
+                )}
               </>
             )}
           </div>
@@ -331,6 +338,12 @@ export function EvidencePanel({
           }}
         />
         <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={dismissLimitNotice} className="mb-3" />
+        <FolderUploadModal
+          open={folderModalOpen}
+          onClose={() => setFolderModalOpen(false)}
+          destination={t("caseDocuments", { defaultValue: "the case's documents" })}
+          onUpload={uploadFolder}
+        />
         {showArchived ? (
           archived.isLoading ? (
             <div className="flex justify-center py-6">
