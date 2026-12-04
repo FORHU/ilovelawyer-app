@@ -83,9 +83,25 @@
       "contactUs": "문의하기"
     }
   },
-  "uploadLimit": {
-    "batchTooLarge": "선택한 파일의 총 크기가 {{total}}입니다. 한 번에 최대 {{limit}}까지 업로드할 수 있습니다. 일부 파일을 제거하거나 더 작은 묶음으로 나누어 업로드하세요.",
-    "dismiss": "닫기"
+  "uploads": {
+    "folderOf": "{{count}}개 중 {{done}}개",
+    "panel": "업로드",
+    "uploadingCount": "{{count}}개 항목 업로드 중",
+    "complete": "업로드 완료",
+    "cancel": "업로드 취소",
+    "retry": "실패한 파일 다시 시도",
+    "dismiss": "닫기",
+    "close": "닫기",
+    "expand": "업로드 보기",
+    "collapse": "업로드 숨기기",
+    "cancelled": "취소됨",
+    "done": "{{count}}개 업로드됨 · {{size}}",
+    "someFailed": "{{done}}개 업로드됨, {{failed}}개 실패",
+    "showFailures": "실패한 파일 보기",
+    "hideFailures": "실패한 파일 숨기기",
+    "secondsLeft": "{{count}}초 남음",
+    "minutesLeft": "{{count}}분 남음",
+    "hoursLeft": "{{count}}시간 남음"
   },
   "feedback": {
     "button": "의견 보내기",

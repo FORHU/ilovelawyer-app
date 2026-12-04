@@ -324,6 +324,8 @@
   "folderNamePrompt": "Pangalan ng folder",
   "dropToUpload": "I-drop para i-upload",
   "uploadDocuments": "Mag-upload ng mga dokumento",
+  "uploadFolder": "Mag-upload ng folder",
+  "folderFilesSkipped": "{{count}} file ang nilaktawan — hindi suportadong uri. Ina-upload na ang iba.",
   "emptyFolder": "I-drop ang mga file dito, o gamitin ang Idagdag sa itaas.",
   "ragReady": "Ready",
   "ragFailed": "Failed",

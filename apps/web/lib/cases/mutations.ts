@@ -4,12 +4,12 @@ import { apiFetch, apiFetchRaw } from "@/lib/fetch"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
 import { useNotificationSocketStatus } from "@/lib/notifications/queries"
 import {
-  assertWithinBatchLimit,
   CONFIRM_BATCH_SIZE,
   chunk,
   isAllowedFileType,
   mapPoolSettled,
   putFileToS3,
+  putPartToS3,
   resolveContentType,
   UNSUPPORTED_FILE_TYPE_MESSAGE,
   UPLOAD_CONCURRENCY,
@@ -17,6 +17,9 @@ import {
 import { terminalKeys } from "@/lib/terminal/mutations"
 import { graphViewKeys } from "@/lib/graph-view/mutations"
 import type { CaseSnapshot } from "@/lib/terminal/types"
+import { useUploadsStore } from "@/lib/store/uploads.store"
+import { folderKeys } from "@/lib/folders/queries"
+import { generateId } from "@/lib/id"
 
 export interface Party {
   id: string
@@ -293,6 +296,8 @@ export interface UserDocument {
   /** AI-assigned (Chat Wonder), free-form — distinct from the user-supplied `documentType`.
    * Null while extraction/categorization hasn't finished yet. */
   category?: string | null
+  /** The folder the document is in (ilovelawyer-api Folder); null = the case's or consultation's root. */
+  folderId?: string | null
   fileSize?: number | null
   mimeType?: string | null
   aiSummary: string | null
@@ -307,19 +312,6 @@ export interface UserDocument {
   createdAt: string
 }
 
-interface DocumentDataEntry {
-  filename: string
-  s3Key: string
-  metaData: {
-    documentType?: string
-    fileSize: number
-    mimeType: string
-    /** Client-chosen (e.g. dropped into a folder) — when set, the backend skips its
-     * chat-wonder auto-categorization call and uses this value as-is. */
-    category?: string
-  }
-}
-
 export interface BulkUploadResult {
   /** Documents the backend confirmed, in the same order as the input `files` minus any that
    * failed the presign/S3-PUT step (those never reach the confirm call at all). */
@@ -330,95 +322,266 @@ export interface BulkUploadResult {
   succeededFiles: File[]
 }
 
-/** Uploads any number of files to a case. Presigns in batches of CONFIRM_BATCH_SIZE (one API
- * call per chunk, not one per file), PUTs to S3 with a small concurrency pool, then confirms
- * each chunk via POST /api/v1/my-cases/:caseId/documents. A single S3 or confirm failure
- * doesn't block other chunks or files in the same chunk. */
+/** Where one file goes: its folder, and a category that stops AI categorization (a folder
+ * upload's top-level folder name, or a folder card dropped onto). */
+export interface UploadFilePlacement {
+  folderId?: string | null
+  category?: string
+}
+
+/** POST /api/lawyer/uploads/presign's answer per file: one PUT URL, or for a large file a
+ * multipart upload with a URL per part. */
+type PresignedUpload =
+  | { key: string; uploadUrl: string }
+  | { key: string; multipart: { uploadId: string; partSize: number; parts: { partNumber: number; url: string }[] } }
+
+/** Parts of one large file in flight at once, and tries per part before the file fails. */
+const PART_CONCURRENCY = 3
+const PART_ATTEMPTS = 3
+
+export interface UploadHooks {
+  signal?: AbortSignal
+  onFileProgress?: (file: File, fraction: number) => void
+  /** Each file's end: done (confirmed), failed, or cancelled (stopped by `signal`). */
+  onFileSettled?: (file: File, status: "done" | "failed" | "cancelled", error?: string) => void
+}
+
+/** Sends one file to S3: a single PUT, or its parts (each retried) and then the API's complete. */
+async function sendToStorage(item: PresignedUpload, file: File, contentType: string, onProgress?: (fraction: number) => void, signal?: AbortSignal) {
+  if ("uploadUrl" in item) return putFileToS3(item.uploadUrl, file, contentType, onProgress, signal)
+  const { uploadId, partSize, parts } = item.multipart
+  const sent = new Array<number>(parts.length).fill(0)
+  const report = () => onProgress?.(sent.reduce((a, b) => a + b, 0) / Math.max(file.size, 1))
+  const settled = await mapPoolSettled(parts, PART_CONCURRENCY, async (part, i) => {
+    const blob = file.slice(i * partSize, Math.min(file.size, (i + 1) * partSize))
+    let lastError: unknown
+    for (let attempt = 0; attempt < PART_ATTEMPTS && !signal?.aborted; attempt += 1) {
+      try {
+        const etag = await putPartToS3(part.url, blob, (fraction) => {
+          sent[i] = fraction * blob.size
+          report()
+        }, signal)
+        return { partNumber: part.partNumber, etag }
+      } catch (err) {
+        lastError = err
+        sent[i] = 0
+      }
+    }
+    throw lastError ?? new Error("Upload to storage was cancelled")
+  })
+  const failedPart = settled.find((r) => r.status === "rejected")
+  if (failedPart) throw (failedPart as PromiseRejectedResult).reason
+  await apiFetch("/api/lawyer/uploads/multipart/complete", {
+    method: "POST",
+    body: JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag: string }>).value) }),
+  })
+}
+
+/** Frees the space reserved for files that won't be confirmed (failed or cancelled), and drops
+ * their multipart parts, instead of leaving it held until the grant expires. Best-effort. */
+async function releaseUploads(items: PresignedUpload[]) {
+  if (!items.length) return
+  await apiFetch("/api/lawyer/uploads/cancel", {
+    method: "POST",
+    body: JSON.stringify({ items: items.map((i) => ({ key: i.key, ...("multipart" in i ? { uploadId: i.multipart.uploadId } : {}) })) }),
+  }).catch(() => undefined)
+}
+
+/** The lawyer app's one upload loop, used by every upload hook. Presigns in chunks of
+ * CONFIRM_BATCH_SIZE through POST /api/lawyer/uploads/presign, sends each file to S3 (large ones
+ * in parts) with a small concurrency pool, then confirms each chunk through
+ * POST /api/lawyer/uploads/confirm. The lawyer's storage is the only limit (a chunk that doesn't
+ * fit fails with the API's STORAGE_LIMIT_REACHED message); one failure doesn't block the rest.
+ * `signal` stops it: files not yet confirmed are cancelled and their space released. */
+export async function uploadFilesInChunks({
+  files,
+  caseId,
+  consultationId,
+  perFile,
+  signal,
+  onFileProgress,
+  onFileSettled,
+}: {
+  files: File[]
+  caseId?: string
+  consultationId?: string
+  perFile?: (file: File) => UploadFilePlacement
+} & UploadHooks): Promise<BulkUploadResult> {
+  const confirmed: UserDocument[] = []
+  const failed: { file: File; reason: string }[] = []
+  const succeededFiles: File[] = []
+  const fail = (file: File, reason: string) => {
+    const cancelled = !!signal?.aborted
+    failed.push({ file, reason: cancelled ? "Cancelled" : reason })
+    onFileSettled?.(file, cancelled ? "cancelled" : "failed", cancelled ? undefined : reason)
+  }
+
+  const allowedFiles = files.filter(isAllowedFileType)
+  files.filter((f) => !isAllowedFileType(f)).forEach((file) => fail(file, UNSUPPORTED_FILE_TYPE_MESSAGE))
+
+  for (const fileChunk of chunk(allowedFiles, CONFIRM_BATCH_SIZE)) {
+    if (signal?.aborted) {
+      fileChunk.forEach((file) => fail(file, "Cancelled"))
+      continue
+    }
+    const contentTypes = fileChunk.map(resolveContentType)
+    const placements = fileChunk.map((file) => perFile?.(file) ?? {})
+    let items: PresignedUpload[]
+    try {
+      const res = await apiFetch<{ items: PresignedUpload[] }>("/api/lawyer/uploads/presign", {
+        method: "POST",
+        body: JSON.stringify({
+          files: fileChunk.map((file, i) => ({
+            filename: file.name,
+            contentType: contentTypes[i],
+            fileSize: file.size,
+            ...(placements[i]!.folderId ? { folderId: placements[i]!.folderId } : {}),
+          })),
+          caseId,
+          consultationId,
+        }),
+      })
+      items = res.items
+      if (!items || items.length !== fileChunk.length) throw new Error("Presign batch size mismatch")
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "Presign request failed"
+      fileChunk.forEach((file) => fail(file, reason))
+      continue
+    }
+
+    const settled = await mapPoolSettled(fileChunk, UPLOAD_CONCURRENCY, async (file, i) => {
+      await sendToStorage(items[i]!, file, contentTypes[i]!, onFileProgress && ((fraction) => onFileProgress(file, fraction)), signal)
+      return { file, item: items[i]!, contentType: contentTypes[i]!, placement: placements[i]! }
+    })
+
+    const unconfirmed: PresignedUpload[] = []
+    const succeeded = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
+    settled.forEach((r, i) => {
+      if (r.status === "rejected") {
+        unconfirmed.push(items[i]!)
+        fail(fileChunk[i]!, r.reason instanceof Error ? r.reason.message : String(r.reason))
+      }
+    })
+
+    if (succeeded.length > 0 && signal?.aborted) {
+      // Stopped after the bytes went up: don't add them to the case.
+      succeeded.forEach(({ file, item }) => {
+        unconfirmed.push(item)
+        fail(file, "Cancelled")
+      })
+    } else if (succeeded.length > 0) {
+      try {
+        const docs = await apiFetch<UserDocument[]>("/api/lawyer/uploads/confirm", {
+          method: "POST",
+          body: JSON.stringify({
+            items: succeeded.map(({ file, item, contentType, placement }) => ({
+              key: item.key,
+              name: file.name,
+              contentType,
+              fileSize: file.size,
+              ...(placement.folderId ? { folderId: placement.folderId } : {}),
+              ...(placement.category ? { category: placement.category } : {}),
+            })),
+            caseId,
+            consultationId,
+          }),
+        })
+        confirmed.push(...docs)
+        succeededFiles.push(...succeeded.map(({ file }) => file))
+        succeeded.forEach(({ file }) => onFileSettled?.(file, "done"))
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : "Confirm request failed"
+        succeeded.forEach(({ file, item }) => {
+          unconfirmed.push(item)
+          fail(file, reason)
+        })
+      }
+    }
+    await releaseUploads(unconfirmed)
+  }
+
+  return { confirmed, failed, succeededFiles }
+}
+
+/** Runs an upload with a row in the Drive-style upload panel (UploadProgressPanel): progress per
+ * file, a Cancel that stops it, and — if some files fail — a Retry that uploads only those again.
+ * `run` is called with the files to send, so Retry can call it again with the failed ones. */
+export async function runTrackedUpload({
+  label,
+  isFolder = false,
+  files,
+  run,
+}: {
+  label: string
+  isFolder?: boolean
+  files: File[]
+  run: (files: File[], hooks: UploadHooks) => Promise<BulkUploadResult>
+}): Promise<BulkUploadResult> {
+  const store = useUploadsStore.getState()
+  // generateId, not crypto.randomUUID: that's missing on plain-HTTP hosts other than localhost
+  // (e.g. http://kr-dev.ilovelawyer.local), where it threw before any upload started.
+  const id = generateId()
+  const controller = new AbortController()
+  store.start({ id, label, isFolder, files, cancel: () => controller.abort() })
+  let result: BulkUploadResult = { confirmed: [], failed: [], succeededFiles: [] }
+  try {
+    result = await run(files, {
+      signal: controller.signal,
+      onFileProgress: (file, fraction) => useUploadsStore.getState().progress(id, file, fraction),
+      onFileSettled: (file, status, error) => useUploadsStore.getState().settle(id, file, status, error),
+    })
+    return result
+  } finally {
+    const retryFiles = controller.signal.aborted ? [] : result.failed.map(({ file }) => file).filter(isAllowedFileType)
+    useUploadsStore.getState().finish(id, retryFiles.length ? () => void runTrackedUpload({ label, isFolder, files: retryFiles, run }) : undefined)
+  }
+}
+
+/** "3 files" or the one file's name, for an upload panel row. */
+function filesLabel(files: File[]): string {
+  return files.length === 1 ? files[0]!.name : `${files.length} files`
+}
+
+/** Uploads any number of files to a case, through uploadFilesInChunks (the lawyer upload
+ * endpoints, where storage is the only limit). */
 export function useUploadCaseDocumentsMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async ({
       files,
       caseId,
+      folderId,
       category,
       onFileProgress,
+      track = true,
+      perFile: placeFile,
     }: {
       files: File[]
       caseId: string
-      /** Uploading straight into a folder card — see `DocumentDataEntry.metaData.category`. */
+      /** Each file's own folder (a folder queued in Create Case); overrides folderId/category. */
+      perFile?: (file: File) => UploadFilePlacement
+      /** Uploading into a folder: the documents land there and skip AI categorization. */
+      folderId?: string | null
+      /** A client-chosen category (skips AI categorization). */
       category?: string
       /** Each file's S3 upload progress, 0–1. */
       onFileProgress?: (file: File, fraction: number) => void
+      /** Show the upload in the upload panel (default). */
+      track?: boolean
     }): Promise<BulkUploadResult> => {
-      assertWithinBatchLimit(files)
-      const confirmed: UserDocument[] = []
-      const failed: { file: File; reason: string }[] = []
-      const succeededFiles: File[] = []
-
-      const [allowedFiles, disallowedFiles] = [
-        files.filter(isAllowedFileType),
-        files.filter((f) => !isAllowedFileType(f)),
-      ]
-      failed.push(...disallowedFiles.map((file) => ({ file, reason: UNSUPPORTED_FILE_TYPE_MESSAGE })))
-
-      for (const fileChunk of chunk(allowedFiles, CONFIRM_BATCH_SIZE)) {
-        const contentTypes = fileChunk.map(resolveContentType)
-        let items: { uploadUrl: string; key: string }[]
-        try {
-          const res = await apiFetch<{ items: { uploadUrl: string; key: string }[] }>(
-            "/api/documents/presign",
-            {
-              method: "POST",
-              body: JSON.stringify({
-                files: fileChunk.map((file, i) => ({ filename: file.name, contentType: contentTypes[i], fileSize: file.size })),
-                caseId,
-              }),
-            },
-          )
-          items = res.items
-          if (!items || items.length !== fileChunk.length) throw new Error("Presign batch size mismatch")
-        } catch (err) {
-          const reason = err instanceof Error ? err.message : "Presign request failed"
-          failed.push(...fileChunk.map((file) => ({ file, reason })))
-          continue
-        }
-
-        const settled = await mapPoolSettled(fileChunk, UPLOAD_CONCURRENCY, async (file, i) => {
-          const { uploadUrl, key } = items[i]!
-          const contentType = contentTypes[i]!
-          await putFileToS3(uploadUrl, file, contentType, onFileProgress && ((fraction) => onFileProgress(file, fraction)))
-          return { file, key, contentType }
+      const perFile = placeFile ?? (folderId || category ? () => ({ folderId, category }) : undefined)
+      const send = (toSend: File[], hooks: UploadHooks) =>
+        uploadFilesInChunks({
+          files: toSend,
+          caseId,
+          perFile,
+          ...hooks,
+          onFileProgress: (file, fraction) => {
+            hooks.onFileProgress?.(file, fraction)
+            onFileProgress?.(file, fraction)
+          },
         })
-
-        const succeeded = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
-        settled.forEach((r, i) => {
-          if (r.status === "rejected") {
-            failed.push({ file: fileChunk[i]!, reason: r.reason instanceof Error ? r.reason.message : String(r.reason) })
-          }
-        })
-
-        if (succeeded.length === 0) continue
-
-        try {
-          const documentData: DocumentDataEntry[] = succeeded.map(({ file, key, contentType }) => ({
-            filename: file.name,
-            s3Key: key,
-            metaData: { fileSize: file.size, mimeType: contentType, ...(category ? { category } : {}) },
-          }))
-
-          const docs = await apiFetch<UserDocument[]>(`/api/my-cases/${caseId}/documents`, {
-            method: "POST",
-            body: JSON.stringify({ documentData }),
-          })
-          confirmed.push(...docs)
-          succeededFiles.push(...succeeded.map(({ file }) => file))
-        } catch (err) {
-          const reason = err instanceof Error ? err.message : "Confirm request failed"
-          failed.push(...succeeded.map(({ file }) => ({ file, reason })))
-        }
-      }
-
-      return { confirmed, failed, succeededFiles }
+      return track ? runTrackedUpload({ label: filesLabel(files), files, run: send }) : send(files, {})
     },
     onSuccess: ({ confirmed }, { caseId }) => {
       if (confirmed.length > 0) {
@@ -434,9 +597,8 @@ export function useUploadCaseDocumentsMutation() {
 }
 
 /** Uploads any number of files without requiring a caseId — unlike
- * useUploadCaseDocumentsMutation, which is case-only. Presigns and confirms in batches of
- * CONFIRM_BATCH_SIZE; S3 PUTs run through a small concurrency pool. `consultationId` is sent
- * on both presign (S3 key scoping, ADR 0011) and confirm (DB link). */
+ * useUploadCaseDocumentsMutation, which is case-only — through uploadFilesInChunks.
+ * `consultationId` is sent on both presign (S3 key scoping, ADR 0011) and confirm (DB link). */
 export function useUploadDocumentsMutation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -445,97 +607,25 @@ export function useUploadDocumentsMutation() {
       caseId,
       consultationId,
       onFileProgress,
+      perFile,
     }: {
       files: File[]
       caseId?: string
       consultationId?: string
       /** Each file's S3 upload progress, 0–1. */
       onFileProgress?: (file: File, fraction: number) => void
+      /** Each file's folder (a folder attached in the chat composer). */
+      perFile?: (file: File) => UploadFilePlacement
     }): Promise<BulkUploadResult> => {
-      assertWithinBatchLimit(files)
-      const confirmed: UserDocument[] = []
-      const failed: { file: File; reason: string }[] = []
-      const succeededFiles: File[] = []
-
-      const [allowedFiles, disallowedFiles] = [
-        files.filter(isAllowedFileType),
-        files.filter((f) => !isAllowedFileType(f)),
-      ]
-      failed.push(...disallowedFiles.map((file) => ({ file, reason: UNSUPPORTED_FILE_TYPE_MESSAGE })))
-
-      for (const fileChunk of chunk(allowedFiles, CONFIRM_BATCH_SIZE)) {
-        const contentTypes = fileChunk.map(resolveContentType)
-        let items: { uploadUrl: string; key: string }[]
-        try {
-          const res = await apiFetch<{ items: { uploadUrl: string; key: string }[] }>(
-            "/api/documents/presign",
-            {
-              method: "POST",
-              body: JSON.stringify({
-                files: fileChunk.map((file, i) => ({ filename: file.name, contentType: contentTypes[i], fileSize: file.size })),
-                caseId,
-                consultationId,
-              }),
-            },
-          )
-          items = res.items
-          if (!items || items.length !== fileChunk.length) throw new Error("Presign batch size mismatch")
-        } catch (err) {
-          const reason = err instanceof Error ? err.message : "Presign request failed"
-          failed.push(...fileChunk.map((file) => ({ file, reason })))
-          continue
-        }
-
-        const settled = await mapPoolSettled(fileChunk, UPLOAD_CONCURRENCY, async (file, i) => {
-          const { uploadUrl, key } = items[i]!
-          const contentType = contentTypes[i]!
-          await putFileToS3(uploadUrl, file, contentType, onFileProgress && ((fraction) => onFileProgress(file, fraction)))
-          return { file, key, contentType }
-        })
-
-        const succeeded = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
-        settled.forEach((r, i) => {
-          if (r.status === "rejected") {
-            failed.push({ file: fileChunk[i]!, reason: r.reason instanceof Error ? r.reason.message : String(r.reason) })
-          }
-        })
-
-        if (succeeded.length === 0) continue
-
-        try {
-          // fileSize/contentType weren't sent here previously, so a document attached this way
-          // (rather than through useUploadCaseDocumentsMutation's /documents endpoint, which
-          // already sent both via metaData) always landed with no fileSize — the file list then
-          // shows "—" for it forever, since nothing ever backfills it after the fact.
-          const docs = await apiFetch<UserDocument[]>("/api/documents", {
-            method: "POST",
-            body: JSON.stringify({
-              items: succeeded.map(({ file, key, contentType }) => ({
-                key,
-                name: file.name,
-                contentType,
-                fileSize: file.size,
-              })),
-              caseId,
-              consultationId,
-            }),
-          })
-          confirmed.push(...docs)
-          succeededFiles.push(...succeeded.map(({ file }) => file))
-        } catch (err) {
-          const reason = err instanceof Error ? err.message : "Confirm request failed"
-          failed.push(...succeeded.map(({ file }) => ({ file, reason })))
-        }
-      }
-
-      return { confirmed, failed, succeededFiles }
+      return uploadFilesInChunks({ files, caseId, consultationId, onFileProgress, perFile })
     },
       // Splice the confirmed batch into the cache so the rows show instantly, then refetch once.
       // The refetch is not redundant: confirm runs per batch, so an early batch's documents can
       // finish extracting (and push document:ready, see document-socket.ts) BEFORE this runs —
       // and the spliced rows carry the ragStatus from their confirm response (PENDING), which
       // would overwrite that event and leave the badge stuck now that polling is a slow fallback.
-    onSuccess: ({ confirmed }, { caseId, consultationId }) => {
+    onSuccess: ({ confirmed }, { caseId, consultationId, perFile }) => {
+      if (perFile && confirmed.length > 0) queryClient.invalidateQueries({ queryKey: folderKeys.all })
       if (caseId && confirmed.length > 0) {
         queryClient.setQueryData<UserDocument[]>(caseKeys.timeline(caseId), (old) =>
           old ? [...confirmed, ...old] : old,

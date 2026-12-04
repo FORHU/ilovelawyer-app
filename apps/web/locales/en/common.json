@@ -83,9 +83,25 @@
       "contactUs": "Contact Us"
     }
   },
-  "uploadLimit": {
-    "batchTooLarge": "These files total {{total}} — you can upload up to {{limit}} at once. Remove some files or upload them in smaller groups.",
-    "dismiss": "Dismiss"
+  "uploads": {
+    "folderOf": "{{done}} of {{count}}",
+    "panel": "Uploads",
+    "uploadingCount": "Uploading {{count}} items",
+    "complete": "Uploads complete",
+    "cancel": "Cancel upload",
+    "retry": "Retry failed files",
+    "dismiss": "Dismiss",
+    "close": "Close",
+    "expand": "Show uploads",
+    "collapse": "Hide uploads",
+    "cancelled": "Cancelled",
+    "done": "{{count}} uploaded · {{size}}",
+    "someFailed": "{{done}} uploaded, {{failed}} failed",
+    "showFailures": "Show failed files",
+    "hideFailures": "Hide failed files",
+    "secondsLeft": "{{count}} sec left",
+    "minutesLeft": "{{count}} min left",
+    "hoursLeft": "{{count}} hr left"
   },
   "feedback": {
     "button": "Feedback",

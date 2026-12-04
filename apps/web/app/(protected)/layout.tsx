@@ -21,6 +21,7 @@ import AiConsentPrompt from "@/components/account/ai-consent-prompt"
 import { LawyerAddendum } from "@/components/account/lawyer-addendum"
 import { LawyerTermsGate } from "@/components/account/lawyer-terms-gate"
 import { FeedbackDrawer } from "@/components/feedback/feedback-drawer"
+import { UploadProgressPanel } from "@/components/uploads/upload-progress-panel"
 
 const ORGANIZATION_PATH = "/homepage/organization"
 const ONBOARDING_PATH = "/onboarding"
@@ -292,6 +293,7 @@ function CurrentUserSync({
       <TourLayer />
       {/* The header's Feedback drawer. */}
       <FeedbackDrawer />
+      <UploadProgressPanel />
       {/* First login: everyone answers for AI processing once. Not during account setup: it waits
           until the lawyer reaches the app, so it never covers a setup step. Not for a previewOnly
           guest either: answering is a write, which previewOnlyDenyWrites always refuses for this

@@ -4,7 +4,21 @@
     "subheading": "Secure, AI-powered legal analysis and case drafting for the modern practitioner.",
     "summarizeDocumentPrompt": "Summarize \"{{fileName}}\""
   },
+  "consultationFiles": {
+    "open": "Files",
+    "title": "Files in this consultation",
+    "summary": "{{count}} files · {{size}}",
+    "path": "Folder path",
+    "root": "All files",
+    "loading": "Loading…",
+    "emptyFolder": "This folder is empty.",
+    "empty": "No files yet. Attach files or a folder in the chat."
+  },
   "input": {
+    "attachFiles": "Upload files",
+    "attachFolder": "Upload folder",
+    "folderChip": "{{name}} · {{count}} files · {{size}}",
+    "folderFilesSkipped": "{{count}} file(s) skipped — unsupported type.",
     "viewOnlyConfidential": "Read-only: you have view-only access to this confidential case.",
     "placeholder": "Draft your legal inquiry or case particulars here...",
     "attachFile": "Attach file",

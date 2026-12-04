@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
+import { collectFromEntries, dropHasDirectory, takeDropEntries, type CollectedUpload } from "@/lib/uploads/collect-entries"
 
 /** HTML5 drag-and-drop across a whole container that may itself hold multiple distinct upload
  * destinations (e.g. per-folder cards inside a Documents grid). Tracks drag-enter/leave with a
@@ -12,10 +13,15 @@ import { useRef, useState } from "react"
  * that represent a specific destination (e.g. a folder card) carry `data-drop-target`, and the
  * nearest one up the tree from `event.target` wins. Dropping anywhere else in the container
  * (grid background, loose file cards, an empty state) falls back to `defaultTarget`, so the
- * caller doesn't need its own per-child drop handling to cover the rest of the surface. */
+ * caller doesn't need its own per-child drop handling to cover the rest of the surface.
+ *
+ * With `onFolders`, a drop that holds a folder (Drive-style folder upload) goes there instead,
+ * with its whole tree walked (collectFromEntries); without it, folders in a drop are ignored as
+ * before (dataTransfer.files lists a dropped folder as an unreadable entry). */
 export function useFileDrop(
   onFiles: (files: File[], target: string | undefined) => void,
   defaultTarget: string | undefined,
+  onFolders?: (collected: Promise<CollectedUpload>, target: string | undefined) => void,
 ) {
   const [isDragOver, setIsDragOver] = useState(false)
   const [hoverTarget, setHoverTarget] = useState<string | undefined>(undefined)
@@ -56,6 +62,11 @@ export function useFileDrop(
       dragCounter.current = 0
       setIsDragOver(false)
       setHoverTarget(undefined)
+      if (onFolders && dropHasDirectory(e.dataTransfer)) {
+        // Entries must be taken now: the browser empties dataTransfer once this handler returns.
+        onFolders(collectFromEntries(takeDropEntries(e.dataTransfer)), target)
+        return
+      }
       if (e.dataTransfer.files?.length) onFiles(Array.from(e.dataTransfer.files), target)
     },
   }

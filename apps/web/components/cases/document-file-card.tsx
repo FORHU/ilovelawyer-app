@@ -1,10 +1,11 @@
 "use client"
 
-import { Archive, ArchiveRestore, FileText, Loader2, Trash2 } from "lucide-react"
+import { Archive, ArchiveRestore, FileText, FolderInput, Loader2, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { RagStatusBadge } from "@/components/cases/rag-status-badge"
 import type { UserDocument } from "@/lib/cases/mutations"
+import { formatBytes } from "@/lib/cases/upload-batch"
 
 /** One file, as a grid card (folder-grid sibling of a `DocumentFolderCard`) — same content and
  * actions as the old flat-list row, laid out for a grid instead of a `<li>`. */
@@ -21,6 +22,7 @@ export function DocumentFileCard({
   selected = false,
   onToggleSelect,
   readOnly = false,
+  onMove,
 }: {
   doc: UserDocument
   onPreview: () => void
@@ -42,6 +44,8 @@ export function DocumentFileCard({
   /** For a user who can't edit the case (see useCanEditCase): no archive/delete buttons, and the
    * exhibit flag shows but can't be changed. */
   readOnly?: boolean
+  /** "Move to" another folder; omitted where moving isn't offered (the archived list). */
+  onMove?: () => void
 }) {
   const { t } = useTranslation("case-portfolio")
   const isArchived = doc.status === "ARCHIVED"
@@ -85,6 +89,21 @@ export function DocumentFileCard({
         )}
         {!selectable && !readOnly && (
           <div className="flex shrink-0 items-center gap-0.5">
+            {onMove && !isArchived && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onMove}
+                    aria-label={t("detail.moveDocument", { defaultValue: "Move {{documentName}}", documentName: doc.name })}
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                  >
+                    <FolderInput className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{t("detail.moveDocument", { defaultValue: "Move {{documentName}}", documentName: doc.name })}</TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -148,6 +167,7 @@ export function DocumentFileCard({
       ) : (
         <span className="truncate text-sm text-foreground">{doc.name}</span>
       )}
+      {doc.fileSize != null && <span className="-mt-1.5 text-[11px] tabular-nums text-muted-foreground">{formatBytes(doc.fileSize)}</span>}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <RagStatusBadge status={doc.ragStatus} documentId={doc.id} />
         {!selectable && (

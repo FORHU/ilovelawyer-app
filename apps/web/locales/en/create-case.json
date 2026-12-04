@@ -62,6 +62,10 @@
     "clientSideHint": "Weaknesses and strengths are written from this side. You can change it later."
   },
   "sectionEvidence": {
+    "folderProgress": "{{done}} of {{count}}",
+    "folderFiles": "{{count}} files",
+    "chooseFolder": "Or choose a folder",
+    "folderFilesSkipped": "{{count}} file(s) skipped — unsupported type.",
     "heading": "III. Evidentiary Submissions",
     "subheading": "Attach any documents to be indexed with this filing.",
     "depositCaseFiles": "Deposit Case Files",

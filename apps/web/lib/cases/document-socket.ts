@@ -5,6 +5,7 @@ import { caseKeys, chatKeys } from "@/lib/query-keys"
 import { terminalKeys } from "@/lib/terminal/mutations"
 import { graphViewKeys } from "@/lib/graph-view/mutations"
 import type { UserDocument } from "@/lib/cases/mutations"
+import { folderKeys } from "@/lib/folders/queries"
 
 /** Live Case Document extraction events pushed by ilovelawyer-api's DocumentExtractionSvc over
  * the shared notification socket (mirrors DocumentSocketEvent / DocumentSocketPayload in
@@ -26,6 +27,8 @@ export interface DocumentSocketPayload {
   ragStatus: UserDocument["ragStatus"]
   pageCount?: number | null
   category?: string | null
+  /** READY only — the folder the AI filed the document into by its category. */
+  folderId?: string | null
 }
 
 // Which documents the worker is extracting RIGHT NOW (document:started seen, no ready/failed/
@@ -69,6 +72,7 @@ function patchDocuments(payload: DocumentSocketPayload) {
         ...doc,
         ragStatus: payload.ragStatus,
         ...(payload.category ? { category: payload.category } : {}),
+        ...(payload.folderId ? { folderId: payload.folderId } : {}),
       }
     })
     // Untouched cache => same reference, so nothing re-renders for a document this list doesn't hold.
@@ -103,6 +107,8 @@ export function applyDocumentEvent(
     // A finished extraction can add key-date timeline events for this document.
     if (event === "document:ready") queryClient.invalidateQueries({ queryKey: graphViewKeys.all(payload.caseId) })
   }
+  // Filed into an AI folder: that folder's card (count, size) — or the folder itself — is new.
+  if (event === "document:ready" && payload.folderId) queryClient.invalidateQueries({ queryKey: folderKeys.all })
 }
 
 /** Subscribes every document:* event on the shared socket. Called once, from
