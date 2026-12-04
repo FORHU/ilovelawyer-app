@@ -67,29 +67,6 @@
       "contactUs": "Makipag-ugnayan"
     }
   },
-  "storage": {
-    "title": "Storage",
-    "usedOfLimit": "{{used}} sa {{limit}} ang nagamit",
-    "used": "{{used}} ang nagamit",
-    "full": "Puno na ang storage",
-    "breakdown": "Pinakamalalaking kaso",
-    "noCase": "Wala sa kaso"
-  },
-  "folderUpload": {
-    "title": "Mag-upload ng folder",
-    "into": "Mapupunta ang mga folder at file nito sa {{destination}}, buo ang mga pangalan.",
-    "hint": "Mananatili ang mga folder at file nito.",
-    "drop": "I-drag ang folder dito",
-    "browse": "O maghanap ng folder",
-    "browserAsks": "Kapag naghanap ka, magtatanong minsan ang browser mo para kumpirmahin. Walang tanong kapag nag-drag.",
-    "severalFolders": "{{count}} folder",
-    "summary": "{{files}} file · {{folders}} folder · {{size}}",
-    "pickAnother": "Pumili ng ibang folder",
-    "skipped": "Lalaktawan ang {{count}} file na hindi suportadong uri.",
-    "nothing": "Walang maa-upload sa folder na ito.",
-    "cancel": "Kanselahin",
-    "upload": "I-upload"
-  },
   "uploads": {
     "folderOf": "{{done}} sa {{count}}",
     "panel": "Mga upload",
@@ -109,10 +86,5 @@
     "secondsLeft": "{{count}} seg na lang",
     "minutesLeft": "{{count}} min na lang",
     "hoursLeft": "{{count}} oras na lang"
-  },
-  "uploadLimit": {
-    "notEnoughStorage": "Ang kabuuang laki ng mga file na ito ay {{total}}, pero {{free}} na lang ang natitirang storage mo ({{limit}} sa iyong plan). Mag-alis ng ilang file, o magbakante ng espasyo sa pagbura ng mga dokumentong hindi mo na kailangan.",
-    "notEnoughStorageUnlimited": "Ang kabuuang laki ng mga file na ito ay {{total}}, pero {{free}} na lang ang natitirang storage mo. Mag-alis ng ilang file, o magbakante ng espasyo sa pagbura ng mga dokumentong hindi mo na kailangan.",
-    "dismiss": "Isara"
   }
 }

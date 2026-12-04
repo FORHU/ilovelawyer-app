@@ -158,3 +158,64 @@ export function RenameFolderDialog({
     </Dialog>
   )
 }
+
+/** Confirms archiving or deleting a folder, saying how much it reaches: the folder, its subfolders
+ * and every file in them. Delete can't be undone. */
+export function ConfirmFolderActionDialog({
+  kind,
+  folderName,
+  documentCount,
+  isPending,
+  onClose,
+  onConfirm,
+}: {
+  kind: "archive" | "delete"
+  folderName: string
+  documentCount: number
+  isPending: boolean
+  onClose: () => void
+  onConfirm: () => void
+}) {
+  const { t } = useTranslation("case-portfolio")
+  const isDelete = kind === "delete"
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>
+            {isDelete
+              ? t("detail.deleteFolderTitle", { defaultValue: "Delete \"{{name}}\"?", name: folderName })
+              : t("detail.archiveFolderTitle", { defaultValue: "Archive \"{{name}}\"?", name: folderName })}
+          </DialogTitle>
+          <DialogDescription>
+            {isDelete
+              ? t("detail.deleteFolderBody", {
+                  defaultValue: "This deletes the folder, its subfolders and {{count}} file(s) in them for good. It can't be undone.",
+                  count: documentCount,
+                })
+              : t("detail.archiveFolderBody", {
+                  defaultValue: "The folder, its subfolders and {{count}} file(s) in them move to Archived. You can restore them later.",
+                  count: documentCount,
+                })}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground">
+            {t("editModal.cancel")}
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={onConfirm}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold disabled:opacity-50 ${
+              isDelete ? "bg-red-600 text-white hover:bg-red-700" : "bg-amber-500 text-white hover:bg-amber-600"
+            }`}
+          >
+            {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+            {isDelete ? t("detail.deleteFolder", { defaultValue: "Delete folder" }) : t("detail.archiveFolder", { defaultValue: "Archive folder" })}
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

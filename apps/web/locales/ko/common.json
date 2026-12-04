@@ -83,29 +83,6 @@
       "contactUs": "문의하기"
     }
   },
-  "storage": {
-    "title": "저장 공간",
-    "usedOfLimit": "{{limit}} 중 {{used}} 사용",
-    "used": "{{used}} 사용",
-    "full": "저장 공간 가득 참",
-    "breakdown": "용량이 큰 사건",
-    "noCase": "사건 외 문서"
-  },
-  "folderUpload": {
-    "title": "폴더 업로드",
-    "into": "폴더와 파일이 이름 그대로 {{destination}}에 들어갑니다.",
-    "hint": "폴더와 파일 구조가 그대로 유지됩니다.",
-    "drop": "폴더를 여기로 끌어오세요",
-    "browse": "또는 폴더 찾아보기",
-    "browserAsks": "찾아보기를 사용하면 브라우저가 한 번 확인을 요청합니다. 끌어오면 확인 없이 진행됩니다.",
-    "severalFolders": "폴더 {{count}}개",
-    "summary": "파일 {{files}}개 · 폴더 {{folders}}개 · {{size}}",
-    "pickAnother": "다른 폴더 선택",
-    "skipped": "지원하지 않는 형식의 파일 {{count}}개는 건너뜁니다.",
-    "nothing": "이 폴더에는 업로드할 항목이 없습니다.",
-    "cancel": "취소",
-    "upload": "업로드"
-  },
   "uploads": {
     "folderOf": "{{count}}개 중 {{done}}개",
     "panel": "업로드",
@@ -125,11 +102,6 @@
     "secondsLeft": "{{count}}초 남음",
     "minutesLeft": "{{count}}분 남음",
     "hoursLeft": "{{count}}시간 남음"
-  },
-  "uploadLimit": {
-    "notEnoughStorage": "선택한 파일의 총 크기는 {{total}}이지만 남은 저장 공간은 {{free}}입니다(요금제 한도 {{limit}}). 일부 파일을 제거하거나 더 이상 필요 없는 문서를 삭제해 공간을 확보하세요.",
-    "notEnoughStorageUnlimited": "선택한 파일의 총 크기는 {{total}}이지만 남은 저장 공간은 {{free}}입니다. 일부 파일을 제거하거나 더 이상 필요 없는 문서를 삭제해 공간을 확보하세요.",
-    "dismiss": "닫기"
   },
   "feedback": {
     "button": "의견 보내기",

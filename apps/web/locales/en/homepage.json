@@ -15,7 +15,6 @@
     "empty": "No files yet. Attach files or a folder in the chat."
   },
   "input": {
-    "folderDestination": "this message",
     "attachFiles": "Upload files",
     "attachFolder": "Upload folder",
     "folderChip": "{{name}} · {{count}} files · {{size}}",

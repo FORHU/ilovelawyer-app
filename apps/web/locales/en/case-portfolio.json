@@ -181,6 +181,13 @@
     "deleteCase": "Delete"
   },
   "detail": {
+    "restoreFolder": "Restore folder",
+    "archiveFolder": "Archive folder",
+    "deleteFolder": "Delete folder",
+    "archiveFolderTitle": "Archive \"{{name}}\"?",
+    "deleteFolderTitle": "Delete \"{{name}}\"?",
+    "archiveFolderBody": "The folder, its subfolders and {{count}} file(s) in them move to Archived. You can restore them later.",
+    "deleteFolderBody": "This deletes the folder, its subfolders and {{count}} file(s) in them for good. It can't be undone.",
     "moveHint": "Pick a folder, then Move here.",
     "noSubfolders": "No folders here.",
     "moveHere": "Move here",

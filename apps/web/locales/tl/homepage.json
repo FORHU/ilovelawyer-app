@@ -15,7 +15,6 @@
     "empty": "Wala pang file. Mag-attach ng mga file o folder sa chat."
   },
   "input": {
-    "folderDestination": "mensaheng ito",
     "attachFiles": "Mag-upload ng mga file",
     "attachFolder": "Mag-upload ng folder",
     "folderChip": "{{name}} · {{count}} file · {{size}}",

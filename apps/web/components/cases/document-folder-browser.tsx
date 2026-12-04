@@ -41,14 +41,15 @@ import {
   type UserDocument,
 } from "@/lib/cases/mutations"
 import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection } from "@/lib/cases/upload-batch"
-import { UploadLimitBanner } from "@/components/cases/upload-limit-banner"
-import { useFreeStorageBytes } from "@/lib/storage/queries"
 import {
   useArchiveFolderMutation,
   useCreateFolderMutation,
+  useArchivedFoldersQuery,
+  useDeleteFolderMutation,
   useFolderPathQuery,
   useFoldersQuery,
   useMoveDocumentsMutation,
+  useUnarchiveFolderMutation,
   useUpdateFolderMutation,
   type FolderSummary,
 } from "@/lib/folders/queries"
@@ -58,8 +59,8 @@ import { useFileDrop } from "@/hooks/use-file-drop"
 import { useCanEditCase, useCanContributeToCase } from "@/lib/cases/permissions"
 import { DocumentFolderCard } from "@/components/cases/document-folder-card"
 import { DocumentFileCard } from "@/components/cases/document-file-card"
-import { MoveToFolderDialog, RenameFolderDialog } from "@/components/cases/move-to-folder-dialog"
-import { FolderUploadModal } from "@/components/uploads/folder-upload-modal"
+import { ConfirmFolderActionDialog, MoveToFolderDialog, RenameFolderDialog } from "@/components/cases/move-to-folder-dialog"
+import { FolderPickerInput } from "@/components/uploads/folder-picker-input"
 import DeleteDocumentModal from "@/components/cases/delete-document-modal"
 import BulkDeleteDocumentsModal from "@/components/cases/bulk-delete-documents-modal"
 import BulkArchiveDocumentsModal from "@/components/cases/bulk-archive-documents-modal"
@@ -112,8 +113,12 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   const [moving, setMoving] = useState<{ docIds: string[]; folderIds: string[]; title: string } | null>(null)
   const [isMoving, setIsMoving] = useState(false)
   const [renamingFolder, setRenamingFolder] = useState<FolderSummary | null>(null)
+  /** The folder whose Archive or Delete is waiting for confirmation. */
+  const [confirmingFolder, setConfirmingFolder] = useState<{ kind: "archive" | "delete"; folder: FolderSummary } | null>(null)
+  const archiveFolder = useArchiveFolderMutation()
+  const deleteFolder = useDeleteFolderMutation()
+  const restoreFolder = useUnarchiveFolderMutation()
   const isUploading = isUploadingFiles || isUploadingFolder
-  const freeStorageBytes = useFreeStorageBytes()
   const hasUploadFailures = (uploadResult?.failed.length ?? 0) > 0
 
   const [view, setView] = useState<View>({ kind: "root" })
@@ -135,11 +140,9 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   const [isBulkRestoring, setIsBulkRestoring] = useState(false)
   const [archivingDoc, setArchivingDoc] = useState<UserDocument | null>(null)
   const [restoringDoc, setRestoringDoc] = useState<UserDocument | null>(null)
-  /** Total of the last selection rejected for not fitting in the free storage; null when none. */
-  const [limitNoticeBytes, setLimitNoticeBytes] = useState<number | null>(null)
   const [showArchived, setShowArchived] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [folderModalOpen, setFolderModalOpen] = useState(false)
+  const folderInputRef = useRef<HTMLInputElement>(null)
   const [canPickFolders] = useState(supportsFolderPicker)
 
   const { data: folders, isLoading: isLoadingFolders } = useFoldersQuery({ caseId }, currentFolderId, !showArchived)
@@ -150,6 +153,11 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     isLoading: isLoadingArchived,
     isError: isErrorArchived,
   } = useArchivedCaseDocumentsQuery(caseId, showArchived)
+  // Archived folders (whose parent isn't archived), shown as cards in the Archived view. A file
+  // filed anywhere inside one belongs to that card, so it isn't listed loose as well.
+  const { data: archivedFolders } = useArchivedFoldersQuery({ caseId }, showArchived)
+  const archivedFolderIds = new Set((archivedFolders ?? []).flatMap((f) => f.folderIds))
+  const looseArchivedDocs = (archivedDocuments ?? []).filter((d) => !d.folderId || !archivedFolderIds.has(d.folderId))
   const {
     mutate: archiveDocument,
     mutateAsync: archiveDocumentAsync,
@@ -177,9 +185,8 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   /** Files into a folder (`targetFolderId`, or the open one; null = the top level, where the AI
    * sorts them into its category folders). */
   const upload = (files: File[], targetFolderId?: string) => {
-    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(files, 0, freeStorageBytes)
+    const { accepted, unsupported } = checkUploadSelection(files)
     toastUnsupported(unsupported)
-    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null)
     if (accepted.length === 0) return
 
     uploadDocuments(
@@ -196,11 +203,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
 
   /** A whole folder (picked or dropped), recreated under `targetFolderId` or the open folder. */
   const uploadCollected = (collected: CollectedUpload, targetFolderId?: string) => {
-    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(
-      collected.files.map((f) => f.file),
-      0,
-      freeStorageBytes,
-    )
+    const { accepted, unsupported } = checkUploadSelection(collected.files.map((f) => f.file))
     if (unsupported.length > 0) {
       const kinds = [...new Set(unsupported.map((f) => `.${f.name.split(".").pop()?.toLowerCase() ?? ""}`))].join(", ")
       toast.warning(
@@ -211,8 +214,6 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
         }),
       )
     }
-    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null)
-    if (exceedsFreeStorage) return
     const keep = new Set(accepted)
     uploadFolder(
       { caseId, parentId: targetFolderId ?? currentFolderId, collected: { ...collected, files: collected.files.filter((f) => keep.has(f.file)) } },
@@ -276,7 +277,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   // Archived documents render as one flat grid (no folders), so their select-all is just every id
   // in `archivedDocuments`.
   const activeSelectableCount = visibleFolders.length + visibleDocs.length
-  const archivedSelectableCount = archivedDocuments?.length ?? 0
+  const archivedSelectableCount = looseArchivedDocs.length
   const selectableCount = showArchived ? archivedSelectableCount : activeSelectableCount
   const selectedCount = showArchived ? selectedDocIds.size : selectedDocIds.size + selectedFolders.size
   const allSelected = selectableCount > 0 && selectedCount === selectableCount
@@ -291,7 +292,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
       setSelectedDocIds(new Set())
       setSelectedFolders(new Set())
     } else if (showArchived) {
-      setSelectedDocIds(new Set((archivedDocuments ?? []).map((d) => d.id)))
+      setSelectedDocIds(new Set(looseArchivedDocs.map((d) => d.id)))
     } else {
       setSelectedDocIds(new Set(visibleDocs.map((d) => d.id)))
       setSelectedFolders(new Set(visibleFolders.map((f) => f.id)))
@@ -469,7 +470,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
                   {t("detail.fileUpload", { defaultValue: "File upload" })}
                 </DropdownMenuItem>
                 {canPickFolders && (
-                  <DropdownMenuItem onSelect={() => setFolderModalOpen(true)}>
+                  <DropdownMenuItem onSelect={() => folderInputRef.current?.click()}>
                     <FolderUp className="h-4 w-4" aria-hidden="true" />
                     {t("detail.folderUpload", { defaultValue: "Folder upload" })}
                   </DropdownMenuItem>
@@ -701,7 +702,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
       body = <p className="text-sm text-muted-foreground">{t("detail.loading")}</p>
     } else if (isErrorArchived && !archivedDocuments) {
       body = <p className="text-sm text-red-600 dark:text-red-400">{t("detail.loadDocumentsError")}</p>
-    } else if (!archivedDocuments || archivedDocuments.length === 0) {
+    } else if (looseArchivedDocs.length === 0 && (archivedFolders?.length ?? 0) === 0) {
       body = (
         <div className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border p-8 text-center">
           <span className="text-sm text-muted-foreground">{t("detail.noArchivedDocuments")}</span>
@@ -711,7 +712,58 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     } else {
       body = (
         <div className={gridClass}>
-          {archivedDocuments.map((doc) => (
+          {(archivedFolders ?? []).map((folder) => (
+            <DocumentFolderCard
+              key={folder.id}
+              id={folder.id}
+              name={folder.name}
+              count={folder.documentCount}
+              totalBytes={folder.totalBytes}
+              isAi={folder.origin === "AI"}
+              onOpen={() => undefined}
+              isDragOver={false}
+              actions={
+                canEdit && !selectMode ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={t("detail.folderActions", { defaultValue: "Folder actions for {{folderName}}", folderName: folder.name })}
+                        className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                      >
+                        <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        disabled={restoreFolder.isPending}
+                        onSelect={() =>
+                          restoreFolder.mutate(
+                            { folderId: folder.id, caseId },
+                            {
+                              onSuccess: (result) => {
+                                if (result.failed.length) toast.error(t("detail.restoreDocumentsError", { count: result.failed.length }))
+                              },
+                              onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.restoreDocumentsError", { count: folder.documentCount })),
+                            },
+                          )
+                        }
+                      >
+                        <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+                        {t("detail.restoreFolder", { defaultValue: "Restore folder" })}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onSelect={() => setConfirmingFolder({ kind: "delete", folder })} className="text-red-600 focus:text-red-600 dark:text-red-400">
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        {t("detail.deleteFolder", { defaultValue: "Delete folder" })}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : undefined
+              }
+            />
+          ))}
+          {looseArchivedDocs.map((doc) => (
             <DocumentFileCard
               key={doc.id}
               doc={doc}
@@ -788,6 +840,17 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
                       <FolderInput className="h-4 w-4" aria-hidden="true" />
                       {t("detail.moveTo", { defaultValue: "Move to…" })}
                     </DropdownMenuItem>
+                    {/* Archive reaches every file in the folder, so it needs edit access, like
+                        archiving a file. Delete is only offered once archived (the Archived view). */}
+                    {canEdit && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => setConfirmingFolder({ kind: "archive", folder })}>
+                          <Archive className="h-4 w-4" aria-hidden="true" />
+                          {t("detail.archiveFolder", { defaultValue: "Archive folder" })}
+                        </DropdownMenuItem>
+                      </>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : undefined
@@ -875,7 +938,6 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
   return (
     <div className="flex min-w-0 flex-col gap-3" {...activeDragHandlers}>
       {header}
-      <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={() => setLimitNoticeBytes(null)} />
       {selectionBar}
       <div
         className={`relative rounded-xl border transition-colors ${
@@ -937,12 +999,7 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
           onClose={() => setArchivingDoc(null)}
         />
       )}
-      <FolderUploadModal
-        open={folderModalOpen}
-        onClose={() => setFolderModalOpen(false)}
-        destination={view.kind === "folder" ? `${t("detail.documents")} › ${view.name}` : t("detail.documents")}
-        onUpload={(collected) => uploadCollected(collected)}
-      />
+      <FolderPickerInput ref={folderInputRef} onPick={(collected) => uploadCollected(collected)} />
       {moving && (
         <MoveToFolderDialog
           caseId={caseId}
@@ -953,6 +1010,39 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
           isMoving={isMoving}
           onClose={() => setMoving(null)}
           onMove={handleMove}
+        />
+      )}
+      {confirmingFolder && (
+        <ConfirmFolderActionDialog
+          key={`${confirmingFolder.kind}:${confirmingFolder.folder.id}`}
+          kind={confirmingFolder.kind}
+          folderName={confirmingFolder.folder.name}
+          documentCount={confirmingFolder.folder.documentCount}
+          isPending={archiveFolder.isPending || deleteFolder.isPending}
+          onClose={() => setConfirmingFolder(null)}
+          onConfirm={() => {
+            const { kind, folder } = confirmingFolder
+            if (kind === "archive") {
+              archiveFolder.mutate(
+                { folderId: folder.id, caseId },
+                {
+                  onSuccess: (result) => {
+                    setConfirmingFolder(null)
+                    if (result.failed.length) toast.error(t("detail.archiveDocumentsError", { count: result.failed.length }))
+                  },
+                  onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.archiveDocumentsError", { count: folder.documentCount })),
+                },
+              )
+            } else {
+              deleteFolder.mutate(
+                { folderId: folder.id, caseId },
+                {
+                  onSuccess: () => setConfirmingFolder(null),
+                  onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.deleteDocumentsError", { count: folder.documentCount })),
+                },
+              )
+            }
+          }}
         />
       )}
       {renamingFolder && (

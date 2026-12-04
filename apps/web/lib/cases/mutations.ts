@@ -17,7 +17,6 @@ import {
 import { terminalKeys } from "@/lib/terminal/mutations"
 import { graphViewKeys } from "@/lib/graph-view/mutations"
 import type { CaseSnapshot } from "@/lib/terminal/types"
-import { storageKeys } from "@/lib/storage/queries"
 import { useUploadsStore } from "@/lib/store/uploads.store"
 import { folderKeys } from "@/lib/folders/queries"
 import { generateId } from "@/lib/id"
@@ -594,8 +593,6 @@ export function useUploadCaseDocumentsMutation() {
         queryClient.invalidateQueries({ queryKey: terminalKeys.snapshot(caseId) })
       }
     },
-    // Used and reserved storage both moved, whether or not every file made it.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: storageKeys.usage() }),
   })
 }
 
@@ -639,7 +636,6 @@ export function useUploadDocumentsMutation() {
         queryClient.invalidateQueries({ queryKey: chatKeys.documents(consultationId) })
       }
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: storageKeys.usage() }),
   })
 }
 
@@ -738,8 +734,6 @@ export function useDeleteCaseDocumentMutation() {
       )
       // The API clears documentId on this document's timeline events, so refetch them too.
       queryClient.invalidateQueries({ queryKey: graphViewKeys.all(caseId) })
-      // Deleting frees storage.
-      queryClient.invalidateQueries({ queryKey: storageKeys.usage() })
     },
   })
 }

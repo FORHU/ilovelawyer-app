@@ -22,49 +22,20 @@ function fakeFile(name: string, size: number): File {
 const GB = 1024 * MB
 
 describe("checkUploadSelection", () => {
-  it("has no size cap when free storage is unknown or unlimited", () => {
-    const files = [fakeFile("hearing.mp4", 30 * GB), fakeFile("b.pdf", 900 * MB)]
+  it("has no size limit: any size, any number of files", () => {
+    const files = [fakeFile("hearing.mp4", 30 * GB), ...Array.from({ length: 500 }, (_, i) => fakeFile(`p${i}.pdf`, 900 * MB))]
     const result = checkUploadSelection(files)
-    expect(result.exceedsFreeStorage).toBe(false)
     expect(result.accepted).toEqual(files)
-    expect(result.totalBytes).toBe(30 * GB + 900 * MB)
+    expect(result.unsupported).toEqual([])
   })
 
-  it("accepts a selection that exactly fills the free storage", () => {
-    const files = [fakeFile("a.pdf", 2 * GB), fakeFile("b.pdf", 1 * GB)]
-    const result = checkUploadSelection(files, 0, 3 * GB)
-    expect(result.exceedsFreeStorage).toBe(false)
-    expect(result.accepted).toEqual(files)
-  })
-
-  it("rejects the whole selection 1 byte over the free storage — nothing is accepted", () => {
-    const files = [fakeFile("a.pdf", 2 * GB), fakeFile("b.pdf", 1 * GB + 1)]
-    const result = checkUploadSelection(files, 0, 3 * GB)
-    expect(result.exceedsFreeStorage).toBe(true)
-    expect(result.accepted).toEqual([])
-    expect(result.totalBytes).toBe(3 * GB + 1)
-  })
-
-  it("counts files already queued against the free storage", () => {
-    const result = checkUploadSelection([fakeFile("b.pdf", 500 * MB)], 600 * MB, 1 * GB)
-    expect(result.exceedsFreeStorage).toBe(true)
-    expect(result.totalBytes).toBe(1100 * MB)
-    expect(result.accepted).toEqual([])
-  })
-
-  it("drops unsupported types before taking the total", () => {
+  it("drops unsupported types only", () => {
     const exe = fakeFile("setup.exe", 20 * GB)
     const pdf = fakeFile("brief.pdf", 10 * MB)
-    const result = checkUploadSelection([exe, pdf], 0, 1 * GB)
+    const empty = fakeFile("empty.txt", 0)
+    const result = checkUploadSelection([exe, pdf, empty])
     expect(result.unsupported).toEqual([exe])
-    expect(result.exceedsFreeStorage).toBe(false)
-    expect(result.accepted).toEqual([pdf])
-    expect(result.totalBytes).toBe(10 * MB)
-  })
-
-  it("allows zero-byte files", () => {
-    const result = checkUploadSelection([fakeFile("empty.txt", 0)], 0, 0)
-    expect(result.accepted).toHaveLength(1)
+    expect(result.accepted).toEqual([pdf, empty])
   })
 })
 

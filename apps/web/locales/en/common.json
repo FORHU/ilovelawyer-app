@@ -83,29 +83,6 @@
       "contactUs": "Contact Us"
     }
   },
-  "storage": {
-    "title": "Storage",
-    "usedOfLimit": "{{used}} of {{limit}} used",
-    "used": "{{used}} used",
-    "full": "Storage full",
-    "breakdown": "Largest cases",
-    "noCase": "Not in a case"
-  },
-  "folderUpload": {
-    "title": "Upload folder",
-    "into": "Its folders and files go into {{destination}}, with their names kept.",
-    "hint": "Its folders and files are kept as they are.",
-    "drop": "Drag a folder here",
-    "browse": "Or browse for a folder",
-    "browserAsks": "When you browse, your browser asks once to confirm. Dragging skips that.",
-    "severalFolders": "{{count}} folders",
-    "summary": "{{files}} files · {{folders}} folders · {{size}}",
-    "pickAnother": "Choose another folder",
-    "skipped": "{{count}} file(s) of an unsupported type will be skipped.",
-    "nothing": "This folder has nothing to upload.",
-    "cancel": "Cancel",
-    "upload": "Upload"
-  },
   "uploads": {
     "folderOf": "{{done}} of {{count}}",
     "panel": "Uploads",
@@ -125,11 +102,6 @@
     "secondsLeft": "{{count}} sec left",
     "minutesLeft": "{{count}} min left",
     "hoursLeft": "{{count}} hr left"
-  },
-  "uploadLimit": {
-    "notEnoughStorage": "These files total {{total}}, but you have {{free}} of storage free ({{limit}} on your plan). Remove some files, or free up space by deleting documents you no longer need.",
-    "notEnoughStorageUnlimited": "These files total {{total}}, but you have {{free}} of storage free. Remove some files, or free up space by deleting documents you no longer need.",
-    "dismiss": "Dismiss"
   },
   "feedback": {
     "button": "Feedback",

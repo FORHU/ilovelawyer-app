@@ -19,11 +19,9 @@ import {
   type ClientSide,
 } from "@/lib/cases/mutations";
 import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection, formatBytes } from "@/lib/cases/upload-batch";
-import { UploadLimitBanner } from "@/components/cases/upload-limit-banner";
 import { createFolderTree } from "@/lib/folders/queries";
-import { FolderUploadModal } from "@/components/uploads/folder-upload-modal";
+import { FolderPickerInput } from "@/components/uploads/folder-picker-input";
 import { collectFromEntries, dropHasDirectory, takeDropEntries, topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries";
-import { useFreeStorageBytes } from "@/lib/storage/queries";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { generateId } from "@/lib/id";
 import { CASE_NAME_MAX_LENGTH, PARTY_NAME_MAX_LENGTH } from "@/lib/cases/limits";
@@ -136,7 +134,7 @@ function CreateCasePageContent() {
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode);
   const tenantConfig = getTenantCodeConfig(tenantCode);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [folderModalOpen, setFolderModalOpen] = useState(false);
+  const folderInputRef = useRef<HTMLInputElement>(null);
   // An organization case can be walled off from the rest of the firm from the start; a portfolio
   // case is already private. Not saved with the draft, so it's always a deliberate choice.
   const inPortfolio = useInPortfolio();
@@ -155,8 +153,6 @@ function CreateCasePageContent() {
   const [showAllParties, setShowAllParties] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  /** Total of the last selection rejected for not fitting in the free storage; null when none. */
-  const [limitNoticeBytes, setLimitNoticeBytes] = useState<number | null>(null);
   // Set once the case is created on first submit. Kept across retries so a resubmit after a
   // partial upload failure reuses the existing case instead of creating a duplicate.
   const [createdCaseId, setCreatedCaseId] = useState<string | null>(null);
@@ -171,7 +167,6 @@ function CreateCasePageContent() {
   const stepEnteredAtRef = useRef(Date.now());
 
   const { mutateAsync: uploadDocuments } = useUploadCaseDocumentsMutation();
-  const freeStorageBytes = useFreeStorageBytes();
   const { mutateAsync: createCase, isPending: isSubmitting } = useCreateCaseMutation();
 
   // A draft left behind (a refresh, or a case started earlier and abandoned) is offered, never
@@ -369,9 +364,7 @@ function CreateCasePageContent() {
     const incoming = Array.from(files);
     if (incoming.length === 0) return;
 
-    // Files already listed count too: they all upload together on submit, into the same free storage.
-    const queuedBytes = formData.uploadedFiles.reduce((sum, f) => sum + f.file.size, 0);
-    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(incoming, queuedBytes, freeStorageBytes);
+    const { accepted, unsupported } = checkUploadSelection(incoming);
     if (unsupported.length > 0) {
       toast.error(
         t("sectionEvidence.unsupportedFileType", {
@@ -382,7 +375,6 @@ function CreateCasePageContent() {
       );
     }
 
-    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
     if (accepted.length === 0) return;
 
     const entries: UploadedFile[] = accepted.map((file) => ({
@@ -404,12 +396,7 @@ function CreateCasePageContent() {
   // A whole folder (picked or dropped): its files are queued with their folder paths, and the
   // tree is recreated in the case on submit. Unsupported files are skipped with one summary.
   const addFolder = (collected: CollectedUpload) => {
-    const queuedBytes = formData.uploadedFiles.reduce((sum, f) => sum + f.file.size, 0);
-    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(
-      collected.files.map((f) => f.file),
-      queuedBytes,
-      freeStorageBytes,
-    );
+    const { accepted, unsupported } = checkUploadSelection(collected.files.map((f) => f.file));
     if (unsupported.length > 0) {
       toast.warning(
         t("sectionEvidence.folderFilesSkipped", {
@@ -418,7 +405,6 @@ function CreateCasePageContent() {
         })
       );
     }
-    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
     if (accepted.length === 0) return;
     const keep = new Set(accepted);
     const entries: UploadedFile[] = collected.files
@@ -996,7 +982,7 @@ function CreateCasePageContent() {
                       onClick={(e) => {
                         // Inside the drop zone, whose own click opens the file picker.
                         e.stopPropagation();
-                        setFolderModalOpen(true);
+                        folderInputRef.current?.click();
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[12px] text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                     >
@@ -1005,13 +991,7 @@ function CreateCasePageContent() {
                     </button>
                   </div>
 
-                  <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={() => setLimitNoticeBytes(null)} />
-                  <FolderUploadModal
-                    open={folderModalOpen}
-                    onClose={() => setFolderModalOpen(false)}
-                    destination={t("sectionEvidence.folderDestination", { defaultValue: "this case's documents" })}
-                    onUpload={addFolder}
-                  />
+                  <FolderPickerInput ref={folderInputRef} onPick={addFolder} />
 
                   {formData.uploadedFiles.length > 0 && (
                     <div className="flex flex-col gap-2 shrink-0">

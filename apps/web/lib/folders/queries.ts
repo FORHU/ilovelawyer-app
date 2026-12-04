@@ -107,10 +107,7 @@ export function useDeleteFolderMutation() {
     mutationFn: async ({ folderId }: { folderId: string; caseId?: string }) => {
       await apiFetchRaw(`/api/folders/${folderId}`, { method: "DELETE" })
     },
-    onSuccess: (_data, { caseId }) => {
-      invalidateFolders(queryClient, caseId)
-      queryClient.invalidateQueries({ queryKey: ["storage"] })
-    },
+    onSuccess: (_data, { caseId }) => invalidateFolders(queryClient, caseId),
   })
 }
 
@@ -130,6 +127,26 @@ export function useMoveDocumentsMutation() {
       }
       return { failed }
     },
+    onSuccess: (_data, { caseId }) => invalidateFolders(queryClient, caseId),
+  })
+}
+
+/** The Archived view's folders: archived ones whose parent isn't archived, each with `folderIds`
+ * (its whole subtree), since the archived files filed anywhere in it belong to that card. */
+export function useArchivedFoldersQuery(owner: FolderOwner, enabled = true) {
+  return useQuery({
+    queryKey: [...folderKeys.all, "archived", owner.caseId ?? null, owner.consultationId ?? null] as const,
+    queryFn: () => apiFetch<Array<FolderSummary & { folderIds: string[] }>>(`/api/folders/archived?${ownerQuery(owner)}`),
+    enabled,
+  })
+}
+
+/** Restores an archived folder, its subfolders and their files (and any archived folder above it). */
+export function useUnarchiveFolderMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ folderId }: { folderId: string; caseId?: string }) =>
+      apiFetch<{ restoredFolders: number; failed: { id: string; error: string }[] }>(`/api/folders/${folderId}/unarchive`, { method: "POST" }),
     onSuccess: (_data, { caseId }) => invalidateFolders(queryClient, caseId),
   })
 }

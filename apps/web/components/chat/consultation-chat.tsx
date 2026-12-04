@@ -24,7 +24,7 @@ import { DecisionDrawer } from "@/components/chat/decision-drawer";
 import type { DecisionRecordPayload } from "@/lib/terminal/types";
 import ConsultationSidebar from "@/components/chat/consultation-sidebar";
 import { ConsultationFilesSheet } from "@/components/chat/consultation-files-sheet";
-import { FolderUploadModal } from "@/components/uploads/folder-upload-modal";
+import { FolderPickerInput } from "@/components/uploads/folder-picker-input";
 import TopicNavigator from "@/components/chat/topic-navigator";
 import VoiceDictate from "@/components/chat/voice-dictate";
 import { AUTO_MINDMAP_PROMPT, AUTO_AUDIO_OVERVIEW_PROMPT } from "@/lib/chat/auto-prompts";
@@ -71,8 +71,6 @@ import { useCaseQuery, useCaseDocumentsQuery, useConsultationDocumentsQuery, use
 import { ALLOWED_EXTENSIONS, ALLOWED_FILE_TYPES_LABEL, checkUploadSelection, formatBytes } from "@/lib/cases/upload-batch";
 import { createFolderTree } from "@/lib/folders/queries";
 import { collectFromEntries, dropHasDirectory, takeDropEntries, topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries";
-import { UploadLimitBanner } from "@/components/cases/upload-limit-banner";
-import { useFreeStorageBytes } from "@/lib/storage/queries";
 import { useCaseSnapshotQuery, useAiJobStatus } from "@/lib/terminal/mutations";
 import {
   useUploadAudioMutation,
@@ -482,11 +480,9 @@ export default function ConsultationChat({
       doc?: { id: string; name: string; aiSummary: string | null; ragStatus?: "PENDING" | "READY" | "FAILED" };
     }>
   >([]);
-  /** Total of the last selection rejected for not fitting in the free storage; null when none. */
-  const [limitNoticeBytes, setLimitNoticeBytes] = useState<number | null>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [folderModalOpen, setFolderModalOpen] = useState(false);
+  const folderInputRef = useRef<HTMLInputElement>(null);
   const [filesOpen, setFilesOpen] = useState(false);
   // The attachment chip currently open in FilePreviewModal, or null when the modal is closed.
   const [previewAttachment, setPreviewAttachment] = useState<MessageAttachment | null>(null);
@@ -505,7 +501,6 @@ export default function ConsultationChat({
   const startSending = useSendingConsultationsStore((s) => s.startSending);
   const stopSending = useSendingConsultationsStore((s) => s.stopSending);
   const uploadDocuments = useUploadDocumentsMutation();
-  const freeStorageBytes = useFreeStorageBytes();
   const uploadAudio = useUploadAudioMutation();
   const createTranscription = useCreateTranscriptionMutation();
   const startTranscriptionJob = useStartTranscriptionJobMutation();
@@ -1311,9 +1306,7 @@ export default function ConsultationChat({
       return;
     }
 
-    // Files already attached count too: they all upload together on Send, into the same free storage.
-    const queuedBytes = queuedFiles.reduce((sum, f) => sum + f.file.size, 0);
-    const { accepted: withinBatchLimit, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(list, queuedBytes, freeStorageBytes);
+    const { accepted: withinBatchLimit, unsupported } = checkUploadSelection(list);
     if (unsupported.length > 0) {
       toast.error(
         t("input.attachmentUnsupportedType", {
@@ -1324,7 +1317,6 @@ export default function ConsultationChat({
       );
     }
 
-    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
 
     const remaining = Math.max(0, MAX_ATTACHED_FILES - attachmentCount);
     const accepted = withinBatchLimit.slice(0, remaining);
@@ -1355,12 +1347,7 @@ export default function ConsultationChat({
       );
       return;
     }
-    const queuedBytes = queuedFiles.reduce((sum, f) => sum + f.file.size, 0);
-    const { accepted, unsupported, exceedsFreeStorage, totalBytes } = checkUploadSelection(
-      collected.files.map((f) => f.file),
-      queuedBytes,
-      freeStorageBytes,
-    );
+    const { accepted, unsupported } = checkUploadSelection(collected.files.map((f) => f.file));
     if (unsupported.length > 0) {
       toast.warning(
         t("input.folderFilesSkipped", {
@@ -1369,7 +1356,6 @@ export default function ConsultationChat({
         })
       );
     }
-    setLimitNoticeBytes(exceedsFreeStorage ? totalBytes : null);
     if (accepted.length === 0) return;
     const keep = new Set(accepted);
     setQueuedFiles((prev) => [
@@ -2049,11 +2035,6 @@ export default function ConsultationChat({
           onChange={handleFileChange}
         />
 
-        {limitNoticeBytes !== null && (
-          <div className="px-2 pt-1.5">
-            <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={() => setLimitNoticeBytes(null)} />
-          </div>
-        )}
 
         {queuedFiles.length > 0 && (
           <div className="flex flex-col gap-1.5 pt-1.5 px-2 pb-0.5">
@@ -2299,7 +2280,7 @@ export default function ConsultationChat({
                       <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                       {t("input.attachFiles", { defaultValue: "Upload files" })}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setFolderModalOpen(true)}>
+                    <DropdownMenuItem onSelect={() => folderInputRef.current?.click()}>
                       <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
                       {t("input.attachFolder", { defaultValue: "Upload folder" })}
                     </DropdownMenuItem>
@@ -2411,7 +2392,7 @@ export default function ConsultationChat({
                       <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                       {t("input.attachFiles", { defaultValue: "Upload files" })}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setFolderModalOpen(true)}>
+                    <DropdownMenuItem onSelect={() => folderInputRef.current?.click()}>
                       <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
                       {t("input.attachFolder", { defaultValue: "Upload folder" })}
                     </DropdownMenuItem>
@@ -3130,12 +3111,7 @@ export default function ConsultationChat({
       )}
 
       <DecisionDrawer decision={openDecision} onOpenChange={(open) => !open && setOpenDecision(null)} />
-      <FolderUploadModal
-        open={folderModalOpen}
-        onClose={() => setFolderModalOpen(false)}
-        destination={t("input.folderDestination", { defaultValue: "this message" })}
-        onUpload={addFolder}
-      />
+      <FolderPickerInput ref={folderInputRef} onPick={addFolder} />
       {consultationId && !linkedCaseId && (
         <ConsultationFilesSheet consultationId={consultationId} open={filesOpen} onOpenChange={setFilesOpen} />
       )}

@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
 import { runTrackedUpload, uploadFilesInChunks, type BulkUploadResult } from "@/lib/cases/mutations"
 import { createFolderTree, folderKeys, type FolderOwner } from "@/lib/folders/queries"
-import { storageKeys } from "@/lib/storage/queries"
 import { terminalKeys } from "@/lib/terminal/mutations"
 import { topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries"
 
@@ -53,7 +52,6 @@ export function useUploadFolderMutation() {
     },
     onSettled: (_result, _error, { caseId, consultationId }) => {
       queryClient.invalidateQueries({ queryKey: folderKeys.all })
-      queryClient.invalidateQueries({ queryKey: storageKeys.usage() })
       if (caseId) {
         queryClient.invalidateQueries({ queryKey: caseKeys.timeline(caseId) })
         queryClient.invalidateQueries({ queryKey: terminalKeys.snapshot(caseId) })

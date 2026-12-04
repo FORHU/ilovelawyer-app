@@ -21,7 +21,6 @@ import {
 import { ALLOWED_EXTENSIONS } from "@/lib/cases/upload-batch"
 import { useCanEditCase } from "@/lib/cases/permissions"
 import { useCaseDocumentUpload } from "@/lib/terminal/use-case-document-upload"
-import { UploadLimitBanner } from "@/components/cases/upload-limit-banner"
 import { fileExtensionLabel, fileTypeColorClass, fileTypeIcon } from "@/lib/cases/file-type-icon"
 import { countByStatus, documentSizeLabel, groupByCategory, ingestTone } from "@/lib/terminal/evidence-status"
 import { useFileDrop } from "@/hooks/use-file-drop"
@@ -33,7 +32,7 @@ import type {
 } from "@/lib/terminal/types"
 import { EmptyNote, labelTextClass, MutationError, PanelBody, RegenerateButton } from "@/components/terminal/panel-kit"
 import { usePaneRegenerate } from "@/lib/terminal/mutations"
-import { FolderUploadModal } from "@/components/uploads/folder-upload-modal"
+import { FolderPickerInput } from "@/components/uploads/folder-picker-input"
 
 export const PRIVILEGE_STATUS_KEYS: Record<PrivilegeStatus, string> = {
   NONE: "privilegeNone",
@@ -206,8 +205,8 @@ export function EvidencePanel({
   const [deletingDoc, setDeletingDoc] = useState<UserDocument | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const [folderModalOpen, setFolderModalOpen] = useState(false)
-  const { upload, uploadFolder, isUploading, canUpload, limitNoticeBytes, dismissLimitNotice } = useCaseDocumentUpload(caseId)
+  const folderInputRef = useRef<HTMLInputElement>(null)
+  const { upload, uploadFolder, isUploading, canUpload } = useCaseDocumentUpload(caseId)
   const { isDragOver, dragHandlers } = useFileDrop(upload, undefined)
 
   const archived = useArchivedCaseDocumentsQuery(caseId, showArchived)
@@ -311,7 +310,7 @@ export function EvidencePanel({
                       <button
                         type="button"
                         disabled={isUploading}
-                        onClick={() => setFolderModalOpen(true)}
+                        onClick={() => folderInputRef.current?.click()}
                         aria-label={t("uploadFolder", { defaultValue: "Upload a folder" })}
                         className="flex size-5 shrink-0 items-center justify-center rounded-full border border-brand-gold/30 bg-brand-gold/10 text-brand-gold transition-colors hover:border-brand-gold/50 hover:bg-brand-gold/15 disabled:cursor-wait disabled:opacity-60"
                       >
@@ -337,13 +336,7 @@ export function EvidencePanel({
             if (files.length > 0) upload(files)
           }}
         />
-        <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={dismissLimitNotice} className="mb-3" />
-        <FolderUploadModal
-          open={folderModalOpen}
-          onClose={() => setFolderModalOpen(false)}
-          destination={t("caseDocuments", { defaultValue: "the case's documents" })}
-          onUpload={uploadFolder}
-        />
+        <FolderPickerInput ref={folderInputRef} onPick={uploadFolder} />
         {showArchived ? (
           archived.isLoading ? (
             <div className="flex justify-center py-6">

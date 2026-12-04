@@ -56,6 +56,13 @@
     "notesCancel": "Kanselahin"
   },
   "detail": {
+    "restoreFolder": "Ibalik ang folder",
+    "archiveFolder": "I-archive ang folder",
+    "deleteFolder": "Burahin ang folder",
+    "archiveFolderTitle": "I-archive ang \"{{name}}\"?",
+    "deleteFolderTitle": "Burahin ang \"{{name}}\"?",
+    "archiveFolderBody": "Malilipat sa Archived ang folder, ang mga subfolder nito at ang {{count}} file sa loob. Maibabalik mo ang mga ito mamaya.",
+    "deleteFolderBody": "Tuluyang mabubura ang folder, ang mga subfolder nito at ang {{count}} file sa loob. Hindi na ito maibabalik.",
     "moveHint": "Pumili ng folder, saka pindutin ang Ilipat dito.",
     "noSubfolders": "Walang folder dito.",
     "moveHere": "Ilipat dito",

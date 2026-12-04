@@ -173,6 +173,13 @@
     "deleteCase": "삭제"
   },
   "detail": {
+    "restoreFolder": "폴더 복원",
+    "archiveFolder": "폴더 보관",
+    "deleteFolder": "폴더 삭제",
+    "archiveFolderTitle": "\"{{name}}\" 폴더를 보관할까요?",
+    "deleteFolderTitle": "\"{{name}}\" 폴더를 삭제할까요?",
+    "archiveFolderBody": "폴더와 하위 폴더, 그 안의 파일 {{count}}개가 보관함으로 이동합니다. 나중에 복원할 수 있습니다.",
+    "deleteFolderBody": "폴더와 하위 폴더, 그 안의 파일 {{count}}개가 영구적으로 삭제됩니다. 되돌릴 수 없습니다.",
     "moveHint": "폴더를 고른 뒤 '여기로 이동'을 누르세요.",
     "noSubfolders": "이곳에 폴더가 없습니다.",
     "moveHere": "여기로 이동",

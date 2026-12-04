@@ -32,7 +32,6 @@
     "clientSideHint": "Isinusulat ang mga kahinaan at kalakasan mula sa panig na ito. Mababago mo ito mamaya."
   },
   "sectionEvidence": {
-    "folderDestination": "mga dokumento ng kasong ito",
     "folderProgress": "{{done}} sa {{count}}",
     "folderFiles": "{{count}} file",
     "chooseFolder": "O pumili ng folder",

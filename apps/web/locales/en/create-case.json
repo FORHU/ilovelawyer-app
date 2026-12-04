@@ -62,7 +62,6 @@
     "clientSideHint": "Weaknesses and strengths are written from this side. You can change it later."
   },
   "sectionEvidence": {
-    "folderDestination": "this case's documents",
     "folderProgress": "{{done}} of {{count}}",
     "folderFiles": "{{count}} files",
     "chooseFolder": "Or choose a folder",

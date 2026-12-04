@@ -28,7 +28,6 @@ import { NotificationBellTrigger } from "@/components/notifications/notification
 import { useNotificationBellState } from "@/components/notifications/use-notification-bell-state";
 import { ThemeToggle } from "@/components/theme-provider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { StorageUsageBar } from "@/components/storage/storage-usage-bar";
 
 export const ACTIVE_TABS = [
   "consultation",
@@ -443,7 +442,6 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                     </div>
                   </div>
                 )}
-                {!trial && <StorageUsageBar className="px-4 py-2.5 border-b border-border" />}
 
                 {USER_MENU_ITEMS.map((item) =>
                   trialLocked(item.href) ? (

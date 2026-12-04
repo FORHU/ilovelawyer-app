@@ -16,7 +16,6 @@ import {
 import { useCanContributeToCase } from "@/lib/cases/permissions"
 import { graphViewKeys } from "@/lib/graph-view/mutations"
 import { useCaseDocumentUpload } from "@/lib/terminal/use-case-document-upload"
-import { UploadLimitBanner } from "@/components/cases/upload-limit-banner"
 import { ALLOWED_EXTENSIONS } from "@/lib/cases/upload-batch"
 import { useLinkedTodos } from "@/lib/terminal/linked-todos"
 import { ToChecklistButton } from "@/components/terminal/to-checklist-button"
@@ -51,7 +50,7 @@ import {
   type Tone,
 } from "@/components/terminal/panel-kit"
 import { cn } from "@workspace/ui/lib/utils"
-import { FolderUploadModal } from "@/components/uploads/folder-upload-modal"
+import { FolderPickerInput } from "@/components/uploads/folder-picker-input"
 
 /** What makes one rated-finding panel (Legal Issues, Weaknesses, …) different from another. */
 export interface RatedFindingConfig {
@@ -164,8 +163,8 @@ export function RatedFindingPanel({
   const [open, setOpen] = useState<string | null>(null)
   const [detail, setDetail] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [folderModalOpen, setFolderModalOpen] = useState(false)
-  const { upload, uploadFolder, isUploading, canUpload, limitNoticeBytes, dismissLimitNotice } = useCaseDocumentUpload(caseId)
+  const folderInputRef = useRef<HTMLInputElement>(null)
+  const { upload, uploadFolder, isUploading, canUpload } = useCaseDocumentUpload(caseId)
 
   const styleOf = (tag: FindingTag | null) => config.tags.find((s) => s.tag === tag) ?? null
   const rows = [...items].sort(byPanelOrder(config.doneTag))
@@ -470,13 +469,7 @@ export function RatedFindingPanel({
 
       {!viewOnly && (
         <div className="mt-auto flex flex-col gap-2">
-          <UploadLimitBanner totalBytes={limitNoticeBytes} onDismiss={dismissLimitNotice} />
-        <FolderUploadModal
-          open={folderModalOpen}
-          onClose={() => setFolderModalOpen(false)}
-          destination={t("caseDocuments", { defaultValue: "the case's documents" })}
-          onUpload={uploadFolder}
-        />
+        <FolderPickerInput ref={folderInputRef} onPick={uploadFolder} />
           <form
             className="flex flex-wrap gap-2"
             onSubmit={(e) => {
@@ -521,7 +514,7 @@ export function RatedFindingPanel({
                 <button
                   type="button"
                   disabled={isUploading}
-                  onClick={() => setFolderModalOpen(true)}
+                  onClick={() => folderInputRef.current?.click()}
                   aria-label={t("uploadFolder", { defaultValue: "Upload a folder" })}
                   title={t("uploadFolder", { defaultValue: "Upload a folder" })}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground disabled:cursor-wait disabled:opacity-60"

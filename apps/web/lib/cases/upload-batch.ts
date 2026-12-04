@@ -99,27 +99,16 @@ export function formatBytes(bytes: number): string {
 }
 
 export interface UploadSelectionCheck {
-  /** Files to upload — empty when the selection doesn't fit in the free storage (it's rejected whole). */
+  /** Files to upload. */
   accepted: File[]
-  /** Unsupported file types, dropped before the total is taken. */
+  /** Unsupported file types, dropped. */
   unsupported: File[]
-  /** The supported files plus `alreadyQueuedBytes` total more than the storage left. */
-  exceedsFreeStorage: boolean
-  /** Supported files' bytes plus `alreadyQueuedBytes`. */
-  totalBytes: number
 }
 
-/** The one pre-upload check every upload surface runs: drop unsupported types, then reject the
- * whole selection if it — together with files already queued on that screen (Create Case's list,
- * chat's attachments) — doesn't fit in the lawyer's free storage. Storage is the only upload limit
- * (no per-upload or per-file cap); `freeBytes` null = unlimited or not known yet, and the API's
- * 413 STORAGE_LIMIT_REACHED stays the final check. Nothing half-uploads. */
-export function checkUploadSelection(files: readonly File[], alreadyQueuedBytes = 0, freeBytes: number | null = null): UploadSelectionCheck {
-  const supported = files.filter(isAllowedFileType)
-  const unsupported = files.filter((f) => !isAllowedFileType(f))
-  const totalBytes = supported.reduce((sum, f) => sum + f.size, alreadyQueuedBytes)
-  const exceedsFreeStorage = freeBytes !== null && totalBytes > freeBytes
-  return { accepted: exceedsFreeStorage ? [] : supported, unsupported, exceedsFreeStorage, totalBytes }
+/** The one pre-upload check every upload surface runs: drop unsupported types. There's no size or
+ * count limit on lawyer uploads (decided 2026-12-04). */
+export function checkUploadSelection(files: readonly File[]): UploadSelectionCheck {
+  return { accepted: files.filter(isAllowedFileType), unsupported: files.filter((f) => !isAllowedFileType(f)) }
 }
 
 /** Straight to S3 — not apiFetch, so we never attach the API bearer token to a third-party URL.

@@ -393,7 +393,6 @@
   "dropToUpload": "Drop to upload",
   "uploadDocuments": "Upload documents",
   "uploadFolder": "Upload a folder",
-  "caseDocuments": "the case's documents",
   "folderFilesSkipped": "{{count}} file(s) skipped — unsupported type. The rest are uploading.",
   "emptyFolder": "Drop files here, or use Add above.",
   "ragReady": "Ready",
