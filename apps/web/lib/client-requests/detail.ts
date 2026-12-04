@@ -40,8 +40,16 @@ export function useIntakePackageQuery(id: string, enabled: boolean) {
   })
 }
 
-function invalidateRequest(queryClient: ReturnType<typeof useQueryClient>, id: string) {
-  queryClient.invalidateQueries({ queryKey: clientRequestKeys.detail(id) })
+function invalidateRequest(
+  queryClient: ReturnType<typeof useQueryClient>,
+  id: string
+) {
+  // Not the conflict-check names: they don't change while the request is held, and asked for once the hold
+  // has ended (a refused approve) they only 409.
+  queryClient.invalidateQueries({
+    queryKey: clientRequestKeys.detail(id),
+    predicate: (query) => query.queryKey.at(-1) !== "parties",
+  })
   queryClient.invalidateQueries({ queryKey: clientRequestKeys.lists() })
 }
 
@@ -60,7 +68,9 @@ export function useDirectReviewMutation(id: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (outcome: "approve" | "conflict") =>
-      outcome === "approve" ? approveClientRequest(id) : releaseConflictedRequest(id),
+      outcome === "approve"
+        ? approveClientRequest(id)
+        : releaseConflictedRequest(id),
     onSettled: () => invalidateRequest(queryClient, id),
   })
 }

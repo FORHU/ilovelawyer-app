@@ -17,6 +17,22 @@ export function directConsultationStage(request: Pick<ClientRequestForLawyer, "c
   return mine && (!expires || Date.parse(expires) > now) ? "review" : "ended"
 }
 
+// Approve and release share these: release can only meet the expiry and status ones, which fit both.
+const REVIEW_ERRORS: Record<string, string> = {
+  CLAIM_EXPIRED: "direct.errors.expired",
+  DIRECT_ONLY: "direct.errors.directOnly",
+  HAS_OPEN_QUOTE: "direct.errors.openQuote",
+  CONSENT_REQUIRED: "direct.errors.consentRequired",
+  CASE_ALREADY_ENGAGED: "direct.errors.alreadyEngaged",
+  INVALID_REQUEST_STATUS: "direct.errors.status",
+}
+
+/** The message key for a failed approve or release: the API's reason when it gave one (#1075). */
+export function directReviewErrorKey(error: unknown): string {
+  const code = (error as { code?: unknown } | null)?.code
+  return (typeof code === "string" && REVIEW_ERRORS[code]) || "direct.error"
+}
+
 /** The client's case, and any manually copied historical case, have different ownership. */
 export function directMatterTarget(engagement: Engagement | null, currentOrganizationId?: string) {
   const id = engagement?.lawyerCaseId

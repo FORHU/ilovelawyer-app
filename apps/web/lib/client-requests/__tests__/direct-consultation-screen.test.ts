@@ -11,7 +11,7 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock("@/lib/store/auth.store", () => ({ useAuthStore: () => undefined }))
 vi.mock("@/lib/organizations/mutations", () => ({ useSwitchWorkspace: () => vi.fn() }))
 vi.mock("../inbox", () => ({ useClaimClientRequestMutation: () => ({}) }))
-vi.mock("../detail", () => ({ useCloseClientRequestMutation: () => ({}) }))
+vi.mock("../detail", () => ({ useCloseClientRequestMutation: () => ({}), useDirectReviewMutation: () => ({ isError: false }) }))
 vi.mock("@/lib/i18n/date-locale", () => ({ useDateLocale: () => "ko-KR" }))
 vi.mock("@/components/client-requests/client-file", () => ({ ClientFile: () => "live-client-file" }))
 vi.mock("@/components/client-requests/confirm-accept-modal", () => ({ ConfirmAcceptModal: () => null }))
