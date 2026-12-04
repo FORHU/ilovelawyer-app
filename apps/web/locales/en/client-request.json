@@ -475,6 +475,14 @@
     "purpose": "Use these names only to check for a conflict of interest.",
     "loading": "Loading party names…",
     "waitingForConsent": "You can approve after the client agrees to share the case materials.",
+    "errors": {
+      "expired": "Your review time ran out, so this request has ended.",
+      "directOnly": "Only a request the client sent to you alone can be approved here.",
+      "openQuote": "Withdraw your quote before approving this request.",
+      "consentRequired": "The client hasn't agreed to share the case materials yet. You can approve once they do.",
+      "alreadyEngaged": "Another lawyer has already approved this client's case.",
+      "status": "This request has changed. Refresh to see where it stands."
+    },
     "noNames": "The client supplied no names for this check.",
     "namesError": "The parties could not be shown. Try again before approving.",
     "consent": "I have checked the parties and confirm I have no conflict of interest.",

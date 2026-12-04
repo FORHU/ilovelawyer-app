@@ -10,7 +10,7 @@ import { ClosedEngagementReason, CloseEngagementControl, CompletionBanner } from
 import { EngagementMessages } from "./engagement-messages"
 import { RequestTags } from "./request-tags"
 import { ConfirmAcceptModal } from "./confirm-accept-modal"
-import { directConsultationStage, directMatterTarget } from "@/lib/client-requests/direct-consultation"
+import { directConsultationStage, directMatterTarget, directReviewErrorKey } from "@/lib/client-requests/direct-consultation"
 import { useDirectReviewMutation, useRequestPartiesQuery } from "@/lib/client-requests/detail"
 import { useClaimClientRequestMutation } from "@/lib/client-requests/inbox"
 import type { ClientRequestForLawyer } from "@/lib/client-requests/types"
@@ -30,7 +30,7 @@ function ConflictReview({ id, approvalConsented }: { id: string; approvalConsent
   const ready = names.isSuccess
   function submit(outcome: "approve" | "conflict") {
     if (outcome === "approve" && (!approvalConsented || !ready || !checked)) return
-    review.mutate(outcome, { onError: () => toast.error(t("direct.error")) })
+    review.mutate(outcome, { onError: (error) => toast.error(t(directReviewErrorKey(error))) })
   }
   return (
     <section className={panel}>
@@ -41,8 +41,10 @@ function ConflictReview({ id, approvalConsented }: { id: string; approvalConsent
       ) : (
         <div role="alert"><p>{t("direct.namesError")}</p><Button variant="outline" onClick={() => names.refetch()}>{t("retry")}</Button></div>
       )}
-      {!approvalConsented && <p role="status">{t("direct.waitingForConsent")}</p>}
-      <label className="flex items-start gap-3"><input className="mt-1" type="checkbox" checked={checked} disabled={!ready || review.isPending} onChange={(event) => setChecked(event.target.checked)} />{t("direct.consent")}</label>
+      {/* Korean requests wait for the client to share the case before approval (#1075): say so plainly,
+          and keep the confirmation off until then so it can't look like it's being ignored. */}
+      {!approvalConsented && <p id={`consent-wait-${id}`} role="status" className="w-full rounded-xl border border-border bg-muted px-4 py-3 text-sm">{t("direct.waitingForConsent")}</p>}
+      <label className="flex items-start gap-3"><input className="mt-1" type="checkbox" checked={checked} disabled={!approvalConsented || !ready || review.isPending} aria-describedby={approvalConsented ? undefined : `consent-wait-${id}`} onChange={(event) => setChecked(event.target.checked)} />{t("direct.consent")}</label>
       <div className="flex flex-wrap gap-2">
         <Button variant="accent" disabled={!approvalConsented || !checked || !ready || review.isPending || confirmRelease} onClick={() => submit("approve")}>{t("direct.approve")}</Button>
         <Button variant="outline" disabled={review.isPending} onClick={() => setConfirmRelease(!confirmRelease)}>{t(confirmRelease ? "confirmAccept.cancel" : "direct.conflict")}</Button>

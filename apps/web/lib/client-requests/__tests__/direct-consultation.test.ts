@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { directConsultationStage, directMatterTarget } from "../direct-consultation"
+import { directConsultationStage, directMatterTarget, directReviewErrorKey } from "../direct-consultation"
 import type { ClaimSummary, Engagement } from "../types"
 
 const held: ClaimSummary = {
@@ -49,5 +49,20 @@ describe("Korean direct consultation", () => {
     expect(directMatterTarget(null)).toBeNull()
     expect(directMatterTarget(engagement)).toBeNull()
     expect(directMatterTarget({ ...engagement, lawyerCaseId: "unscoped" })).toBeNull()
+  })
+})
+
+describe("directReviewErrorKey (#1075)", () => {
+  it("names the API's reason an approval was refused", () => {
+    expect(directReviewErrorKey({ code: "CONSENT_REQUIRED" })).toBe("direct.errors.consentRequired")
+    expect(directReviewErrorKey({ code: "CLAIM_EXPIRED" })).toBe("direct.errors.expired")
+    expect(directReviewErrorKey({ code: "HAS_OPEN_QUOTE" })).toBe("direct.errors.openQuote")
+    expect(directReviewErrorKey({ code: "CASE_ALREADY_ENGAGED" })).toBe("direct.errors.alreadyEngaged")
+  })
+
+  it("falls back to the general message for anything else", () => {
+    expect(directReviewErrorKey({ code: "SOMETHING_NEW" })).toBe("direct.error")
+    expect(directReviewErrorKey(new Error("offline"))).toBe("direct.error")
+    expect(directReviewErrorKey(null)).toBe("direct.error")
   })
 })
