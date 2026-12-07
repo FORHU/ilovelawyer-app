@@ -54,7 +54,7 @@ function fixture() {
     denials = state.denials
     return state
   }
-  return { catalog, workspaces, snapshot, caseDetail, load, read }
+  return { client, catalog, workspaces, snapshot, caseDetail, load, read }
 }
 
 describe("Terminal and companion canvas reads", () => {
@@ -178,5 +178,20 @@ describe("Terminal and companion canvas reads", () => {
 
     expect(f.read().caseDenied).toBe(true)
     expect(f.workspaces.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps the case hidden when a late mutation patches a denied snapshot", async () => {
+    const f = fixture()
+    await f.load()
+    f.snapshot.fetch.mockRejectedValueOnce(httpError(403))
+    await f.snapshot.query.refetch()
+    expect(f.read().caseDenied).toBe(true)
+
+    const updated = { case: { caseName: "Cache update from an earlier mutation" } }
+    const previousUpdatedAt = f.snapshot.query.getCurrentResult().dataUpdatedAt
+    f.client.setQueryData(["snapshot"], updated, { updatedAt: previousUpdatedAt + 1 })
+    f.snapshot.query.updateResult()
+    expect(f.snapshot.query.getCurrentResult()).toMatchObject({ data: updated, error: null })
+    expect(f.read().caseDenied).toBe(true)
   })
 })

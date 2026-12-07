@@ -2,7 +2,8 @@ type TerminalRead = {
   data: unknown
   dataUpdatedAt: number
   error: unknown
-  isFetching: boolean
+  failureCount: number
+  fetchStatus: "fetching" | "paused" | "idle"
   refetch: (options: { cancelRefetch: boolean }) => Promise<unknown>
 }
 
@@ -41,9 +42,12 @@ export function getTerminalReadState(
     } else if (
       previous !== undefined &&
       !read.error &&
+      read.failureCount === 0 &&
+      read.fetchStatus === "idle" &&
       read.data !== undefined &&
       read.dataUpdatedAt > previous
     ) {
+      // A late mutation can patch cached data, but only a successful fetch resets its failure count.
       denials = { ...denials }
       delete denials[key]
     }
@@ -57,7 +61,7 @@ export function getTerminalReadState(
     caseDenied: Object.keys(denials).length > 0,
     blockingFailure: failed.some((read) => read.data === undefined),
     hasFailure: failed.length > 0,
-    retrying: failed.length > 0 && failed.every((read) => read.isFetching),
+    retrying: failed.length > 0 && failed.every((read) => read.fetchStatus === "fetching"),
     retry: () => {
       for (const read of failed) void read.refetch({ cancelRefetch: false })
     },
