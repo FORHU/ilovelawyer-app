@@ -368,6 +368,9 @@
     "you": "You",
     "client": "Client",
     "sharedBy": "Shared by {{name}} · {{date}}",
+    "previewFile": "Preview",
+    "previewUnavailable": "This file can't be previewed. Download it to open it.",
+    "evidenceUnavailable": "File unavailable",
     "placeholder": "Write a message…",
     "send": "Send",
     "closed": "This engagement has closed. You can still read the messages, but not reply."

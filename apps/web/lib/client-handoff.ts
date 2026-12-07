@@ -371,6 +371,15 @@ export interface EngagementAiBudgetEvent {
 }
 
 export interface EngagementMessage {
+  attachment?: {
+    shareId: string
+    filename: string | null
+    contentType: string | null
+    sharedAt: string
+    sharedBy: { id: string; name: string } | null
+    availability: "available" | "unavailable"
+    actions: ("open" | "download")[]
+  } | null
   id: string;
   requestId: string;
   claimId: string | null;

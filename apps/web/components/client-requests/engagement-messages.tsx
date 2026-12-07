@@ -9,6 +9,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { cn } from "@workspace/ui/lib/utils"
 import { useDateLocale } from "@/lib/i18n/date-locale"
 import type { EngagementMessage } from "@/lib/client-handoff"
+import { apiFetchRaw, isNotFoundError } from "@/lib/fetch"
+import FilePreviewModal from "@/components/chat/file-preview-modal"
+import type { MessageAttachment } from "@/components/chat/message-attachments"
 import {
   useEngagementMessagesQuery,
   useMarkEngagementMessagesReadMutation,
@@ -16,8 +19,96 @@ import {
 } from "@/lib/client-requests/messages"
 
 const MESSAGE_MAX_LENGTH = 5000
+const MAX_PREVIEW_BYTES = 25 * 1024 * 1024
 
-function MessageBubble({ message, locale }: { message: EngagementMessage; locale: string | undefined }) {
+function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
+  attachment: NonNullable<EngagementMessage["attachment"]>
+  requestId: string
+  locale?: string
+  onUnavailable: () => void
+}) {
+  const { t } = useTranslation(["client-request", "homepage"])
+  const [preview, setPreview] = useState<MessageAttachment | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
+  const inFlight = useRef<AbortController | null>(null)
+
+  useEffect(() => () => inFlight.current?.abort(), [requestId, attachment.shareId, attachment.availability])
+  useEffect(() => () => { if (preview?.url) URL.revokeObjectURL(preview.url) }, [preview])
+
+  async function openFile(download: boolean) {
+    if (!attachment.filename || inFlight.current) return
+    const controller = new AbortController()
+    inFlight.current = controller
+    setBusy(true)
+    try {
+      const path = `/api/client-requests/${requestId}/evidence/${attachment.shareId}/file`
+      const options = { signal: controller.signal, redirect: "error" as const }
+      const info = await apiFetchRaw(path, { ...options, method: "HEAD" })
+      const safeInline = /^(?:application\/pdf|image\/(?:png|jpeg|webp|gif)|text\/plain)$/i.test(info.headers.get("content-type") ?? "")
+      const size = Number(info.headers.get("content-length") ?? Infinity)
+      if (!download && (!safeInline || size > MAX_PREVIEW_BYTES)) {
+        toast.error(t("messages.previewUnavailable"))
+        return
+      }
+      const response = await apiFetchRaw(`${path}${download ? "?download=1" : ""}`, options)
+      const file = await response.blob()
+      if (controller.signal.aborted) return
+      if (!download && file.size > MAX_PREVIEW_BYTES) {
+        toast.error(t("messages.previewUnavailable"))
+        return
+      }
+      const url = URL.createObjectURL(file)
+      if (download) {
+        const link = document.createElement("a")
+        link.href = url
+        link.download = attachment.filename
+        document.body.append(link)
+        link.click()
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      } else {
+        setPreview({ id: attachment.shareId, name: attachment.filename, mimeType: file.type, url })
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        if (isNotFoundError(error)) {
+          setUnavailable(true)
+          setPreview(null)
+          onUnavailable()
+        }
+        toast.error(t(isNotFoundError(error) ? "messages.evidenceUnavailable" : "loadError"))
+      }
+    } finally {
+      inFlight.current = null
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-border bg-card px-3 py-2">
+      <p className="break-words text-[13px] font-semibold">{unavailable ? t("messages.evidenceUnavailable") : attachment.filename ?? t("messages.evidenceUnavailable")}</p>
+      {!unavailable && attachment.sharedBy && (
+        <p className="text-[11px] text-muted-foreground">{t("messages.sharedBy", {
+          name: attachment.sharedBy.name, date: new Date(attachment.sharedAt).toLocaleDateString(locale),
+        })}</p>
+      )}
+      {!unavailable && attachment.availability === "available" && (
+        <div className="mt-1 flex flex-wrap gap-2">
+          {attachment.actions.includes("open") && (
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void openFile(false)}>{t("messages.previewFile")}</Button>
+          )}
+          {attachment.actions.includes("download") && (
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void openFile(true)}>{t("homepage:attachment.download")}</Button>
+          )}
+        </div>
+      )}
+      {preview && attachment.availability === "available" && <FilePreviewModal attachment={preview} onClose={() => setPreview(null)} hideFileLinks />}
+    </div>
+  )
+}
+
+function MessageBubble({ message, locale, onUnavailable }: { message: EngagementMessage; locale: string | undefined; onUnavailable: () => void }) {
   const { t } = useTranslation("client-request")
   const mine = message.author.side === "LAWYER"
   const when = new Date(message.createdAt).toLocaleString(locale, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
@@ -52,6 +143,7 @@ function MessageBubble({ message, locale }: { message: EngagementMessage; locale
           </div>
         </div>
       )}
+      {message.attachment && <SharedEvidenceCard attachment={message.attachment} requestId={message.requestId} locale={locale} onUnavailable={onUnavailable} />}
     </li>
   )
 }
@@ -141,7 +233,7 @@ export function EngagementMessages({
             ) : (
               <ul className="flex flex-col gap-4">
                 {messages.map((m) => (
-                  <MessageBubble key={m.id} message={m} locale={locale} />
+                  <MessageBubble key={m.id} message={m} locale={locale} onUnavailable={() => void thread.refetch()} />
                 ))}
               </ul>
             )}
