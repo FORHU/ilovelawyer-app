@@ -1,6 +1,7 @@
 import { useMutation, useQueries, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef } from "react"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
+import { retryTerminalRead } from "@/lib/terminal/read-state"
 import { accountAiAllowanceKey } from "@/lib/account/ai-allowance"
 import { clientRequestKeys } from "@/lib/query-keys"
 import type { AudioOverviewMarkTiming, AudioOverviewTurn, AudioOverviewTurnCheck } from "@/lib/chat/mutations"
@@ -420,6 +421,7 @@ export function useTerminalCatalogQuery() {
   return useQuery({
     queryKey: terminalKeys.catalog(),
     queryFn: () => apiFetch<TerminalCatalog>("/api/terminal/catalog"),
+    retry: retryTerminalRead,
   })
 }
 
@@ -434,6 +436,7 @@ export function useTerminalWorkspacesQuery(caseId: string) {
     queryKey: terminalKeys.workspaces(caseId),
     queryFn: () => apiFetch<TerminalWorkspace[]>(`/api/terminal/workspaces?caseId=${caseId}`),
     enabled: !!caseId,
+    retry: retryTerminalRead,
     staleTime: 0,
     refetchOnWindowFocus: true,
     refetchInterval: WORKSPACES_POLL_MS,
@@ -460,6 +463,7 @@ export function useCaseSnapshotQuery(caseId: string) {
     queryKey: terminalKeys.snapshot(caseId),
     queryFn: () => apiFetch<CaseSnapshot>(`/api/my-cases/${caseId}/snapshot`),
     enabled: !!caseId,
+    retry: retryTerminalRead,
     staleTime: 0,
     refetchInterval: SNAPSHOT_IDLE_POLL_MS,
   })

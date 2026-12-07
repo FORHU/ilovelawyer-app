@@ -228,6 +228,7 @@
   "fatalBanner": "Fatal risks are open on this case.",
   "loading": "Loading terminal…",
   "loadError": "Couldn't load this terminal.",
+  "refreshError": "Couldn't refresh the terminal. Showing the last loaded data.",
   "retry": "Retry",
   "parties": "Parties",
   "keyIssues": "Key issues",

@@ -4,15 +4,9 @@ import { useHasAudioOverview } from "@/lib/chat/use-audio-overview"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useParams } from "next/navigation"
 import { useTranslation } from "react-i18next"
-import { AlertCircle, Loader2 } from "lucide-react"
-import {
-  useCaseSnapshotQuery,
-  useTerminalCatalogQuery,
-  useTerminalWorkspacesQuery,
-  useUpdateWorkspaceMutation,
-} from "@/lib/terminal/mutations"
+import { useUpdateWorkspaceMutation } from "@/lib/terminal/mutations"
 import type { ArrangementValue, PanelId, PanelLayout, WorkspaceLayout } from "@/lib/terminal/types"
-import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
 import { TerminalCanvas, HIDDEN_PANELS, type PaneDragPreview, type PaneRect } from "@/components/terminal/terminal-canvas"
 import { PaneActivityContext, useDamagesActivity } from "@/components/terminal/pane-activity"
 import { TerminalDisplayProvider } from "@/components/terminal/terminal-display-provider"
@@ -24,6 +18,7 @@ import { useCanvasWindowReaper, useIsExtendedScreen, usePopOutToNextScreen } fro
 import { announceWindowClosing, useLayoutSyncChannel } from "@/lib/terminal/layout-sync-channel"
 import { ArrangementSwitcher } from "@/components/terminal/arrangement-switcher"
 import { apiFetch } from "@/lib/fetch"
+import { TerminalDataBoundary, TerminalLoading, type TerminalData } from "@/components/terminal/terminal-data-boundary"
 
 // Pop-out target for one secondary physical screen (see legal-terminal.tsx's pop-out action and
 // the reopen banner) — a minimal, chrome-less page: no PageShell/GlobalHeader/sidebar, its own
@@ -33,14 +28,27 @@ import { apiFetch } from "@/lib/fetch"
 // layoutJson.screenLayouts[screenIndex] — every other screen (including the primary window's
 // screen 0) runs its own independent arrangement, not one shared grid.
 export default function TerminalCanvasWindowPage() {
-  const { t } = useTranslation("terminal")
   const params = useParams<{ caseId: string; screenIndex: string }>()
-  const caseId = params.caseId
+  const { caseId } = params
   const screenIndex = Number(params.screenIndex) || 0
+  return (
+    <div className="flex h-screen min-h-0 flex-col">
+      <TerminalDataBoundary key={`${caseId}:${screenIndex}`} caseId={caseId}>
+        {(data) => <TerminalCanvasWindow caseId={caseId} screenIndex={screenIndex} {...data} />}
+      </TerminalDataBoundary>
+    </div>
+  )
+}
 
-  const catalog = useTerminalCatalogQuery()
-  const workspaces = useTerminalWorkspacesQuery(caseId)
-  const snapshot = useCaseSnapshotQuery(caseId)
+function TerminalCanvasWindow({
+  caseId,
+  screenIndex,
+  catalog,
+  workspaces,
+  snapshot,
+  snapshotUpdatedAt,
+}: { caseId: string; screenIndex: number } & TerminalData) {
+  const { t } = useTranslation("terminal")
   const updateWorkspace = useUpdateWorkspaceMutation()
   const panelLabels = useTerminalDisplayStore((state) => state.panelLabels)
 
@@ -113,17 +121,17 @@ export default function TerminalCanvasWindowPage() {
   // Load the same "last used" workspace the primary window shows — this window renders whatever
   // subset of ITS panels carry this screen's index, nothing more.
   useEffect(() => {
-    if (layout || !workspaces.data) return
+    if (layout) return
     // Same fallback as the primary window: layouts are shared by the case, so someone who hasn't
     // picked one yet is on its first.
-    const lastUsed = workspaces.data.find((w) => w.isLastUsed) ?? workspaces.data[0]
+    const lastUsed = workspaces.find((w) => w.isLastUsed) ?? workspaces[0]
     if (!lastUsed) return
     // Same as the primary window: a layout saved before ADR 0016 may list retired panes, which would crash PaneCode.
     const cleaned = dropUnknownPanels(lastUsed.layoutJson)
     lastSavedLayoutRef.current = JSON.stringify(cleaned)
     setLayout(cleaned)
     setWorkspaceId(lastUsed.id)
-  }, [workspaces.data, layout])
+  }, [workspaces, layout])
 
   // Same 1.2s debounce as legal-terminal.tsx's autosave, writing to the same workspace row —
   // both windows independently PATCH the same layoutJson; last write wins, no merge.
@@ -178,7 +186,7 @@ export default function TerminalCanvasWindowPage() {
   }, [layout, screenIndex])
 
   const labelFor = (panel: PanelLayout | { id: PanelId }) =>
-    PANEL_TITLES[panel.id] ?? catalog.data?.panels.find((p) => p.id === panel.id)?.label ?? panel.id
+    PANEL_TITLES[panel.id] ?? catalog.panels.find((p) => p.id === panel.id)?.label ?? panel.id
 
   const screenSettings = layout?.screenLayouts?.[screenIndex]
   const arrangement: ArrangementValue = screenSettings?.arrangement ?? "free"
@@ -199,7 +207,7 @@ export default function TerminalCanvasWindowPage() {
   // live busy/fresh indicator here too — each window is its own React tree (a separate browser
   // window), so the primary's Provider doesn't reach this one; it needs its own.
   const damagesPaneVisible = layout?.panels.some((p) => p.id === "damages" && p.visible) ?? false
-  const damagesActivity = useDamagesActivity(caseId, snapshot.data, snapshot.dataUpdatedAt, damagesPaneVisible)
+  const damagesActivity = useDamagesActivity(caseId, snapshot, snapshotUpdatedAt, damagesPaneVisible)
   const paneActivity = useMemo(
     (): Partial<Record<PanelId, "busy" | "fresh">> => (damagesActivity ? { damages: damagesActivity } : {}),
     [damagesActivity],
@@ -207,9 +215,7 @@ export default function TerminalCanvasWindowPage() {
 
   const hasAudioOverview = useHasAudioOverview(caseId)
   const panelBadges = useMemo((): Partial<Record<PanelId, string>> => {
-    const data = snapshot.data
-    if (!data) return {}
-    const base = computePanelBadges(data, t, { hasAudioOverview })
+    const base = computePanelBadges(snapshot, t, { hasAudioOverview })
     return {
       ...base,
       // damagesSummary is typed as always present, but a snapshot from before this case's
@@ -219,10 +225,10 @@ export default function TerminalCanvasWindowPage() {
           ? t("badgeUpdating")
           : damagesActivity === "fresh"
             ? t("badgeNew")
-            : damagesBadge(data.damagesSummary, t),
+            : damagesBadge(snapshot.damagesSummary, t),
     }
-  }, [snapshot.data, t, damagesActivity, hasAudioOverview])
-  const focusStackSummaries = snapshot.data ? computeFocusStackSummaries(snapshot.data, t) : {}
+  }, [snapshot, t, damagesActivity, hasAudioOverview])
+  const focusStackSummaries = computeFocusStackSummaries(snapshot, t)
 
   // Mirrors legal-terminal.tsx's setArrangement: Columns must always save an explicit
   // columnCount, since asLayout treats a columnCount-less "columns" save as a pre-rework legacy
@@ -279,30 +285,12 @@ export default function TerminalCanvasWindowPage() {
   const dropNoop: (id: PanelId) => void = () => {}
   const dropAtRectNoop: (id: PanelId, rect: PaneRect, sourceRect: DOMRect) => void = () => {}
 
-  if (workspaces.isLoading || snapshot.isLoading || catalog.isLoading || (!layout && !workspaces.isError)) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-background font-['Inter'] text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-      </div>
-    )
-  }
-
-  if (snapshot.isError || workspaces.isError || catalog.isError || !snapshot.data || !layout) {
-    return (
-      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-background font-['Inter'] text-sm">
-        <AlertCircle className="h-6 w-6 text-destructive" aria-hidden="true" />
-        <p className="text-destructive">{t("loadError")}</p>
-        <button type="button" onClick={() => snapshot.refetch()} className="text-xs font-semibold uppercase tracking-wider text-brand-gold hover:underline">
-          {t("retry")}
-        </button>
-      </div>
-    )
-  }
+  if (!layout && workspaces.length > 0) return <TerminalLoading />
 
   return (
     <PaneActivityContext.Provider value={paneActivity}>
     <TerminalDisplayProvider>
-      <div className="flex h-screen min-h-0 flex-col bg-background font-['Inter'] text-foreground">
+      <div className="flex min-h-0 flex-1 flex-col bg-background font-['Inter'] text-foreground">
         {/* Minimal chrome for this screen's own window — just the arrangement switcher, writing
             to this screen's own screenLayouts entry, independent of the primary window's mode
             and every other canvas window's. */}
@@ -318,7 +306,7 @@ export default function TerminalCanvasWindowPage() {
         <TerminalCanvas
           caseId={caseId}
           stageRef={stageRef}
-          snapshot={snapshot.data}
+          snapshot={snapshot}
           visiblePanels={visiblePanels}
           labelFor={labelFor}
           panelBadges={panelBadges}

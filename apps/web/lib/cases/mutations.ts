@@ -125,7 +125,7 @@ export function useCaseQuery(id: string) {
     // change that, it only delays saying so.
     retry: (failureCount, error) => {
       const status = (error as { status?: number }).status
-      return status !== 403 && status !== 404 && failureCount < 1
+      return status !== 401 && status !== 403 && status !== 404 && failureCount < 1
     },
   })
 }
