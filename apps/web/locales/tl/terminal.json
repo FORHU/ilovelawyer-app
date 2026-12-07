@@ -191,6 +191,7 @@
   "fatalBanner": "May bukas na fatal risks sa kasong ito.",
   "loading": "Niloload ang terminal…",
   "loadError": "Hindi ma-load ang terminal na ito.",
+  "refreshError": "Hindi ma-refresh ang terminal. Ipinapakita ang huling na-load na data.",
   "retry": "Subukan muli",
   "parties": "Mga partido",
   "keyIssues": "Mga pangunahing isyu",

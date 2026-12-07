@@ -15,7 +15,6 @@ import {
   ArrowLeft,
   Loader2,
   RefreshCw,
-  AlertCircle,
   Monitor,
   PanelLeft,
   Settings,
@@ -54,11 +53,8 @@ import {
   useRunningPaneRegenerate,
   paneForJobKind,
   useApplyWorkspaceMutation,
-  useCaseSnapshotQuery,
   useCreateWorkspaceMutation,
   useDeleteWorkspaceMutation,
-  useTerminalCatalogQuery,
-  useTerminalWorkspacesQuery,
   useUpdateWorkspaceMutation,
   useRenameWorkspaceMutation,
   useLoadingPanes,
@@ -83,6 +79,7 @@ import { ArrangementSwitcher } from "@/components/terminal/arrangement-switcher"
 import LayoutTabStrip from "@/components/terminal/layout-tab-strip"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover"
+import { TerminalLoading, type TerminalData } from "@/components/terminal/terminal-data-boundary"
 
 export { PANEL_TITLES }
 
@@ -140,16 +137,19 @@ function mergeCatalogPanels(layout: WorkspaceLayout, catalogIds: PanelId[]): Wor
 // How long to wait on the Window Management permission before treating this as one screen.
 const SCREEN_DETECT_TIMEOUT_MS = 4000
 
-export default function LegalTerminal({ caseId }: { caseId: string }) {
+export default function LegalTerminal({
+  caseId,
+  catalog,
+  workspaces,
+  snapshot,
+  snapshotUpdatedAt,
+}: { caseId: string } & TerminalData) {
   const { t } = useTranslation("terminal")
   // Joined once here, at the Terminal's root — every useAiJobStatus(caseId, kind) call below
   // (and any panel that adds one later) shares this single case:<caseId> room membership rather
   // than each subscribing independently. See useCaseRoom's doc comment for why AI generation
   // jobs need a case-wide room instead of the per-user one the socket already joins on connect.
   useCaseRoom(caseId)
-  const catalog = useTerminalCatalogQuery()
-  const workspaces = useTerminalWorkspacesQuery(caseId)
-  const snapshot = useCaseSnapshotQuery(caseId)
   const createWorkspace = useCreateWorkspaceMutation()
   const updateWorkspace = useUpdateWorkspaceMutation()
   const renameWorkspace = useRenameWorkspaceMutation()
@@ -167,7 +167,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   const viewOnly = !useCanContributeToCase(caseId)
   // What the last analysis (or a pane's Regenerate) changed — opens by itself for a new one, and
   // from the case row's "What changed" button.
-  const changeSummary = useChangeSummaryModal(caseId, snapshot.data?.latestChangeSummary, analysisRunning)
+  const changeSummary = useChangeSummaryModal(caseId, snapshot.latestChangeSummary, analysisRunning)
   const refreshError = refreshAnalysis.error as (Error & { status?: number; code?: string; body?: { details?: { kind?: unknown } } }) | null
   const refreshErrorStatus = refreshError?.status
   // A pane run and the analysis never overlap (ADR 0018): while a pane regenerates, the button
@@ -280,15 +280,15 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   })
 
   useEffect(() => {
-    if (!catalog.data || catalog.isLoading || workspaces.isLoading || layout) return
+    if (layout) return
     // Layouts are shared by everyone on the case, so someone opening it for the first time has no
     // last-used tab of their own yet: they land on the case's first layout, not an empty board
     // (which would make a fresh "Untitled" the moment they add a pane).
-    const lastUsed = workspaces.data?.find((w) => w.isLastUsed) ?? workspaces.data?.[0]
+    const lastUsed = workspaces.find((w) => w.isLastUsed) ?? workspaces[0]
     const fallback: WorkspaceLayout = {
-      preset: catalog.data.defaultPreset,
+      preset: catalog.defaultPreset,
       arrangement: "free",
-      panels: catalog.data.panels.map((panel, index) => ({
+      panels: catalog.panels.map((panel, index) => ({
         id: panel.id,
         visible: false,
         order: index,
@@ -297,7 +297,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
       })),
     }
     if (lastUsed) {
-      const hydrated = hydrateFreeform(mergeCatalogPanels(asLayout(lastUsed.layoutJson, fallback), catalog.data.panels.map((p) => p.id)))
+      const hydrated = hydrateFreeform(mergeCatalogPanels(asLayout(lastUsed.layoutJson, fallback), catalog.panels.map((p) => p.id)))
       lastSavedLayoutRef.current = JSON.stringify(hydrated)
       setLayout(hydrated)
       setSelectedWorkspaceId(lastUsed.id)
@@ -310,7 +310,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
     // hidden so a refresh does not recreate the default preset after the final layout was deleted.
     lastSavedLayoutRef.current = JSON.stringify(fallback)
     setLayout(fallback)
-  }, [catalog.data, catalog.isLoading, workspaces.data, workspaces.isLoading, layout, applyWorkspace])
+  }, [catalog, workspaces, layout, applyWorkspace])
 
   useEffect(() => {
     if (!layout || !selectedWorkspaceId) return
@@ -392,7 +392,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   // firing on the render between mutate() and the pending flag flipping.
   const autoCreatingWorkspaceRef = useRef(false)
   useEffect(() => {
-    if (!layout || selectedWorkspaceId || !catalog.data || viewOnly || autoCreatingWorkspaceRef.current) return
+    if (!layout || selectedWorkspaceId || viewOnly || autoCreatingWorkspaceRef.current) return
     if (!layout.panels.some((panel) => panel.visible)) return
     autoCreatingWorkspaceRef.current = true
     const layoutJson = layout
@@ -412,7 +412,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
         // API is failing. A failed create just stays unsaved until the next reload.
       },
     )
-  }, [layout, selectedWorkspaceId, catalog.data, caseId, createWorkspace, applyWorkspace, t, viewOnly])
+  }, [layout, selectedWorkspaceId, caseId, createWorkspace, applyWorkspace, t, viewOnly])
 
   const arrangement: ArrangementValue = layout?.arrangement ?? "free"
   const arrangementStageRef = useRef<HTMLDivElement>(null)
@@ -446,8 +446,8 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   }, [layout])
 
   const availablePanels = useMemo(
-    () => catalog.data?.panels.filter((panel) => panel.available && !HIDDEN_PANELS.has(panel.id)) ?? [],
-    [catalog.data],
+    () => catalog.panels.filter((panel) => panel.available && !HIDDEN_PANELS.has(panel.id)),
+    [catalog],
   )
 
   // Damages & Remedies fills in from a background job (DamagesExtractSvc) that runs after an
@@ -455,7 +455,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   // everywhere (header, tab, Focus card, library) even while the pane is closed; the top bar folds
   // it into "Updating analysis".
   const damagesPaneVisible = layout?.panels.some((p) => p.id === "damages" && p.visible) ?? false
-  const damagesActivity = useDamagesActivity(caseId, snapshot.data, snapshot.dataUpdatedAt, damagesPaneVisible)
+  const damagesActivity = useDamagesActivity(caseId, snapshot, snapshotUpdatedAt, damagesPaneVisible)
   const paneActivity = useMemo(
     (): Partial<Record<PanelId, "busy" | "fresh">> => (damagesActivity ? { damages: damagesActivity } : {}),
     [damagesActivity],
@@ -472,7 +472,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   const hasAudioOverview = useHasAudioOverview(caseId)
   // The analysis keeps an edited reconstruction narrative, so that pane doesn't load for it.
   const loadingPanesRaw = useLoadingPanes(caseId)
-  const reconstructionEdited = !!snapshot.data?.reconstruction?.narrativeEditedAt
+  const reconstructionEdited = !!snapshot.reconstruction?.narrativeEditedAt
   const reconstructionOwnRun = useAiJobStatus(caseId, "caseReconstruction").data?.status === "IN_PROGRESS"
   const loadingPanes = useMemo(() => {
     if (!reconstructionEdited || reconstructionOwnRun || !loadingPanesRaw.has("caseReconstruction")) return loadingPanesRaw
@@ -481,9 +481,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
     return panes
   }, [loadingPanesRaw, reconstructionEdited, reconstructionOwnRun])
   const panelBadges = useMemo((): Partial<Record<PanelId, string>> => {
-    const data = snapshot.data
-    if (!data) return {}
-    const base = computePanelBadges(data, t, { hasAudioOverview })
+    const base = computePanelBadges(snapshot, t, { hasAudioOverview })
     return {
       ...base,
       // damagesSummary is typed as always present, but a snapshot from before this case's
@@ -493,9 +491,9 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
           ? t("badgeUpdating")
           : damagesActivity === "fresh"
             ? t("badgeNew")
-            : damagesBadge(data.damagesSummary, t),
+            : damagesBadge(snapshot.damagesSummary, t),
     }
-  }, [snapshot.data, t, damagesActivity, hasAudioOverview])
+  }, [snapshot, t, damagesActivity, hasAudioOverview])
 
   // Richer, still real-data-only summaries for Focus mode's stack cards — composites of 2-3
   // facts per pane (vs panelBadges' single metric), for the handful of pane types the redesign
@@ -504,7 +502,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   // Not memoized — it reads Date.now() (relative "updated Xm ago" text), same as
   // studio-panel.tsx's formatUpdatedAt: recomputing on every render is fine for something this
   // cheap, and keeps it honestly "live" instead of caching a timestamp that goes stale.
-  const focusStackSummaries = snapshot.data ? computeFocusStackSummaries(snapshot.data, t) : {}
+  const focusStackSummaries = computeFocusStackSummaries(snapshot, t)
 
   const hidePanel = (id: PanelId) => {
     paneAnimations.animatePaneOut(id, panelLibraryRect(id))
@@ -620,9 +618,9 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
     paneAnimations.capturePaneState()
     setSelectedWorkspaceId(id)
     setMaximizedId(null)
-    const workspace = workspaces.data?.find((w) => w.id === id)
+    const workspace = workspaces.find((w) => w.id === id)
     if (!workspace || !layout) return
-    const hydrated = hydrateFreeform(mergeCatalogPanels(asLayout(workspace.layoutJson, layout), catalog.data?.panels.map((p) => p.id) ?? []))
+    const hydrated = hydrateFreeform(mergeCatalogPanels(asLayout(workspace.layoutJson, layout), catalog.panels.map((p) => p.id)))
     lastSavedLayoutRef.current = JSON.stringify(hydrated)
     setLayout(hydrated)
     applyWorkspace.mutate(id)
@@ -640,17 +638,17 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   // Resets the CURRENT tab's contents back to empty, in place — previously this called the
   // backend's /workspaces/reset endpoint, which always *creates* a new "Default {preset}" row,
   // so every click piled up another duplicate tab instead of resetting the one you were
-  // looking at. Resets to an EMPTY board rather than re-applying catalog.data.defaultPreset
+  // looking at. Resets to an EMPTY board rather than re-applying catalog.defaultPreset
   // (see #303) — the user picks what to add back via the panel library, same as a brand-new
   // workspace with no saved layout yet.
   const resetCurrentWorkspace = () => {
-    if (!catalog.data || !selectedWorkspaceId) return
+    if (!selectedWorkspaceId) return
     setMaximizedId(null)
-    const preset = catalog.data.defaultPreset
+    const preset = catalog.defaultPreset
     const emptyLayout: WorkspaceLayout = {
       preset,
       arrangement: "free",
-      panels: catalog.data.panels.map((panel, index) => ({
+      panels: catalog.panels.map((panel, index) => ({
         id: panel.id,
         visible: false,
         order: index,
@@ -670,7 +668,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   const [layoutPendingDelete, setLayoutPendingDelete] = useState<{ id: string; name: string } | null>(null)
 
   const closeWorkspaceTab = (id: string) => {
-    const [fallback] = (workspaces.data ?? []).filter((w) => w.id !== id)
+    const [fallback] = workspaces.filter((w) => w.id !== id)
     deleteWorkspace.mutate(id, {
       onSuccess: () => {
         if (id !== selectedWorkspaceId) return
@@ -695,8 +693,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
   // re-fetch that adds it lands, and must not be mistaken for a deleted one.
   const seenWorkspaceIdsRef = useRef(new Set<string>())
   useEffect(() => {
-    if (!workspaces.data) return
-    const current = new Set(workspaces.data.map((w) => w.id))
+    const current = new Set(workspaces.map((w) => w.id))
     const removed = !!selectedWorkspaceId && seenWorkspaceIdsRef.current.has(selectedWorkspaceId) && !current.has(selectedWorkspaceId)
     seenWorkspaceIdsRef.current = current
     if (!removed || deleteWorkspace.isPending) return
@@ -705,7 +702,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
       clearTimeout(saveTimerRef.current)
       saveTimerRef.current = null
     }
-    const [fallback] = workspaces.data
+    const [fallback] = workspaces
     if (fallback) {
       selectWorkspace(fallback.id)
       return
@@ -715,35 +712,12 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
     setLayout((prev) => (prev ? { ...prev, panels: prev.panels.map((panel) => ({ ...panel, visible: false })) } : prev))
     // selectWorkspace is redefined every render; this only needs to react to the list changing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspaces.data])
+  }, [workspaces])
 
-  // `layout` isn't set until the effect above sees both catalog and workspaces resolved, so the
-  // loading gate has to track workspaces too — otherwise a workspaces fetch that outlasts
-  // catalog/snapshot closes this gate one render early and falls through to the error state below
-  // (`!layout` still true, effect hasn't committed yet) even though nothing has actually failed.
-  if (snapshot.isLoading || catalog.isLoading || workspaces.isLoading || (!layout && !snapshot.isError && !catalog.isError)) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 bg-background font-['Inter'] text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        {t("loading")}
-      </div>
-    )
-  }
-
-  if (snapshot.isError || catalog.isError || !snapshot.data || !layout) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-background font-['Inter'] text-sm">
-        <AlertCircle className="h-6 w-6 text-destructive" aria-hidden="true" />
-        <p className="text-destructive">{t("loadError")}</p>
-        <button type="button" onClick={() => snapshot.refetch()} className="text-xs font-semibold uppercase tracking-wider text-brand-gold hover:underline">
-          {t("retry")}
-        </button>
-      </div>
-    )
-  }
+  if (!layout) return <TerminalLoading />
 
   const labelFor = (panel: PanelLayout | { id: PanelId }) =>
-    PANEL_TITLES[panel.id] ?? catalog.data?.panels.find((p) => p.id === panel.id)?.label ?? panel.id
+    PANEL_TITLES[panel.id] ?? catalog.panels.find((p) => p.id === panel.id)?.label ?? panel.id
 
 
   // Shared screen-detection body for both the toolbar "Workflows" button (apply mode) and
@@ -812,7 +786,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
           </Tooltip>
           <span className="hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
           <h1 className="min-w-0 shrink truncate font-['Libre_Caslon_Text'] text-sm font-normal text-foreground md:text-base">
-            {snapshot.data.case.caseName}
+            {snapshot.case.caseName}
           </h1>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {changeSummary.canView && <ChangeSummaryButton unseen={changeSummary.unseen} onClick={changeSummary.show} />}
@@ -864,10 +838,10 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
           canvasWindowsRef={canvasWindowsRef}
           onCreated={handleLayoutCreated}
         />
-        {changeSummary.open && snapshot.data.latestChangeSummary && (
+        {changeSummary.open && snapshot.latestChangeSummary && (
           <ChangeSummaryModal
             caseId={caseId}
-            summary={snapshot.data.latestChangeSummary}
+            summary={snapshot.latestChangeSummary}
             onClose={changeSummary.close}
             onOpenPane={jumpToPanel}
           />
@@ -944,11 +918,11 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
         {/* Terminal bar: layout tabs, arrangement switch, pane count, and settings */}
         <div className="flex h-12 shrink-0 items-stretch gap-4 overflow-x-auto border-b border-border bg-card px-4">
           <LayoutTabStrip
-            tabs={workspaces.data ?? []}
+            tabs={workspaces}
             activeId={selectedWorkspaceId}
             onSelect={selectWorkspace}
             onClose={(id) => {
-              const tab = workspaces.data?.find((w) => w.id === id)
+              const tab = workspaces.find((w) => w.id === id)
               if (tab) setLayoutPendingDelete({ id: tab.id, name: tab.name })
             }}
             onNew={openLayoutBuilder}
@@ -1065,9 +1039,9 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
             sidebarExpanded ? "lg:pl-72" : ""
           }`}
         >
-        {snapshot.data.fatalRisks.length > 0 && (
+        {snapshot.fatalRisks.length > 0 && (
           <div className="px-3 pt-3">
-            <FatalRiskBanner risks={snapshot.data.fatalRisks} />
+            <FatalRiskBanner risks={snapshot.fatalRisks} />
           </div>
         )}
 
@@ -1115,7 +1089,7 @@ export default function LegalTerminal({ caseId }: { caseId: string }) {
         <TerminalCanvas
           caseId={caseId}
           stageRef={arrangementStageRef}
-          snapshot={snapshot.data}
+          snapshot={snapshot}
           visiblePanels={visiblePanels}
           labelFor={labelFor}
           panelBadges={panelBadges}
