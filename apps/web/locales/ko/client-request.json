@@ -364,6 +364,9 @@
     "you": "나",
     "client": "의뢰인",
     "sharedBy": "{{name}} 님이 공유 · {{date}}",
+    "previewFile": "미리보기",
+    "previewUnavailable": "이 파일을 미리 볼 수 없습니다. 다운로드하여 열어 주세요.",
+    "evidenceUnavailable": "파일을 이용할 수 없습니다",
     "placeholder": "메시지 입력…",
     "send": "보내기",
     "closed": "이 수임은 종료되었습니다. 메시지는 계속 읽을 수 있지만 답장할 수는 없습니다."
