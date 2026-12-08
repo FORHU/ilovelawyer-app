@@ -21,19 +21,26 @@ import {
 const MESSAGE_MAX_LENGTH = 5000
 const MAX_PREVIEW_BYTES = 25 * 1024 * 1024
 
-function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
+type SharedEvidenceCardProps = {
   attachment: NonNullable<EngagementMessage["attachment"]>
   requestId: string
   locale?: string
   onUnavailable: () => void
-}) {
+}
+
+export function SharedEvidenceCard(props: SharedEvidenceCardProps) {
+  const { requestId, attachment } = props
+  return <SharedEvidenceCardContent key={`${requestId}:${attachment.shareId}:${attachment.availability}`} {...props} />
+}
+
+function SharedEvidenceCardContent({ attachment, requestId, locale, onUnavailable }: SharedEvidenceCardProps) {
   const { t } = useTranslation(["client-request", "homepage"])
-  const [preview, setPreview] = useState<MessageAttachment | null>(null)
+  const [preview, setPreview] = useState<(MessageAttachment & { plainText?: string }) | null>(null)
   const [busy, setBusy] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const inFlight = useRef<AbortController | null>(null)
 
-  useEffect(() => () => inFlight.current?.abort(), [requestId, attachment.shareId, attachment.availability])
+  useEffect(() => () => inFlight.current?.abort(), [])
   useEffect(() => () => { if (preview?.url) URL.revokeObjectURL(preview.url) }, [preview])
 
   async function openFile(download: boolean) {
@@ -45,7 +52,8 @@ function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
       const path = `/api/client-requests/${requestId}/evidence/${attachment.shareId}/file`
       const options = { signal: controller.signal, redirect: "error" as const }
       const info = await apiFetchRaw(path, { ...options, method: "HEAD" })
-      const safeInline = /^(?:application\/pdf|image\/(?:png|jpeg|webp|gif)|text\/plain)$/i.test(info.headers.get("content-type") ?? "")
+      const mediaType = (info.headers.get("content-type") ?? "").split(";", 1)[0]?.trim().toLowerCase() ?? ""
+      const safeInline = /^(?:application\/pdf|image\/(?:png|jpeg|webp|gif)|text\/plain)$/.test(mediaType)
       const size = Number(info.headers.get("content-length") ?? Infinity)
       if (!download && (!safeInline || size > MAX_PREVIEW_BYTES)) {
         toast.error(t("messages.previewUnavailable"))
@@ -56,6 +64,13 @@ function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
       if (controller.signal.aborted) return
       if (!download && file.size > MAX_PREVIEW_BYTES) {
         toast.error(t("messages.previewUnavailable"))
+        return
+      }
+      if (!download && mediaType === "text/plain") {
+        const plainText = await file.text()
+        if (!controller.signal.aborted) {
+          setPreview({ id: attachment.shareId, name: attachment.filename, mimeType: mediaType, url: null, plainText })
+        }
         return
       }
       const url = URL.createObjectURL(file)
@@ -103,7 +118,7 @@ function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
           )}
         </div>
       )}
-      {preview && attachment.availability === "available" && <FilePreviewModal attachment={preview} onClose={() => setPreview(null)} hideFileLinks />}
+      {preview && attachment.availability === "available" && <FilePreviewModal attachment={preview} plainText={preview.plainText} onClose={() => setPreview(null)} hideFileLinks />}
     </div>
   )
 }
@@ -174,7 +189,7 @@ export function EngagementMessages({
   const locale = useDateLocale()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState("")
-  const thread = useEngagementMessagesQuery(requestId)
+  const thread = useEngagementMessagesQuery(requestId, true, open)
   const post = usePostEngagementMessageMutation(requestId)
   const { mutate: markRead, isPending: marking } = useMarkEngagementMessagesReadMutation(requestId)
   const endRef = useRef<HTMLDivElement>(null)

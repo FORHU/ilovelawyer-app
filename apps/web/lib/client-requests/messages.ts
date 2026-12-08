@@ -19,11 +19,14 @@ function useMessageKey(requestId: string) {
   return messageKey(requestId, userId, workspaceId)
 }
 
-export function useEngagementMessagesQuery(requestId: string, enabled = true) {
+export function useEngagementMessagesQuery(requestId: string, enabled = true, watchEvidence = false) {
   const key = useMessageKey(requestId)
   return useQuery({
     queryKey: key,
     queryFn: ({ signal }) => apiFetch<EngagementThreadPage>(`/api/client-requests/${requestId}/messages?limit=${THREAD_LIMIT}`, { signal }),
+    refetchInterval: query => watchEvidence && query.state.data?.data.some(message => message.attachment?.availability === "available")
+      ? 5000
+      : false,
     enabled,
   })
 }

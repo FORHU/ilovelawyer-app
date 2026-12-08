@@ -179,6 +179,14 @@ export interface CaseOutlook {
   rationale: string
   drivers: { label: string; direction: "FOR" | "AGAINST"; sourceDocId?: string | null }[]
   createdAt: string
+  sharedEvidence?: {
+    sourceId: string
+    shareId: string
+    requestId: string
+    filename: string
+    contentType: string
+    sharedAt: string
+  }[]
 }
 
 // Weekly buckets, oldest first — matches ilovelawyer-api's WeeklyTrendPoint (swagger.ts) exactly:
@@ -502,6 +510,7 @@ export interface CaseSnapshot {
   /** `outlookHistory` is newest first and includes the current one. */
   outlook?: CaseOutlook | null
   outlookHistory?: { band: OutlookBand; confidence: ConfidenceLevel; createdAt: string }[]
+  hasSharedOutlooks?: boolean
   /** What the last analysis refresh changed, pane by pane (lib/terminal/change-summary.ts). Null
    * until the case's first refresh after it shipped; absent on an API that predates it. */
   latestChangeSummary?: CaseChangeSummary | null
