@@ -50,6 +50,9 @@ export interface CurrentUser {
   /** Verify before plan (ilovelawyer-api's PlanGateSvc): only GET /me and the setup-complete and
    * solo responses carry it; the other updates below keep the cached one. */
   planGate?: PlanGateState
+  /** An admin's lawyer invitation was accepted (ilovelawyer-api's LawyerInviteSvc, docs/adr/0023):
+   * a solo lawyer whose first application is approved when they submit it, which starts their trial. */
+  invited?: boolean
 }
 
 export function useMarkPrivacyNoticeSeen() {

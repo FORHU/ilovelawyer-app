@@ -1,5 +1,6 @@
 import type { CaseLawyerInviteOutcome } from "@/lib/auth/mutations"
 import type { CaseLawyerInviteLookup } from "@/lib/auth/case-lawyer-invite"
+import type { LawyerInviteLookup } from "@/lib/auth/lawyer-invite"
 
 /** What unified-auth.tsx does after a verify-otp/login/google success, given that mutation's
  * `caseLawyerInvite` field (Task 11's CaseLawyerInviteOutcome). Pulled out as a pure function so
@@ -73,4 +74,34 @@ export function resolveRedeemableInviteToken(params: {
 }): string | undefined {
   if (!params.token || params.isError || !params.lookup) return undefined
   return params.token
+}
+
+/** What the sign-up page shows for an admin's lawyer invitation (`?lawyerInvite=`, lib/auth/lawyer-invite.ts).
+ * Pure, like resolveInviteBannerState, so it's tested without rendering. Valid: the banner with the
+ * trial length, and the email fixed to the invited address (the API accepts the invite only when that
+ * address is verified on the invite's site). Anything else, a lookup error included: a short notice
+ * and an ordinary sign-up, so a dead link never blocks signing up. An invite for another site is
+ * unavailable here too: its email link points at that site's own address, so this is a copied link,
+ * and signing up here wouldn't accept it. */
+export type LawyerInviteBanner =
+  | { kind: "none" }
+  | { kind: "loading" }
+  | { kind: "valid"; email: string; trialDays: number; siteName: string }
+  | { kind: "unavailable" }
+
+export function resolveLawyerInviteBanner(params: {
+  hasToken: boolean
+  isLoading: boolean
+  isError: boolean
+  lookup: LawyerInviteLookup | undefined
+  /** This host's site code, when known: an invite for another site is unavailable here. */
+  site: string | null | undefined
+}): LawyerInviteBanner {
+  if (!params.hasToken) return { kind: "none" }
+  if (params.isError) return { kind: "unavailable" }
+  if (params.isLoading || !params.lookup) return { kind: "loading" }
+  const { lookup } = params
+  if (lookup.status !== "valid") return { kind: "unavailable" }
+  if (params.site && lookup.site.toUpperCase() !== params.site.toUpperCase()) return { kind: "unavailable" }
+  return { kind: "valid", email: lookup.email, trialDays: lookup.trialDays, siteName: lookup.siteName }
 }

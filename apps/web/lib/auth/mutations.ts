@@ -34,7 +34,9 @@ function announceIfRestored(data: { deletionCancelled?: boolean }) {
 // verify-otp returns the full /me-shaped user, including approvalStatus — ACTIVE here means
 // the Tenant auto-approved the account at verification (see AuthSvc.autoApproveIfEnabled).
 interface VerifyOtpResponse extends AuthTokensResponse {
-  user: AuthUser & { approvalStatus: "PENDING" | "ACTIVE" | "DENIED" | "BLOCKED" }
+  /** invited: an admin's lawyer invitation was accepted (ilovelawyer-api's LawyerInviteSvc), which
+   * makes them a solo lawyer with nothing left to choose. */
+  user: AuthUser & { approvalStatus: "PENDING" | "ACTIVE" | "DENIED" | "BLOCKED"; invited?: boolean }
   caseLawyerInvite: CaseLawyerInviteOutcome
 }
 

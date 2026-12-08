@@ -113,7 +113,15 @@ export default function VerificationPage() {
             {note && <p className="mt-1 text-muted-foreground">{t("verification.rejectedReason", { note })}</p>}
           </div>
         )}
-        <ApplyStep profile={profile} required onDone={() => void profileQuery.refetch()} />
+        {/* The gate too: an invited lawyer's application is approved on submission, which opens it. */}
+        <ApplyStep
+          profile={profile}
+          required
+          onDone={() => {
+            void profileQuery.refetch()
+            void gateQuery.refetch()
+          }}
+        />
         {logOutButton}
       </OnboardingShell>
     )

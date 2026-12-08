@@ -17,7 +17,8 @@ import { TermsReviewDialog } from "./terms-review-dialog";
 import { WorkspaceSetup, type WorkspaceSetupStep } from "./workspace-setup";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { useCaseLawyerInviteLookupQuery } from "@/lib/auth/case-lawyer-invite";
-import { resolveInviteBannerState, resolvePostAuthDestination, resolveRedeemableInviteToken } from "./post-auth-invite";
+import { LAWYER_INVITE_PARAM, useLawyerInviteLookupQuery } from "@/lib/auth/lawyer-invite";
+import { resolveInviteBannerState, resolveLawyerInviteBanner, resolvePostAuthDestination, resolveRedeemableInviteToken } from "./post-auth-invite";
 
 import {
   sanitizeNextPath,
@@ -81,6 +82,20 @@ function UnifiedAuthContent() {
   // of the PH examples.
   const tCtx = tenantI18nContext(tenantCodeHint);
 
+  // An admin's lawyer invitation (?lawyerInvite=, ilovelawyer-api's docs/adr/0023): a banner with the
+  // trial, and the email fixed to the invited address. The API accepts the invite when that address
+  // is verified on this site, so nothing about it is sent with the sign-up itself.
+  const lawyerInviteToken = searchParams.get(LAWYER_INVITE_PARAM) ?? undefined;
+  const lawyerInviteLookup = useLawyerInviteLookupQuery(lawyerInviteToken);
+  const lawyerInviteBanner = resolveLawyerInviteBanner({
+    hasToken: !!lawyerInviteToken,
+    isLoading: lawyerInviteLookup.isLoading,
+    isError: lawyerInviteLookup.isError,
+    lookup: lawyerInviteLookup.data,
+    site: tenantCodeHint,
+  });
+  const lawyerInviteEmail = lawyerInviteBanner.kind === "valid" ? lawyerInviteBanner.email : null;
+
   // Sign in fields
   const [signinEmail, setSigninEmail] = useState("");
   const [signinPassword, setSigninPassword] = useState("");
@@ -99,8 +114,15 @@ function UnifiedAuthContent() {
   const [name, setName] = useState("");
   // Prefilled from an org-invite email's sign-up link (?email=), which was sent to that address.
   const [signupEmail, setSignupEmail] = useState(() => searchParams.get("email") ?? "");
-  // From that invite link (&invite=1): the invite is for that address only, so it can't be changed.
-  const inviteEmailLocked = searchParams.get("invite") === "1" && !!searchParams.get("email");
+  // The lawyer invitation's address arrives with its lookup: put it in the field once it does.
+  const [prefilledInviteEmail, setPrefilledInviteEmail] = useState<string | null>(null);
+  if (lawyerInviteEmail && prefilledInviteEmail !== lawyerInviteEmail) {
+    setPrefilledInviteEmail(lawyerInviteEmail);
+    setSignupEmail(lawyerInviteEmail);
+  }
+  // From that invite link (&invite=1), or a lawyer invitation: the invite is for that address only,
+  // so it can't be changed.
+  const inviteEmailLocked = (searchParams.get("invite") === "1" && !!searchParams.get("email")) || !!lawyerInviteEmail;
   const [signupPassword, setSignupPassword] = useState("");
   const [confirmSignupPassword, setConfirmSignupPassword] = useState("");
   const [showSignupPw, setShowSignupPw] = useState(false);
@@ -453,6 +475,12 @@ function UnifiedAuthContent() {
             router.push(ORGANIZATION_PATH);
             return;
           }
+          // An admin's lawyer invitation made them a solo lawyer at verification: no choice to make.
+          // On to the application, the one step left before their trial.
+          if (data.user.invited) {
+            router.push("/onboarding");
+            return;
+          }
           setOtpStep(false);
           setWorkspaceStep(true);
         },
@@ -548,6 +576,25 @@ function UnifiedAuthContent() {
                   values={{ name: inviteBannerState.clientFirstName, caseName: inviteBannerState.caseName }}
                   components={{ bold: <span className="font-semibold" /> }}
                 />
+              </p>
+            </div>
+          )}
+          {lawyerInviteBanner.kind === "valid" && !otpStep && (
+            <div className="border border-brand-gold bg-accent px-4 py-3">
+              <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                <Trans
+                  t={t}
+                  i18nKey="lawyerInvite.valid"
+                  values={{ count: lawyerInviteBanner.trialDays, siteName: lawyerInviteBanner.siteName, email: lawyerInviteBanner.email }}
+                  components={{ bold: <span className="font-semibold" /> }}
+                />
+              </p>
+            </div>
+          )}
+          {lawyerInviteBanner.kind === "unavailable" && !otpStep && (
+            <div className="border border-border bg-accent/40 px-4 py-3">
+              <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                {t("lawyerInvite.unavailable")}
               </p>
             </div>
           )}

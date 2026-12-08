@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { resolvePostAuthDestination, resolveInviteBannerState, resolveRedeemableInviteToken } from "../post-auth-invite"
+import { resolvePostAuthDestination, resolveInviteBannerState, resolveLawyerInviteBanner, resolveRedeemableInviteToken } from "../post-auth-invite"
 
 describe("resolvePostAuthDestination", () => {
   // No field on this response tells the frontend whether the lawyer's registration is VERIFIED
@@ -78,5 +78,45 @@ describe("resolveRedeemableInviteToken", () => {
 
   it.each(["expired", "revoked", "accepted"] as const)("still sends a resolved %s token and lets the server decide", (status) => {
     expect(resolveRedeemableInviteToken({ token: "tok", isError: false, lookup: { ...lookup, status } })).toBe("tok")
+  })
+})
+
+describe("resolveLawyerInviteBanner", () => {
+  const lookup = { status: "valid" as const, email: "ada@example.com", site: "UK", siteName: "United Kingdom", trialDays: 45 }
+  const settled = { hasToken: true, isLoading: false, isError: false }
+
+  it("shows nothing without a token", () => {
+    expect(resolveLawyerInviteBanner({ ...settled, hasToken: false, lookup: undefined, site: "UK" })).toEqual({ kind: "none" })
+  })
+
+  it("shows loading until the lookup answers", () => {
+    expect(resolveLawyerInviteBanner({ ...settled, isLoading: true, lookup: undefined, site: "UK" })).toEqual({ kind: "loading" })
+    expect(resolveLawyerInviteBanner({ ...settled, lookup: undefined, site: "UK" })).toEqual({ kind: "loading" })
+  })
+
+  it("shows the invited email and the admin's trial length when the invite is valid", () => {
+    expect(resolveLawyerInviteBanner({ ...settled, lookup, site: "UK" })).toEqual({
+      kind: "valid",
+      email: "ada@example.com",
+      trialDays: 45,
+      siteName: "United Kingdom",
+    })
+  })
+
+  it("matches the site whatever its case, and trusts the invite when the host's site isn't known", () => {
+    expect(resolveLawyerInviteBanner({ ...settled, lookup, site: "uk" }).kind).toBe("valid")
+    expect(resolveLawyerInviteBanner({ ...settled, lookup, site: null }).kind).toBe("valid")
+  })
+
+  it.each(["expired", "revoked", "accepted"] as const)("falls back to an ordinary sign-up when the invite is %s", (status) => {
+    expect(resolveLawyerInviteBanner({ ...settled, lookup: { ...lookup, status }, site: "UK" })).toEqual({ kind: "unavailable" })
+  })
+
+  it("falls back when the lookup failed (an unknown or replaced link)", () => {
+    expect(resolveLawyerInviteBanner({ ...settled, isError: true, lookup: undefined, site: "UK" })).toEqual({ kind: "unavailable" })
+  })
+
+  it("falls back for an invite to another site: signing up here wouldn't accept it", () => {
+    expect(resolveLawyerInviteBanner({ ...settled, lookup, site: "PH" })).toEqual({ kind: "unavailable" })
   })
 })
