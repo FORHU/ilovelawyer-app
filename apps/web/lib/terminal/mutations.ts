@@ -465,7 +465,7 @@ export function useCaseSnapshotQuery(caseId: string) {
     enabled: !!caseId,
     retry: retryTerminalRead,
     staleTime: 0,
-    refetchInterval: SNAPSHOT_IDLE_POLL_MS,
+    refetchInterval: query => query.state.data?.hasSharedOutlooks ? 5000 : SNAPSHOT_IDLE_POLL_MS,
   })
 }
 

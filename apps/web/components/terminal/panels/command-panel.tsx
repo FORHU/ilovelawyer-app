@@ -34,6 +34,9 @@ import {
 } from "@/components/terminal/panel-kit"
 import { BAND_BADGE, BAND_TONE, ConfidenceMeter, OutlookGauge, Sparkline } from "@/components/terminal/panels/summary-visuals"
 import { dateLocale } from "@/lib/i18n/date-locale"
+import { useQueryClient } from "@tanstack/react-query"
+import { SharedEvidenceCard } from "@/components/client-requests/engagement-messages"
+import { terminalKeys } from "@/lib/terminal/mutations"
 
 const RISK_TIER: Record<SnapshotRisk["severity"], { label: string; tone: "danger" | "warning" | "success" }> = {
   FATAL: { label: "HIGH", tone: "danger" },
@@ -223,6 +226,7 @@ export function CommandPanel({
   const [sampleEdits, setSampleEdits] = useState<Record<string, Partial<SnapshotRisk>>>({})
   const risks = [...view.risks, ...localRisks].map((r) => ({ ...r, ...sampleEdits[r.id] }))
   const { outlook, deadline } = view
+  const queryClient = useQueryClient()
 
   const overdue = deadline ? deadline.days < 0 : false
   const dueLabel = deadline
@@ -281,6 +285,15 @@ export function CommandPanel({
                 ) : null}
               </div>
               <p className={cn("@md:col-span-2", secondaryTextClass)}>{outlook.rationale}</p>
+              {outlook.sharedEvidence?.filter(source => outlook.drivers.some(driver => driver.sourceDocId === source.sourceId)).map(source => (
+                <SharedEvidenceCard key={source.sourceId} requestId={source.requestId} locale={dateLocale()}
+                  attachment={{
+                    ...source, sharedBy: null, availability: "available",
+                    actions: /^(application\/pdf|image\/(png|jpeg|webp|gif)|text\/plain)$/i.test(source.contentType)
+                      ? ["open", "download"] : ["download"],
+                  }}
+                  onUnavailable={() => void queryClient.invalidateQueries({ queryKey: terminalKeys.snapshot(caseId) })} />
+              ))}
               <p className="text-[11px] text-muted-foreground @md:col-span-2">{t("outlookDisclaimer")}</p>
             </div>
           ) : (

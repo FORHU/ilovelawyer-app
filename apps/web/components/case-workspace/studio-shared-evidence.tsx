@@ -10,7 +10,11 @@ import { useDateLocale } from "@/lib/i18n/date-locale"
 import { useAuthStore } from "@/lib/store/auth.store"
 
 type StudioEvidencePage = {
-  items: (NonNullable<EngagementMessage["attachment"]> & { requestId: string; revisionId: string })[]
+  items: (NonNullable<EngagementMessage["attachment"]> & {
+    requestId: string
+    revisionId: string
+    processingState?: "PENDING" | "PROCESSING" | "READY" | "FAILED"
+  })[]
   nextCursor: string | null
 }
 
@@ -46,8 +50,15 @@ export function StudioSharedEvidence({ caseId }: { caseId: string }) {
     <section className="mt-4 space-y-2">
       <h3 className="text-sm font-semibold">{t("workspace.sharedClientEvidence")}</h3>
       {rows.map(row => (
-        <SharedEvidenceCard key={row.revisionId} attachment={row} requestId={row.requestId} locale={locale}
-          onUnavailable={() => void evidence.refetch()} />
+        <div key={row.revisionId}>
+          <SharedEvidenceCard attachment={row} requestId={row.requestId} locale={locale}
+            onUnavailable={() => void evidence.refetch()} />
+          {row.processingState && (
+            <p className="px-3 pt-1 text-xs text-muted-foreground" role="status">
+              {t(`workspace.sharedEvidence_${row.processingState}`)}
+            </p>
+          )}
+        </div>
       ))}
       {evidence.hasNextPage && (
         <Button type="button" size="sm" variant="outline" disabled={evidence.isFetching} onClick={() => void evidence.fetchNextPage()}>
