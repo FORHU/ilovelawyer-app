@@ -179,7 +179,7 @@ export function DirectConsultation({
         <section className={panel}>
           <p>{t("direct.reviewInfo")}</p>
           <Button variant="accent" onClick={() => setConfirm(true)}>
-            {t("direct.start")}
+            {t("card.accept")}
           </Button>
           <ConfirmAcceptModal
             direct

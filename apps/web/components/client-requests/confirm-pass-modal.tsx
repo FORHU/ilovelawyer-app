@@ -27,17 +27,17 @@ export function ConfirmPassModal({ direct, open, isPending, onConfirm, onClose }
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onClose()}>
       <DialogContent role="alertdialog" className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("confirmPass.title")}</DialogTitle>
+          <DialogTitle>{t(direct ? "direct.decline" : "confirmPass.title")}</DialogTitle>
           <DialogDescription>{t(direct ? "direct.passInfo" : "confirmPass.description")}</DialogDescription>
         </DialogHeader>
         {/* Mounts each time the dialog opens, so what was typed for one request never reaches the next. */}
-        <PassForm isPending={isPending} onConfirm={onConfirm} onClose={onClose} />
+        <PassForm direct={direct} isPending={isPending} onConfirm={onConfirm} onClose={onClose} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function PassForm({ isPending, onConfirm, onClose }: Omit<ConfirmPassModalProps, "open">) {
+function PassForm({ direct, isPending, onConfirm, onClose }: Omit<ConfirmPassModalProps, "open">) {
   const { t } = useTranslation("client-request")
   const [reason, setReason] = useState<PassReason | null>(null)
   const [note, setNote] = useState("")
@@ -105,7 +105,7 @@ function PassForm({ isPending, onConfirm, onClose }: Omit<ConfirmPassModalProps,
           {t("confirmPass.cancel")}
         </Button>
         <Button type="button" variant="accent" isPending={isPending} onClick={confirm}>
-          {t("confirmPass.confirm")}
+          {t(direct ? "direct.decline" : "confirmPass.confirm")}
         </Button>
       </DialogFooter>
     </>

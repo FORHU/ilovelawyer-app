@@ -11,7 +11,11 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock("@/lib/store/auth.store", () => ({ useAuthStore: () => undefined }))
 vi.mock("@/lib/organizations/mutations", () => ({ useSwitchWorkspace: () => vi.fn() }))
 vi.mock("../inbox", () => ({ useClaimClientRequestMutation: () => ({}) }))
-vi.mock("../detail", () => ({ useCloseClientRequestMutation: () => ({}), useDirectReviewMutation: () => ({ isError: false }) }))
+vi.mock("../detail", () => ({
+  useCloseClientRequestMutation: () => ({}),
+  useDirectReviewMutation: () => ({ isError: false }),
+  useRequestPartiesQuery: () => ({ isSuccess: true, data: { parties: [] } }),
+}))
 vi.mock("@/lib/i18n/date-locale", () => ({ useDateLocale: () => "ko-KR" }))
 vi.mock("@/components/client-requests/client-file", () => ({ ClientFile: () => "live-client-file" }))
 vi.mock("@/components/client-requests/confirm-accept-modal", () => ({ ConfirmAcceptModal: () => null }))
@@ -54,6 +58,23 @@ describe("accepted request cards", () => {
 })
 
 describe("Korean lawyer consultation screen", () => {
+  it("shows Accept and Decline in the inbox and keeps approval gated in conflict review", () => {
+    const card = renderToStaticMarkup(createElement(RequestCard, {
+      request: { ...request, status: "ROUTED", claim: null, engagement: null },
+      onAccept: vi.fn(),
+      onPass: vi.fn(),
+    }))
+    expect(card).toContain(">card.accept</button>")
+    expect(card).toContain(">direct.decline</button>")
+    const heldRequest = { status: "CLAIMED", claim: { ...claim, outcome: null }, engagement: null } as const
+    const waiting = render({ ...heldRequest, approvalConsented: false })
+    expect(waiting).toContain("direct.waitingForConsent")
+    expect(waiting).toMatch(/<input\b[^>]*\bdisabled=""[^>]*>/)
+    const consented = render({ ...heldRequest, approvalConsented: true })
+    expect(consented).not.toContain("direct.waitingForConsent")
+    expect(consented).toMatch(/<button\b[^>]*\bdisabled=""[^>]*>direct\.approve<\/button>/)
+  })
+
   it("keeps an engaged request without a brief visible in Mine and opens its case from the detail screen", () => {
     const card = renderToStaticMarkup(createElement(RequestCard, { request: { ...request, brief: null } }))
     expect(card).toContain("noBrief")
