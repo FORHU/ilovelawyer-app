@@ -140,11 +140,19 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
   // before the default lands can't later pass for "the user expanded everything".
   const [collapseDefaultPending, setCollapseDefaultPending] = useState(false);
 
+  // True once the user has changed part of the map in place (fold/unfold a node, Expand with AI,
+  // add a point). While set, the auto-fit effect below doesn't refit when the node count changes,
+  // so their zoom and position stay put — only their own zoom/fit actions move the view. Cleared
+  // when the map is a new picture that should be fitted: another case, a new layout, "Show
+  // levels", or a regenerate. A ref, not state: it must not itself trigger a re-render or a fit.
+  const keepViewportRef = useRef(false);
+
   // Re-seeds from the *new* key's cache whenever localStorageKey changes — not just on mount —
   // since this component isn't remounted when the caller swaps consultationId (e.g. Studio's
   // thread switch), so a lazy useState initializer alone would leave stale collapse state
   // hanging around from the previous consultation.
   useEffect(() => {
+    keepViewportRef.current = false;
     try {
       const cached = localStorage.getItem(localStorageKey);
       const parsed = cached ? JSON.parse(cached) : null;
@@ -175,8 +183,15 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
     setCollapseDefaultPending(false);
   }, [collapseDefaultPending, data]);
 
+  // A regenerate replaces the whole map: fit the new one when it lands.
+  useEffect(() => {
+    if (regenerating) keepViewportRef.current = false;
+  }, [regenerating]);
+
   const mapDepth = useMemo(() => treeDepth(data), [data]);
   const showLevels = useCallback((level: number | null) => {
+    // A whole-map fold from the Structure menu, not a single node: fit the result.
+    keepViewportRef.current = false;
     setCollapsedIds(level === null ? new Set() : collapseBelowLevel(data, level));
     setCollapseDefaultPending(false);
     setIsLayoutMenuOpen(false);
@@ -186,6 +201,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
   // a node that has moved (or is now hidden) — close it. No refit, unlike handleCloseDetails:
   // the user is working on this part of the map, so the view stays where it is.
   const handleToggleCollapse = useCallback((id: string) => {
+    keepViewportRef.current = true;
     setSelectedNodeId(null);
     setSelected3DNodeData(null);
     setPlayingAudio(null);
@@ -220,6 +236,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
     if (!expansion) return;
     const ok = await expansion.expand(id);
     if (!ok) return;
+    // Only the focus on the new children below moves the view, not a whole-map refit.
+    keepViewportRef.current = true;
     setCollapsedIds((prev) => {
       if (!prev.has(id)) return prev;
       const next = new Set(prev);
@@ -432,6 +450,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
   }, [data, layout, collapsedIds, collapseDefaultPending, rootTitle, setNodes, setEdges, localStorageKey]);
 
   const handleLayoutChange = (newLayout: MindMapLayout) => {
+    // A new layout is a new picture of the map: always refit it.
+    keepViewportRef.current = false;
     setLayout(newLayout);
     setIsLayoutMenuOpen(false);
   };
@@ -487,8 +507,12 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
     };
 
     if (nodesInitialized && nodes.length > 0) {
-      // Initial fit with slightly larger delay to ensure DOM is ready
-      setTimeout(fitReadable, 150);
+      // Not cleared here: React Flow takes in the new nodes a render later and measures them after
+      // that, so one change can run this effect several times.
+      if (!keepViewportRef.current) {
+        // Initial fit with slightly larger delay to ensure DOM is ready
+        timeoutId = setTimeout(fitReadable, 150);
+      }
 
       // Listen to window resizes and any changes to layout wrappers
       window.addEventListener('resize', applyFitView);
@@ -569,6 +593,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
       return;
     }
     // add: open the parent (it may be collapsed) and bring the new point into view.
+    keepViewportRef.current = true;
     setCollapsedIds((prev) => {
       if (!prev.has(edit.nodeId)) return prev;
       const next = new Set(prev);

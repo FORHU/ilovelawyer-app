@@ -7,6 +7,17 @@ import { AlertCircle, Download, ExternalLink, FileText, Loader2 } from "lucide-r
 import { AttachmentPreview } from "@/components/chat/attachment-preview"
 import { useArchivedCaseDocumentsQuery, useCaseDocumentsQuery } from "@/lib/cases/mutations"
 import { findViewerDocument, parseViewerParams } from "@/lib/terminal/document-viewer"
+import {
+  isAudioAttachment,
+  isImageAttachment,
+  isPdfAttachment,
+  isVideoAttachment,
+} from "@/components/chat/message-attachments"
+
+function opensInBrowser(doc: { name: string; mimeType?: string | null }): boolean {
+  const file = { name: doc.name, mimeType: doc.mimeType ?? null }
+  return isPdfAttachment(file) || isImageAttachment(file) || isAudioAttachment(file) || isVideoAttachment(file)
+}
 
 const iconLinkClass =
   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-gold/40 focus-visible:outline-none dark:hover:bg-overlay-hover"
@@ -49,9 +60,13 @@ function DocumentViewer() {
         </h1>
         {doc?.fileUrl ? (
           <>
-            <a href={page ? `${doc.fileUrl}#page=${page}` : doc.fileUrl} target="_blank" rel="noopener noreferrer" aria-label={tHome("attachment.openInNewTab")} title={tHome("attachment.openInNewTab")} className={iconLinkClass}>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            {/* The raw link only displays in the browser for these; anything else downloads, which
+                the Download action beside it already does. */}
+            {opensInBrowser(doc) ? (
+              <a href={page ? `${doc.fileUrl}#page=${page}` : doc.fileUrl} target="_blank" rel="noopener noreferrer" aria-label={tHome("attachment.openInNewTab")} title={tHome("attachment.openInNewTab")} className={iconLinkClass}>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : null}
             <a href={doc.fileUrl} download={doc.name} aria-label={tHome("attachment.download")} title={tHome("attachment.download")} className={iconLinkClass}>
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
             </a>

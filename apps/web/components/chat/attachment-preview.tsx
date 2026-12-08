@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { renderAsync } from "docx-preview";
 import xlsxPreview from "xlsx-preview";
-import { Download, ExternalLink, FileText, Loader2 } from "lucide-react";
+import { Download, ExternalLink, FileText, Loader2, RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   isAudioAttachment,
@@ -14,6 +14,7 @@ import {
   isImageAttachment,
   isLegacyDocAttachment,
   isPdfAttachment,
+  isTextAttachment,
   isXlsxAttachment,
   type MessageAttachment,
 } from "@/components/chat/message-attachments";
@@ -35,12 +36,25 @@ interface AttachmentPreviewProps {
   quote?: string | null;
   /** Scale for the formats this component draws itself (see isZoomableAttachment); 1 = fit. */
   zoom?: number;
+  /** Offered as "Try again" when a previewable file fails to load. The caller decides what a retry
+   * means — the Terminal's viewer fetches a fresh file link first, since an expired one is the
+   * usual reason a file that previewed before no longer does. */
+  onRetry?: () => void;
 }
+
+/** Plain text past this many characters is cut, so a huge log file can't stall the page. */
+const MAX_TEXT_PREVIEW_CHARS = 1_000_000;
 
 /** Whether AttachmentPreview can scale this file. PDFs are left out: the browser's own viewer has
  * its own zoom, and the cited-page view is fixed to the page width. */
 export function isZoomableAttachment(attachment: Pick<MessageAttachment, "mimeType" | "name">): boolean {
-  return isImageAttachment(attachment) || isDocxAttachment(attachment) || isXlsxAttachment(attachment) || isLegacyDocAttachment(attachment);
+  return (
+    isImageAttachment(attachment) ||
+    isDocxAttachment(attachment) ||
+    isXlsxAttachment(attachment) ||
+    isLegacyDocAttachment(attachment) ||
+    isTextAttachment(attachment)
+  );
 }
 
 // xlsx-preview's genColor() (src/CSSStyles/inline.ts) converts a cell's ARGB font/fill color
@@ -64,7 +78,8 @@ function fixTransparentCellColors(html: string): string {
  * third-party embed viewer such as Office/Google, which would send a potentially confidential
  * document's URL to that party; deliberately not used here). Legacy binary .doc has no
  * client-parseable format at all, so it instead shows a plain-text extraction fetched from the
- * backend (GET /documents/:id/text-preview). Legacy .xls and everything else no viewer here can
+ * backend (GET /documents/:id/text-preview). Plain text (.txt/.csv/.md) is fetched and shown as
+ * is. Legacy .xls and everything else no viewer here can
  * render fall back to a filename + Download action instead.
  *
  * Deliberately just the preview surface, no surrounding chrome (title bar, close button,
@@ -73,7 +88,7 @@ function fixTransparentCellColors(html: string): string {
  * inline Documents preview, so neither has to duplicate the fetch/render logic below. Fills its
  * parent's height — the caller decides whether that's a modal's fixed h-[80vh] body or a
  * resizable sidebar's available height. */
-export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, quote, zoom = 1 }: AttachmentPreviewProps) {
+export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, quote, zoom = 1, onRetry }: AttachmentPreviewProps) {
   const { t } = useTranslation("homepage");
   const { t: tTerminal } = useTranslation("terminal");
   const [inlineFailed, setInlineFailed] = useState(false);
@@ -89,6 +104,10 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
   const isLegacyDoc = isLegacyDocAttachment(attachment);
   const isAudio = isAudioAttachment(attachment);
   const isVideo = isVideoAttachment(attachment);
+  const isText = isTextAttachment(attachment);
+  // A type this component can draw: reaching the fallback with one means loading it failed,
+  // rather than that the format has no preview at all.
+  const isPreviewableKind = isPdf || isImage || isDocx || isXlsx || isLegacyDoc || isAudio || isVideo || isText;
   // Seeded from the initial attachment (which never changes across this component's lifetime —
   // every caller only renders it behind `{x && <AttachmentPreview .../>}`, so a new attachment
   // always remounts rather than updating props) instead of set synchronously inside the render
@@ -104,6 +123,8 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
   // state other previews can't render (see MessageAttachment's `url` doc comment).
   const [docLoading, setDocLoading] = useState(() => isLegacyDoc);
   const [docText, setDocText] = useState<string | null>(null);
+  const [plainLoading, setPlainLoading] = useState(() => isText && !!attachment.url);
+  const [plainText, setPlainText] = useState<{ text: string; truncated: boolean } | null>(null);
   // What the PDF iframe shows: the fetched file, so a failed link says so instead of leaving the
   // frame blank (an expired /files link is an empty 404/410). Not needed while pdf.js draws it.
   const needsPdfFetch = isPdf && !!attachment.url && (!wantsPosition || pdfViewFailed);
@@ -115,6 +136,7 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
   const canDocTextPreview = isLegacyDoc && !inlineFailed;
   const canAudioPreview = isAudio && !!attachment.url && !inlineFailed;
   const canVideoPreview = isVideo && !!attachment.url && !inlineFailed;
+  const canPlainTextPreview = isText && !!attachment.url && !inlineFailed;
 
   // docx-preview renders imperatively into a live DOM node rather than taking React props, so
   // this fetches the bytes and hands them off once per attachment. Requires the presigned S3
@@ -174,7 +196,9 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
           .docx-wrapper img { height: auto !important; }
         `;
         container.appendChild(style);
-      } catch {
+      } catch (err) {
+        // Logged so a file that won't preview says why (expired link, CORS, or a parse error).
+        console.warn(`Preview failed for ${attachment.name}`, err);
         if (!cancelled) setInlineFailed(true);
       } finally {
         if (!cancelled) setDocxLoading(false);
@@ -183,7 +207,7 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
     return () => {
       cancelled = true;
     };
-  }, [isDocx, attachment.url]);
+  }, [isDocx, attachment.url, attachment.name]);
 
   // Same fetch-then-render shape as the docx effect above, and the same CORS caveat applies.
   //
@@ -227,7 +251,8 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
         })) as string[];
         if (cancelled) return;
         setXlsxSheets(sheets.map(fixTransparentCellColors));
-      } catch {
+      } catch (err) {
+        console.warn(`Preview failed for ${attachment.name}`, err);
         if (!cancelled) setInlineFailed(true);
       } finally {
         if (!cancelled) setXlsxLoading(false);
@@ -236,7 +261,34 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
     return () => {
       cancelled = true;
     };
-  }, [isXlsx, attachment.url]);
+  }, [isXlsx, attachment.url, attachment.name]);
+
+  // .txt/.csv/.md: the bytes are the preview. Same fetch-then-render shape as docx/xlsx above.
+  useEffect(() => {
+    if (!isText || !attachment.url) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(attachment.url!);
+        if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
+        const text = await res.text();
+        if (cancelled) return;
+        setPlainText(
+          text.length > MAX_TEXT_PREVIEW_CHARS
+            ? { text: text.slice(0, MAX_TEXT_PREVIEW_CHARS), truncated: true }
+            : { text, truncated: false },
+        );
+      } catch (err) {
+        console.warn(`Preview failed for ${attachment.name}`, err);
+        if (!cancelled) setInlineFailed(true);
+      } finally {
+        if (!cancelled) setPlainLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isText, attachment.url, attachment.name]);
 
   // Fetched first, like docx/xlsx above, then shown from a local copy typed application/pdf (as
   // anything else the browser would download it rather than show it, and the frame stays blank).
@@ -461,16 +513,45 @@ export function AttachmentPreview({ attachment, hidePdfToolbar = false, page, qu
             <p style={{ zoom }} className="mx-auto max-w-3xl whitespace-pre-wrap text-sm text-neutral-900">{docText}</p>
           )}
         </div>
+      ) : canPlainTextPreview ? (
+        // Same forced-white "document page" surface as the .doc text preview above.
+        <div className="h-full overflow-auto bg-white p-4 sm:p-8">
+          {plainLoading ? (
+            <div className="flex h-full items-center justify-center gap-2 text-sm text-neutral-500">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              {t("attachment.loadingPreview")}
+            </div>
+          ) : (
+            <>
+              <pre style={{ zoom }} className="mx-auto max-w-3xl whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-neutral-900">
+                {plainText?.text}
+              </pre>
+              {plainText?.truncated ? (
+                <p className="mx-auto mt-4 max-w-3xl text-xs text-neutral-500">{t("attachment.previewTruncated")}</p>
+              ) : null}
+            </>
+          )}
+        </div>
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
           <FileText className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">
             {t(
-              isPdf || isImage || isDocx || isXlsx || isLegacyDoc || isAudio || isVideo
+              isPreviewableKind
                 ? "attachment.previewFailed"
                 : "attachment.previewUnavailable",
             )}
           </p>
+          {isPreviewableKind && onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-navy-950 hover:underline dark:text-white"
+            >
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("attachment.tryAgain")}
+            </button>
+          ) : null}
           {attachment.url &&
             (isPdf || isImage ? (
               <a

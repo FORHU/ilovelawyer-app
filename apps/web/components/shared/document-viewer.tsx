@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import FilePreviewModal from "@/components/chat/file-preview-modal"
 import { useCaseDocumentsQuery } from "@/lib/cases/mutations"
-import { normalizePage, normalizeQuote, type ViewerTarget } from "@/lib/terminal/document-viewer"
+import { documentViewerHref, normalizePage, normalizeQuote, type ViewerTarget } from "@/lib/terminal/document-viewer"
 
 /** Which document to open: by id when the source carries one, else by exact file name (AI
  * findings only keep a `sourceLabel`). With `page`/`quote` (a PDF) it opens at that page with the
@@ -24,18 +24,54 @@ interface DocumentViewer {
 
 const DocumentViewerContext = createContext<DocumentViewer | null>(null)
 
+/** A document's `fileUrl` is a /files/<token> link that expires an hour after the list was fetched
+ * (DOCUMENT_LINK_SECONDS in ilovelawyer-api). A Terminal open longer still holds the old links, and
+ * an expired one reads as "This file couldn't be previewed" — so a list older than this is
+ * refetched before the viewer loads a file from it, leaving ten minutes for it to load and play. */
+const FILE_LINK_REFRESH_MS = 50 * 60 * 1000
+
 /** One preview modal per case surface (Terminal, Workspace) — mounted once at the root so every
  * panel's source reference opens the same viewer instead of each owning its own modal. The modal
- * is FilePreviewModal (already has "open in new tab"), fed from the case documents list, whose
- * `fileUrl` is a same-origin /files/<token> proxy link. */
+ * is FilePreviewModal, fed from the case documents list, whose `fileUrl` is a same-origin
+ * /files/<token> proxy link. Its "Open in new tab" opens the Document Viewer page for the same
+ * file and spot, so the Terminal stays as it is and every previewable format shows there too
+ * (the raw link only displays PDFs and images; anything else downloads). */
 export function DocumentViewerProvider({ caseId, children }: { caseId: string; children: React.ReactNode }) {
   const { t } = useTranslation("terminal")
-  const { data: documents } = useCaseDocumentsQuery(caseId)
-  const [opened, setOpened] = useState<{ id: string; page: number | null; quote: string | null; label: string | null } | null>(null)
+  const { data: documents, dataUpdatedAt, refetch } = useCaseDocumentsQuery(caseId)
+  const [opened, setOpened] = useState<{
+    id: string
+    page: number | null
+    quote: string | null
+    label: string | null
+    /** The file link the preview loads, pinned when it opens. Every refetch of the list mints new
+     * links (it refetches on window focus and while documents index), and following each one
+     * would reload a file the lawyer is in the middle of reading. Only a refresh below moves it. */
+    url: string | null
+    /** Bumped by "Try again", so the preview remounts and loads the file afresh. */
+    attempt: number
+  } | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
 
+  /** Refetches the list for fresh links, then hands the opened document's new link to `apply`. A
+   * failed refetch keeps the previous data, so the viewer falls back to the link it had. */
+  const refreshLinks = useCallback(
+    (docId: string, apply: (url: string | null) => void) => {
+      setRefreshing(true)
+      void refetch()
+        .then((result) => apply(result.data?.find((d) => d.id === docId)?.fileUrl ?? null))
+        .finally(() => setRefreshing(false))
+    },
+    [refetch],
+  )
+
+  // By id when the source has one, else by name ignoring case and stray spaces — an AI source
+  // label (Case Strategy, findings) is the file name as the model wrote it back.
   const find = useCallback(
-    (ref: DocumentRef) =>
-      documents?.find((d) => d.fileUrl && (ref.id ? d.id === ref.id : !!ref.name && d.name === ref.name)),
+    (ref: DocumentRef) => {
+      const name = ref.name?.trim().toLowerCase()
+      return documents?.find((d) => d.fileUrl && (ref.id ? d.id === ref.id : !!name && d.name.trim().toLowerCase() === name))
+    },
     [documents],
   )
   const viewer = useMemo<DocumentViewer>(
@@ -43,23 +79,46 @@ export function DocumentViewerProvider({ caseId, children }: { caseId: string; c
       has: (ref) => !!find(ref),
       open: (ref) => {
         const doc = find(ref)
-        if (doc) {
-          setOpened({
-            id: doc.id,
-            page: normalizePage(ref.page),
-            quote: normalizeQuote(ref.quote),
-            label: ref.label?.trim() || null,
-          })
+        if (!doc) return
+        setOpened({
+          id: doc.id,
+          page: normalizePage(ref.page),
+          quote: normalizeQuote(ref.quote),
+          label: ref.label?.trim() || null,
+          url: doc.fileUrl,
+          attempt: 0,
+        })
+        if (Date.now() - dataUpdatedAt > FILE_LINK_REFRESH_MS) {
+          refreshLinks(doc.id, (url) => setOpened((o) => (o?.id === doc.id && url ? { ...o, url } : o)))
         }
       },
     }),
-    [find],
+    [find, dataUpdatedAt, refreshLinks],
   )
+  const openedId = opened?.id
+  const retry = useCallback(() => {
+    if (!openedId) return
+    refreshLinks(openedId, (url) =>
+      setOpened((o) => (o?.id === openedId ? { ...o, url: url ?? o.url, attempt: o.attempt + 1 } : o)),
+    )
+  }, [openedId, refreshLinks])
   const openDoc = opened ? documents?.find((d) => d.id === opened.id) : undefined
   const attachment = useMemo(
-    () => (openDoc ? { id: openDoc.id, name: openDoc.name, url: openDoc.fileUrl, mimeType: openDoc.mimeType ?? null } : null),
-    [openDoc],
+    () =>
+      openDoc && opened
+        ? { id: openDoc.id, name: openDoc.name, url: opened.url ?? openDoc.fileUrl, mimeType: openDoc.mimeType ?? null }
+        : null,
+    [openDoc, opened],
   )
+  const newTabHref = openDoc
+    ? documentViewerHref(caseId, {
+        docId: openDoc.id,
+        doc: openDoc.name,
+        page: opened?.page,
+        quote: opened?.quote,
+        label: opened?.label,
+      })
+    : null
 
   return (
     <DocumentViewerContext.Provider value={viewer}>
@@ -70,14 +129,18 @@ export function DocumentViewerProvider({ caseId, children }: { caseId: string; c
       {attachment
         ? createPortal(
             <FilePreviewModal
-              // A new target (another side of a contradiction, another page) is a fresh preview.
-              key={`${attachment.id}|${opened?.page ?? ""}|${opened?.quote ?? ""}`}
+              // A new target (another side of a contradiction, another page) is a fresh preview,
+              // and so is a retry.
+              key={`${attachment.id}|${opened?.page ?? ""}|${opened?.quote ?? ""}|${opened?.attempt ?? 0}`}
               attachment={attachment}
               onClose={() => setOpened(null)}
               layerClassName="z-(--z-canvas-overlay)"
               page={opened?.page}
               quote={opened?.quote}
               subtitle={viewerSubtitle(opened?.label, opened?.page ? t("pdfPageLabel", { page: opened.page }) : null)}
+              openInNewTabHref={newTabHref}
+              onRetry={retry}
+              loading={refreshing}
             />,
             document.body,
           )

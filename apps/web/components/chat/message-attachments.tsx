@@ -83,6 +83,16 @@ export function isLegacyDocAttachment(attachment: Pick<MessageAttachment, "mimeT
   return attachment.name.toLowerCase().endsWith(".doc");
 }
 
+const TEXT_EXTENSIONS = [".txt", ".csv", ".md"];
+
+/** Plain text (.txt uploads, plus .csv/.md) — the file's own bytes are already readable, so
+ * AttachmentPreview just fetches and shows them as preformatted text. */
+export function isTextAttachment(attachment: Pick<MessageAttachment, "mimeType" | "name">): boolean {
+  if (attachment.mimeType === "text/plain" || attachment.mimeType === "text/csv" || attachment.mimeType === "text/markdown") return true;
+  const lower = attachment.name.toLowerCase();
+  return TEXT_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
 interface MessageAttachmentsProps {
   attachments: MessageAttachment[];
   onSelect: (attachment: MessageAttachment) => void;

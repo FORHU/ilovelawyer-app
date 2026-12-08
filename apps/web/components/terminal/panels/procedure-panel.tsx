@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { DocumentLink } from "@/components/shared/document-viewer"
 import { FileText, Link2 } from "lucide-react"
 import { daysUntil } from "@/lib/terminal/damages-format"
+import { resolveStrategySource } from "@/lib/terminal/strategy-source"
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
 import { Badge } from "@workspace/ui/components/badge"
@@ -180,67 +181,74 @@ export function ProcedurePanel({
     .filter((id) => snapshot.procedure.deadlines.some((d) => d.id === id))
   const recomputeFailures = recomputeStale.data?.failed.length ?? 0
 
-  const renderTodo = (item: (typeof todoItems)[number]) => (
-    <li key={item.id}>
-      <label className={`flex items-start gap-2.5 ${viewOnly ? "cursor-default" : "cursor-pointer"}`}>
-        <input
-          type="checkbox"
-          checked={item.done}
-          onChange={() => updateItem.mutate({ id: item.id, done: !item.done })}
-          disabled={viewOnly}
-          title={viewOnly ? t("viewOnlyConfidential") : undefined}
-          className="mt-0.5 h-3.5 w-3.5 rounded border-border bg-muted accent-brand-gold"
-        />
-        <span className="min-w-0 flex-1">
-          <span
-            className={`block text-[13px] leading-5 ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}
-          >
-            {item.label}
-          </span>
-          {item.sourceLabel && (
-            <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
-              {item.sourceKind ? (
-                <Link2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-              ) : (
-                <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-              )}
-              {/* A scene gap's sourceLabel is the scene's time or place, not a document. */}
-              <span
-                className="truncate"
-                title={
-                  item.sourceKind === "SCENE"
-                    ? t("sceneGapSource", { scene: item.sourceLabel })
-                    : t("groundedIn", { doc: item.sourceLabel })
-                }
-              >
-                {item.sourceKind === "SCENE" ? (
-                  t("sceneGapSource", { scene: item.sourceLabel })
-                ) : item.sourceKind ? (
-                  t("groundedIn", { doc: item.sourceLabel })
-                ) : (
-                  <DocumentLink name={item.sourceLabel}>{t("groundedIn", { doc: item.sourceLabel })}</DocumentLink>
-                )}
-              </span>
-            </span>
-          )}
-          {/* A to-do sent from a Damages & Remedies entry carries its deadline. */}
-          {item.dueDate && (
-            <span
-              className={`mt-0.5 block text-[10px] tabular-nums ${!item.done && daysUntil(item.dueDate) < 0 ? "text-danger" : "text-muted-foreground"}`}
-            >
-              {t(!item.done && daysUntil(item.dueDate) < 0 ? "todoOverdue" : "todoDue", {
-                date: new Date(item.dueDate).toLocaleDateString(dateLocale(), { timeZone: "UTC" }),
-              })}
-            </span>
-          )}
-          {/* Ticked by its source (a weakness closed, an entry awarded…), not by a person. */}
-          {item.done && item.autoClosedReason && (
-            <span className="mt-0.5 block text-[10px] text-ok">
-              {t("todoAutoClosed", { reason: t(`todoAutoClosedReason.${item.autoClosedReason}`) })}
-            </span>
+  // Like a timeline row's source: the item's source resolves to a case document by id, and the
+  // "Source:" line opens it in the document viewer (a scene gap at the scene's page and quote).
+  const sourceLine = (item: (typeof items)[number]) => {
+    if (!item.sourceLabel) return null
+    const doc = resolveStrategySource(item, snapshot.documents, snapshot.reconstruction?.scenes)
+    // A scene gap's sourceLabel is the scene's time or place; other linked kinds name a pane entry.
+    const text =
+      item.sourceKind === "SCENE"
+        ? t("sceneGapSource", { scene: item.sourceLabel })
+        : t("groundedIn", { doc: !item.sourceKind && doc ? doc.name : item.sourceLabel })
+    return (
+      <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+        {item.sourceKind ? (
+          <Link2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+        ) : (
+          <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+        )}
+        <span className="truncate" title={doc && item.sourceKind === "SCENE" ? `${text} · ${doc.name}` : text}>
+          {doc ? (
+            <DocumentLink docId={doc.docId} name={doc.name} page={doc.page} quote={doc.quote}>
+              {text}
+            </DocumentLink>
+          ) : (
+            text
           )}
         </span>
-      </label>
+      </span>
+    )
+  }
+
+  // Only the checkbox and the to-do's own text toggle it: the source line below is a link to the
+  // document, and a click on it (or on its plain text, when nothing matched) must never tick it.
+  const renderTodo = (item: (typeof todoItems)[number]) => (
+    <li key={item.id} className="flex items-start gap-2.5">
+      <input
+        id={`todo-${item.id}`}
+        type="checkbox"
+        checked={item.done}
+        onChange={() => updateItem.mutate({ id: item.id, done: !item.done })}
+        disabled={viewOnly}
+        title={viewOnly ? t("viewOnlyConfidential") : undefined}
+        className={`mt-0.5 h-3.5 w-3.5 rounded border-border bg-muted accent-brand-gold ${viewOnly ? "cursor-default" : "cursor-pointer"}`}
+      />
+      <span className="min-w-0 flex-1">
+        <label
+          htmlFor={`todo-${item.id}`}
+          className={`block text-[13px] leading-5 ${viewOnly ? "cursor-default" : "cursor-pointer"} ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}
+        >
+          {item.label}
+        </label>
+        {sourceLine(item)}
+        {/* A to-do sent from a Damages & Remedies entry carries its deadline. */}
+        {item.dueDate && (
+          <span
+            className={`mt-0.5 block text-[10px] tabular-nums ${!item.done && daysUntil(item.dueDate) < 0 ? "text-danger" : "text-muted-foreground"}`}
+          >
+            {t(!item.done && daysUntil(item.dueDate) < 0 ? "todoOverdue" : "todoDue", {
+              date: new Date(item.dueDate).toLocaleDateString(dateLocale(), { timeZone: "UTC" }),
+            })}
+          </span>
+        )}
+        {/* Ticked by its source (a weakness closed, an entry awarded…), not by a person. */}
+        {item.done && item.autoClosedReason && (
+          <span className="mt-0.5 block text-[10px] text-ok">
+            {t("todoAutoClosed", { reason: t(`todoAutoClosedReason.${item.autoClosedReason}`) })}
+          </span>
+        )}
+      </span>
     </li>
   )
   const fallbackApproach = snapshot.risks.slice(0, 3).map((risk) => risk.title)
@@ -282,14 +290,7 @@ export function ProcedurePanel({
                       : t("approachUnsupported")}
                   </Badge>
                 )}
-                {item.sourceLabel && (
-                  <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
-                    <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate" title={t("groundedIn", { doc: item.sourceLabel })}>
-                      <DocumentLink name={item.sourceLabel}>{t("groundedIn", { doc: item.sourceLabel })}</DocumentLink>
-                    </span>
-                  </span>
-                )}
+                {sourceLine(item)}
               </li>
             ))}
           </ul>
