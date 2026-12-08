@@ -26,6 +26,7 @@ import {
   directConsultationStage,
   directMatterTarget,
   directReviewErrorKey,
+  isConsultationScopeStale,
 } from "@/lib/client-requests/direct-consultation"
 import {
   useDirectReviewMutation,
@@ -45,14 +46,20 @@ type DirectReview = ReturnType<typeof useDirectReviewMutation>
 function ConflictReview({
   id,
   approvalConsented,
+  scopeStale,
+  generationId,
+  onRefresh,
   review,
 }: {
   id: string
   approvalConsented: boolean
+  scopeStale: boolean
+  generationId?: string
+  onRefresh: () => void
   review: DirectReview
 }) {
   const { t } = useTranslation("client-request")
-  const names = useRequestPartiesQuery(id)
+  const names = useRequestPartiesQuery(id, generationId)
   const [checked, setChecked] = useState(false)
   const [confirmRelease, setConfirmRelease] = useState(false)
   const parties = names.data?.parties ?? []
@@ -60,7 +67,7 @@ function ConflictReview({
   function submit(outcome: "approve" | "conflict") {
     if (outcome === "approve" && (!approvalConsented || !ready || !checked))
       return
-    review.mutate(outcome)
+    review.mutate(outcome === "approve" ? { outcome, expectedGenerationId: generationId } : { outcome })
   }
   return (
     <section className={panel}>
@@ -86,16 +93,17 @@ function ConflictReview({
           </Button>
         </div>
       )}
-      {/* Korean requests wait for the client to share the case before approval (#1075): say so plainly,
-          and keep the confirmation off until then so it can't look like it's being ignored. */}
       {!approvalConsented && (
         <p
           id={`consent-wait-${id}`}
           role="status"
           className="w-full rounded-xl border border-border bg-muted px-4 py-3 text-sm"
         >
-          {t("direct.waitingForConsent")}
+          {t(scopeStale ? "direct.waitingForUpdatedConsent" : "direct.waitingForConsent")}
         </p>
+      )}
+      {scopeStale && (
+        <Button variant="outline" onClick={onRefresh}>{t("direct.refresh")}</Button>
       )}
       <label className="flex items-start gap-3">
         <input
@@ -150,8 +158,10 @@ function ConflictReview({
 
 export function DirectConsultation({
   request,
+  onRefresh,
 }: {
   request: ClientRequestForLawyer
+  onRefresh: () => void
 }) {
   const { t } = useTranslation("client-request")
   const router = useRouter()
@@ -165,6 +175,12 @@ export function DirectConsultation({
   const engagement = request.engagement
   const target = directMatterTarget(engagement, organizationId)
   const closed = stage === "closed"
+  const scope = request.workflow === "KR_DIRECT" ? request.approvalConsentState : undefined
+  const staleResponse = !!scope && isConsultationScopeStale(review.error)
+  const scopeStale = scope?.status === "STALE"
+  const canConfirm = scope
+    ? scope.status === "VALID" && !!scope.generationId
+    : request.workflow === "DIRECT" || request.approvalConsented === true
   return (
     <div className="flex flex-col gap-5">
       <h1 className="font-display text-3xl">{t(`direct.stages.${stage}`)}</h1>
@@ -197,18 +213,19 @@ export function DirectConsultation({
       )}
       {stage === "review" && (
         <ConflictReview
-          key={request.id}
+          key={`${request.id}/${scope?.generationId ?? ""}/${canConfirm}`}
           id={request.id}
-          approvalConsented={
-            request.workflow === "DIRECT" || request.approvalConsented === true
-          }
+          approvalConsented={canConfirm}
+          scopeStale={scopeStale}
+          generationId={scope?.generationId}
+          onRefresh={onRefresh}
           review={review}
         />
       )}
       {/* The mutation and its alert live here, not in ConflictReview: the refetch after a refused approve can end
           the review stage and unmount it first. Nothing is left to do on the page, so any dismissal goes back to the list. */}
       <Dialog
-        open={review.isError}
+        open={review.isError && !staleResponse}
         onOpenChange={(open) =>
           !open && router.push("/homepage/client-requests")
         }

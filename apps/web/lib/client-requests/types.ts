@@ -201,6 +201,11 @@ export interface Engagement {
 
 export interface ClientRequestForLawyer {
   approvalConsented?: boolean
+  approvalConsentState?: {
+    mode: "SCOPED_V1"
+    status: "VALID" | "STALE"
+    generationId: string
+  }
   /** Set by the API for the consent version agreed when this request was created. */
   workflow?: "DIRECT" | "KR_DIRECT" | "LEGACY"
   id: string

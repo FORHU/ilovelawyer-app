@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isNotFoundError } from "@/lib/fetch"
 import { clientRequestKeys } from "@/lib/query-keys"
+import type { ClientRequestForLawyer } from "./types"
+import { isConsultationScopeStale } from "./direct-consultation"
 import {
   approveClientRequest,
   closeClientRequest,
@@ -44,8 +46,7 @@ function invalidateRequest(
   queryClient: ReturnType<typeof useQueryClient>,
   id: string
 ) {
-  // Not the conflict-check names: they don't change while the request is held, and asked for once the hold
-  // has ended (a refused approve) they only 409.
+  // Conflict names are read separately for each held review generation.
   queryClient.invalidateQueries({
     queryKey: clientRequestKeys.detail(id),
     predicate: (query) => query.queryKey.at(-1) !== "parties",
@@ -54,9 +55,9 @@ function invalidateRequest(
 }
 
 /** Names are just for a held conflict check. Discard them when its component unmounts. */
-export function useRequestPartiesQuery(id: string) {
+export function useRequestPartiesQuery(id: string, generationId?: string) {
   return useQuery({
-    queryKey: [...clientRequestKeys.detail(id), "parties"],
+    queryKey: [...clientRequestKeys.detail(id), generationId, "parties"],
     queryFn: () => getRequestParties(id),
     retry: false,
     refetchOnWindowFocus: false,
@@ -66,11 +67,26 @@ export function useRequestPartiesQuery(id: string) {
 
 export function useDirectReviewMutation(id: string) {
   const queryClient = useQueryClient()
+  type ReviewAction = { outcome: "approve"; expectedGenerationId?: string } | { outcome: "conflict" }
   return useMutation({
-    mutationFn: (outcome: "approve" | "conflict") =>
-      outcome === "approve"
-        ? approveClientRequest(id)
-        : releaseConflictedRequest(id),
+    mutationFn: async (action: ReviewAction) => {
+      if (action.outcome === "approve") return approveClientRequest(id, action.expectedGenerationId)
+      await releaseConflictedRequest(id)
+    },
+    onSuccess: (request, action) => {
+      if (request && action.outcome === "approve" && action.expectedGenerationId) {
+        queryClient.setQueryData<ClientRequestForLawyer>(clientRequestKeys.detail(id), (current) =>
+          current ? request : undefined)
+      }
+    },
+    onError: (error, action) => {
+      if (action.outcome !== "approve" || !action.expectedGenerationId || !isConsultationScopeStale(error)) return
+      queryClient.setQueryData<ClientRequestForLawyer>(clientRequestKeys.detail(id), (request) => {
+        const state = request?.approvalConsentState
+        if (!request || !state || state.generationId !== action.expectedGenerationId) return request
+        return { ...request, approvalConsented: false, approvalConsentState: { ...state, status: "STALE" } }
+      })
+    },
     onSettled: () => invalidateRequest(queryClient, id),
   })
 }

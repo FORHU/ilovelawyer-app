@@ -42,7 +42,7 @@ const completion: EngagementCompletion = {
   requestedAt: null, autoClosesAt: null, confirmedBy: null, declinedAt: null, declineReason: null, note: null,
 }
 function render(changes: Partial<ClientRequestForLawyer> = {}) {
-  return renderToStaticMarkup(createElement(DirectConsultation, { request: { ...request, ...changes } }))
+  return renderToStaticMarkup(createElement(DirectConsultation, { request: { ...request, ...changes }, onRefresh: vi.fn() }))
 }
 
 describe("accepted request cards", () => {
@@ -58,6 +58,20 @@ describe("accepted request cards", () => {
 })
 
 describe("Korean lawyer consultation screen", () => {
+  it("waits for renewed KR consent and requires an unchecked conflict review for the valid generation", () => {
+    const held = { status: "CLAIMED", claim: { ...claim, outcome: null }, engagement: null } as const
+    const scope = { mode: "SCOPED_V1", status: "STALE", generationId: "generation-1" } as const
+    const stale = render({ ...held, approvalConsented: true, approvalConsentState: scope })
+    expect(stale).toContain("direct.waitingForUpdatedConsent")
+    expect(stale).toContain(">direct.refresh</button>")
+    expect(stale).toMatch(/<input\b[^>]*\bdisabled=""/)
+    const renewed = render({ ...held, approvalConsentState: { ...scope, status: "VALID", generationId: "generation-2" } })
+    expect(renewed).not.toContain("direct.waitingForUpdatedConsent")
+    expect(renewed).not.toMatch(/<input\b[^>]*(?:disabled|checked)=""/)
+    expect(renewed).toMatch(/<button\b[^>]*\bdisabled=""[^>]*>direct\.approve<\/button>/)
+    expect(render({ ...held, workflow: "DIRECT", approvalConsented: false })).not.toContain("direct.waitingForConsent")
+  })
+
   it("shows Accept and Decline in the inbox and keeps approval gated in conflict review", () => {
     const card = renderToStaticMarkup(createElement(RequestCard, {
       request: { ...request, status: "ROUTED", claim: null, engagement: null },

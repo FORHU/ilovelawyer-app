@@ -27,6 +27,10 @@ const REVIEW_ERRORS: Record<string, string> = {
   INVALID_REQUEST_STATUS: "direct.errors.status",
 }
 
+export function isConsultationScopeStale(error: unknown) {
+  return (error as { code?: string } | null)?.code === "CONSULTATION_SCOPE_STALE"
+}
+
 /** The message key for a failed approve or release: the API's reason when it gave one (#1075). */
 export function directReviewErrorKey(error: unknown): string {
   const code = (error as { code?: unknown } | null)?.code

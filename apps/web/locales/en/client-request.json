@@ -479,6 +479,8 @@
     "purpose": "Use these names only to check for a conflict of interest.",
     "loading": "Loading party names…",
     "waitingForConsent": "Waiting for the client to agree to share their case materials.",
+    "waitingForUpdatedConsent": "The case materials have changed. Waiting for the client to review them and renew consent.",
+    "refresh": "Check for updated consent",
     "errorTitle": "We couldn't complete this request",
     "errors": {
       "expired": "Your review time ran out, so this request has ended.",
