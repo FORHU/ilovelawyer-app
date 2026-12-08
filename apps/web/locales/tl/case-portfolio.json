@@ -161,6 +161,8 @@
     "resizeStudio": "Baguhin ang laki ng Studio panel",
     "backToStudio": "Bumalik sa Studio",
     "documentsTab": "Mga Dokumento",
+    "sharedClientEvidence": "Ebidensyang ibinahagi ng kliyente",
+    "moreSharedClientEvidence": "Magpakita pa",
     "documentsIndexing": "Ini-index ang mga dokumento…",
     "decisionsTile": "Mga Desisyon",
     "decisionsNoteCount": "{{count}} (na) desisyon",

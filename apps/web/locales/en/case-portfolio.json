@@ -326,6 +326,8 @@
     "resizeStudio": "Resize Studio panel",
     "backToStudio": "Back to Studio",
     "documentsTab": "Documents",
+    "sharedClientEvidence": "Evidence shared by the client",
+    "moreSharedClientEvidence": "Show more",
     "documentsIndexing": "Indexing documents…",
     "documentsNoteReady": "{{count}} file(s)",
     "documentsNoteIndexing": "{{count}} file(s) · {{indexing}} indexing",

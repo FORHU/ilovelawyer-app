@@ -308,6 +308,8 @@
     "resizeStudio": "스튜디오 패널 크기 조절",
     "backToStudio": "스튜디오로 돌아가기",
     "documentsTab": "문서",
+    "sharedClientEvidence": "의뢰인이 공유한 증거",
+    "moreSharedClientEvidence": "더 보기",
     "documentsIndexing": "문서 색인 중…",
     "documentsNoteReady": "파일 {{count}}개",
     "documentsNoteIndexing": "파일 {{count}}개 · {{indexing}}개 색인 중",

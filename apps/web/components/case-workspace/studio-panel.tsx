@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { MindMap } from "@/components/chat/mind-map";
 import { CaseTimelineView } from "@/components/cases/case-timeline";
 import { DocumentFolderBrowser } from "@/components/cases/document-folder-browser";
+import { StudioSharedEvidence } from "@/components/case-workspace/studio-shared-evidence";
 import { DecisionConfidenceBadge, DecisionDetailBody } from "@/components/shared/decision-detail";
 import { ResearchTraceList } from "@/components/chat/research-trace-list";
 import type { DecisionRecordPayload, FindingCategory } from "@/lib/terminal/types";
@@ -809,7 +810,10 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
       {expanded && openTile && (
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {openTile === "documents" ? (
-            <DocumentFolderBrowser caseId={caseId} variant="full" />
+            <>
+              <DocumentFolderBrowser caseId={caseId} variant="full" />
+              <StudioSharedEvidence caseId={caseId} />
+            </>
           ) : openTile === "decisions" ? (
             isMindMapConsultationBusy ? (
               <PaneLoadingState fill>{t("workspace.decisionsGenerating")}</PaneLoadingState>

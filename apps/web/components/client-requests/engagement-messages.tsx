@@ -21,7 +21,7 @@ import {
 const MESSAGE_MAX_LENGTH = 5000
 const MAX_PREVIEW_BYTES = 25 * 1024 * 1024
 
-function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
+export function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
   attachment: NonNullable<EngagementMessage["attachment"]>
   requestId: string
   locale?: string
