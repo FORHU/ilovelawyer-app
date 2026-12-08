@@ -656,7 +656,7 @@ export default function ClientRequestDetailPage() {
           <EmptyState icon={<Users />} title={t("detail.notFound")} description={t("detail.notFoundDescription")} />
         ) : (
           isDirectConsultation(request)
-            ? <DirectConsultation key={request.id} request={request} />
+            ? <DirectConsultation key={request.id} request={request} onRefresh={() => refetch()} />
             : <RequestDetail request={request} />
         )}
       </main>

@@ -24,10 +24,10 @@ export function getRequestParties(id: string) {
   return apiFetch<{ parties: { name: string; role?: string }[] }>(`/api/client-requests/${id}/parties`)
 }
 
-export function approveClientRequest(id: string) {
+export function approveClientRequest(id: string, expectedGenerationId?: string) {
   return apiFetch<ClientRequestForLawyer>(`/api/client-requests/${id}/approve`, {
     method: "POST",
-    body: JSON.stringify({ noConflict: true }),
+    body: JSON.stringify({ noConflict: true, expectedGenerationId }),
   })
 }
 
