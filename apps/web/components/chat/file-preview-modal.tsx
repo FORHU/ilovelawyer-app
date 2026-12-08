@@ -25,13 +25,14 @@ interface FilePreviewModalProps {
   /** Shown beside the file name, e.g. where in a merged bundle the cited passage is. */
   subtitle?: string | null;
   hideFileLinks?: boolean;
+  plainText?: string;
 }
 
 /** Modal chrome (backdrop, title bar, Escape-to-close) around AttachmentPreview — used for the
  * chat attachment-chip preview. Studio's inline Documents preview (DocumentFolderBrowser) embeds
  * AttachmentPreview directly instead, with its own back-navigation header, since a full-viewport
  * overlay doesn't make sense inside a docked sidebar. */
-export default function FilePreviewModal({ attachment, onClose, layerClassName = "z-(--z-modal)", page, quote, subtitle, hideFileLinks }: FilePreviewModalProps) {
+export default function FilePreviewModal({ attachment, onClose, layerClassName = "z-(--z-modal)", page, quote, subtitle, hideFileLinks, plainText }: FilePreviewModalProps) {
   const { t } = useTranslation("homepage");
   const [zoom, setZoom] = useState(1);
   const zoomable = isZoomableAttachment(attachment);
@@ -120,7 +121,9 @@ export default function FilePreviewModal({ attachment, onClose, layerClassName =
         </div>
 
         <div className="min-h-0 flex-1">
-          <AttachmentPreview attachment={attachment} page={page} quote={quote} zoom={zoom} />
+          {plainText === undefined
+            ? <AttachmentPreview attachment={attachment} page={page} quote={quote} zoom={zoom} />
+            : <pre className="h-full overflow-auto whitespace-pre-wrap break-words p-4 text-sm">{plainText}</pre>}
         </div>
       </div>
     </div>
