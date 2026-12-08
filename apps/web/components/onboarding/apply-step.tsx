@@ -8,6 +8,8 @@ import { LawyerApplicationFields } from "@/components/account/lawyer-application
 import { setupHeadingClass, setupPrimaryButtonClass, setupSecondaryButtonClass, setupSubtitleClass } from "@/components/onboarding/styles";
 import { useUpdateClientRequestProfileMutation, type ClientRequestProfile } from "@/lib/client-requests/profile";
 import { applicationPatchFromForm, formFromProfile, missingFromForm, validateForm, type ProfileForm } from "@/lib/client-requests/profile-form";
+import { startedInvitedTrial, useAnnounceInvitedTrial } from "@/lib/user/invited-trial";
+import { useCurrentUserQuery } from "@/lib/user/mutations";
 
 /**
  * Onboarding's Apply step: the Lawyer Application form (the same fields as the Profile page's Apply
@@ -19,19 +21,29 @@ export function ApplyStep({ profile, onDone, required = false }: { profile: Clie
   const { t } = useTranslation("onboarding");
   const { t: tProfile } = useTranslation("profile");
   const update = useUpdateClientRequestProfileMutation();
+  const { data: me } = useCurrentUserQuery();
+  const announceInvitedTrial = useAnnounceInvitedTrial();
+  // Announcing an invited lawyer's trial waits on the account, after the save: keep Submit busy.
+  const [finishing, setFinishing] = useState(false);
+  const busy = update.isPending || finishing;
   const [form, setForm] = useState<ProfileForm>(() => formFromProfile(profile));
   const set = (patch: Partial<ProfileForm>) => setForm((f) => ({ ...f, ...patch }));
 
   const errors = validateForm(form);
   const missing = missingFromForm(form);
-  const canSubmit = missing.length === 0 && Object.keys(errors).length === 0 && !update.isPending;
+  const canSubmit = missing.length === 0 && Object.keys(errors).length === 0 && !busy;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
     update.mutate(applicationPatchFromForm(form), {
-      onSuccess: () => {
-        toast.success(t("apply.submitted"));
+      onSuccess: async (saved) => {
+        // An invited lawyer's application is approved on submission, and their trial starts:
+        // that's what they hear, once the account shows the open gate.
+        if (startedInvitedTrial(me, saved)) {
+          setFinishing(true);
+          await announceInvitedTrial();
+        } else toast.success(t("apply.submitted"));
         onDone();
       },
     });
@@ -41,7 +53,7 @@ export function ApplyStep({ profile, onDone, required = false }: { profile: Clie
     <form onSubmit={submit} className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className={setupHeadingClass}>{tProfile(`clientRequests.copy.${profile.country}.dialogTitle`)}</h1>
-        <p className={setupSubtitleClass}>{required ? t("apply.required") : tProfile(`clientRequests.copy.${profile.country}.dialogDescription`)}</p>
+        <p className={setupSubtitleClass}>{me?.invited ? t("apply.invited") : required ? t("apply.required") : tProfile(`clientRequests.copy.${profile.country}.dialogDescription`)}</p>
       </div>
 
       <LawyerApplicationFields form={form} set={set} errors={errors} heldPracticeAreas={profile.practiceAreas} singleColumn />
@@ -58,11 +70,11 @@ export function ApplyStep({ profile, onDone, required = false }: { profile: Clie
       )}
       <div className="flex flex-col gap-3">
         <button type="submit" disabled={!canSubmit} className={setupPrimaryButtonClass}>
-          {update.isPending && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
-          {update.isPending ? t("apply.submitting") : t("apply.submit")}
+          {busy && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+          {busy ? t("apply.submitting") : t("apply.submit")}
         </button>
         {!required && (
-          <button type="button" onClick={onDone} disabled={update.isPending} className={setupSecondaryButtonClass}>
+          <button type="button" onClick={onDone} disabled={busy} className={setupSecondaryButtonClass}>
             {t("apply.later")}
           </button>
         )}

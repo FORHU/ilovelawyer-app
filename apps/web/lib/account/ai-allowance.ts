@@ -15,6 +15,9 @@ export interface AccountAiAllowance {
   trialEnded: boolean
   /** When the free trial ends or ended (ISO), null with no trial. */
   trialEndsAt: string | null
+  /** An admin's lawyer invitation: AI has no limit until this moment (ISO), the end of its trial
+   * (ilovelawyer-api's docs/adr/0023). Null otherwise. Optional: an older API doesn't send it. */
+  unlimitedUntil?: string | null
 }
 
 export const accountAiAllowanceKey = ["account", "ai-allowance"] as const

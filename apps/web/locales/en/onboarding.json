@@ -68,7 +68,8 @@
     "later": "Later",
     "submit": "Submit application",
     "submitting": "Submitting…",
-    "submitted": "Application submitted. We'll email you once we've checked it."
+    "submitted": "Application submitted. We'll email you once we've checked it.",
+    "invited": "You were invited by ilovelawyer, so there is no wait: your application is approved as soon as you submit it, and your free trial starts then."
   },
   "discard": {
     "button": "Back to Solo or Law firm",
@@ -175,5 +176,9 @@
     "loadFailedBody": "Something went wrong on our side or with your connection. Try again, or log out and come back later.",
     "retry": "Try again",
     "logOut": "Log out"
+  },
+  "invitedTrial": {
+    "started": "Your application is approved and your {{count}}-day free trial has started. It ends on {{date}}.",
+    "startedNoDate": "Your application is approved and your free trial has started."
   }
 }

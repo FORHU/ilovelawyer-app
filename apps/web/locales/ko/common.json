@@ -26,6 +26,7 @@
     "aiBalanceLabel": "AI 잔액",
     "aiBalanceLeft": "{{pct}}% 사용",
     "aiBalanceSpent": "모두 사용함 — 계속하려면 충전하세요",
+    "aiUnlimitedUntil": "{{date}}까지 무제한",
     "trialEnded": "무료 체험이 끝났습니다 — 계속하려면 요금제를 선택하세요",
     "plans": "요금제",
     "profile": "프로필",

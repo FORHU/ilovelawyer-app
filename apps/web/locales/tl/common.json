@@ -16,7 +16,8 @@
     "organization": "Organisasyon",
     "terms": "Mga Tuntunin at Kondisyon",
     "logout": "Mag-log Out",
-    "loggingOut": "Nagla-log out…"
+    "loggingOut": "Nagla-log out…",
+    "aiUnlimitedUntil": "Walang limitasyon hanggang {{date}}"
   },
   "mobileMenu": {
     "open": "Buksan ang menu",

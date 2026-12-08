@@ -26,6 +26,7 @@
     "aiBalanceLabel": "Your AI balance",
     "aiBalanceLeft": "{{pct}}% used",
     "aiBalanceSpent": "Fully used — top up to continue",
+    "aiUnlimitedUntil": "Unlimited until {{date}}",
     "trialEnded": "Free trial ended — choose a plan to continue",
     "plans": "Plans",
     "profile": "Profile",

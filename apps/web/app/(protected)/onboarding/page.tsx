@@ -82,7 +82,8 @@ export default function OnboardingPage() {
       organization={organization}
       pending={currentUser?.approvalStatus === "PENDING"}
       held={isHeld(currentUser?.planGate)}
-      onRechoose={organization.isPersonal ? () => setRechoosing(true) : undefined}
+      // An admin's lawyer invitation is for a solo lawyer: there's no choice to go back to.
+      onRechoose={organization.isPersonal && !currentUser?.invited ? () => setRechoosing(true) : undefined}
       onFirmRemoved={() => {
         setDiscarded(true);
         setSetupStep("choose");
