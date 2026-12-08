@@ -77,6 +77,8 @@
     "loadingPreview": "Loading preview…",
     "previewUnavailable": "Preview isn't available for this file type.",
     "previewFailed": "This file couldn't be previewed here.",
+    "previewTruncated": "Only the start of this file is shown. Download it to see the rest.",
+    "tryAgain": "Try again",
     "sheetLabel": "Sheet {{number}}"
   },
   "caseHub": {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, ExternalLink, FileText, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Download, ExternalLink, FileText, Loader2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { AttachmentPreview, isZoomableAttachment } from "@/components/chat/attachment-preview";
@@ -26,14 +26,35 @@ interface FilePreviewModalProps {
   subtitle?: string | null;
   hideFileLinks?: boolean;
   plainText?: string;
+  /** Where "Open in new tab" goes. Defaults to the raw file link, which the browser only shows
+   * for PDFs and images (anything else downloads) — the case viewer passes its Document Viewer
+   * page instead, so every previewable format opens in a tab the same way it shows here. */
+  openInNewTabHref?: string | null;
+  /** See AttachmentPreview's onRetry. */
+  onRetry?: () => void;
+  /** The file's link is being refreshed: show a spinner instead of loading a stale link. */
+  loading?: boolean;
 }
 
 /** Modal chrome (backdrop, title bar, Escape-to-close) around AttachmentPreview — used for the
  * chat attachment-chip preview. Studio's inline Documents preview (DocumentFolderBrowser) embeds
  * AttachmentPreview directly instead, with its own back-navigation header, since a full-viewport
  * overlay doesn't make sense inside a docked sidebar. */
-export default function FilePreviewModal({ attachment, onClose, layerClassName = "z-(--z-modal)", page, quote, subtitle, hideFileLinks, plainText }: FilePreviewModalProps) {
+export default function FilePreviewModal({
+  attachment,
+  onClose,
+  layerClassName = "z-(--z-modal)",
+  page,
+  quote,
+  subtitle,
+  hideFileLinks,
+  plainText,
+  openInNewTabHref,
+  onRetry,
+  loading,
+}: FilePreviewModalProps) {
   const { t } = useTranslation("homepage");
+  const newTabHref = openInNewTabHref || attachment.url;
   const [zoom, setZoom] = useState(1);
   const zoomable = isZoomableAttachment(attachment);
   const zoomBy = (delta: number) => setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round((z + delta) * 100) / 100)));
@@ -99,15 +120,17 @@ export default function FilePreviewModal({ attachment, onClose, layerClassName =
                   </TooltipTrigger>
                   <TooltipContent className={layerClassName}>{t("attachment.download")}</TooltipContent>
                 </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <a href={attachment.url} target="_blank" rel="noopener noreferrer" className={ICON_BUTTON} aria-label={t("attachment.openInNewTab")}>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  </TooltipTrigger>
-                  <TooltipContent className={layerClassName}>{t("attachment.openInNewTab")}</TooltipContent>
-                </Tooltip>
               </>
+            )}
+            {newTabHref && !hideFileLinks && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a href={newTabHref} target="_blank" rel="noopener noreferrer" className={ICON_BUTTON} aria-label={t("attachment.openInNewTab")}>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent className={layerClassName}>{t("attachment.openInNewTab")}</TooltipContent>
+              </Tooltip>
             )}
             <Tooltip>
               <TooltipTrigger asChild>
@@ -121,9 +144,16 @@ export default function FilePreviewModal({ attachment, onClose, layerClassName =
         </div>
 
         <div className="min-h-0 flex-1">
-          {plainText === undefined
-            ? <AttachmentPreview attachment={attachment} page={page} quote={quote} zoom={zoom} />
-            : <pre className="h-full overflow-auto whitespace-pre-wrap break-words p-4 text-sm">{plainText}</pre>}
+          {loading ? (
+            <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              {t("attachment.loadingPreview")}
+            </div>
+          ) : plainText === undefined ? (
+            <AttachmentPreview attachment={attachment} page={page} quote={quote} zoom={zoom} onRetry={onRetry} />
+          ) : (
+            <pre className="h-full overflow-auto whitespace-pre-wrap break-words p-4 text-sm">{plainText}</pre>
+          )}
         </div>
       </div>
     </div>

@@ -77,6 +77,8 @@
     "loadingPreview": "미리보기 로딩 중…",
     "previewUnavailable": "이 파일 형식은 미리 볼 수 없습니다.",
     "previewFailed": "이 파일은 여기서 미리 볼 수 없습니다.",
+    "previewTruncated": "파일의 앞부분만 표시됩니다. 나머지를 보려면 다운로드하세요.",
+    "tryAgain": "다시 시도",
     "sheetLabel": "시트 {{number}}"
   },
   "caseHub": {
