@@ -21,19 +21,26 @@ import {
 const MESSAGE_MAX_LENGTH = 5000
 const MAX_PREVIEW_BYTES = 25 * 1024 * 1024
 
-export function SharedEvidenceCard({ attachment, requestId, locale, onUnavailable }: {
+type SharedEvidenceCardProps = {
   attachment: NonNullable<EngagementMessage["attachment"]>
   requestId: string
   locale?: string
   onUnavailable: () => void
-}) {
+}
+
+export function SharedEvidenceCard(props: SharedEvidenceCardProps) {
+  const { requestId, attachment } = props
+  return <SharedEvidenceCardContent key={`${requestId}:${attachment.shareId}:${attachment.availability}`} {...props} />
+}
+
+function SharedEvidenceCardContent({ attachment, requestId, locale, onUnavailable }: SharedEvidenceCardProps) {
   const { t } = useTranslation(["client-request", "homepage"])
   const [preview, setPreview] = useState<MessageAttachment | null>(null)
   const [busy, setBusy] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const inFlight = useRef<AbortController | null>(null)
 
-  useEffect(() => () => inFlight.current?.abort(), [requestId, attachment.shareId, attachment.availability])
+  useEffect(() => () => inFlight.current?.abort(), [])
   useEffect(() => () => { if (preview?.url) URL.revokeObjectURL(preview.url) }, [preview])
 
   async function openFile(download: boolean) {
@@ -174,7 +181,7 @@ export function EngagementMessages({
   const locale = useDateLocale()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState("")
-  const thread = useEngagementMessagesQuery(requestId)
+  const thread = useEngagementMessagesQuery(requestId, true, open)
   const post = usePostEngagementMessageMutation(requestId)
   const { mutate: markRead, isPending: marking } = useMarkEngagementMessagesReadMutation(requestId)
   const endRef = useRef<HTMLDivElement>(null)

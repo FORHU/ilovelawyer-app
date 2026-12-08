@@ -50,7 +50,7 @@ export function StudioSharedEvidence({ caseId }: { caseId: string }) {
     <section className="mt-4 space-y-2">
       <h3 className="text-sm font-semibold">{t("workspace.sharedClientEvidence")}</h3>
       {rows.map(row => (
-        <div key={row.revisionId}>
+        <div key={row.shareId}>
           <SharedEvidenceCard attachment={row} requestId={row.requestId} locale={locale}
             onUnavailable={() => void evidence.refetch()} />
           {row.processingState && (
