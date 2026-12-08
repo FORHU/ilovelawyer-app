@@ -19,7 +19,7 @@ export function ConfirmAcceptModal({ direct, open, isPending, onConfirm, onClose
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onClose()}>
       <DialogContent role="alertdialog" className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{t(direct ? "direct.start" : "confirmAccept.title")}</DialogTitle>
+          <DialogTitle>{t("confirmAccept.title")}</DialogTitle>
           <DialogDescription>{t(direct ? "direct.reviewInfo" : "confirmAccept.description")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>

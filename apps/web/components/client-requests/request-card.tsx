@@ -114,7 +114,7 @@ export function RequestCard({ request, href, onPass, onAccept, passPending, acce
                 onClick={() => onPass(request.id)}
                 className="h-10 flex-1 px-6 text-[11px] font-semibold tracking-[1.2px] uppercase md:flex-none"
               >
-                {t("card.pass")}
+                {t(direct ? "direct.decline" : "card.pass")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t(direct ? "direct.pass" : request.onlyForYou ? "card.passOnlyForYouTooltip" : "card.passTooltip")}</TooltipContent>
@@ -128,7 +128,7 @@ export function RequestCard({ request, href, onPass, onAccept, passPending, acce
                 onClick={() => onAccept(request.id)}
                 className="h-10 flex-1 border-foreground px-6 text-[11px] font-semibold tracking-[1.2px] uppercase md:flex-none"
               >
-                {t(direct ? "direct.start" : "card.accept")}
+                {t("card.accept")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t(direct ? "direct.reviewInfo" : request.onlyForYou ? "card.acceptOnlyForYouTooltip" : "card.acceptTooltip")}</TooltipContent>
