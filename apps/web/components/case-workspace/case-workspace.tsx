@@ -9,6 +9,8 @@ import { StudioPanel } from "@/components/case-workspace/studio-panel";
 import { ResizeHandle } from "@/components/case-workspace/resize-handle";
 import { AccountAiAllowanceBanner } from "@/components/account/account-ai-allowance-banner";
 import { EngagementAiBudgetStrip } from "@/components/client-requests/engagement-ai-budget";
+import { EngagementMessages } from "@/components/client-requests/engagement-messages";
+import { useCaseConversation } from "@/lib/client-requests/case-conversation";
 import { ThreadPicker } from "@/components/chat/thread-picker";
 import { useResizableWidth } from "@/lib/case-workspace/use-resizable-width";
 import { useCaseQuery } from "@/lib/cases/mutations";
@@ -20,6 +22,7 @@ import { ConfidenceViewToggle } from "@/components/chat/confidence-view";
 
 interface CaseWorkspaceProps {
   caseId: string;
+  messageLauncher: HTMLElement | null;
 }
 
 // Sizing baseline modeled on NotebookLM's own three-panel proportions — Sources narrower than
@@ -56,7 +59,7 @@ const RESIZE_HANDLE_WIDTH = 6;
  * all unchanged); Sources and Studio are new panels built from already-existing pieces.
  * Sources/Studio widths are user-resizable (drag the dividers either side of Chat), styled and
  * constrained after NotebookLM's own resizable Sources/Studio panels. */
-export function CaseWorkspace({ caseId }: CaseWorkspaceProps) {
+export function CaseWorkspace({ caseId, messageLauncher }: CaseWorkspaceProps) {
   const { t } = useTranslation("case-portfolio");
   const basePath = `/homepage/case-portfolio/${caseId}`;
   const router = useRouter();
@@ -220,6 +223,7 @@ export function CaseWorkspace({ caseId }: CaseWorkspaceProps) {
   // that's the space this layout actually has to work with. Defaults to desktop before the
   // first measurement lands (containerWidth === 0) to match that same clamping's own fallback.
   const isDesktop = containerWidth === 0 || containerWidth >= 768;
+  const conversation = useCaseConversation(caseId, containerWidth >= 768 && !!messageLauncher);
   const studioRenderWidth = studioExpanded
     ? containerWidth === 0
       ? studio.width
@@ -235,7 +239,7 @@ export function CaseWorkspace({ caseId }: CaseWorkspaceProps) {
   // Rendered twice below (once in the mobile tab body, once in the desktop 3-column row) — a
   // plain JSX value, not a component, so this is just choosing which branch mounts it.
   const chatColumn = (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex h-11 md:h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4 md:px-6">
         {/* Same px-6 gutter as ConsultationChat's `centerContent` column below (uncapped —
          * see its doc comment), so the thread title's left edge lines up with the transcript,
@@ -248,6 +252,7 @@ export function CaseWorkspace({ caseId }: CaseWorkspaceProps) {
       <div className="min-h-0 flex-1">
         <ConsultationChat
           embedded
+          sendLabel={conversation ? t("client-request:messages.askAi") : undefined}
           centerContent
           showSuggestedPrompts
           // Files sent from this chat still land in Documents (Studio), but also show as chips on
@@ -272,6 +277,15 @@ export function CaseWorkspace({ caseId }: CaseWorkspaceProps) {
           ]}
         />
       </div>
+      {conversation && messageLauncher && caseRecord?.id === caseId && (
+        <EngagementMessages
+          requestId={conversation.requestId}
+          clientName={conversation.clientName}
+          closed={conversation.closed}
+          ended={conversation.ended}
+          workspace={{ scope: conversation.scope, caseName: caseRecord.caseName, launcher: messageLauncher }}
+        />
+      )}
     </div>
   );
 

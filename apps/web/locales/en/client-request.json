@@ -353,6 +353,11 @@
     "lockedConfirmed": "Documents and the full interview open once the client has paid."
   },
   "messages": {
+    "caseLauncher": "Client messages",
+    "recipient": "To: {{client}}",
+    "sendToClient": "Send to client",
+    "closeDrawer": "Close client messages",
+    "askAi": "Ask AI",
     "open": "Messages",
     "unread": "{{count}} unread",
     "title": "Messages",

@@ -349,6 +349,11 @@
     "lockedConfirmed": "의뢰인이 결제하면 문서와 전체 상담 내용을 볼 수 있습니다."
   },
   "messages": {
+    "caseLauncher": "의뢰인 메시지",
+    "recipient": "받는 사람: {{client}}",
+    "sendToClient": "의뢰인에게 보내기",
+    "closeDrawer": "의뢰인 메시지 닫기",
+    "askAi": "AI에게 질문",
     "open": "메시지",
     "unread": "읽지 않음 {{count}}개",
     "title": "메시지",

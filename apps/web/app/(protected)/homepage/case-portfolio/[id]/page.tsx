@@ -62,6 +62,7 @@ export default function CaseDetailPage() {
   const toggleMobileMenu = useMobileNavStore((s) => s.toggle);
   const canEdit = useCanEditCase(id);
   const [sharing, setSharing] = useState(false);
+  const [messageLauncher, setMessageLauncher] = useState<HTMLDivElement | null>(null);
   // Reading a case someone shared with this user: everything shows, read-only (the API refuses
   // any change, and canContribute hides the controls), and it can't be shared on.
   const sharedWithMe = useIsSharedWorkspace();
@@ -214,6 +215,7 @@ export default function CaseDetailPage() {
                 {t("overview.tabTerminal")}
               </Link>
             </nav>
+            {activeTab === "workspace" && <div ref={setMessageLauncher} className="contents" />}
             {canShare && (
               <>
                 <span className="mt-0.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
@@ -247,7 +249,7 @@ export default function CaseDetailPage() {
           />
         ) : (
           <div className="min-h-0 flex-1">
-            <CaseWorkspace caseId={id} />
+            <CaseWorkspace caseId={id} messageLauncher={messageLauncher} />
             {/* First visit to any case's Workspace: its tour, on the sample case. Not on a case copied
                 from a client's invitation (#735): the lawyer came for that case, not the sample. */}
             {!sharedWithMe && caseRecord && !caseRecord.copiedFromCaseId && <SampleTourAutoStart track="studio" />}
