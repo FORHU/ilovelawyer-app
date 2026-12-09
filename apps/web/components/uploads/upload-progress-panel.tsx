@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, FileText, Folder, Loader2, RotateCcw, X } from "lucide-react"
 import { formatBytes } from "@/lib/cases/upload-batch"
+import { useTourStore } from "@/lib/store/tour.store"
 import { batchTotals, useUploadsStore, type UploadBatch } from "@/lib/store/uploads.store"
 
 /** Seconds left at the speed so far, or null too early to say. */
@@ -138,6 +139,7 @@ export function UploadProgressPanel() {
   const { t } = useTranslation("common")
   const batches = useUploadsStore((s) => s.batches)
   const clearFinished = useUploadsStore((s) => s.clearFinished)
+  const tourActive = useTourStore((s) => s.tourActive)
   const [collapsed, setCollapsed] = useState(false)
   const active = batches.filter((b) => b.cancel)
   // Re-render every second while uploading, so time left keeps moving between progress events.
@@ -158,7 +160,10 @@ export function UploadProgressPanel() {
     return () => window.removeEventListener("beforeunload", warn)
   }, [active.length])
 
-  if (!batches.length) return null
+  // A tour on screen has the page to itself: the panel steps aside, and comes back with the same
+  // uploads once it ends. Still mounted, so the progress ticks, the warning before the tab closes
+  // and the open/collapsed state carry on underneath.
+  if (!batches.length || tourActive) return null
 
   const fileCount = active.reduce((n, b) => n + batchTotals(b).count, 0)
   const title = active.length

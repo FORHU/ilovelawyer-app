@@ -11,6 +11,7 @@ import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import { Toaster } from "@workspace/ui/components/sonner"
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
 import { useNotificationSocket } from "@/lib/notifications/queries"
+import { useTourStore } from "@/lib/store/tour.store"
 
 function makeQueryClient() {
   return new QueryClient({
@@ -43,6 +44,13 @@ function NotificationSocketBridge() {
   return null
 }
 
+// Toasts wait while a tour is on screen — they'd land on top of its spotlight or step card (sonner's
+// z-index is far above the tour's) — and show once it ends, the tour's own "done" toast included.
+function TourAwareToaster() {
+  const tourActive = useTourStore((s) => s.tourActive)
+  return <Toaster hold={tourActive} />
+}
+
 export function Providers({
   children,
   tenantCodeHint,
@@ -65,7 +73,7 @@ export function Providers({
         <NotificationSocketBridge />
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
-      <Toaster />
+      <TourAwareToaster />
     </GoogleOAuthProvider>
   )
 }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { useLogoutMutation } from "@/lib/auth/mutations"
 import { useTrial } from "@/lib/trial"
 import { useAuthStore } from "@/lib/store/auth.store"
+import { useTourStore } from "@/lib/store/tour.store"
 import { usePreview } from "@/lib/preview"
 
 /** Ends the guest session, then opens the sign-up tab — a plain one, or (for an
@@ -31,7 +32,9 @@ export function TrialBanner() {
   const { isPreview } = usePreview()
   const inSampleCase = useAuthStore((s) => s.workspace === "shared")
   const createAccount = useCreateAccountFromTrial()
-  if (!trial) return null
+  // Keeps clear of a tour's spotlight; back when it ends.
+  const tourActive = useTourStore((s) => s.tourActive)
+  if (!trial || tourActive) return null
 
   return (
     <div

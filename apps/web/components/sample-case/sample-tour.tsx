@@ -6,6 +6,7 @@ import { SpotlightBackdrop, useSpotlightTarget } from "@/components/tour/spotlig
 import { TourTip } from "@/components/tour/tour-tip"
 import { useSaveProductTourMutation } from "@/lib/tour/queries"
 import { SAMPLE_TOURS, type SampleTile, type SampleTourTrack, type SampleView } from "@/lib/sample-case/tours"
+import { useTourRunning } from "@/lib/tour/use-tour-running"
 import { useTourT } from "@/lib/tour/use-tour-t"
 
 /** Runs one sample-case tour (the Workspace's or the Terminal's): moves the sample page to each
@@ -30,6 +31,7 @@ export function SampleTour({
   onEnd: () => void
 }) {
   const { t } = useTourT()
+  useTourRunning()
   const { mutate: saveTour } = useSaveProductTourMutation(track)
   const steps = SAMPLE_TOURS[track]
   const [index, setIndex] = useState(0)
