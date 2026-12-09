@@ -15,7 +15,10 @@ import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 import { TermsReviewDialog } from "./terms-review-dialog";
 import { WorkspaceSetup, type WorkspaceSetupStep } from "./workspace-setup";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
+import { useChooseSoloMutation } from "@/lib/user/mutations";
+import { setupPrimaryButtonClass } from "@/components/onboarding/styles";
+import { OnboardingLoading, OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { useCaseLawyerInviteLookupQuery } from "@/lib/auth/case-lawyer-invite";
 import { LAWYER_INVITE_PARAM, useLawyerInviteLookupQuery } from "@/lib/auth/lawyer-invite";
 import { resolveInviteBannerState, resolveLawyerInviteBanner, resolvePostAuthDestination, resolveRedeemableInviteToken } from "./post-auth-invite";
@@ -163,6 +166,7 @@ function UnifiedAuthContent() {
   const [linkPassword, setLinkPassword] = useState("");
   const [showLinkPw, setShowLinkPw] = useState(false);
 
+  const chooseSoloMutation = useChooseSoloMutation();
   const loginMutation = useLoginMutation();
   const updateRequiredPasswordMutation = useUpdateRequiredPasswordMutation();
   const signupMutation = useSignupMutation();
@@ -206,11 +210,23 @@ function UnifiedAuthContent() {
     }
   }
 
+  const workspaceChoiceEnabled = isFeatureEnabled(tenantCodeHint, "organizationAndPlans");
+
+  function chooseSoloForNewSignup() {
+    chooseSoloMutation.mutate(undefined, { onSuccess: handleWorkspaceDone });
+  }
+
+  function startWorkspaceSetup(isNewAccount: boolean) {
+    if (isNewAccount && !workspaceChoiceEnabled) chooseSoloForNewSignup();
+    else setWorkspaceStep(true);
+  }
+
   /** A Google user with no organization yet (new, or one who abandoned onboarding) goes
    * through the same WorkspaceSetup step as a freshly-verified password signup; everyone else
    * continues to `next`, or to the Organization page when an invite is waiting. "unknown" (the
    * org lookup failed) also continues — the protected layout re-checks from there. */
   function finishGoogleAuth(data: {
+    isNewAccount?: boolean;
     user: { name?: string | null };
     organizationStatus: OrganizationStatus;
     caseLawyerInvite?: CaseLawyerInviteOutcome;
@@ -219,7 +235,7 @@ function UnifiedAuthContent() {
     handlePostAuthInvite(data.caseLawyerInvite);
     if (data.organizationStatus === "none") {
       setName(data.user.name ?? "");
-      setWorkspaceStep(true);
+      startWorkspaceSetup(data.isNewAccount === true);
       return;
     }
     router.push(data.organizationStatus === "invited" ? ORGANIZATION_PATH : sanitizeNextPath(searchParams.get("next")));
@@ -481,8 +497,14 @@ function UnifiedAuthContent() {
             router.push("/onboarding");
             return;
           }
+          if (!workspaceChoiceEnabled && data.organizationStatus !== "none") {
+            // Already has a workspace or the lookup failed. The protected layout resolves it.
+            router.push(sanitizeNextPath(searchParams.get("next")));
+            return;
+          }
           setOtpStep(false);
-          setWorkspaceStep(true);
+          // A recovered unverified login also uses OTP. Only this session's signup ID proves creation.
+          startWorkspaceSetup(!!signupMutation.data && signupMutation.data.id === data.user.id);
         },
         onError: (err) => setError((err as Error).message),
       }
@@ -531,6 +553,17 @@ function UnifiedAuthContent() {
   // Once the email is verified, account setup takes the whole screen (OnboardingShell), as every
   // later step does: no brand panel. On the firm form the arrow goes back to the choice; on the
   // choice there's nothing to go back to.
+  if (chooseSoloMutation.isError)
+    return (
+      <OnboardingShell>
+        <p role="alert">{chooseSoloMutation.error.message}</p>
+        <button type="button" className={setupPrimaryButtonClass} onClick={chooseSoloForNewSignup}>
+          {t("onboarding:choose.retry")}
+        </button>
+      </OnboardingShell>
+    );
+  if (!chooseSoloMutation.isIdle) return <OnboardingLoading />;
+
   if (workspaceStep)
     return (
       <OnboardingShell onBack={setupStep === "firm" ? () => setSetupStep("choose") : undefined}>

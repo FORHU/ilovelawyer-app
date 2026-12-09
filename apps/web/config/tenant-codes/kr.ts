@@ -1,3 +1,4 @@
+import { organizationAndPlansStatus } from "./demo"
 import type { TenantCodeConfig } from "./types"
 
 /** South Korea: kr.ilovelawyer.com (dev: kr-dev.ilovelawyer.com, local:
@@ -43,6 +44,7 @@ export const krTenantCodeConfig: TenantCodeConfig = {
       ukJurisdictionOptions: [],
     },
     capabilities: {
+      organizationAndPlans: organizationAndPlansStatus,
       // Chat Wonder's legal_kr persona (Korean Law MCP; chat-wonder-v2-api PR #141), which the API
       // picks with the [legal ai kr] tag. No Korean doctrine guards yet, and the analysis panes have
       // no KR prompts yet; this is chat and consultation only.

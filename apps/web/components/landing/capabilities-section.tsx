@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { hasSessionHint, refreshAccessToken } from "@/lib/fetch";
+import { useTenantCodeHint } from "@/components/tenant-code-provider";
+import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
 import { featureIcons } from "@/components/landing/feature-icons";
 import { useNoHover } from "@/lib/landing/use-no-hover";
 
@@ -39,6 +41,7 @@ function loginHref(route: string): string {
 export function CapabilitiesSection() {
   const { t } = useTranslation("landing");
   const router = useRouter();
+  const teamsEnabled = isFeatureEnabled(useTenantCodeHint(), "organizationAndPlans");
   const labels = t("capabilities.items", { returnObjects: true }) as string[];
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const noHover = useNoHover();
@@ -102,7 +105,7 @@ export function CapabilitiesSection() {
         </div>
 
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-x-6 gap-y-11 max-w-[1176px] mx-auto">
-          {CAPABILITIES.map(({ Icon, route }, i) => (
+          {CAPABILITIES.map(({ Icon, route }, i) => route === "/homepage/organization" && !teamsEnabled ? null : (
             <Tooltip key={i}>
               <TooltipTrigger asChild>
                 <Link

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
+import { useAuthStore } from "@/lib/store/auth.store"
 
 const TenantCodeHintContext = React.createContext<TenantCode | null>(null)
 
@@ -12,6 +13,13 @@ const TenantCodeHintContext = React.createContext<TenantCode | null>(null)
  * organization record (see lib/organizations/queries.ts), not this hook. */
 export function useTenantCodeHint(): TenantCode | null {
   return React.useContext(TenantCodeHintContext)
+}
+
+/** Before a workspace is established (e.g. an invite), use the site that served the page. */
+export function useWorkspaceTenantCode() {
+  const site = useTenantCodeHint()
+  const workspace = useAuthStore((s) => s.organization?.tenantCode)
+  return workspace ?? site
 }
 
 export function TenantCodeProvider({

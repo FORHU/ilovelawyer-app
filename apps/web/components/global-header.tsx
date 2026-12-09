@@ -11,6 +11,7 @@ import { useClientRequestInboxCountQuery } from "@/lib/client-requests/inbox";
 import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { formatPrice } from "@/lib/money";
+import { useWorkspaceTenantCode } from "@/components/tenant-code-provider";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { UserAvatar } from "@/components/user-avatar";
 import { useFreeCredit } from "@/lib/free-credit";
@@ -107,6 +108,9 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
   // A trial guest has no profile or organization of their own to manage: greyed out, not hidden,
   // so the shape of the product still shows. Terms stay open.
   const trial = useTrial();
+  const organizationAndPlansEnabled = isFeatureEnabled(useWorkspaceTenantCode(), "organizationAndPlans");
+  const comingSoon = (item: (typeof USER_MENU_ITEMS)[number]) =>
+    !organizationAndPlansEnabled && (item.labelKey === "userMenu.organization" || item.labelKey === "userMenu.plans");
   const trialLocked = (href: string) => !!trial && href !== "/homepage/term";
   const { t: tTour } = useTranslation("tour");
   const router = useRouter();
@@ -433,7 +437,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                     <p className="text-[10px] uppercase tracking-[1px] text-muted-foreground">{t("userMenu.aiBalanceLabel")}</p>
                     <p className={`mt-1 text-[11px] tabular-nums ${accountAllowance.locked ? "text-destructive" : "text-foreground"}`}>
                       {accountAllowance.trialEnded
-                        ? t("userMenu.trialEnded")
+                        ? t(organizationAndPlansEnabled ? "userMenu.trialEnded" : "case-portfolio:aiAllowance.trialEndedReadOnly")
                         : accountAllowance.locked
                         ? t("userMenu.aiBalanceSpent")
                         : t("userMenu.aiBalanceLeft", { pct: accountAllowance.consumedPct ?? 0 })}
@@ -455,7 +459,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 )}
 
                 {USER_MENU_ITEMS.map((item) =>
-                  trialLocked(item.href) ? (
+                  comingSoon(item) || trialLocked(item.href) ? (
                     <Tooltip key={item.href}>
                       <TooltipTrigger asChild>
                         <span
@@ -465,9 +469,10 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                         >
                           <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
                           {t(item.labelKey)}
+                          {comingSoon(item) && <small className="ml-auto text-right normal-case tracking-normal">{t("userMenu.comingSoon")}</small>}
                         </span>
                       </TooltipTrigger>
-                      <TooltipContent side="left">{t("trial.notIncluded")}</TooltipContent>
+                      <TooltipContent side="left">{t(comingSoon(item) ? "userMenu.comingSoon" : "trial.notIncluded")}</TooltipContent>
                     </Tooltip>
                   ) : (
                     <Tooltip key={item.href}>
@@ -634,15 +639,16 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
             <TooltipContent side="left">{t("feedback.open", { defaultValue: "Send feedback" })}</TooltipContent>
           </Tooltip>
           {USER_MENU_ITEMS.map((item) =>
-            trialLocked(item.href) ? (
+            comingSoon(item) || trialLocked(item.href) ? (
               <span
                 key={item.href}
                 aria-disabled="true"
-                title={t("trial.notIncluded")}
+                title={t(comingSoon(item) ? "userMenu.comingSoon" : "trial.notIncluded")}
                 className="flex cursor-default items-center gap-3 rounded-lg px-3 py-3 text-[13px] tracking-[1px] uppercase text-muted-foreground opacity-50"
               >
                 <item.icon className="size-4 shrink-0" aria-hidden="true" />
                 {t(item.labelKey)}
+                {comingSoon(item) && <small className="ml-auto text-right normal-case tracking-normal">{t("userMenu.comingSoon")}</small>}
               </span>
             ) : (
               <Tooltip key={item.href}>

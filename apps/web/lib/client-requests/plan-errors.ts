@@ -1,8 +1,15 @@
+import { useRouter } from "next/navigation"
+import { useWorkspaceTenantCode } from "@/components/tenant-code-provider"
+import { isFeatureEnabled } from "@/config/tenant-codes/capabilities"
 import { toast } from "sonner"
 import { isNotFoundError } from "@/lib/fetch"
 
 /** The lawyer app's Plans page, where a refusal below sends the lawyer. */
-export const PLANS_PATH = "/homepage/plans"
+export function useChoosePlanAction() {
+  const router = useRouter()
+  const tenantCode = useWorkspaceTenantCode()
+  return isFeatureEnabled(tenantCode, "organizationAndPlans") ? () => router.push("/homepage/plans") : undefined
+}
 
 /** The API's answers when the lawyer's plan stands in the way (ilovelawyer-api's AccountLimitsSvc):
  * a free trial that's over, this month's client requests already taken on, or the case limit (a
@@ -13,11 +20,11 @@ const PLAN_ERROR_CODES = ["PLAN_TRIAL_ENDED", "CLIENT_REQUEST_LIMIT_REACHED", "C
  * offers the Plans page, right in the toast. */
 export function toastRequestError(
   err: unknown,
-  { fallback, choosePlan, onChoosePlan }: { fallback: string; choosePlan: string; onChoosePlan: () => void }
+  { fallback, choosePlan, onChoosePlan }: { fallback: string; choosePlan: string; onChoosePlan?: () => void }
 ) {
   const message = err instanceof Error ? err.message : fallback
   const code = (err as { code?: unknown } | null)?.code
-  if (typeof code === "string" && PLAN_ERROR_CODES.includes(code)) {
+  if (onChoosePlan && typeof code === "string" && PLAN_ERROR_CODES.includes(code)) {
     toast.error(message, { action: { label: choosePlan, onClick: onChoosePlan }, duration: 10_000 })
   } else {
     toast.error(message)

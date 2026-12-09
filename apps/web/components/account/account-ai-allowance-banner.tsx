@@ -4,6 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { Lock } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { useWorkspaceTenantCode } from "@/components/tenant-code-provider"
+import { isFeatureEnabled } from "@/config/tenant-codes/capabilities"
 import { Button } from "@workspace/ui/components/button"
 import { useAccountAiAllowanceQuery } from "@/lib/account/ai-allowance"
 import { AccountAiTopUpModal } from "@/components/account/account-ai-topup-modal"
@@ -19,16 +21,20 @@ export function AccountAiAllowanceBanner() {
   const [topUpOpen, setTopUpOpen] = useState(false)
   const { data: allowance } = useAccountAiAllowanceQuery()
 
+  const plansEnabled = isFeatureEnabled(useWorkspaceTenantCode(), "organizationAndPlans")
+
   if (!allowance?.locked) return null
 
   if (allowance.trialEnded) {
     return (
       <div className="flex items-center gap-3 border-b border-amber-600/30 bg-amber-600/10 px-4 py-2 text-[13px] text-amber-600 md:px-6 dark:text-brand-gold">
         <Lock className="size-4 shrink-0" />
-        <span className="flex-1">{t("aiAllowance.trialEndedBanner")}</span>
-        <Button asChild size="sm" variant="outline" className="shrink-0 border-amber-600/40 text-amber-600 hover:bg-amber-600/10 dark:text-brand-gold">
-          <Link href="/homepage/plans">{t("aiAllowance.choosePlanCta")}</Link>
-        </Button>
+        <span className="flex-1">{t(plansEnabled ? "aiAllowance.trialEndedBanner" : "aiAllowance.trialEndedReadOnly")}</span>
+        {plansEnabled && (
+          <Button asChild size="sm" variant="outline" className="shrink-0 border-amber-600/40 text-amber-600 hover:bg-amber-600/10 dark:text-brand-gold">
+            <Link href="/homepage/plans">{t("aiAllowance.choosePlanCta")}</Link>
+          </Button>
+        )}
       </div>
     )
   }

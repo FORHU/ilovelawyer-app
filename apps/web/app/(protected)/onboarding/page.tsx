@@ -82,8 +82,8 @@ export default function OnboardingPage() {
       organization={organization}
       pending={currentUser?.approvalStatus === "PENDING"}
       held={isHeld(currentUser?.planGate)}
-      // An admin's lawyer invitation is for a solo lawyer: there's no choice to go back to.
-      onRechoose={organization.isPersonal && !currentUser?.invited ? () => setRechoosing(true) : undefined}
+      // The demo and admin-invited solo signups skipped the workspace choice.
+      onRechoose={organization.isPersonal && !currentUser?.invited && isFeatureEnabled(organization.tenantCode, "organizationAndPlans") ? () => setRechoosing(true) : undefined}
       onFirmRemoved={() => {
         setDiscarded(true);
         setSetupStep("choose");

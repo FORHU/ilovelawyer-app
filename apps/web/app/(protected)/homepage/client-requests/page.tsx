@@ -27,7 +27,7 @@ import {
 import type { PassInput } from "@/lib/client-requests/api";
 import { useClientRequestProfileQuery, useUpdateClientRequestProfileMutation } from "@/lib/client-requests/profile";
 import { sortRequests, type InboxSort } from "@/lib/client-requests/request-meta";
-import { PLANS_PATH, toastPassError, toastRequestError } from "@/lib/client-requests/plan-errors";
+import { useChoosePlanAction, toastPassError, toastRequestError } from "@/lib/client-requests/plan-errors";
 import { EmptyState } from "@workspace/ui/components/empty-state";
 import { PageHeading } from "@workspace/ui/components/page-heading";
 import { Skeleton } from "@workspace/ui/components/skeleton";
@@ -67,6 +67,7 @@ function RequestListSkeleton() {
 export default function ClientRequestsPage() {
   const { t } = useTranslation("client-request");
   const router = useRouter();
+  const onChoosePlan = useChoosePlanAction();
 
   // A notification can open a tab with ?view=history (#1046), also while the page is already open.
   const viewParam = useSearchParams().get("view");
@@ -99,7 +100,7 @@ export default function ClientRequestsPage() {
   const [confirmPassFor, setConfirmPassFor] = useState<string | null>(null);
 
   // A refusal from the lawyer's plan (trial over, month's client requests taken) offers the Plans page.
-  const showError = (err: unknown) => toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan: () => router.push(PLANS_PATH) });
+  const showError = (err: unknown) => toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan });
 
   function switchView(next: ClientRequestInboxView) {
     setView(next);
@@ -115,7 +116,7 @@ export default function ClientRequestsPage() {
       onSuccess: () => setConfirmPassFor(null),
       onError: (err) => {
         setConfirmPassFor(null);
-        toastPassError(err, { gone: t("card.passGone"), fallback: t("card.passError"), choosePlan: t("choosePlan"), onChoosePlan: () => router.push(PLANS_PATH) });
+        toastPassError(err, { gone: t("card.passGone"), fallback: t("card.passError"), choosePlan: t("choosePlan"), onChoosePlan });
       },
     });
   }

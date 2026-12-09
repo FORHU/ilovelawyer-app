@@ -1,5 +1,8 @@
 "use client"
 
+import { ComingSoonPage } from "@/components/account/coming-soon-page"
+import { useWorkspaceTenantCode } from "@/components/tenant-code-provider"
+import { isFeatureEnabled } from "@/config/tenant-codes/capabilities"
 import { useTranslation } from "react-i18next"
 import { PageHeading } from "@workspace/ui/components/page-heading"
 import { PageShell } from "@/components/page-shell"
@@ -16,6 +19,11 @@ import { CONTENT_WIDTH_MD } from "@/lib/layout-constants"
  * at renewal (PlanPicker's page variant).
  */
 export default function PlansPage() {
+  if (!isFeatureEnabled(useWorkspaceTenantCode(), "organizationAndPlans")) return <ComingSoonPage />
+  return <AvailablePlans />
+}
+
+function AvailablePlans() {
   const { t, i18n } = useTranslation("onboarding")
   const { data } = usePaymentPlansQuery()
   const day = (iso: string | null | undefined) =>

@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { getTenantCapabilities, isFeatureEnabled, getStatus } from "../capabilities"
 
 describe("getTenantCapabilities / isFeatureEnabled", () => {
-  it("PH has every capability available except the UK-only client hand-off", () => {
+  it("PH has every capability available except client requests and demo-controlled features", () => {
     const caps = getTenantCapabilities("PH")
     expect(caps.aiChat).toBe("available")
     expect(caps.cases).toBe("available")
@@ -12,7 +12,21 @@ describe("getTenantCapabilities / isFeatureEnabled", () => {
     expect(caps.deadlines).toBe("available")
 
     for (const feature of Object.keys(caps) as (keyof typeof caps)[]) {
+      if (feature === "organizationAndPlans") continue // both settings covered below
       expect(isFeatureEnabled("PH", feature)).toBe(feature !== "clientRequests")
+    }
+  })
+
+  it.each([undefined, "false", "true"])("shares the demo setting (%s) across all markets", async (setting) => {
+    vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", setting)
+    try {
+      vi.resetModules()
+      const { getStatus } = await import("../capabilities")
+      for (const tenant of ["PH", "UK", "KR"] as const) {
+        expect(getStatus(tenant, "organizationAndPlans")).toBe(setting === "true" ? "coming-soon" : "available")
+      }
+    } finally {
+      vi.unstubAllEnvs()
     }
   })
 

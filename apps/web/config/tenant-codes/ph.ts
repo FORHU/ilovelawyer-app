@@ -1,3 +1,4 @@
+import { organizationAndPlansStatus } from "./demo"
 import type { TenantCodeConfig } from "./types"
 
 export const phTenantCodeConfig: TenantCodeConfig = {
@@ -33,6 +34,7 @@ export const phTenantCodeConfig: TenantCodeConfig = {
       ukJurisdictionOptions: [],
     },
     capabilities: {
+      organizationAndPlans: organizationAndPlansStatus,
       aiChat: "available",
       cases: "available",
       documents: "available",

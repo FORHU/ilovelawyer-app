@@ -1,3 +1,4 @@
+import { organizationAndPlansStatus } from "./demo"
 import type { TenantCodeConfig } from "./types"
 
 export const ukTenantCodeConfig: TenantCodeConfig = {
@@ -30,6 +31,7 @@ export const ukTenantCodeConfig: TenantCodeConfig = {
       ukJurisdictionOptions: ["England and Wales", "Scotland", "Northern Ireland"],
     },
     capabilities: {
+      organizationAndPlans: organizationAndPlansStatus,
       // chat-wonder-v2-api routes UK requests to its own `legal_uk` persona (UK tool
       // whitelist + prompt) — see ilovelawyer-api's chatWonder.ts and
       // legal/uk/legal-knowledge/uk-legal-knowledge.provider.ts.

@@ -39,7 +39,7 @@ import { amountPlaceholder, currencyDecimals, currencySymbol, formatMoney, toMin
 import { useClientRequestProfileQuery } from "@/lib/client-requests/profile";
 import { useEnterSharedWorkspace } from "@/lib/organizations/mutations";
 import { useCardSetupReturn } from "@/lib/organizations/use-card-setup-return";
-import { PLANS_PATH, toastPassError, toastRequestError } from "@/lib/client-requests/plan-errors";
+import { useChoosePlanAction, toastPassError, toastRequestError } from "@/lib/client-requests/plan-errors";
 import { isNotFoundError } from "@/lib/fetch";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { useDateLocale } from "@/lib/i18n/date-locale";
@@ -262,6 +262,7 @@ function QuoteForm({ request }: { request: ClientRequestForLawyer }) {
 function OpenRequestActions({ request }: { request: ClientRequestForLawyer }) {
   const { t } = useTranslation("client-request");
   const router = useRouter();
+  const onChoosePlan = useChoosePlanAction();
   const claim = useClaimClientRequestMutation();
   const pass = usePassClientRequestMutation();
   const [confirmingPass, setConfirmingPass] = useState(false);
@@ -275,7 +276,7 @@ function OpenRequestActions({ request }: { request: ClientRequestForLawyer }) {
         // Gone while the lawyer was deciding (the client deleted the case, or someone else took it):
         // say so plainly rather than with the API's "not found". The page itself shows it's gone.
         if (isNotFoundError(err)) toast.info(t("card.acceptGone"));
-        else toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan: () => router.push(PLANS_PATH) });
+        else toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan });
       },
     });
   }
@@ -293,7 +294,7 @@ function OpenRequestActions({ request }: { request: ClientRequestForLawyer }) {
             onSuccess: () => router.push("/homepage/client-requests"),
             onError: (err) => {
               setConfirmingPass(false);
-              toastPassError(err, { gone: t("card.passGone"), fallback: t("card.passError"), choosePlan: t("choosePlan"), onChoosePlan: () => router.push(PLANS_PATH) });
+              toastPassError(err, { gone: t("card.passGone"), fallback: t("card.passError"), choosePlan: t("choosePlan"), onChoosePlan });
               // Gone from the inbox: nothing left to do on this page.
               if (isNotFoundError(err)) router.push("/homepage/client-requests");
             },
@@ -423,6 +424,7 @@ function ConfirmedCard({ request }: { request: ClientRequestForLawyer }) {
 function EngagedCard({ request }: { request: ClientRequestForLawyer }) {
   const { t } = useTranslation("client-request");
   const router = useRouter();
+  const onChoosePlan = useChoosePlanAction();
   const copy = useCopyClientRequestCaseMutation(request.id);
   const enterSharedWorkspace = useEnterSharedWorkspace();
   if (!request.engagement) return null;
@@ -460,7 +462,7 @@ function EngagedCard({ request }: { request: ClientRequestForLawyer }) {
                 onClick={() =>
                   copy.mutate(undefined, {
                     // The copy is a case of their own: the plan's case limit (or an ended trial) can refuse it.
-                    onError: (err) => toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan: () => router.push(PLANS_PATH) }),
+                    onError: (err) => toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan }),
                   })
                 }
               >
@@ -618,6 +620,7 @@ function RequestDetail({ request }: { request: ClientRequestForLawyer }) {
 export default function ClientRequestDetailPage() {
   const { t } = useTranslation("client-request");
   const router = useRouter();
+  const onChoosePlan = useChoosePlanAction();
   const { id } = useParams<{ id: string }>();
   const { data: request, isLoading, isError, error, refetch } = useClientRequestQuery(id);
   const showSkeleton = useDelayedLoading(isLoading);
@@ -629,7 +632,7 @@ export default function ClientRequestDetailPage() {
     // Drop our own params too, so the address is just the request again.
     router.replace(`/homepage/client-requests/${id}`);
     if (status !== "done") return;
-    const onError = (err: unknown) => toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan: () => router.push(PLANS_PATH) });
+    const onError = (err: unknown) => toastRequestError(err, { fallback: t("loadError"), choosePlan: t("choosePlan"), onChoosePlan });
     if (params.get("retryCharge")) retry.mutate(undefined, { onError });
   });
 

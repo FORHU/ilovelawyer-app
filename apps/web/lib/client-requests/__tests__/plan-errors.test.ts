@@ -19,6 +19,16 @@ describe("toastPassError", () => {
     toastPassError(apiError(409, "You hold this request. Release it instead.", "INVALID_REQUEST_STATUS"), LABELS)
     expect(toast.error).toHaveBeenCalledWith("You hold this request. Release it instead.")
   })
+  it("keeps a plan refusal visible when the demo removes the Plans action", () => {
+    toastPassError(apiError(403, "Trial ended", "PLAN_TRIAL_ENDED"), { ...LABELS, onChoosePlan: undefined })
+    expect(toast.error).toHaveBeenCalledWith("Trial ended")
+  })
+  it("offers Plans for the same refusal when the action is enabled", () => {
+    toastPassError(apiError(403, "Trial ended", "PLAN_TRIAL_ENDED"), LABELS)
+    expect(toast.error).toHaveBeenCalledWith("Trial ended", {
+      action: { label: LABELS.choosePlan, onClick: LABELS.onChoosePlan }, duration: 10_000,
+    })
+  })
   it("shows the fallback with no answer at all", () => {
     toastPassError(new TypeError("Failed to fetch"), LABELS)
     expect(toast.error).toHaveBeenCalledWith("Try again")

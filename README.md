@@ -19,3 +19,7 @@ To use the components in your app, import them from the `ui` package.
 ```tsx
 import { Button } from "@workspace/ui/components/button";
 ```
+
+## Lawyer demo mode
+
+Build the web app with `NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO=true` to mark Organization and Plans as coming soon and start new, uninvited lawyers solo on PH, UK, and KR. Unset the variable (or set it to `false`) and rebuild to restore the regular menus, pages, and signup choice.
