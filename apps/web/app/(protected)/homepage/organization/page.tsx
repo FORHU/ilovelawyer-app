@@ -27,7 +27,7 @@ import { ErrorState } from "@/components/error-state";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { toActiveOrg } from "@/lib/auth/mutations";
 import { inviteInputClass, inviteLabelClass, inviteMailIconClass, inviteOptionClass, inviteSelectClass } from "@/components/organization/invite-styles";
-import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
+import { useCapabilityEnabled } from "@/components/capability-gate";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
 import {
   useOrganizationMembersQuery,
@@ -108,7 +108,7 @@ export default function OrganizationPage() {
   const setOrganization = useAuthStore((s) => s.setOrganization);
 
   const tenantHint = useTenantCodeHint();
-  const managementEnabled = !isOrganizationPlansDemo();
+  const managementEnabled = useCapabilityEnabled("organization");
   // An actual invitation keeps its accept/decline and, for an existing owner, transfer flow.
   const myInviteQuery = useMyInviteQuery();
   const firmId = organization && !organization.isPersonal ? organization.id : "";
