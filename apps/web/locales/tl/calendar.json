@@ -35,7 +35,8 @@
   "reminderPassed": "Lumipas na",
   "pastReadOnly": "Hindi na mababago ang mga lumipas na appointment.",
   "titlePlaceholder": "Pamagat",
-  "notifyEmailPlaceholder": "Email na paalalahanan (opsyonal)",
+  "notifyEmailLabel": "Email na paalalahanan (opsyonal)",
+  "notifyEmailPlaceholder": "name@example.com",
   "descriptionPlaceholder": "Paglalarawan (opsyonal)",
   "notePlaceholder": "Tala",
   "linkedCase": "Naka-link na kaso",
@@ -68,6 +69,7 @@
   "cancel": "Kanselahin",
   "errors": {
     "titleRequired": "Kinakailangan ang pamagat.",
+    "invalidEmail": "Maglagay ng wastong email address, tulad ng name@example.com.",
     "timeRequired": "Kinakailangan ang oras ng simula at pagtatapos.",
     "invalidTime": "Dapat wastong oras ang simula at pagtatapos (hal. 09:00).",
     "endAfterStart": "Ang oras ng pagtatapos ay dapat pagkatapos ng oras ng simula.",

@@ -289,6 +289,12 @@
   * {
     @apply border-border outline-ring/50;
     }
+  /* Edge draws its own "show password" eye inside every type="password" field once it has text,
+     on top of the app's own toggle (Chrome, Firefox and Safari draw nothing), so the field shows
+     two eyes. Every password field here has its own toggle, so Edge's is hidden. */
+  input[type="password"]::-ms-reveal {
+    display: none;
+    }
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
