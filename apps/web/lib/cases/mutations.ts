@@ -71,6 +71,10 @@ export interface CaseRecord {
   clientSide?: ClientSide | null
   status: CaseStatus
   /** Only the org owner and people with a grant can reach it (ilovelawyer-api #346). */
+  /** The client's files that couldn't be read or copied and so weren't shared into this case
+   * (FORHU/ilovelawyer-client#316). Null on a case not seeded from a client's case, and absent
+   * from older API builds — both mean nothing to report. */
+  unsharedClientDocumentCount?: number | null
   confidential?: boolean
   /** Whether the current user can change this case — the API's own rule, per-case grants (a
    * creator's included) counted. Only present on list responses. */
