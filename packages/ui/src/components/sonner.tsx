@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AlertTriangle, CheckCircle2, Info, Loader2, OctagonAlert } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, toast, useSonner, type ToastT, type ToasterProps } from "sonner"
@@ -24,26 +24,6 @@ function ToastIcon({ icon: Icon, tone }: { icon: typeof OctagonAlert; tone: "dan
   )
 }
 
-/** Shows a held toast again, as the kind it was. */
-function showAgain(held: ToastT) {
-  // Left out: what a fresh toast doesn't take (id, jsx...) or has to get from the kind below.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, type, title, jsx, delete: deleting, promise, toasterId, ...options } = held
-  const message = typeof title === "function" ? title() : title
-  switch (type) {
-    case "success":
-      return toast.success(message, options)
-    case "error":
-      return toast.error(message, options)
-    case "warning":
-      return toast.warning(message, options)
-    case "info":
-      return toast.info(message, options)
-    default:
-      return toast(message, options)
-  }
-}
-
 type AppToasterProps = ToasterProps & {
   /** While true, toasts are kept out of sight and shown, in order, once it turns false — e.g. while
    * a product tour has the screen, so nothing lands on top of its spotlight. */
@@ -53,22 +33,20 @@ type AppToasterProps = ToasterProps & {
 const Toaster = ({ hold = false, ...props }: AppToasterProps) => {
   const { resolvedTheme } = useTheme()
   const { toasts } = useSonner()
-  const held = useRef<ToastT[]>([])
+  const wasHeld = useRef(false)
 
-  // On hold: take each toast that shows up off the screen and keep it. Hold over: show them again.
-  // Dismissed rather than just hidden, so a toast's own timer can't run out unseen behind the tour.
-  useEffect(() => {
-    if (hold) {
-      const arrived = toasts.filter((t) => !t.delete)
-      if (!arrived.length) return
-      held.current = holdToasts(held.current, arrived)
-      for (const t of arrived) toast.dismiss(t.id)
-    } else if (held.current.length) {
-      const waiting = held.current
-      held.current = []
-      for (const t of waiting) showAgain(t)
+  // Sonner 2.0.8 replays its active records when the renderer subscribes. Keep the
+  // original IDs live while the renderer is unmounted so updates and dismissals still
+  // work. Apply the queue limit before its passive subscription, including notifications
+  // emitted in the same event as the tour's exit (useSonner delivers those later).
+  useLayoutEffect(() => {
+    if (hold || wasHeld.current) {
+      const active = toast.getToasts().filter((t): t is ToastT => !("dismiss" in t) && t.toasterId === props.id)
+      const keep = new Set(holdToasts([], active).map((t) => t.id))
+      for (const t of active) if (!keep.has(t.id)) toast.dismiss(t.id)
     }
-  }, [hold, toasts])
+    wasHeld.current = hold
+  }, [hold, toasts, props.id])
   // Bottom-right (desktop default) sits right over the composer's attach/mic controls on a
   // narrow phone screen — top-center keeps it clear of that whole bottom cluster there. Tracked
   // via matchMedia (not just a CSS position override) since sonner positions each toast with a
@@ -81,6 +59,8 @@ const Toaster = ({ hold = false, ...props }: AppToasterProps) => {
     mql.addEventListener("change", onChange)
     return () => mql.removeEventListener("change", onChange)
   }, [])
+
+  if (hold) return null
 
   return (
     <Sonner
@@ -119,8 +99,6 @@ const Toaster = ({ hold = false, ...props }: AppToasterProps) => {
           "--toast-close-button-start": "unset",
           "--toast-close-button-end": "8px",
           "--toast-close-button-transform": "translate(0, 8px)",
-          // Nothing shows for the frame or two between a toast arriving and being held back.
-          ...(hold ? { display: "none" } : null),
         } as React.CSSProperties
       }
       {...props}
