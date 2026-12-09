@@ -318,6 +318,7 @@ function useCompleteGoogleAuth() {
  * `acceptedTerms` is only needed when this call would create the account — without it the API
  * answers 428 TERMS_ACCEPTANCE_REQUIRED and creates nothing. */
 interface GoogleAuthResponse extends AuthTokensResponse {
+  isNewAccount: boolean
   caseLawyerInvite: CaseLawyerInviteOutcome
 }
 

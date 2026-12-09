@@ -1,7 +1,20 @@
-import { describe, it, expect } from "vitest"
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest"
 import { getTenantCapabilities, isFeatureEnabled, getStatus } from "../capabilities"
 
 describe("getTenantCapabilities / isFeatureEnabled", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", undefined))
+  afterEach(() => vi.unstubAllEnvs())
+
+  it.each([undefined, "false", "TRUE", "true"])("applies the build override only for literal true (%s)", (value) => {
+    for (const site of ["PH", "UK", "KR"] as const) {
+      vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", undefined)
+      const baseline = getTenantCapabilities(site)
+      vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", value)
+      expect(getTenantCapabilities(site)).toEqual(value === "true"
+        ? { ...baseline, organization: "coming-soon", plans: "coming-soon" } : baseline)
+    }
+  })
+
   it("PH has every capability available except the UK-only client hand-off and the Organization and Plans pages held back for testing", () => {
     const caps = getTenantCapabilities("PH")
     expect(caps.aiChat).toBe("available")

@@ -14,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 import { TermsReviewDialog } from "./terms-review-dialog";
+import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { WorkspaceSetup, type WorkspaceSetupStep } from "./workspace-setup";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { useCaseLawyerInviteLookupQuery } from "@/lib/auth/case-lawyer-invite";
@@ -138,7 +139,7 @@ function UnifiedAuthContent() {
   // Post-signup OTP step
   const [otpStep, setOtpStep] = useState(false);
   // Post-verification workspace step (sets up their personal workspace automatically)
-  const [workspaceStep, setWorkspaceStep] = useState(false);
+  const [workspaceStep, setWorkspaceStep] = useState<"new" | "existing" | null>(null);
   // Which part of WorkspaceSetup is showing, so the back arrow can step back inside it.
   const [setupStep, setSetupStep] = useState<WorkspaceSetupStep>("choose");
   const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
@@ -211,6 +212,7 @@ function UnifiedAuthContent() {
    * continues to `next`, or to the Organization page when an invite is waiting. "unknown" (the
    * org lookup failed) also continues — the protected layout re-checks from there. */
   function finishGoogleAuth(data: {
+    isNewAccount?: boolean;
     user: { name?: string | null };
     organizationStatus: OrganizationStatus;
     caseLawyerInvite?: CaseLawyerInviteOutcome;
@@ -219,7 +221,7 @@ function UnifiedAuthContent() {
     handlePostAuthInvite(data.caseLawyerInvite);
     if (data.organizationStatus === "none") {
       setName(data.user.name ?? "");
-      setWorkspaceStep(true);
+      setWorkspaceStep(data.isNewAccount === true ? "new" : "existing");
       return;
     }
     router.push(data.organizationStatus === "invited" ? ORGANIZATION_PATH : sanitizeNextPath(searchParams.get("next")));
@@ -236,7 +238,7 @@ function UnifiedAuthContent() {
     handlePostAuthInvite(data.caseLawyerInvite);
     if (data.organizationStatus !== "none") return;
     setName(data.user.name ?? "");
-    setWorkspaceStep(true);
+    setWorkspaceStep("existing");
   }
 
   function submitGoogle(idToken: string, acceptedTerms: boolean) {
@@ -481,8 +483,12 @@ function UnifiedAuthContent() {
             router.push("/onboarding");
             return;
           }
+          if (isOrganizationPlansDemo() && data.organizationStatus !== "none") {
+            router.push(sanitizeNextPath(searchParams.get("next")));
+            return;
+          }
           setOtpStep(false);
-          setWorkspaceStep(true);
+          setWorkspaceStep(signupMutation.data?.id === data.user.id ? "new" : "existing");
         },
         onError: (err) => setError((err as Error).message),
       }
@@ -534,7 +540,7 @@ function UnifiedAuthContent() {
   if (workspaceStep)
     return (
       <OnboardingShell onBack={setupStep === "firm" ? () => setSetupStep("choose") : undefined}>
-        <WorkspaceSetup defaultOrgName={name} onDone={handleWorkspaceDone} step={setupStep} onStepChange={setSetupStep} />
+        <WorkspaceSetup isNewSignup={workspaceStep === "new"} defaultOrgName={name} onDone={handleWorkspaceDone} step={setupStep} onStepChange={setSetupStep} />
       </OnboardingShell>
     );
 

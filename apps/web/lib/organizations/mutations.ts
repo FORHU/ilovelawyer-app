@@ -175,10 +175,14 @@ export function useAcceptInviteMutation() {
         method: "POST",
       }),
     // Accepting can move the user out of the org they were in.
-    onSuccess: () => removeOrganizationScopedQueries(queryClient),
+    onSuccess: () => {
+      removeOrganizationScopedQueries(queryClient)
+      // The route gate observes the account's invite across the workspace switch.
+      void queryClient.invalidateQueries({ queryKey: userKeys.organizationInvite() })
+    },
     // The API used the invite up, so the invite card would otherwise linger.
     onError: (err) => {
-      if (isInviteNoLongerValidError(err)) queryClient.invalidateQueries({ queryKey: organizationKeys.myInvite() })
+      if (isInviteNoLongerValidError(err)) queryClient.invalidateQueries({ queryKey: userKeys.organizationInvite() })
     },
   })
 }
@@ -191,7 +195,7 @@ export function useDeclineInviteMutation() {
         method: "POST",
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: organizationKeys.myInvite() })
+      queryClient.invalidateQueries({ queryKey: userKeys.organizationInvite() })
     },
   })
 }

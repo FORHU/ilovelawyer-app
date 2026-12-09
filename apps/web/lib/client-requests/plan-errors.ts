@@ -1,3 +1,4 @@
+import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities"
 import { toast } from "sonner"
 import { isNotFoundError } from "@/lib/fetch"
 
@@ -17,7 +18,7 @@ export function toastRequestError(
 ) {
   const message = err instanceof Error ? err.message : fallback
   const code = (err as { code?: unknown } | null)?.code
-  if (typeof code === "string" && PLAN_ERROR_CODES.includes(code)) {
+  if (!isOrganizationPlansDemo() && typeof code === "string" && PLAN_ERROR_CODES.includes(code)) {
     toast.error(message, { action: { label: choosePlan, onClick: onChoosePlan }, duration: 10_000 })
   } else {
     toast.error(message)
