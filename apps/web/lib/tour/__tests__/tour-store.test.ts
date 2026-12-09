@@ -44,6 +44,22 @@ describe("tour store", () => {
     expect(messages[1]).toMatchObject({ done: true, shown: "Create a case first.".length })
   })
 
+  it("keeps the tour flag on until every running tour has ended", () => {
+    const { beginTour, endTour } = useTourStore.getState()
+    expect(useTourStore.getState().tourActive).toBe(false)
+    beginTour()
+    beginTour()
+    endTour()
+    expect(useTourStore.getState().tourActive).toBe(true)
+    endTour()
+    expect(useTourStore.getState().tourActive).toBe(false)
+    // An extra end (a tour unmounting after a reset) can't push the count below zero.
+    endTour()
+    beginTour()
+    expect(useTourStore.getState()).toMatchObject({ tourActive: true, tourCount: 1 })
+    endTour()
+  })
+
   it("forgets a waiting next step when the guide starts over or the user signs out", () => {
     const { setPendingGoal, setGuideNudge, clearGuide, reset } = useTourStore.getState()
     setPendingGoal({ answerId: "workspace" })
