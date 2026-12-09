@@ -320,7 +320,7 @@ export default function ConsultationSidebar({
         ref={asideRef}
         data-tour-id="consult-history"
         className={`hidden lg:flex absolute left-0 bottom-0 bg-background border-r border-border flex-col py-4 z-(--z-sidebar) overflow-hidden transition-[width] duration-200 ${
-          compact ? "top-0" : "top-16"
+          compact ? "top-0" : "top-[calc(4rem+var(--app-reminder-h,0px))]"
         } ${expanded ? "w-72" : "w-16"}`}
       >
         {/* One toggle, always in its own row above "New chat" — not floated over it — so
