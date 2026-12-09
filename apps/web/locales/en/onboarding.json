@@ -72,6 +72,9 @@
     "invited": "You were invited by ilovelawyer, so there is no wait: your application is approved as soon as you submit it, and your free trial starts then."
   },
   "discard": {
+    "soloTitle": "Remove your firm?",
+    "soloBody": "Removing {{firm}} cancels its outgoing invitations. You can continue setup in your own workspace or accept a pending invitation.",
+    "soloConfirm": "Remove firm",
     "button": "Back to Solo or Law firm",
     "title": "Go back to Solo or Law firm?",
     "body": "{{firm}} will be removed, and any invites you sent are cancelled. You can then work solo or create a firm again.",

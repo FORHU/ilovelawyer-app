@@ -12,7 +12,7 @@ import { PlanStep } from "@/components/onboarding/plan-step";
 import { WorkspaceSetup, useSoloOnly, type WorkspaceSetupStep } from "@/app/(auth)/_components/workspace-setup";
 import { OnboardingLoading, OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { StepIndicator, type SetupStepId } from "@/components/onboarding/step-indicator";
-import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
+import { isFeatureEnabled, isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { useClientRequestProfileQuery } from "@/lib/client-requests/profile";
 import { useDiscardOrganizationMutation } from "@/lib/organizations/mutations";
 import { useAuthStore, type ActiveOrganization } from "@/lib/store/auth.store";
@@ -39,6 +39,7 @@ type StepId = SetupStepId;
 export default function OnboardingPage() {
   const router = useRouter();
   const organization = useAuthStore((s) => s.organization);
+  const setOrganization = useAuthStore((s) => s.setOrganization);
   const user = useAuthStore((s) => s.user);
   const { data: currentUser } = useCurrentUserQuery();
   const [rechoosing, setRechoosing] = useState(false);
@@ -88,6 +89,11 @@ export default function OnboardingPage() {
       // there one where the tenant has no organizations.
       onRechoose={organization.isPersonal && !currentUser?.invited && !soloOnly ? () => setRechoosing(true) : undefined}
       onFirmRemoved={() => {
+        if (isOrganizationPlansDemo()) {
+          // Let the protected layout check for an incoming invite or an existing Solo workspace.
+          setOrganization(null);
+          return;
+        }
         setDiscarded(true);
         setSetupStep("choose");
         setRechoosing(true);
@@ -178,7 +184,8 @@ function SetupSteps({
   // to it; a founder's first step is their firm's details, and going further removes the firm, so
   // they're asked first.
   const askToRemoveFirm = isFirmOwner ? () => setConfirmingDiscard(true) : undefined;
-  const back = index > 0 ? () => setIndex((i) => i - 1) : (onRechoose ?? askToRemoveFirm);
+  const discardToSolo = isOrganizationPlansDemo();
+  const back = index > 0 ? () => setIndex((i) => i - 1) : (onRechoose ?? (discardToSolo ? undefined : askToRemoveFirm));
 
   function removeFirm() {
     discard.mutate(organization.id, {
@@ -208,8 +215,8 @@ function SetupSteps({
       <Dialog open={confirmingDiscard} onOpenChange={(open) => !open && !discard.isPending && setConfirmingDiscard(false)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("discard.title")}</DialogTitle>
-            <DialogDescription>{t("discard.body", { firm: organization.name })}</DialogDescription>
+            <DialogTitle>{t(discardToSolo ? "discard.soloTitle" : "discard.title")}</DialogTitle>
+            <DialogDescription>{t(discardToSolo ? "discard.soloBody" : "discard.body", { firm: organization.name })}</DialogDescription>
           </DialogHeader>
           {discard.isError && (
             <p className="text-sm text-red-600 dark:text-red-400" role="alert">
@@ -221,7 +228,7 @@ function SetupSteps({
               {t("discard.keep")}
             </Button>
             <Button variant="destructive" disabled={discard.isPending} onClick={removeFirm}>
-              {discard.isPending ? t("discard.removing") : t("discard.confirm")}
+              {discard.isPending ? t("discard.removing") : t(discardToSolo ? "discard.soloConfirm" : "discard.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -139,7 +139,7 @@ function UnifiedAuthContent() {
   // Post-signup OTP step
   const [otpStep, setOtpStep] = useState(false);
   // Post-verification workspace step (sets up their personal workspace automatically)
-  const [workspaceStep, setWorkspaceStep] = useState<"new" | "existing" | null>(null);
+  const [workspaceStep, setWorkspaceStep] = useState(false);
   // Which part of WorkspaceSetup is showing, so the back arrow can step back inside it.
   const [setupStep, setSetupStep] = useState<WorkspaceSetupStep>("choose");
   const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
@@ -212,7 +212,6 @@ function UnifiedAuthContent() {
    * continues to `next`, or to the Organization page when an invite is waiting. "unknown" (the
    * org lookup failed) also continues — the protected layout re-checks from there. */
   function finishGoogleAuth(data: {
-    isNewAccount?: boolean;
     user: { name?: string | null };
     organizationStatus: OrganizationStatus;
     caseLawyerInvite?: CaseLawyerInviteOutcome;
@@ -221,7 +220,7 @@ function UnifiedAuthContent() {
     handlePostAuthInvite(data.caseLawyerInvite);
     if (data.organizationStatus === "none") {
       setName(data.user.name ?? "");
-      setWorkspaceStep(data.isNewAccount === true ? "new" : "existing");
+      setWorkspaceStep(true);
       return;
     }
     router.push(data.organizationStatus === "invited" ? ORGANIZATION_PATH : sanitizeNextPath(searchParams.get("next")));
@@ -238,7 +237,7 @@ function UnifiedAuthContent() {
     handlePostAuthInvite(data.caseLawyerInvite);
     if (data.organizationStatus !== "none") return;
     setName(data.user.name ?? "");
-    setWorkspaceStep("existing");
+    setWorkspaceStep(true);
   }
 
   function submitGoogle(idToken: string, acceptedTerms: boolean) {
@@ -488,7 +487,7 @@ function UnifiedAuthContent() {
             return;
           }
           setOtpStep(false);
-          setWorkspaceStep(signupMutation.data?.id === data.user.id ? "new" : "existing");
+          setWorkspaceStep(true);
         },
         onError: (err) => setError((err as Error).message),
       }
@@ -540,7 +539,7 @@ function UnifiedAuthContent() {
   if (workspaceStep)
     return (
       <OnboardingShell onBack={setupStep === "firm" ? () => setSetupStep("choose") : undefined}>
-        <WorkspaceSetup isNewSignup={workspaceStep === "new"} defaultOrgName={name} onDone={handleWorkspaceDone} step={setupStep} onStepChange={setSetupStep} />
+        <WorkspaceSetup defaultOrgName={name} onDone={handleWorkspaceDone} step={setupStep} onStepChange={setSetupStep} />
       </OnboardingShell>
     );
 

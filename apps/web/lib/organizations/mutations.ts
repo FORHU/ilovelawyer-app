@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-q
 import { apiFetch } from "@/lib/fetch"
 import { authKeys, caseKeys, organizationKeys, sharedCaseKeys, tourKeys, userKeys } from "@/lib/query-keys"
 import { useAuthStore, type SharedWorkspace, type Workspace } from "@/lib/store/auth.store"
-import type { OrganizationRecord, OrganizationMemberRecord, OrganizationRole } from "./queries"
+import type { OrganizationRecord, OrganizationMemberRecord, OrganizationRole, OrganizationWithRole } from "./queries"
 import type { KrFirmType } from "@/lib/forms/field-rules"
 
 /** Query roots that belong to the signed-in account rather than its organization. */
@@ -91,7 +91,10 @@ export function useDiscardOrganizationMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (organizationId: string) => apiFetch<void>(`/api/organizations/${organizationId}/discard`, { method: "POST" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: organizationKeys.all }),
+    onSuccess: (_, discardedId) => {
+      queryClient.setQueryData<OrganizationWithRole[]>(organizationKeys.lists(), (orgs) => orgs?.filter((org) => org.id !== discardedId))
+      return queryClient.invalidateQueries({ queryKey: organizationKeys.all })
+    },
   })
 }
 

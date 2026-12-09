@@ -8,7 +8,7 @@ import { toActiveOrg, toOwnWorkspace } from "@/lib/auth/mutations";
 import { apiFetch } from "@/lib/fetch";
 import type { PortfolioRecord } from "@/lib/organizations/queries";
 import { useChooseSoloMutation, useCurrentUserQuery } from "@/lib/user/mutations";
-import { isFeatureEnabled, isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
+import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
 import { StepIndicator, type SetupStepId } from "@/components/onboarding/step-indicator";
 import { useCreateOrganizationMutation } from "@/lib/organizations/mutations";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
@@ -77,7 +77,6 @@ function ChoiceCard({
 export type WorkspaceSetupStep = "choose" | "firm";
 
 interface WorkspaceSetupProps {
-  isNewSignup?: boolean;
   defaultOrgName: string;
   onDone: () => void;
   /** Pass both to drive the step from outside, e.g. the sign-up page's back arrow, which then
@@ -97,22 +96,28 @@ export function useSoloOnly(): boolean {
 function useSoloSetup(defaultOrgName: string, onDone: () => void, onError: (message: string) => void) {
   const setOrganization = useAuthStore((s) => s.setOrganization);
   const mutation = useChooseSoloMutation();
+  const [loadingPortfolio, setLoadingPortfolio] = useState(false);
+  async function loadPortfolio(name: string | null) {
+    setLoadingPortfolio(true);
+    try {
+      const portfolio = await apiFetch<PortfolioRecord>("/api/organizations/portfolio");
+      setOrganization(toOwnWorkspace(portfolio, name ?? defaultOrgName));
+      onDone();
+    } catch (err) {
+      onError((err as Error).message);
+    } finally {
+      setLoadingPortfolio(false);
+    }
+  }
   function run() {
+    // A failed portfolio read can be retried after Solo has already been saved.
+    if (mutation.data) return void loadPortfolio(mutation.data.name);
     mutation.mutate(undefined, {
-      onSuccess: async (me) => {
-        try {
-          // Their own workspace's site comes from the account (it has no organization).
-          const portfolio = await apiFetch<PortfolioRecord>("/api/organizations/portfolio");
-          setOrganization(toOwnWorkspace(portfolio, me.name ?? defaultOrgName));
-          onDone();
-        } catch (err) {
-          onError((err as Error).message);
-        }
-      },
-      onError: (err) => onError((err as Error).message),
+      onSuccess: (me) => void loadPortfolio(me.name),
+      onError: (err) => onError(err.message),
     });
   }
-  return { run, isPending: mutation.isPending };
+  return { run, isPending: mutation.isPending || loadingPortfolio };
 }
 
 /** Where the tenant has no organizations, the choice is skipped: everyone is set up as Solo as soon
@@ -159,8 +164,7 @@ function SoloOnlySetup({ defaultOrgName, onDone }: Pick<WorkspaceSetupProps, "de
 
 export function WorkspaceSetup(props: WorkspaceSetupProps) {
   const soloOnly = useSoloOnly();
-  // The demo only makes the choice for a confirmed new signup. Returning lawyers can resume setup.
-  if (soloOnly && (!isOrganizationPlansDemo() || props.isNewSignup)) return <SoloOnlySetup defaultOrgName={props.defaultOrgName} onDone={props.onDone} />;
+  if (soloOnly) return <SoloOnlySetup defaultOrgName={props.defaultOrgName} onDone={props.onDone} />;
   return <WorkspaceChoice {...props} />;
 }
 
