@@ -363,6 +363,8 @@ interface ConsultationChatProps {
   mindMapOnly?: boolean;
   /** Overrides the composer placeholder. Terminal panes pass a shorter prompt. */
   inputPlaceholder?: string;
+  /** Visible recipient/action on the compact workspace composer when a client thread is available. */
+  sendLabel?: string;
   /** Shows uploaded files as clickable chips on the message they were sent with (ChatGPT-style),
    * instead of collapsing them into placeholder text. Set by the General Consultation page and
    * Case Workspace's chat; Terminal's Legal Assistant pane still leaves it off and links out to
@@ -414,6 +416,7 @@ export default function ConsultationChat({
   isolateConsultation = false,
   mindMapOnly = false,
   inputPlaceholder,
+  sendLabel,
   enableFileChips = false,
   panelTitles,
   onJumpToPanel,
@@ -2353,13 +2356,13 @@ export default function ConsultationChat({
                     <button
                       type="submit"
                       disabled={isBusy || !session || queuedFiles.some((f) => f.status === "uploading")}
-                      aria-label={t("input.sendMessage")}
-                      className="order-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-gold-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-50"
+                      aria-label={sendLabel ?? t("input.sendMessage")}
+                      className={`order-3 flex h-8 ${sendLabel ? "gap-1 px-2.5 text-xs font-semibold" : "w-8"} shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-gold-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-50`}
                     >
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {sendLabel}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>{t("input.sendMessage")}</TooltipContent>
+                  <TooltipContent>{sendLabel ?? t("input.sendMessage")}</TooltipContent>
                 </Tooltip>
               ))}
             </>
