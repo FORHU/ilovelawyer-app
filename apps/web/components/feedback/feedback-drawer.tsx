@@ -39,7 +39,7 @@ export function FeedbackDrawer() {
       <aside
         role="dialog"
         aria-label={title}
-        className="fixed inset-y-0 right-0 z-[9050] flex w-full flex-col border-l border-border bg-background text-foreground shadow-2xl animate-in slide-in-from-right duration-300 sm:top-16 sm:w-[400px]"
+        className="fixed inset-y-0 right-0 z-[9050] flex w-full flex-col border-l border-border bg-background text-foreground shadow-2xl animate-in slide-in-from-right duration-300 sm:top-[calc(4rem+var(--ph-notice-h,0px))] sm:w-[400px]"
       >
         <div className="flex items-start gap-2.5 border-b border-border px-5 pt-4.5 pb-3.5">
           <div className="flex flex-1 flex-col gap-1">

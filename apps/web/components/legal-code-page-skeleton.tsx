@@ -5,7 +5,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 // routes that share it don't flash a generic bar layout on navigation.
 export default function LegalCodePageSkeleton() {
   return (
-    <main className="max-w-[1000px] w-full mx-auto px-6 md:px-[48px] py-16 md:py-[85px] flex flex-col gap-10">
+    <main className="max-w-[1000px] w-full mx-auto px-6 md:px-[48px] pt-[calc(4rem+var(--ph-notice-h,0px))] pb-16 md:pt-[calc(85px+var(--ph-notice-h,0px))] md:pb-[85px] flex flex-col gap-10">
       <Skeleton className="h-3.5 w-32" />
 
       <div className="w-full flex flex-col gap-3">

@@ -67,7 +67,7 @@ function LegalDocumentsPageContent() {
 
   return (
     <PageShell>
-      <main className="w-full flex flex-col flex-1 pt-16">
+      <main className="w-full flex flex-col flex-1 pt-[calc(4rem+var(--ph-notice-h,0px))]">
         <section className="bg-card border-b border-border">
           <div className="max-w-[1000px] mx-auto px-6 md:px-10 py-10 flex flex-col gap-4">
             <Tooltip>

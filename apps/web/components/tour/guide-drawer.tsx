@@ -189,7 +189,7 @@ export function GuideDrawer({ phone }: { phone: boolean }) {
         role="dialog"
         aria-label={t("guide.title")}
         className={`fixed bottom-0 right-0 z-[9050] flex flex-col border-l border-border bg-background text-foreground shadow-2xl animate-in slide-in-from-right duration-300 ${
-          phone ? "top-0 w-full" : "top-16 w-[400px]"
+          phone ? "top-0 w-full" : "top-[calc(4rem+var(--ph-notice-h,0px))] w-[400px]"
         }`}
       >
         <div className="flex items-start gap-2.5 border-b border-border px-5 pt-4.5 pb-3.5">

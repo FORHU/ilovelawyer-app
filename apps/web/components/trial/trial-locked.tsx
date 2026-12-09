@@ -13,7 +13,7 @@ export function TrialLocked() {
   const { isPreview } = usePreview()
 
   return (
-    <div className="flex min-h-[70vh] w-full items-center px-6 pt-16 md:px-16">
+    <div className="flex min-h-[70vh] w-full items-center px-6 pt-[calc(4rem+var(--ph-notice-h,0px))] md:px-16">
       <div className="mx-auto flex w-full max-w-[1100px] flex-col items-start gap-5">
         <h1 className="m-0 max-w-[16ch] font-['Libre_Caslon_Text'] text-[clamp(32px,5vw,56px)] font-light leading-[1] tracking-[-0.02em] text-balance text-foreground">
           {t(isPreview ? "trial.previewLockedHeading" : "trial.lockedHeading")}

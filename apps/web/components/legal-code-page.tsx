@@ -34,7 +34,7 @@ export function LegalCodePage({ eyebrow, title, subtitle, aiCta, children }: Leg
 
   return (
     <PageShell>
-      <main className="max-w-[1000px] w-full mx-auto px-6 md:px-[48px] py-16 md:py-[85px] flex flex-col gap-10">
+      <main className="max-w-[1000px] w-full mx-auto px-6 md:px-[48px] pt-[calc(4rem+var(--ph-notice-h,0px))] pb-16 md:pt-[calc(85px+var(--ph-notice-h,0px))] md:pb-[85px] flex flex-col gap-10">
         <Tooltip>
           <TooltipTrigger asChild>
             <Link

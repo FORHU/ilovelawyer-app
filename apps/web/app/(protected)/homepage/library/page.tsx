@@ -15,7 +15,7 @@ export default function LegalLibraryPage() {
 
   return (
     <PageShell>
-      <main className="w-full flex flex-col flex-1 pt-16">
+      <main className="w-full flex flex-col flex-1 pt-[calc(4rem+var(--ph-notice-h,0px))]">
         {/* LawSearchPanel reads its filters from useSearchParams — Next wants a Suspense boundary
             around that for prerendering. */}
         <Suspense fallback={null}>

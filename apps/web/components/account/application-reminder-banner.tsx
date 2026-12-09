@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { BadgeCheck, X } from "lucide-react";
@@ -34,8 +34,32 @@ export function ApplicationReminderBanner() {
   const applies = isFeatureEnabled(tenantCode, "lawyerApplication");
   const { data: profile } = useClientRequestProfileQuery(applies);
   const [hidden, setHidden] = useState(() => typeof window !== "undefined" && dismissedUntil() > Date.now());
+  const visible = applies && !hidden && profile?.verification.status === "UNSUBMITTED";
+  const ref = useRef<HTMLDivElement>(null);
 
-  if (!applies || hidden || profile?.verification.status !== "UNSUBMITTED") return null;
+  // GlobalHeader is `fixed top-0`, and the PH AI provider notice (when shown) pins itself right
+  // below it — see ph-ai-model-notice.tsx's own comment. This banner stacks under both: fixed,
+  // not normal flow, publishing its own height into --app-reminder-h so content further down
+  // offsets by header + notice + this exactly once, instead of being pushed again by whichever
+  // of these happens to be mounted first in the tree.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      document.documentElement.style.setProperty("--app-reminder-h", "0px");
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const height = entries[0]?.contentRect.height ?? 0;
+      document.documentElement.style.setProperty("--app-reminder-h", `${height}px`);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.setProperty("--app-reminder-h", "0px");
+    };
+  }, [visible]);
+
+  if (!visible) return null;
 
   function dismiss() {
     try {
@@ -47,7 +71,12 @@ export function ApplicationReminderBanner() {
   }
 
   return (
-    <div className="shrink-0 border-b border-border bg-brand-gold/10 px-4 md:px-8 py-2.5 flex items-center gap-3 text-[13px]" role="status">
+    <div
+      ref={ref}
+      role="status"
+      className="fixed inset-x-0 z-20 border-b border-border bg-brand-gold/10 px-4 md:px-8 py-2.5 flex items-center gap-3 text-[13px]"
+      style={{ top: "calc(4rem + var(--ph-notice-h,0px))" }}
+    >
       <BadgeCheck className="h-4 w-4 shrink-0 text-foreground/70" aria-hidden="true" />
       <p className="flex-1 min-w-0 text-foreground">{t(`banner.${profile.country}`)}</p>
       <Link href={`/homepage/profile#${LAWYER_APPLICATION_SECTION_ID}`} className="shrink-0 font-semibold text-foreground underline underline-offset-2 hover:opacity-80">

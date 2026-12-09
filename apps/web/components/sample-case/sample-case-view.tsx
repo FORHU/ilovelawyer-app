@@ -63,7 +63,7 @@ export function SampleCaseView() {
   const label = "text-[10px] uppercase tracking-[1px]"
 
   return (
-    <div className="flex w-full flex-col pt-16">
+    <div className="flex w-full flex-col pt-[calc(4rem+var(--ph-notice-h,0px))]">
       <section className="border-b border-border px-6 md:px-16">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 pt-5">
           <div className="flex flex-wrap items-end gap-x-5 gap-y-3">

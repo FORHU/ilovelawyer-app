@@ -285,7 +285,7 @@ export default function TopicNavigator({
       )}
 
       <aside
-        className={`hidden lg:flex absolute right-0 top-16 ${trial ? "bottom-20" : "bottom-0"} bg-card/90 backdrop-blur-md border-l border-y border-border rounded-l-[8px] shadow-lg flex-col py-4 z-(--z-sidebar) overflow-hidden transition-[width] duration-200 ${
+        className={`hidden lg:flex absolute right-0 top-[calc(4rem+var(--ph-notice-h,0px)+var(--app-reminder-h,0px))] ${trial ? "bottom-20" : "bottom-0"} bg-card/90 backdrop-blur-md border-l border-y border-border rounded-l-[8px] shadow-lg flex-col py-4 z-(--z-sidebar) overflow-hidden transition-[width] duration-200 ${
           expanded ? "w-64" : "w-12"
         }`}
       >

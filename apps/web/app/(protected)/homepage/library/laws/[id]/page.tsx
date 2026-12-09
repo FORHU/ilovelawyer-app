@@ -71,7 +71,7 @@ function LawDocumentPageContent() {
 
   return (
     <PageShell>
-      <main className="flex w-full flex-1 flex-col pt-16">
+      <main className="flex w-full flex-1 flex-col pt-[calc(4rem+var(--ph-notice-h,0px))]">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-6 py-8 md:px-10">
           <Link
             href={backHref}

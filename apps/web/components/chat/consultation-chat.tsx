@@ -2538,9 +2538,21 @@ export default function ConsultationChat({
         />
       )}
 
-      {headerSlot && !embedded && <div className="relative z-20 shrink-0 pt-16 pb-4">{headerSlot}</div>}
+      {/* GlobalHeader is `fixed top-0`; the PH AI provider notice and the Lawyer Application
+          reminder (both fixed too, see their own components) stack below it and publish their
+          heights into --ph-notice-h / --app-reminder-h, defaulting to 0px when absent — so this
+          clears header + whichever of those is actually showing, exactly once. */}
+      {headerSlot && !embedded && (
+        <div className="relative z-20 shrink-0 pb-4" style={{ paddingTop: "calc(4rem + var(--ph-notice-h,0px) + var(--app-reminder-h,0px))" }}>
+          {headerSlot}
+        </div>
+      )}
 
-      <main ref={embeddedMainRef} className={`relative z-10 w-full mx-auto flex flex-1 min-h-0 ${embedded ? "max-w-none flex-row" : "max-w-5xl flex-col"} ${headerSlot || embedded ? "" : "pt-16"}`}>
+      <main
+        ref={embeddedMainRef}
+        className={`relative z-10 w-full mx-auto flex flex-1 min-h-0 ${embedded ? "max-w-none flex-row" : "max-w-5xl flex-col"}`}
+        style={headerSlot || embedded ? undefined : { paddingTop: "calc(4rem + var(--ph-notice-h,0px) + var(--app-reminder-h,0px))" }}
+      >
 
         <div className="relative z-10 flex min-w-0 flex-col flex-1 min-h-0">
         {/* Terminal's Chat pane has no ConsultationSidebar (that's a full-page rail — see
