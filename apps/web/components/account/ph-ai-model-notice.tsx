@@ -31,9 +31,11 @@ export function PhAiModelNotice({ userId }: { userId: string }) {
       document.documentElement.style.setProperty("--ph-notice-h", "0px")
       return
     }
-    const observer = new ResizeObserver((entries) => {
-      const height = entries[0]?.contentRect.height ?? 0
-      document.documentElement.style.setProperty("--ph-notice-h", `${height}px`)
+    // offsetHeight (border-box), not ResizeObserver's own contentRect (content-box only) —
+    // this has px-4 py-2 padding and a border-b that contentRect would leave uncounted,
+    // undercounting by exactly that much and letting fixed panels below clip its tail end.
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--ph-notice-h", `${el.offsetHeight}px`)
     })
     observer.observe(el)
     return () => {

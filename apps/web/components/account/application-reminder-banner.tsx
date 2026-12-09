@@ -48,9 +48,10 @@ export function ApplicationReminderBanner() {
       document.documentElement.style.setProperty("--app-reminder-h", "0px");
       return;
     }
-    const observer = new ResizeObserver((entries) => {
-      const height = entries[0]?.contentRect.height ?? 0;
-      document.documentElement.style.setProperty("--app-reminder-h", `${height}px`);
+    // offsetHeight (border-box), not ResizeObserver's own contentRect (content-box only) — see
+    // ph-ai-model-notice.tsx's comment on why contentRect undercounts here.
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--app-reminder-h", `${el.offsetHeight}px`);
     });
     observer.observe(el);
     return () => {
