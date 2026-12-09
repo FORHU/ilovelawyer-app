@@ -49,9 +49,9 @@ export function PhAiModelNotice({ userId }: { userId: string }) {
     <aside
       role="dialog"
       aria-label="AI provider notice"
-      className="fixed inset-x-4 bottom-24 z-(--z-sidebar) mx-auto flex max-w-lg flex-col gap-3 rounded-xl border border-amber-500/40 bg-card px-5 py-4 text-sm text-foreground shadow-2xl print:hidden"
+      className="fixed right-4 bottom-24 z-(--z-sidebar) flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-2 rounded-xl border border-amber-500/40 bg-card px-4 py-3 text-xs text-foreground shadow-2xl print:hidden"
     >
-      <strong>AI provider notice for Philippine lawyers</strong>
+      <strong className="text-[13px]">AI provider notice for Philippine lawyers</strong>
       <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">{notices.map((notice) => <li key={notice.model}>
         {notice.active ? `${notice.model} is enabled.` : `${notice.model} may be enabled on or after ${new Date(notice.effectiveAfter).toLocaleString()}.`}
       </li>)}</ul>
@@ -60,7 +60,7 @@ export function PhAiModelNotice({ userId }: { userId: string }) {
         <button
           type="button"
           onClick={acknowledge}
-          className="cursor-pointer rounded-full bg-brand-navy-900 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-brand-navy-800"
+          className="cursor-pointer rounded-full bg-brand-navy-900 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-brand-navy-800"
         >
           OK
         </button>
