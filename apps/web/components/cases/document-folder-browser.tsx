@@ -69,6 +69,9 @@ import ArchiveDocumentModal from "@/components/cases/archive-document-modal"
 import RestoreDocumentModal from "@/components/cases/restore-document-modal"
 import { AttachmentPreview } from "@/components/chat/attachment-preview"
 import type { MessageAttachment } from "@/components/chat/message-attachments"
+import { SharedEvidenceCard } from "@/components/client-requests/engagement-messages"
+import { useDateLocale } from "@/lib/i18n/date-locale"
+import type { useStudioEvidence } from "@/lib/cases/studio-evidence"
 
 type View = { kind: "root" } | { kind: "folder"; id: string; name: string }
 
@@ -85,13 +88,18 @@ function supportsFolderPicker(): boolean {
  * names kept). Files uploaded at the top level are still sorted by the AI into its category
  * folders (marked AI); files put in a folder stay where they were put. Uploads show in the
  * app-wide upload panel. Storage is the only upload limit (checkUploadSelection). */
-export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; variant: "full" | "compact" }) {
+export function DocumentFolderBrowser({ caseId, variant, sharedEvidence }: {
+  caseId: string
+  variant: "full" | "compact"
+  sharedEvidence: ReturnType<typeof useStudioEvidence>
+}) {
   // Archive/restore/delete/exhibit need edit access to the case (see useCanEditCase) — without it
   // the cards are read-only and there's no select mode, since every bulk action is one of those.
   const canEdit = useCanEditCase(caseId)
   // View-only on a confidential case: no add button, no drag/drop (see useCanContributeToCase).
   const canUpload = useCanContributeToCase(caseId)
   const { t } = useTranslation("case-portfolio")
+  const locale = useDateLocale()
   // AttachmentPreview's own strings (loading/fallback text) already live under this namespace —
   // reused here rather than duplicated into case-portfolio.json for just the one header action.
   const { t: tHome } = useTranslation("homepage")
@@ -272,6 +280,10 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
 
   const visibleFolders = folders ?? []
   const visibleDocs = (documents ?? []).filter((doc) => (doc.folderId ?? null) === currentFolderId)
+  const atActiveRoot = view.kind === "root" && !showArchived
+  const sharedRows = atActiveRoot ? sharedEvidence.rows : []
+  const emptyView = !visibleFolders.length && !visibleDocs.length && !sharedRows.length
+  const failedToLoad = (isError && !documents) || (atActiveRoot && sharedEvidence.isError)
   const folderById = new Map(visibleFolders.map((f) => [f.id, f]))
 
   // Archived documents render as one flat grid (no folders), so their select-all is just every id
@@ -783,18 +795,11 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
         </div>
       )
     }
-  } else if (isLoading) {
+  } else if (emptyView && (isLoading || (isLoadingFolders && !folders) || (atActiveRoot && sharedEvidence.isLoading))) {
     body = <p className="text-sm text-muted-foreground">{t("detail.loading")}</p>
-  } else if (isError && !documents) {
-    // Checked after isLoading, and only when there's no cached data at all — while a document is
-    // indexing, this query polls every few seconds (refetchWhileIndexing), and a single transient
-    // poll failure otherwise flips isError true even though `documents` still holds the last good
-    // result. Blanking the whole folder view on every such blip made files intermittently "vanish"
-    // during indexing despite nothing actually changing server-side.
-    body = <p className="text-sm text-red-600 dark:text-red-400">{t("detail.loadDocumentsError")}</p>
-  } else if (isLoadingFolders && !folders) {
-    body = <p className="text-sm text-muted-foreground">{t("detail.loading")}</p>
-  } else if (visibleFolders.length === 0 && visibleDocs.length === 0) {
+  } else if (emptyView && failedToLoad) {
+    body = null
+  } else if (emptyView) {
     body = (
       <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border p-8 text-center">
         <span className="text-sm text-muted-foreground">
@@ -875,6 +880,12 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
             onMove={() => setMoving({ docIds: [doc.id], folderIds: [], title: t("detail.moveNamed", { defaultValue: "Move {{name}}", name: doc.name }) })}
           />
         ))}
+        {sharedRows.map(row => (
+          <SharedEvidenceCard key={row.shareId} attachment={row} requestId={row.requestId} locale={locale}
+            label={t("workspace.sharedClientEvidence")}
+            status={row.processingState && t(`workspace.sharedEvidence_${row.processingState}`)}
+            onUnavailable={() => void sharedEvidence.refetch()} />
+        ))}
         {!selectMode && canUpload && newFolderCard}
       </div>
     )
@@ -939,6 +950,9 @@ export function DocumentFolderBrowser({ caseId, variant }: { caseId: string; var
     <div className="flex min-w-0 flex-col gap-3" {...activeDragHandlers}>
       {header}
       {selectionBar}
+      {!showArchived && failedToLoad && (
+        <p className="text-sm text-red-600 dark:text-red-400">{t("detail.loadDocumentsError")}</p>
+      )}
       <div
         className={`relative rounded-xl border transition-colors ${
           !showArchived && isDragOver ? "border-primary border-dashed bg-primary/5" : "border-transparent"

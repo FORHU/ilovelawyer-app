@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { MindMap } from "@/components/chat/mind-map";
 import { CaseTimelineView } from "@/components/cases/case-timeline";
 import { DocumentFolderBrowser } from "@/components/cases/document-folder-browser";
-import { StudioSharedEvidence } from "@/components/case-workspace/studio-shared-evidence";
+import { useStudioEvidence } from "@/lib/cases/studio-evidence";
 import { DecisionConfidenceBadge, DecisionDetailBody } from "@/components/shared/decision-detail";
 import { ResearchTraceList } from "@/components/chat/research-trace-list";
 import type { DecisionRecordPayload, FindingCategory } from "@/lib/terminal/types";
@@ -180,8 +180,9 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // Same PENDING-polling query DocumentFolderBrowser's own indexing badge uses — reused here
   // rather than duplicated, so the Documents tile and the detail view it opens always agree.
   const caseDocumentsQuery = useCaseDocumentsQuery(caseId);
-  const isIndexingDocuments = caseDocumentsQuery.data?.some((doc) => doc.ragStatus === "PENDING") ?? false;
-  const documentCount = caseDocumentsQuery.data?.length ?? 0;
+  const sharedEvidence = useStudioEvidence(caseId);
+  const caseDocumentCount = caseDocumentsQuery.data?.length ?? 0;
+  const documentCount = caseDocumentCount + sharedEvidence.rows.length;
   const readyDocumentCount = caseDocumentsQuery.data?.filter((doc) => doc.ragStatus === "READY").length ?? 0;
   // The case map's nodes cite documents by id (and Jev's verdicts name one); the map's detail
   // panel shows these names instead.
@@ -191,8 +192,10 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   );
   // Timeline and Data Table are populated from document analysis — nothing to show (or refresh)
   // until at least one document exists.
-  const noDocuments = documentCount === 0;
-  const indexingDocumentCount = caseDocumentsQuery.data?.filter((doc) => doc.ragStatus === "PENDING").length ?? 0;
+  const noDocuments = caseDocumentCount === 0;
+  const indexingDocumentCount = (caseDocumentsQuery.data?.filter((doc) => doc.ragStatus === "PENDING").length ?? 0)
+    + sharedEvidence.rows.filter(row => row.processingState === "PENDING" || row.processingState === "PROCESSING").length;
+  const isIndexingDocuments = indexingDocumentCount > 0;
   const documentsNote =
     documentCount === 0
       ? undefined
@@ -810,10 +813,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
       {expanded && openTile && (
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {openTile === "documents" ? (
-            <>
-              <DocumentFolderBrowser caseId={caseId} variant="full" />
-              <StudioSharedEvidence caseId={caseId} />
-            </>
+            <DocumentFolderBrowser caseId={caseId} variant="full" sharedEvidence={sharedEvidence} />
           ) : openTile === "decisions" ? (
             isMindMapConsultationBusy ? (
               <PaneLoadingState fill>{t("workspace.decisionsGenerating")}</PaneLoadingState>
