@@ -14,6 +14,7 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { RequiredMark } from "@workspace/ui/components/input";
 import { focusFirstInvalid } from "@/lib/focus-first-invalid";
+import { appointmentSaveErrorKind, isValidNotifyEmail } from "@/lib/calendar/validation";
 import CustomSelect from "@/components/ui/custom-select";
 import { cn } from "@workspace/ui/lib/utils";
 import type { DayButton } from "react-day-picker";
@@ -307,6 +308,8 @@ function PlannerPanel({
   const [modalOpen, setModalOpen] = React.useState(false);
   // Set by a submit with a required field empty; the fields below derive their error from it.
   const [showRequired, setShowRequired] = React.useState(false);
+  // The notify email was refused: by the check before saving, or by the API after it.
+  const [emailInvalid, setEmailInvalid] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
   // Appointments the one being saved clashes with; non-null shows the overlap warning.
   const [overlaps, setOverlaps] = React.useState<Appointment[] | null>(null);
@@ -361,6 +364,7 @@ function PlannerPanel({
     setEndTime("");
     setDescription("");
     setNotifyEmail("");
+    setEmailInvalid(false);
     setCaseId(initialCaseId ?? "");
     setReminderLeadMinutes("");
     setEditingId(null);
@@ -408,6 +412,7 @@ function PlannerPanel({
     setEndTime(appt.endTime ?? "");
     setDescription((appt.description ?? "").slice(0, DESCRIPTION_MAX_LENGTH));
     setNotifyEmail(appt.notifyEmail ?? "");
+    setEmailInvalid(false);
     setCaseId(appt.caseId ?? "");
     setReminderLeadMinutes(appt.reminderLeadMinutes ? String(appt.reminderLeadMinutes) : "");
     setModalOpen(true);
@@ -428,8 +433,8 @@ function PlannerPanel({
     try {
       await updateAppointment.mutateAsync({ id: appt.id, status });
       if (editingId === appt.id) resetAppointmentFields();
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : t("errors.appointmentSaveFailed"));
+    } catch {
+      setFormError(t("errors.appointmentSaveFailed"));
     }
   }
 
@@ -444,7 +449,10 @@ function PlannerPanel({
     }
   }
 
-  React.useEffect(() => setShowRequired(false), [modalOpen, entryType, editingId, editingNoteId]);
+  React.useEffect(() => {
+    setShowRequired(false);
+    setEmailInvalid(false);
+  }, [modalOpen, entryType, editingId, editingNoteId]);
   const noteMissing = showRequired && !noteBody.trim();
   const titleMissing = showRequired && !title.trim();
   const startMissing = showRequired && !startTime;
@@ -483,8 +491,11 @@ function PlannerPanel({
       return;
     }
 
-    if (!title.trim() || !startTime || !endTime) {
+    // Checked with the required fields, before any request (the overlap check below is one too).
+    const emailRefused = !isValidNotifyEmail(notifyEmail);
+    if (!title.trim() || !startTime || !endTime || emailRefused) {
       setShowRequired(true);
+      setEmailInvalid(emailRefused);
       focusFirstInvalid(formRef.current);
       return;
     }
@@ -571,7 +582,13 @@ function PlannerPanel({
       resetAppointmentFields();
       setModalOpen(false);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : t("errors.appointmentSaveFailed"));
+      // Never the API's own text: it names internal fields ("clientEmail" must be a valid email).
+      if (appointmentSaveErrorKind(err) === "invalidEmail") {
+        setEmailInvalid(true);
+        focusFirstInvalid(formRef.current);
+      } else {
+        setFormError(t("errors.appointmentSaveFailed"));
+      }
     }
   }
 
@@ -971,14 +988,32 @@ function PlannerPanel({
                   </p>
                 );
               })()}
-              <input
-                type="email"
-                placeholder={t("notifyEmailPlaceholder")}
-                aria-label={t("notifyEmailPlaceholder")}
-                value={notifyEmail}
-                onChange={(e) => setNotifyEmail(e.target.value)}
-                className="w-full rounded-md border border-border bg-transparent px-2.5 py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
-              />
+              <div className="flex flex-col gap-1">
+                <label htmlFor="cal-notify-email" className="text-xs font-medium text-foreground">
+                  {t("notifyEmailLabel")}
+                </label>
+                <input
+                  id="cal-notify-email"
+                  type="email"
+                  placeholder={t("notifyEmailPlaceholder")}
+                  aria-invalid={emailInvalid}
+                  aria-describedby={emailInvalid ? "cal-notify-email-error" : undefined}
+                  value={notifyEmail}
+                  onChange={(e) => {
+                    setNotifyEmail(e.target.value);
+                    setEmailInvalid(false);
+                  }}
+                  className={cn(
+                    "w-full rounded-md border border-border bg-transparent px-2.5 py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary",
+                    emailInvalid && "border-danger"
+                  )}
+                />
+                {emailInvalid && (
+                  <p id="cal-notify-email-error" role="alert" className="text-xs text-danger">
+                    {t("errors.invalidEmail")}
+                  </p>
+                )}
+              </div>
               <CustomSelect
                 value={caseId}
                 onChange={setCaseId}
