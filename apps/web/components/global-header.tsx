@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useLogoutMutation } from "@/lib/auth/mutations";
 import { useTrial } from "@/lib/trial";
 import { useClientRequestInboxCountQuery } from "@/lib/client-requests/inbox";
-import { isOrganizationPlansDemo, isFeatureEnabled, type TenantCapabilities } from "@/config/tenant-codes/capabilities";
+import { isFeatureEnabled, type TenantCapabilities } from "@/config/tenant-codes/capabilities";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { formatPrice } from "@/lib/money";
 import { useAuthStore } from "@/lib/store/auth.store";
@@ -459,7 +459,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                     <p className="text-[10px] uppercase tracking-[1px] text-muted-foreground">{t("userMenu.aiBalanceLabel")}</p>
                     <p className={`mt-1 text-[11px] tabular-nums ${accountAllowance.locked ? "text-destructive" : "text-foreground"}`}>
                       {accountAllowance.trialEnded
-                        ? t(isOrganizationPlansDemo() ? "case-portfolio:aiAllowance.trialEndedReadOnly" : "userMenu.trialEnded")
+                        ? t(isFeatureEnabled(menuTenantCode, "plans") ? "userMenu.trialEnded" : "case-portfolio:aiAllowance.trialEndedReadOnly")
                         : accountAllowance.locked
                         ? t("userMenu.aiBalanceSpent")
                         : t("userMenu.aiBalanceLeft", { pct: accountAllowance.consumedPct ?? 0 })}

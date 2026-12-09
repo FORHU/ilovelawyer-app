@@ -22,7 +22,7 @@ import { Button } from "@workspace/ui/components/button";
 
 ## Lawyer demo mode
 
-Build the web app with `NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO=true` to mark Organization and Plans as coming soon and start new, uninvited lawyers solo on PH, UK, and KR. With the variable unset or `false`, the build uses the tenant defaults. PH marks both pages as coming soon. UK marks Organization as coming soon and keeps Plans available. KR keeps both available. PH and UK use automatic solo setup by default, while KR offers a workspace choice. In demo mode, returning lawyers who still need a workspace keep their choice, and pending organization invitations can still be accepted or declined.
+Build the web app with `NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO=true` to mark Organization and Plans as coming soon on PH, UK, and KR. New and returning lawyers who need a workspace start solo, and lawyers with a pending organization invitation can accept or decline it. With the variable unset or `false`, the build uses the tenant defaults. PH marks both pages as coming soon. UK marks Organization as coming soon and keeps Plans available. KR keeps both available. PH and UK use automatic solo setup by default, while KR offers a workspace choice.
 
 In GitHub Actions, setting the repository variable `NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO` to the exact lowercase value `true` enables demo mode for every build that inherits it, including Dev, shared production, and the separate UK image. An unset, blank, or other value disables it. Each workflow writes the flag to `apps/web/.env.staging` before building the image. Changing the setting requires rebuilding and deploying each affected image.
 

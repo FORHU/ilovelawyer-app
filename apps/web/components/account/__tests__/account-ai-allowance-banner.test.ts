@@ -4,9 +4,6 @@ import { describe, expect, it, vi } from "vitest"
 import { AccountAiAllowanceBanner } from "../account-ai-allowance-banner"
 
 const fixture = vi.hoisted(() => ({ plansEnabled: true, trialEnded: true }))
-vi.mock("@/config/tenant-codes/capabilities", () => ({
-  isOrganizationPlansDemo: () => !fixture.plansEnabled,
-}))
 vi.mock("@/components/capability-gate", () => ({ useCapabilityEnabled: (feature: string) => feature === "plans" && fixture.plansEnabled }))
 vi.mock("@/lib/account/ai-allowance", () => ({
   useAccountAiAllowanceQuery: () => ({ data: { locked: true, trialEnded: fixture.trialEnded } }),
