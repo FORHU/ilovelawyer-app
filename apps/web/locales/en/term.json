@@ -13,6 +13,7 @@
     "error": "Acceptance could not be recorded. Review the current version and try again."
   },
   "legalGovernanceModule": "Legal Governance Module",
+  "backButton": "Back",
   "title": "Terms and Conditions",
   "effectiveDate": "Effective Date: October 24, 2024. Jurisdiction: Republic of the Philippines.",
   "effectiveDate_UK": "Effective date: 24 October 2024. Governing law: England and Wales.",
