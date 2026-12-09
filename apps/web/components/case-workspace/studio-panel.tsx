@@ -823,7 +823,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
           {openTile === "documents" ? (
             <>
               {unsharedClientDocumentsNote && (
-                <p className="mb-3 text-[12px] text-muted-foreground">{unsharedClientDocumentsNote}</p>
+                <p className="mb-3 break-keep text-[12px] text-muted-foreground">{unsharedClientDocumentsNote}</p>
               )}
               <DocumentFolderBrowser caseId={caseId} variant="full" sharedEvidence={sharedEvidence} />
             </>
@@ -1220,7 +1220,7 @@ function StudioTile({
       <span className="flex w-full min-w-0 flex-col gap-0.5">
         <span className="truncate text-[13px] font-medium text-foreground">{label}</span>
         {note && <span className="truncate text-[11px] text-muted-foreground">{note}</span>}
-        {detail && <span className="text-[11px] text-muted-foreground">{detail}</span>}
+        {detail && <span className="break-keep text-[11px] text-muted-foreground">{detail}</span>}
       </span>
     </button>
   ) : (
