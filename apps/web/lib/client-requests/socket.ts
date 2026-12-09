@@ -3,6 +3,7 @@ import type { Socket } from "socket.io-client"
 import { toast } from "sonner"
 import i18n from "@/lib/i18n/i18n"
 import { clientRequestKeys } from "@/lib/query-keys"
+import { refreshStudioEvidence } from "@/lib/cases/studio-evidence"
 import { CLIENT_HANDOFF_SOCKET_EVENTS, type ClientRequestDeletedEvent, type EngagementAiBudgetEvent, type EngagementMessageEvent } from "@/lib/client-handoff"
 
 const ENGAGEMENT_MESSAGE = CLIENT_HANDOFF_SOCKET_EVENTS.ENGAGEMENT_MESSAGE
@@ -42,7 +43,10 @@ export function registerClientRequestSocketHandlers(socket: Socket, queryClient:
   const handler = () => invalidateClientRequests(queryClient)
   const onDeleted = (event: ClientRequestDeletedEvent) => onClientRequestDeleted(queryClient, event)
   // The client posted in an engagement thread (#517): refetch that thread (and its unread count).
-  const onMessage = (event: EngagementMessageEvent) => queryClient.invalidateQueries({ queryKey: clientRequestKeys.messages(event.requestId) })
+  const onMessage = (event: EngagementMessageEvent) => {
+    void queryClient.invalidateQueries({ queryKey: clientRequestKeys.messages(event.requestId) })
+    void refreshStudioEvidence(queryClient)
+  }
   // An engagement's AI budget crossed 80% or 100%, or was topped up (#515, #516): refetch its meter.
   const onBudget = (event: EngagementAiBudgetEvent) => queryClient.invalidateQueries({ queryKey: clientRequestKeys.aiBudget(event.requestId) })
   CLIENT_REQUEST_SOCKET_EVENTS.forEach((event) => socket.on(event, handler))

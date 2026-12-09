@@ -25,6 +25,8 @@ type SharedEvidenceCardProps = {
   attachment: NonNullable<EngagementMessage["attachment"]>
   requestId: string
   locale?: string
+  label?: string
+  status?: string
   onUnavailable: () => void
 }
 
@@ -33,7 +35,7 @@ export function SharedEvidenceCard(props: SharedEvidenceCardProps) {
   return <SharedEvidenceCardContent key={`${requestId}:${attachment.shareId}:${attachment.availability}`} {...props} />
 }
 
-function SharedEvidenceCardContent({ attachment, requestId, locale, onUnavailable }: SharedEvidenceCardProps) {
+function SharedEvidenceCardContent({ attachment, requestId, locale, label, status, onUnavailable }: SharedEvidenceCardProps) {
   const { t } = useTranslation(["client-request", "homepage"])
   const [preview, setPreview] = useState<(MessageAttachment & { plainText?: string }) | null>(null)
   const [busy, setBusy] = useState(false)
@@ -102,12 +104,14 @@ function SharedEvidenceCardContent({ attachment, requestId, locale, onUnavailabl
 
   return (
     <div className="rounded-2xl border border-border bg-card px-3 py-2">
+      {label && <p className="text-[11px] text-muted-foreground">{label}</p>}
       <p className="break-words text-[13px] font-semibold">{unavailable ? t("messages.evidenceUnavailable") : attachment.filename ?? t("messages.evidenceUnavailable")}</p>
       {!unavailable && attachment.sharedBy && (
         <p className="text-[11px] text-muted-foreground">{t("messages.sharedBy", {
           name: attachment.sharedBy.name, date: new Date(attachment.sharedAt).toLocaleDateString(locale),
         })}</p>
       )}
+      {!unavailable && status && <p className="text-xs text-muted-foreground" role="status">{status}</p>}
       {!unavailable && attachment.availability === "available" && (
         <div className="mt-1 flex flex-wrap gap-2">
           {attachment.actions.includes("open") && (
