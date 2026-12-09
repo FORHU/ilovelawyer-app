@@ -37,7 +37,6 @@ export const organizationKeys = {
     [...organizationKeys.detail(id), "audit-log", filters] as const,
   fees: (id: string, filters: object) =>
     [...organizationKeys.detail(id), "fees", filters] as const,
-  myInvite: () => [...organizationKeys.all, "my-invite"] as const,
   portfolio: () => [...organizationKeys.all, "portfolio"] as const,
 }
 
@@ -49,6 +48,7 @@ export const authKeys = {
 export const userKeys = {
   all: ["user"] as const,
   me: () => [...userKeys.all, "me"] as const,
+  organizationInvite: () => [...userKeys.all, "organization-invite"] as const,
   consents: () => [...userKeys.all, "consents"] as const,
   clientRequestProfile: () => [...userKeys.all, "client-request-profile"] as const,
   planGate: () => [...userKeys.all, "plan-gate"] as const,

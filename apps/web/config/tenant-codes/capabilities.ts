@@ -4,8 +4,13 @@ import { getTenantCodeConfig } from "./index"
 
 export type { CapabilityStatus, TenantCapabilities } from "./types"
 
+export function isOrganizationPlansDemo(): boolean {
+  return process.env.NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO === "true"
+}
+
 export function getTenantCapabilities(tenantCode: TenantCode | null | undefined): TenantCapabilities {
-  return getTenantCodeConfig(tenantCode).ui.capabilities
+  const capabilities = getTenantCodeConfig(tenantCode).ui.capabilities
+  return isOrganizationPlansDemo() ? { ...capabilities, organization: "coming-soon", plans: "coming-soon" } : capabilities
 }
 
 /**

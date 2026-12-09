@@ -8,7 +8,7 @@ import { toActiveOrg, toOwnWorkspace } from "@/lib/auth/mutations";
 import { apiFetch } from "@/lib/fetch";
 import type { PortfolioRecord } from "@/lib/organizations/queries";
 import { useChooseSoloMutation, useCurrentUserQuery } from "@/lib/user/mutations";
-import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
+import { isFeatureEnabled, isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { StepIndicator, type SetupStepId } from "@/components/onboarding/step-indicator";
 import { useCreateOrganizationMutation } from "@/lib/organizations/mutations";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
@@ -77,6 +77,7 @@ function ChoiceCard({
 export type WorkspaceSetupStep = "choose" | "firm";
 
 interface WorkspaceSetupProps {
+  isNewSignup?: boolean;
   defaultOrgName: string;
   onDone: () => void;
   /** Pass both to drive the step from outside, e.g. the sign-up page's back arrow, which then
@@ -158,7 +159,8 @@ function SoloOnlySetup({ defaultOrgName, onDone }: Pick<WorkspaceSetupProps, "de
 
 export function WorkspaceSetup(props: WorkspaceSetupProps) {
   const soloOnly = useSoloOnly();
-  if (soloOnly) return <SoloOnlySetup defaultOrgName={props.defaultOrgName} onDone={props.onDone} />;
+  // The demo only makes the choice for a confirmed new signup. Returning lawyers can resume setup.
+  if (soloOnly && (!isOrganizationPlansDemo() || props.isNewSignup)) return <SoloOnlySetup defaultOrgName={props.defaultOrgName} onDone={props.onDone} />;
   return <WorkspaceChoice {...props} />;
 }
 

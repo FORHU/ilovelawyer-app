@@ -134,11 +134,17 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: ${{ vars.UK_NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO: ${{ vars.NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO }}
         run: |
+          demo=false
+          if [ "${NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO:-}" = true ]; then
+            demo=true
+          fi
           cat > ${{ github.workspace }}/apps/web/.env.staging << EOF
           NODE_ENV=${{ env.NODE_ENV }}
           NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID}
+          NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO=${demo}
           EOF
 
 

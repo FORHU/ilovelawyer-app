@@ -27,6 +27,7 @@ import { ErrorState } from "@/components/error-state";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { toActiveOrg } from "@/lib/auth/mutations";
 import { inviteInputClass, inviteLabelClass, inviteMailIconClass, inviteOptionClass, inviteSelectClass } from "@/components/organization/invite-styles";
+import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
 import {
   useOrganizationMembersQuery,
@@ -106,7 +107,10 @@ export default function OrganizationPage() {
   const currentUserId = useAuthStore((s) => s.user?.id);
   const setOrganization = useAuthStore((s) => s.setOrganization);
 
-  // The firm's id; none for a solo lawyer, whose own workspace has no organization to manage.
+  const tenantHint = useTenantCodeHint();
+  const managementEnabled = !isOrganizationPlansDemo();
+  // An actual invitation keeps its accept/decline and, for an existing owner, transfer flow.
+  const myInviteQuery = useMyInviteQuery();
   const firmId = organization && !organization.isPersonal ? organization.id : "";
   const membersQuery = useOrganizationMembersQuery(firmId);
   const showMembersSkeleton = useDelayedLoading(membersQuery.isLoading);
@@ -118,7 +122,7 @@ export default function OrganizationPage() {
   const memberRoleMutation = useChangeMemberRoleMutation(firmId);
   const removeMemberMutation = useRemoveMemberMutation(firmId);
   const updateOrgMutation = useUpdateOrganizationMutation(firmId);
-  useCardSetupReturn(firmId || undefined);
+  useCardSetupReturn(managementEnabled ? firmId : undefined);
   const otherMembers = (membersQuery.data ?? []).filter(
     (m): m is OrganizationMemberRecord => m.userId !== null && m.userId !== currentUserId && m.status === "ACCEPTED",
   );
@@ -127,7 +131,6 @@ export default function OrganizationPage() {
   const isPersonal = !!organization?.isPersonal;
   // Members of an organization can be invited to another one too — they see it as a banner over
   // their own organization and choose to leave for it or decline (see handleAcceptInvite).
-  const myInviteQuery = useMyInviteQuery();
   // Anyone who belongs to an organization — solo or not — sees it, its members and the invite
   // controls (inviting someone is how a solo org becomes a team). The setup screen is only for
   // users with no organization.
@@ -141,7 +144,6 @@ export default function OrganizationPage() {
   // The new firm's optional details; its name is newOrgName above.
   const [newFirm, setNewFirm] = useState<FirmDetailsForm>(EMPTY_FIRM);
   const [newFirmChecked, setNewFirmChecked] = useState(false);
-  const tenantHint = useTenantCodeHint();
   const [newOrgPlan, setNewOrgPlan] = useState<PackageSku | null>(null);
   const [createOrgError, setCreateOrgError] = useState<string | null>(null);
 
@@ -168,7 +170,7 @@ export default function OrganizationPage() {
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [showSwitchConfirm, setShowSwitchConfirm] = useState(false);
 
-  const canManageOrg = !!organization && ROLE_RANK[organization.role] >= ROLE_RANK.ADMIN;
+  const canManageOrg = managementEnabled && !!organization && ROLE_RANK[organization.role] >= ROLE_RANK.ADMIN;
   const canInvite = canManageOrg;
   const isOwner = organization?.role === "OWNER";
   const isTransferring = changeRoleMutation.isPending || leaveMutation.isPending;
@@ -425,7 +427,7 @@ export default function OrganizationPage() {
       <main className="max-w-[1000px] w-full mx-auto px-6 md:px-[48px] py-16 md:py-[85px] flex flex-col gap-10">
         <div className="w-full flex flex-col gap-2">
           <h1 className="font-['Libre_Caslon_Text',serif] text-[40px] md:text-[50px] text-foreground">{t("title")}</h1>
-          <p className="text-muted-foreground text-[16px] md:text-[18px] max-w-[672px] leading-relaxed">{t("subtitle")}</p>
+          {managementEnabled && <p className="text-muted-foreground text-[16px] md:text-[18px] max-w-[672px] leading-relaxed">{t("subtitle")}</p>}
         </div>
 
         {showSetup ? (
@@ -634,8 +636,8 @@ export default function OrganizationPage() {
               </section>
             )}
 
-            {/* Overview */}
-            <section className="rounded-2xl border border-border bg-card shadow-xl shadow-black/20 ring-1 ring-black/5 dark:ring-white/[0.06] overflow-hidden">
+            {/* Keep the ownership transfer available when required to accept an invitation. */}
+            {(managementEnabled || mustTransferBeforeLeaving || showTransferPicker) && <section className="rounded-2xl border border-border bg-card shadow-xl shadow-black/20 ring-1 ring-black/5 dark:ring-white/[0.06] overflow-hidden">
               <div className="px-6 md:px-8 py-5 border-b border-border">
                 <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">{t("overview.heading")}</h2>
               </div>
@@ -785,10 +787,10 @@ export default function OrganizationPage() {
                 )}
                 {leaveError && <p className="text-[12px] text-red-600 dark:text-red-400">{leaveError}</p>}
               </div>
-            </section>
+            </section>}
 
             {/* Members */}
-            <section className="rounded-2xl border border-border bg-card shadow-xl shadow-black/20 ring-1 ring-black/5 dark:ring-white/[0.06] overflow-hidden">
+            {managementEnabled && <section className="rounded-2xl border border-border bg-card shadow-xl shadow-black/20 ring-1 ring-black/5 dark:ring-white/[0.06] overflow-hidden">
               <div className="px-6 md:px-8 py-5 border-b border-border">
                 <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">{t("members.heading")}</h2>
                 <p className="text-[13px] text-muted-foreground mt-0.5">{t("members.subheading")}</p>
@@ -896,10 +898,10 @@ export default function OrganizationPage() {
                   ))}
                 </div>
               )}
-            </section>
+            </section>}
 
             {/* Invite */}
-            <section className="rounded-2xl border border-border bg-card shadow-xl shadow-black/20 ring-1 ring-black/5 dark:ring-white/[0.06] overflow-hidden">
+            {managementEnabled && <section className="rounded-2xl border border-border bg-card shadow-xl shadow-black/20 ring-1 ring-black/5 dark:ring-white/[0.06] overflow-hidden">
               <div className="px-6 md:px-8 py-5 border-b border-border">
                 <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">{t("invite.heading")}</h2>
                 <p className="text-[13px] text-muted-foreground mt-0.5">{t("invite.subheading")}</p>
@@ -964,7 +966,7 @@ export default function OrganizationPage() {
               {inviteSuccess && !inviteError && (
                 <p className="px-6 md:px-8 pb-6 text-[12px] text-emerald-600 dark:text-emerald-400">{t("invite.success")}</p>
               )}
-            </section>
+            </section>}
 
             {/* Firm details — Owners and Admins, who can update the organization */}
             {canManageOrg && <FirmDetailsSection organizationId={organization.id} />}

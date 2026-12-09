@@ -1,4 +1,7 @@
 {
+  "aiAllowance": {
+    "trialEndedReadOnly": "Tapos na ang iyong libreng pagsubok. Maaari mo pa ring basahin ang dati mong gawain."
+  },
   "sortBy": "Pagbukud-bukurin ayon sa",
   "sortByColumn": "Pagsunud-sunurin ayon sa column na ito",
   "sortedNewestFirst": "Pinakabago muna — i-click para baligtarin",
