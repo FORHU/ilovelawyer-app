@@ -5,6 +5,7 @@ import { LawyerAddendumLink } from "@/components/account/lawyer-addendum";
 import { useTranslation } from "react-i18next";
 import { PageShell } from "@/components/page-shell";
 import { Logo } from "@/components/logo";
+import { LegalPageBackButton } from "@/components/legal-page-back-button";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { privacyNoticeFor } from "@/config/privacy";
 
@@ -18,9 +19,12 @@ export default function PrivacyPage() {
   return (
     <PageShell className="bg-gradient-to-b from-slate-100 via-slate-300 to-[#3d4763] dark:from-background dark:via-muted dark:to-brand-navy-950">
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-12 sm:px-6 sm:pt-20">
-        <Link href="/" aria-label="ilovelawyer" className="mb-8 inline-block">
-          <Logo forBackground="current" size={28} className="text-foreground" />
-        </Link>
+        <div className="mb-8 flex flex-col items-start gap-1">
+          <Link href="/" aria-label="ilovelawyer" className="inline-block">
+            <Logo forBackground="current" size={28} className="text-foreground" />
+          </Link>
+          <LegalPageBackButton />
+        </div>
         <article className="overflow-hidden rounded-2xl bg-card shadow-2xl ring-1 ring-border">
           <div className="px-6 pb-4 pt-10 sm:px-14 sm:pt-12">
             <p className="border-b border-border pb-2 text-xs font-medium uppercase tracking-[2px] text-primary/70">

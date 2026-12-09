@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Ban } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageShell } from "@/components/page-shell";
@@ -10,6 +11,7 @@ import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { tenantI18nContext } from "@/config/tenant-codes";
 import { siteVariantKey } from "@/lib/i18n/site-variant-key";
 import { Logo } from "@/components/logo";
+import { LegalPageBackButton } from "@/components/legal-page-back-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
 interface Section {
@@ -23,6 +25,8 @@ interface Section {
 
 export default function TermsPage() {
   const { t } = useTranslation("term");
+  // In-app at /homepage/term the signed-in header already has navigation; only the public page needs its own.
+  const isPublic = usePathname() === "/terms";
   // Public at /terms and in-app at /homepage/term: the signed-in organization's site, else the host's.
   // Site-specific copy lives under the `_UK` / `_KR` i18n context (sections_UK, effectiveDate_UK). The
   // sections are read by explicit key, as i18next's context isn't applied to arrays.
@@ -34,6 +38,14 @@ export default function TermsPage() {
   return (
     <PageShell className="bg-gradient-to-b from-slate-100 via-slate-300 to-[#3d4763] dark:from-background dark:via-muted dark:to-brand-navy-950 print:min-h-0 print:bg-none print:bg-white">
       <main className="mx-auto max-w-5xl px-6 pb-20 pt-28 print:max-w-none print:p-0">
+        {isPublic && (
+          <div className="mb-8 flex flex-col items-start gap-1 print:hidden">
+            <Link href="/" aria-label="ilovelawyer" className="inline-block">
+              <Logo forBackground="current" size={28} className="text-foreground" />
+            </Link>
+            <LegalPageBackButton />
+          </div>
+        )}
         {/* "Download PDF" is the browser's print dialog, so print gets its own look: no chrome, no
             shadows, and light high-contrast tokens pinned here so printing from dark mode (or with
             the screen's faint muted grey) doesn't come out washed out or inverted. */}
