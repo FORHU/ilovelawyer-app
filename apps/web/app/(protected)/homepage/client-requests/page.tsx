@@ -188,7 +188,7 @@ export default function ClientRequestsPage() {
 
   return (
     <PageShell>
-      <main className={`mx-auto w-full ${CONTENT_WIDTH_LG} flex-1 px-6 pb-16 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] md:px-16`}>
+      <main className={`mx-auto w-full ${CONTENT_WIDTH_LG} flex-1 px-6 pb-16 pt-24 md:px-16`}>
         {/* Accepting can't be turned on before verification (the API refuses it), so it isn't offered. */}
         <PageHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("direct.inbox")} action={notVerified || unavailable ? undefined : acceptingPill} />
 

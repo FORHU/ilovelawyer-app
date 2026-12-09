@@ -14,7 +14,7 @@ export default function TerminalWorkspacePage() {
   useMarkCaseOpened(params.caseId)
   return (
     <PageShell className="h-screen overflow-hidden">
-      <div className="flex min-h-0 flex-1 flex-col pt-[calc(4rem+var(--ph-notice-h,0px))]">
+      <div className="flex min-h-0 flex-1 flex-col pt-16">
         <TerminalDataBoundary key={params.caseId} caseId={params.caseId}>
           {(data, caseRecord) => (
             <>

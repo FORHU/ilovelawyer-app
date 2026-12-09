@@ -635,7 +635,7 @@ export default function ClientRequestDetailPage() {
 
   return (
     <PageShell>
-      <main className={`mx-auto w-full ${CONTENT_WIDTH_LG} flex-1 px-6 pb-16 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] md:px-16`}>
+      <main className={`mx-auto w-full ${CONTENT_WIDTH_LG} flex-1 px-6 pb-16 pt-24 md:px-16`}>
         <Link href="/homepage/client-requests" className="mb-4 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[1.2px] uppercase text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-3" aria-hidden="true" />
           {t("detail.back")}

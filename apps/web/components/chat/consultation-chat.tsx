@@ -2538,12 +2538,11 @@ export default function ConsultationChat({
         />
       )}
 
-      {/* GlobalHeader is `fixed top-0`; the PH AI provider notice and the Lawyer Application
-          reminder (both fixed too, see their own components) stack below it and publish their
-          heights into --ph-notice-h / --app-reminder-h, defaulting to 0px when absent — so this
-          clears header + whichever of those is actually showing, exactly once. */}
+      {/* GlobalHeader is `fixed top-0`; the Lawyer Application reminder (fixed too, see its own
+          component) stacks below it and publishes its height into --app-reminder-h, defaulting
+          to 0px when absent — so this clears header + reminder, exactly once. */}
       {headerSlot && !embedded && (
-        <div className="relative z-20 shrink-0 pb-4" style={{ paddingTop: "calc(4rem + var(--ph-notice-h,0px) + var(--app-reminder-h,0px))" }}>
+        <div className="relative z-20 shrink-0 pb-4" style={{ paddingTop: "calc(4rem + var(--app-reminder-h,0px))" }}>
           {headerSlot}
         </div>
       )}
@@ -2551,7 +2550,7 @@ export default function ConsultationChat({
       <main
         ref={embeddedMainRef}
         className={`relative z-10 w-full mx-auto flex flex-1 min-h-0 ${embedded ? "max-w-none flex-row" : "max-w-5xl flex-col"}`}
-        style={headerSlot || embedded ? undefined : { paddingTop: "calc(4rem + var(--ph-notice-h,0px) + var(--app-reminder-h,0px))" }}
+        style={headerSlot || embedded ? undefined : { paddingTop: "calc(4rem + var(--app-reminder-h,0px))" }}
       >
 
         <div className="relative z-10 flex min-w-0 flex-col flex-1 min-h-0">

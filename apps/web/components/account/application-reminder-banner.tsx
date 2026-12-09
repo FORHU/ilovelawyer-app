@@ -37,11 +37,10 @@ export function ApplicationReminderBanner() {
   const visible = applies && !hidden && profile?.verification.status === "UNSUBMITTED";
   const ref = useRef<HTMLDivElement>(null);
 
-  // GlobalHeader is `fixed top-0`, and the PH AI provider notice (when shown) pins itself right
-  // below it — see ph-ai-model-notice.tsx's own comment. This banner stacks under both: fixed,
-  // not normal flow, publishing its own height into --app-reminder-h so content further down
-  // offsets by header + notice + this exactly once, instead of being pushed again by whichever
-  // of these happens to be mounted first in the tree.
+  // GlobalHeader is `fixed top-0`; this banner pins itself right below it — fixed, not normal
+  // flow — and publishes its own height into --app-reminder-h so content further down offsets
+  // by header + this exactly once, instead of being pushed again by whichever one happens to
+  // be mounted first in the tree.
   useEffect(() => {
     const el = ref.current;
     if (!el) {
@@ -76,7 +75,7 @@ export function ApplicationReminderBanner() {
       ref={ref}
       role="status"
       className="fixed inset-x-0 z-20 border-b border-border bg-brand-gold/10 px-4 md:px-8 py-2.5 flex items-center gap-3 text-[13px]"
-      style={{ top: "calc(4rem + var(--ph-notice-h,0px))" }}
+      style={{ top: "4rem" }}
     >
       <BadgeCheck className="h-4 w-4 shrink-0 text-foreground/70" aria-hidden="true" />
       <p className="flex-1 min-w-0 text-foreground">{t(`banner.${profile.country}`)}</p>

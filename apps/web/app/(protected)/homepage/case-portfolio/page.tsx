@@ -431,7 +431,7 @@ export default function CaseManagerDashboard() {
 
   return (
     <PageShell>
-      <main className="max-w-[1280px] w-full mx-auto px-6 md:px-12 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] pb-16 relative z-10 flex flex-col gap-8">
+      <main className="max-w-[1280px] w-full mx-auto px-6 md:px-12 pt-24 pb-16 relative z-10 flex flex-col gap-8">
         <div className="flex items-end justify-between gap-6 flex-wrap">
           <div className="flex flex-col gap-3.5">
             <span className="flex items-center gap-2 text-[10px] font-semibold tracking-[1.2px] uppercase text-muted-foreground">

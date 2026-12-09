@@ -50,7 +50,7 @@ export default function TerminalLandingPage() {
 
   return (
     <PageShell>
-      <section className="relative overflow-hidden bg-gradient-to-br from-brand-navy-800 to-brand-navy-950 pt-[calc(4rem+1rem+var(--ph-notice-h,0px))] pb-14 md:pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] md:pb-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-brand-navy-800 to-brand-navy-950 pt-20 pb-14 md:pt-24 md:pb-16">
         <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-brand-gold/10 blur-3xl" aria-hidden="true" />
         <div className="relative max-w-[1440px] w-full mx-auto px-6 md:px-16 flex flex-col gap-2">
           <h1 className="font-['Libre_Caslon_Text'] text-3xl md:text-4xl text-white font-normal tracking-[-0.6px]">

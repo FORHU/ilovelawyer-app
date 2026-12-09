@@ -6,7 +6,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 // navigation — the page's own isLoading branch handles its data fetch.
 export default function RouteLoadingFallback() {
   return (
-    <div className="max-w-[1280px] w-full mx-auto px-6 md:px-12 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] pb-16 flex flex-col gap-8">
+    <div className="max-w-[1280px] w-full mx-auto px-6 md:px-12 pt-24 pb-16 flex flex-col gap-8">
       <div className="flex flex-col gap-3.5">
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-10 w-72" />

@@ -583,7 +583,7 @@ function CreateCasePageContent() {
             grid below split that height via flex-1, and the step card scrolls internally as a
             fallback if its content doesn't fit. Below md this reverts to normal page flow, since
             a fixed-height layout fights the keyboard/viewport-resize behavior of mobile browsers. */}
-        <div className="max-w-[1280px] w-full mx-auto px-6 md:px-12 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] md:pt-[calc(4rem+1rem+var(--ph-notice-h,0px))] pb-16 md:pb-8 flex flex-col gap-8 md:gap-4 md:h-screen">
+        <div className="max-w-[1280px] w-full mx-auto px-6 md:px-12 pt-24 md:pt-20 pb-16 md:pb-8 flex flex-col gap-8 md:gap-4 md:h-screen">
           <Tooltip>
             <TooltipTrigger asChild>
               <Link

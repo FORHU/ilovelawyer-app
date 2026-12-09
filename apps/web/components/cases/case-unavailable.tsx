@@ -29,7 +29,7 @@ export function CaseUnavailable() {
   // which the guard leaves the owner's portfolio for.
   if (workspace === "shared") {
     return (
-      <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))]">
+      <main className="flex flex-1 items-center justify-center px-6 pt-24 pb-16">
         <div className="flex max-w-[440px] flex-col items-center gap-4 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-card text-muted-foreground">
             <Briefcase className="h-6 w-6" aria-hidden="true" />
@@ -53,7 +53,7 @@ export function CaseUnavailable() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))]">
+    <main className="flex flex-1 items-center justify-center px-6 pt-24 pb-16">
       <div className="flex max-w-[440px] flex-col items-center gap-4 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-card text-muted-foreground">
           <Briefcase className="h-6 w-6" aria-hidden="true" />

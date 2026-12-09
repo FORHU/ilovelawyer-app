@@ -1225,7 +1225,7 @@ export default function CalendarPage() {
 
   return (
     <PageShell>
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-6 md:px-16 pb-6 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))]">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-6 md:px-16 pb-6 pt-24">
         {/* One row: title, subtitle, then the month's count pushed to the far end. Wraps on
             narrow screens rather than squeezing the subtitle. */}
         <div className="mb-8 flex flex-wrap items-baseline gap-x-5 gap-y-2">

@@ -111,7 +111,7 @@ export default function CaseDetailPage() {
       {/* No pt reservation below lg — GlobalHeader renders nothing there itself
        * (mobileHeaderMerged), so there's no bar to clear until it reappears at lg (now
        * h-16, per GlobalHeader's own redesigned height). */}
-      <div className="lg:pt-[calc(4rem+var(--ph-notice-h,0px))] flex flex-col min-h-0 flex-1">
+      <div className="lg:pt-16 flex flex-col min-h-0 flex-1">
         <div className="shrink-0 border-b border-border px-6 md:px-10 pt-4 flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6 pb-1">
             {/* Dot + meta sits above the title as its own small line (same eyebrow pattern the

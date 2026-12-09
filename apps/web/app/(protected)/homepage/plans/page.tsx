@@ -43,7 +43,7 @@ export default function PlansPage() {
 
   return (
     <PageShell>
-      <main className={`mx-auto w-full ${CONTENT_WIDTH_MD} flex-1 px-6 pb-16 pt-[calc(4rem+2rem+var(--ph-notice-h,0px))] md:px-16`}>
+      <main className={`mx-auto w-full ${CONTENT_WIDTH_MD} flex-1 px-6 pb-16 pt-24 md:px-16`}>
         <PageHeading eyebrow={eyebrow} title={t("plansPage.title")} subtitle={subtitle} />
         <div className="mt-10">
           <PlanPicker variant="page" />
