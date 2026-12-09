@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { FirmDetailsFields, firmDetailsPayload, firmFormFromOrganization, hasFirmDetailsErrors, type FirmDetailsForm } from "@/components/organization/firm-details-fields";
@@ -82,7 +83,7 @@ function FirmForm({ org, onDone, onBackToChoice }: { org: OrganizationRecord; on
         </button>
         {onBackToChoice && (
           <button type="button" disabled={update.isPending} onClick={onBackToChoice} className={setupSecondaryButtonClass}>
-            {t("discard.button")}
+            {t(isOrganizationPlansDemo() ? "discard.soloConfirm" : "discard.button")}
           </button>
         )}
       </div>
