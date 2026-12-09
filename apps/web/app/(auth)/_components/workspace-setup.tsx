@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Building2, Check, Loader2, User } from "lucide-react";
 import { useAuthStore } from "@/lib/store/auth.store";
@@ -76,24 +76,97 @@ function ChoiceCard({
  */
 export type WorkspaceSetupStep = "choose" | "firm";
 
-export function WorkspaceSetup({
-  defaultOrgName,
-  onDone,
-  step: controlledStep,
-  onStepChange,
-}: {
+interface WorkspaceSetupProps {
   defaultOrgName: string;
   onDone: () => void;
   /** Pass both to drive the step from outside, e.g. the sign-up page's back arrow, which then
    * returns from the firm form to the choice instead of leaving the page. */
   step?: WorkspaceSetupStep;
   onStepChange?: (step: WorkspaceSetupStep) => void;
-}) {
+}
+
+/** Whether the tenant has no Organization (config/tenant-codes "organization" is coming-soon): its
+ * lawyers are all Solo, so there is no choice to make and nowhere to go back to. */
+export function useSoloOnly(): boolean {
+  return !isFeatureEnabled(useTenantCodeHint(), "organization");
+}
+
+/** Creates the Solo workspace: no organization (ilovelawyer-api's docs/adr/0022), their own workspace
+ * from the account's portfolio, then `onDone`. Failures go to `onError`; calling it again retries. */
+function useSoloSetup(defaultOrgName: string, onDone: () => void, onError: (message: string) => void) {
+  const setOrganization = useAuthStore((s) => s.setOrganization);
+  const mutation = useChooseSoloMutation();
+  function run() {
+    mutation.mutate(undefined, {
+      onSuccess: async (me) => {
+        try {
+          // Their own workspace's site comes from the account (it has no organization).
+          const portfolio = await apiFetch<PortfolioRecord>("/api/organizations/portfolio");
+          setOrganization(toOwnWorkspace(portfolio, me.name ?? defaultOrgName));
+          onDone();
+        } catch (err) {
+          onError((err as Error).message);
+        }
+      },
+      onError: (err) => onError((err as Error).message),
+    });
+  }
+  return { run, isPending: mutation.isPending };
+}
+
+/** Where the tenant has no organizations, the choice is skipped: everyone is set up as Solo as soon
+ * as this shows, with the same loader, and a Try again if that fails. */
+function SoloOnlySetup({ defaultOrgName, onDone }: Pick<WorkspaceSetupProps, "defaultOrgName" | "onDone">) {
+  const { t } = useTranslation("onboarding");
+  const [error, setError] = useState<string | null>(null);
+  const solo = useSoloSetup(defaultOrgName, onDone, setError);
+  const started = useRef(false);
+
+  function start() {
+    setError(null);
+    solo.run();
+  }
+
+  useEffect(() => {
+    // Once: a re-render (or Strict Mode's second mount) must not create the workspace twice.
+    if (started.current) return;
+    started.current = true;
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (error && !solo.isPending)
+    return (
+      <div className="flex flex-col gap-6" style={{ fontFamily: "Inter, sans-serif" }}>
+        <div className="flex flex-col gap-1" role="alert">
+          <p className="text-foreground text-sm font-semibold">{t("choose.failed")}</p>
+          <p className="text-red-500 text-sm">{error}</p>
+        </div>
+        <button type="button" onClick={start} className={primaryButtonClass}>
+          {t("choose.retry")}
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground" role="status" style={{ fontFamily: "Inter, sans-serif" }}>
+      <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+      <p className="text-sm">{t("choose.settingUp")}</p>
+    </div>
+  );
+}
+
+export function WorkspaceSetup(props: WorkspaceSetupProps) {
+  const soloOnly = useSoloOnly();
+  if (soloOnly) return <SoloOnlySetup defaultOrgName={props.defaultOrgName} onDone={props.onDone} />;
+  return <WorkspaceChoice {...props} />;
+}
+
+function WorkspaceChoice({ defaultOrgName, onDone, step: controlledStep, onStepChange }: WorkspaceSetupProps) {
   const { t } = useTranslation("onboarding");
   const setOrganization = useAuthStore((s) => s.setOrganization);
   const tenantCode = useTenantCodeHint();
   const createOrgMutation = useCreateOrganizationMutation();
-  const chooseSoloMutation = useChooseSoloMutation();
   const [ownStep, setOwnStep] = useState<WorkspaceSetupStep>("choose");
   const step = controlledStep ?? ownStep;
   const setStep = onStepChange ?? setOwnStep;
@@ -112,21 +185,11 @@ export function WorkspaceSetup({
     onDone();
   }
 
+  const solo = useSoloSetup(defaultOrgName, onDone, setError);
+
   function chooseSolo() {
     setError(null);
-    chooseSoloMutation.mutate(undefined, {
-      onSuccess: async (me) => {
-        try {
-          // Their own workspace's site comes from the account (it has no organization).
-          const portfolio = await apiFetch<PortfolioRecord>("/api/organizations/portfolio");
-          setOrganization(toOwnWorkspace(portfolio, me.name ?? defaultOrgName));
-          onDone();
-        } catch (err) {
-          setError((err as Error).message);
-        }
-      },
-      onError: (err) => setError((err as Error).message),
-    });
+    solo.run();
   }
 
   function createFirm(e: React.FormEvent) {
@@ -149,7 +212,7 @@ export function WorkspaceSetup({
     );
   }
 
-  const pending = createOrgMutation.isPending || chooseSoloMutation.isPending;
+  const pending = createOrgMutation.isPending || solo.isPending;
 
   // The steps after the choice, shown from the firm's details on (not on the choice itself): the
   // firm's details and inviting the team, the Lawyer Application where the site has one, the

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import { getTenantCapabilities, isFeatureEnabled, getStatus } from "../capabilities"
 
 describe("getTenantCapabilities / isFeatureEnabled", () => {
-  it("PH has every capability available except the UK-only client hand-off", () => {
+  it("PH has every capability available except the UK-only client hand-off and the Organization and Plans pages held back for testing", () => {
     const caps = getTenantCapabilities("PH")
     expect(caps.aiChat).toBe("available")
     expect(caps.cases).toBe("available")
@@ -12,8 +12,17 @@ describe("getTenantCapabilities / isFeatureEnabled", () => {
     expect(caps.deadlines).toBe("available")
 
     for (const feature of Object.keys(caps) as (keyof typeof caps)[]) {
-      expect(isFeatureEnabled("PH", feature)).toBe(feature !== "clientRequests")
+      expect(isFeatureEnabled("PH", feature)).toBe(!["clientRequests", "organization", "plans"].includes(feature))
     }
+  })
+
+  it("Organization is coming soon on PH and UK, Plans on PH only, and KR keeps both", () => {
+    expect(getStatus("PH", "organization")).toBe("coming-soon")
+    expect(getStatus("PH", "plans")).toBe("coming-soon")
+    expect(getStatus("UK", "organization")).toBe("coming-soon")
+    expect(isFeatureEnabled("UK", "plans")).toBe(true)
+    expect(isFeatureEnabled("KR", "organization")).toBe(true)
+    expect(isFeatureEnabled("KR", "plans")).toBe(true)
   })
 
   it("client requests are UK only", () => {

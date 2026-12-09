@@ -31,6 +31,14 @@ export interface TenantCapabilities {
   /** The Lawyer Application an admin approves (UK and PH, with each country's registration
    * fields). On UK approval unlocks clientRequests; on PH it only shows an Approved badge. */
   lawyerApplication: CapabilityStatus
+  /** The Organization page (firm details, members, invites) and its profile-menu item. "coming-soon"
+   * greys the menu item out and shows a Coming soon screen at /homepage/organization — except to a
+   * user with a pending invite, who still needs the page to accept it. It also removes the "How will
+   * you use ilovelawyer?" choice from sign-up: every new lawyer is set up as Solo. */
+  organization: CapabilityStatus
+  /** The Plans page and its profile-menu item. "coming-soon" greys the item out and shows a
+   * Coming soon screen at /homepage/plans. */
+  plans: CapabilityStatus
 }
 
 /**
