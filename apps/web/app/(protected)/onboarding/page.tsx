@@ -9,7 +9,7 @@ import { ApplyStep } from "@/components/onboarding/apply-step";
 import { FirmStep } from "@/components/onboarding/firm-step";
 import { InviteStep } from "@/components/onboarding/invite-step";
 import { PlanStep } from "@/components/onboarding/plan-step";
-import { WorkspaceSetup, type WorkspaceSetupStep } from "@/app/(auth)/_components/workspace-setup";
+import { WorkspaceSetup, useSoloOnly, type WorkspaceSetupStep } from "@/app/(auth)/_components/workspace-setup";
 import { OnboardingLoading, OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { StepIndicator, type SetupStepId } from "@/components/onboarding/step-indicator";
 import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
@@ -45,6 +45,8 @@ export default function OnboardingPage() {
   // Back at the choice after removing their firm: there's no step to return to any more.
   const [discarded, setDiscarded] = useState(false);
   const [setupStep, setSetupStep] = useState<WorkspaceSetupStep>("choose");
+  // No organizations on this tenant: Solo is set up for everyone, so there is no choice to go back to.
+  const soloOnly = useSoloOnly();
 
   useEffect(() => {
     if (currentUser?.setupCompletedAt) router.replace(afterSetupPath(currentUser.approvalStatus, isHeld(currentUser.planGate)));
@@ -82,8 +84,9 @@ export default function OnboardingPage() {
       organization={organization}
       pending={currentUser?.approvalStatus === "PENDING"}
       held={isHeld(currentUser?.planGate)}
-      // An admin's lawyer invitation is for a solo lawyer: there's no choice to go back to.
-      onRechoose={organization.isPersonal && !currentUser?.invited ? () => setRechoosing(true) : undefined}
+      // An admin's lawyer invitation is for a solo lawyer: there's no choice to go back to. Nor is
+      // there one where the tenant has no organizations.
+      onRechoose={organization.isPersonal && !currentUser?.invited && !soloOnly ? () => setRechoosing(true) : undefined}
       onFirmRemoved={() => {
         setDiscarded(true);
         setSetupStep("choose");

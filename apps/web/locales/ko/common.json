@@ -3,6 +3,11 @@
   "trial": {
     "notIncluded": "체험판에는 포함되지 않습니다. 계정을 만들어 사용하세요."
   },
+  "comingSoon": {
+    "title": "출시 예정",
+    "body": "이 페이지는 아직 이용할 수 없습니다. 현재 테스트 중이며 곧 공개됩니다.",
+    "backHome": "홈으로 돌아가기"
+  },
   "nav": {
     "consultation": "상담",
     "case": "사건",
@@ -29,6 +34,7 @@
     "aiUnlimitedUntil": "{{date}}까지 무제한",
     "trialEnded": "무료 체험이 끝났습니다 — 계속하려면 요금제를 선택하세요",
     "plans": "요금제",
+    "comingSoon": "출시 예정",
     "profile": "프로필",
     "organization": "조직",
     "terms": "이용약관",

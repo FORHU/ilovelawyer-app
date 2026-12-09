@@ -3,6 +3,11 @@
   "trial": {
     "notIncluded": "Not included in the trial. Create an account to use it."
   },
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "This page isn't available yet. We're still testing it and it will be open soon.",
+    "backHome": "Back to home"
+  },
   "nav": {
     "consultation": "Consultation",
     "case": "Case",
@@ -29,6 +34,7 @@
     "aiUnlimitedUntil": "Unlimited until {{date}}",
     "trialEnded": "Free trial ended — choose a plan to continue",
     "plans": "Plans",
+    "comingSoon": "Coming soon",
     "profile": "Profile",
     "organization": "Organization",
     "terms": "Terms & Conditions",

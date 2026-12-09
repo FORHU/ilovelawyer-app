@@ -3,16 +3,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Briefcase, Building2, CalendarDays, CreditCard, FileText, Inbox, LogOut, Menu, MessageCircle, MessageSquareText, Sparkles, UserCircle, X } from "lucide-react";
+import { BookOpen, Briefcase, Building2, CalendarDays, CreditCard, FileText, Inbox, LogOut, Menu, MessageCircle, MessageSquareText, Sparkles, UserCircle, X, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLogoutMutation } from "@/lib/auth/mutations";
 import { useTrial } from "@/lib/trial";
 import { useClientRequestInboxCountQuery } from "@/lib/client-requests/inbox";
-import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
+import { isFeatureEnabled, type TenantCapabilities } from "@/config/tenant-codes/capabilities";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { formatPrice } from "@/lib/money";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { UserAvatar } from "@/components/user-avatar";
+import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { useFreeCredit } from "@/lib/free-credit";
 import { useAccountAiAllowanceQuery } from "@/lib/account/ai-allowance";
 import { useMobileNavStore } from "@/lib/store/mobile-nav.store";
@@ -82,12 +83,30 @@ function TabLinkContent({ children }: { children: React.ReactNode }) {
 }
 
 
-const USER_MENU_ITEMS = [
+interface UserMenuItem {
+  labelKey: string;
+  href: string;
+  icon: LucideIcon;
+  tooltip: string;
+  /** Tenant capability (config/tenant-codes) that switches this item off: "coming-soon" greys it out. */
+  capability?: keyof TenantCapabilities;
+}
+
+/** Visible without hovering, which matters on touch (the mobile drawer has no tooltip). */
+function ComingSoonBadge({ label }: { label: string }) {
+  return (
+    <span className="ml-auto shrink-0 rounded-full border border-current px-1.5 py-px text-[8px] leading-tight tracking-[0.5px]">
+      {label}
+    </span>
+  );
+}
+
+const USER_MENU_ITEMS: readonly UserMenuItem[] = [
   { labelKey: "userMenu.profile", href: "/homepage/profile", icon: UserCircle, tooltip: "View and edit your profile" },
-  { labelKey: "userMenu.organization", href: "/homepage/organization", icon: Building2, tooltip: "Manage your organization and team members" },
-  { labelKey: "userMenu.plans", href: "/homepage/plans", icon: CreditCard, tooltip: "See the plans and subscribe" },
+  { labelKey: "userMenu.organization", href: "/homepage/organization", icon: Building2, tooltip: "Manage your organization and team members", capability: "organization" },
+  { labelKey: "userMenu.plans", href: "/homepage/plans", icon: CreditCard, tooltip: "See the plans and subscribe", capability: "plans" },
   { labelKey: "userMenu.terms", href: "/homepage/term", icon: FileText, tooltip: "Read the terms and conditions" },
-] as const;
+];
 
 // Flat list for the mobile drawer, mirroring the flattened desktop nav — Cases now
 // links straight to the portfolio (Create Case lives inside that page), and Legal
@@ -108,6 +127,13 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
   // so the shape of the product still shows. Terms stay open.
   const trial = useTrial();
   const trialLocked = (href: string) => !!trial && href !== "/homepage/term";
+  // Organization and Plans can be switched off per tenant (config/tenant-codes "coming-soon"): greyed
+  // out like a trial lock, but saying "Coming soon" instead.
+  const hostTenantCode = useTenantCodeHint();
+  const menuTenantCode = tenantCode ?? hostTenantCode;
+  const comingSoon = (item: UserMenuItem) => !!item.capability && !isFeatureEnabled(menuTenantCode, item.capability);
+  const menuItemLocked = (item: UserMenuItem) => comingSoon(item) || trialLocked(item.href);
+  const lockedReason = (item: UserMenuItem) => (comingSoon(item) ? t("userMenu.comingSoon") : t("trial.notIncluded"));
   const { t: tTour } = useTranslation("tour");
   const router = useRouter();
   const openGuide = useTourStore((s) => s.setGuideOpen);
@@ -455,7 +481,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 )}
 
                 {USER_MENU_ITEMS.map((item) =>
-                  trialLocked(item.href) ? (
+                  menuItemLocked(item) ? (
                     <Tooltip key={item.href}>
                       <TooltipTrigger asChild>
                         <span
@@ -465,9 +491,10 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                         >
                           <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
                           {t(item.labelKey)}
+                          {comingSoon(item) && <ComingSoonBadge label={t("userMenu.comingSoon")} />}
                         </span>
                       </TooltipTrigger>
-                      <TooltipContent side="left">{t("trial.notIncluded")}</TooltipContent>
+                      <TooltipContent side="left">{lockedReason(item)}</TooltipContent>
                     </Tooltip>
                   ) : (
                     <Tooltip key={item.href}>
@@ -634,15 +661,16 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
             <TooltipContent side="left">{t("feedback.open", { defaultValue: "Send feedback" })}</TooltipContent>
           </Tooltip>
           {USER_MENU_ITEMS.map((item) =>
-            trialLocked(item.href) ? (
+            menuItemLocked(item) ? (
               <span
                 key={item.href}
                 aria-disabled="true"
-                title={t("trial.notIncluded")}
+                title={lockedReason(item)}
                 className="flex cursor-default items-center gap-3 rounded-lg px-3 py-3 text-[13px] tracking-[1px] uppercase text-muted-foreground opacity-50"
               >
                 <item.icon className="size-4 shrink-0" aria-hidden="true" />
                 {t(item.labelKey)}
+                {comingSoon(item) && <ComingSoonBadge label={t("userMenu.comingSoon")} />}
               </span>
             ) : (
               <Tooltip key={item.href}>
