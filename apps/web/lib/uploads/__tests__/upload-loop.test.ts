@@ -160,9 +160,10 @@ describe("uploadFilesInChunks", () => {
       if (url.endsWith("/presign")) {
         return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
       }
-      if (url.endsWith("/multipart/complete")) throw new Error("Part 2 is missing from storage")
+      if (url.endsWith("/multipart/complete")) throw Object.assign(new Error("Part 2 is missing from storage"), { status: 400 })
       return undefined
     })
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
     const settledWith: (string | undefined)[] = []
 
     const result = await uploadFilesInChunks({ files: [file], caseId: "c1", onFileSettled: (_f, _s, error) => settledWith.push(error) })
@@ -174,6 +175,22 @@ describe("uploadFilesInChunks", () => {
     const cancel = apiFetch.mock.calls.find(([url]) => url.endsWith("/cancel"))!
     expect(body(cancel).items).toEqual([{ key: "k1", uploadId: "up-1" }])
     expect(apiFetch.mock.calls.some(([url]) => url.endsWith("/confirm"))).toBe(false)
+  })
+
+  it.each([
+    ["a signed-out session", Object.assign(new Error("Session expired"), { status: 401 })],
+    ["a network error", new TypeError("Failed to fetch")],
+  ])("keeps the real message when completing fails with %s", async (_label, error) => {
+    putPartToS3.mockResolvedValue(null)
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
+      }
+      if (url.endsWith("/multipart/complete")) throw error
+      return undefined
+    })
+    const result = await uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1" })
+    expect(result.failed[0]!.reason).toBe(error.message)
   })
 
   it("retries a part that fails once, then completes", async () => {

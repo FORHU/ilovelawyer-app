@@ -395,8 +395,12 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
       body: JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag?: string }>).value) }),
     })
   } catch (err) {
-    // The parts went up but storage couldn't put the file together (e.g. the API's ListParts
-    // check found a part missing). Not retried; the caller's release aborts the multipart upload.
+    // The API answered but couldn't put the file together (e.g. its ListParts check found a part
+    // missing). Not retried; the caller's release aborts the multipart upload. A network error or
+    // a signed-out session (no status, 401, 403) keeps its own message.
+    const status = (err as { status?: unknown } | null)?.status
+    if (typeof status !== "number" || status === 401 || status === 403) throw err
+    console.error("Completing a multipart upload failed", { key: item.key, uploadId, err })
     throw new Error(i18n.t("uploads.couldNotFinish", { ns: "common" }), { cause: err })
   }
 }
