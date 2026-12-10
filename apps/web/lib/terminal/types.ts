@@ -35,6 +35,18 @@ export const PANEL_GROUPS: readonly (readonly PanelId[])[] = [
 
 export const panelGroupOf = (id: PanelId): number => PANEL_GROUPS.findIndex((ids) => ids.includes(id))
 
+/** Default terminal grid when a case has no saved layout (#818): Case Summary, Witnesses and
+ * Evidence & Timeline on top, Legal Issues and Case Reconstruction below. Mirrors ilovelawyer-api's
+ * DEFAULT_LAYOUT_POSITIONS — keep both in sync. Which panes these are is each PanelCatalogEntry's
+ * defaultHidden; this only says where each one sits. */
+export const DEFAULT_LAYOUT_POSITIONS: Partial<Record<PanelId, { columnIndex: number; order: number; height: number }>> = {
+  command: { columnIndex: 0, order: 0, height: 0.5 },
+  legalIssues: { columnIndex: 0, order: 1, height: 0.5 },
+  witnesses: { columnIndex: 1, order: 0, height: 0.5 },
+  caseReconstruction: { columnIndex: 1, order: 1, height: 0.5 },
+  evidence: { columnIndex: 2, order: 0, height: 1 },
+}
+
 export type PresetValue = "PANE_1" | "PANE_2" | "PANE_4" | "PANE_6"
 export const ARRANGEMENT_VALUES = ["free", "columns", "focus"] as const
 export type ArrangementValue = (typeof ARRANGEMENT_VALUES)[number]
@@ -96,6 +108,28 @@ export interface TerminalCatalog {
   panels: PanelCatalogEntry[]
   presets: PresetValue[]
   defaultPreset: PresetValue
+}
+
+/** The Terminal's starting board for a case with no saved layout, or a view-only preview that
+ * can't save one at all (#818): whichever catalog panels aren't defaultHidden, arranged by
+ * DEFAULT_LAYOUT_POSITIONS. Every other panel is available from the Panel Library but hidden. */
+export function buildDefaultLayout(catalog: TerminalCatalog): WorkspaceLayout {
+  const visibleIds = new Set(catalog.panels.filter((p) => !p.defaultHidden && p.available).map((p) => p.id))
+  const columnCount = Math.max(1, ...Array.from(visibleIds, (id) => (DEFAULT_LAYOUT_POSITIONS[id]?.columnIndex ?? 0) + 1))
+
+  const panels: PanelLayout[] = catalog.panels.map((entry, index) => {
+    if (!visibleIds.has(entry.id)) return { id: entry.id, visible: false, order: 100 + index, width: 0, height: 1 }
+    const pos = DEFAULT_LAYOUT_POSITIONS[entry.id]
+    return { id: entry.id, visible: true, order: pos?.order ?? index, width: 1 / columnCount, height: pos?.height ?? 1, columnIndex: pos?.columnIndex }
+  })
+
+  return {
+    preset: catalog.defaultPreset,
+    arrangement: "columns",
+    panels,
+    columnCount,
+    columnWidths: Array.from({ length: columnCount }, () => 1 / columnCount),
+  }
 }
 
 // A DB-persisted multi-screen preset row — see lib/terminal/screen-presets.ts's ScreenPresetDef,
