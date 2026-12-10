@@ -59,6 +59,7 @@ import {
   useRenameWorkspaceMutation,
   useLoadingPanes,
 } from "@/lib/terminal/mutations"
+import { buildDefaultLayout } from "@/lib/terminal/types"
 import type {
   ArrangementValue,
   PanelId,
@@ -285,17 +286,7 @@ export default function LegalTerminal({
     // last-used tab of their own yet: they land on the case's first layout, not an empty board
     // (which would make a fresh "Untitled" the moment they add a pane).
     const lastUsed = workspaces.find((w) => w.isLastUsed) ?? workspaces[0]
-    const fallback: WorkspaceLayout = {
-      preset: catalog.defaultPreset,
-      arrangement: "free",
-      panels: catalog.panels.map((panel, index) => ({
-        id: panel.id,
-        visible: false,
-        order: index,
-        width: 1,
-        height: 1,
-      })),
-    }
+    const fallback = buildDefaultLayout(catalog)
     if (lastUsed) {
       const hydrated = hydrateFreeform(mergeCatalogPanels(asLayout(lastUsed.layoutJson, fallback), catalog.panels.map((p) => p.id)))
       lastSavedLayoutRef.current = JSON.stringify(hydrated)
@@ -306,8 +297,10 @@ export default function LegalTerminal({
       if (!lastUsed.isLastUsed) applyWorkspace.mutate(lastUsed.id)
       return
     }
-    // No saved workspace means the case intentionally has an empty terminal. Keep every pane
-    // hidden so a refresh does not recreate the default preset after the final layout was deleted.
+    // No saved workspace (a brand-new case, a view-only preview that can never save one, or every
+    // tab having been deleted) shows the Terminal's default 5-panel board (#818), same as the API
+    // would build via buildDefaultLayout. A view-only person can still rearrange it for themselves
+    // (the autosave above skips viewOnly), it just never persists.
     lastSavedLayoutRef.current = JSON.stringify(fallback)
     setLayout(fallback)
   }, [catalog, workspaces, layout, applyWorkspace])
