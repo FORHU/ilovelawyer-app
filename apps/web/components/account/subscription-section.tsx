@@ -16,19 +16,26 @@ import { subscriptionStatus } from "@/lib/account/subscription-status"
 
 /** Where Earnings was on a solo lawyer's Profile (ilovelawyer-api#836): the current plan, its
  * renewal or scheduled change, a trial's end, or an admin invitation's unlimited AI — read-only,
- * with a link to manage it on the Plans page. */
+ * with a link to manage it on the Plans page. Hidden on PH regardless of the "plans" capability,
+ * whose on/off switch is site-wide and so can't express "PH only": there's also no tl/onboarding.json
+ * for this section's strings to fall back to. */
 export function SubscriptionSection() {
   const { t } = useTranslation("onboarding")
   const { t: tCommon } = useTranslation("common")
-  const priceLocale = getTenantCodeConfig(useTenantCodeHint()).locale
+  const tenantCode = useTenantCodeHint()
+  const priceLocale = getTenantCodeConfig(tenantCode).locale
   const dateLocale = useDateLocale()
 
   const plans = usePaymentPlansQuery()
   const allowance = useAccountAiAllowanceQuery()
-  const showSkeleton = useDelayedLoading(plans.isLoading)
+  // Both queries decide the status (subscriptionStatus reads allowance.data.unlimitedUntil), so an
+  // invited lawyer's "Unlimited until" must wait for the allowance query too, not just plans.
+  const showSkeleton = useDelayedLoading(plans.isLoading || allowance.isLoading)
 
   const day = (iso: string) => new Date(iso).toLocaleDateString(dateLocale, { day: "numeric", month: "long", year: "numeric" })
   const dayTime = (iso: string) => new Date(iso).toLocaleString(dateLocale, { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "numeric" })
+
+  if (tenantCode === "PH") return null
 
   const data = plans.data
   const status = data ? subscriptionStatus(data, allowance.data?.unlimitedUntil) : null
