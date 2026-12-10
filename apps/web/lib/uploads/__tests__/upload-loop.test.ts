@@ -7,7 +7,8 @@ const apiFetch = vi.fn()
 const putFileToS3 = vi.fn()
 const putPartToS3 = vi.fn()
 
-vi.mock("@/lib/fetch", () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args), apiFetchRaw: vi.fn() }))
+// apiFetchRaw (used for multipart/complete) goes through the same fake; its result is ignored.
+vi.mock("@/lib/fetch", () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args), apiFetchRaw: (...args: unknown[]) => apiFetch(...args) }))
 vi.mock("@/lib/cases/upload-batch", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/cases/upload-batch")>()
   return {
@@ -95,6 +96,281 @@ describe("uploadFilesInChunks", () => {
     const cancel = apiFetch.mock.calls.find(([url]) => url.endsWith("/cancel"))!
     expect(body(cancel).items).toEqual([{ key: "k1", uploadId: "up-1" }])
     expect(apiFetch.mock.calls.some(([url]) => url.endsWith("/confirm"))).toBe(false)
+  })
+
+  it("completes parts whose ETag couldn't be read without one, uploading each part once (ilovelawyer-api#845)", async () => {
+    const file = sizedFile("hearing.mp4", 250 * MB)
+    // Part 2's ETag was readable, parts 1 and 3 weren't (bucket CORS doesn't expose ETag).
+    putPartToS3.mockImplementation(async (url: string) => (url === "p2" ? '"etag-2"' : null))
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return {
+          items: [
+            {
+              key: "k1",
+              multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [1, 2, 3].map((n) => ({ partNumber: n, url: `p${n}` })) },
+            },
+          ],
+        }
+      }
+      if (url.endsWith("/confirm")) return [{ id: "d1" }]
+      return undefined
+    })
+
+    const result = await uploadFilesInChunks({ files: [file], caseId: "c1" })
+
+    expect(result.failed).toEqual([])
+    expect(result.confirmed).toHaveLength(1)
+    expect(putPartToS3).toHaveBeenCalledTimes(3)
+    const complete = apiFetch.mock.calls.find(([url]) => url.endsWith("/multipart/complete"))!
+    expect(body(complete)).toEqual({
+      key: "k1",
+      uploadId: "up-1",
+      parts: [{ partNumber: 1 }, { partNumber: 2, etag: '"etag-2"' }, { partNumber: 3 }],
+    })
+    expect(apiFetch.mock.calls.some(([url]) => url.endsWith("/cancel"))).toBe(false)
+  })
+
+  it("sends a ~1 GB file's 11 parts once each, sized from the part size, with no ETags readable", async () => {
+    const file = sizedFile("trial.mp4", 1024 * MB)
+    const partNumbers = Array.from({ length: 11 }, (_, i) => i + 1)
+    putPartToS3.mockResolvedValue(null)
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: partNumbers.map((n) => ({ partNumber: n, url: `p${n}` })) } }] }
+      }
+      if (url.endsWith("/confirm")) return [{ id: "d1" }]
+      return undefined
+    })
+
+    const result = await uploadFilesInChunks({ files: [file], caseId: "c1" })
+
+    expect(result.confirmed).toHaveLength(1)
+    expect(putPartToS3).toHaveBeenCalledTimes(11)
+    const sizes = putPartToS3.mock.calls.map(([, blob]) => (blob as { size: number }).size)
+    expect(sizes.reduce((a, b) => a + b, 0)).toBe(1024 * MB)
+    expect(sizes.at(-1)).toBe(24 * MB)
+    const complete = apiFetch.mock.calls.find(([url]) => url.endsWith("/multipart/complete"))!
+    expect(body(complete).parts).toEqual(partNumbers.map((partNumber) => ({ partNumber })))
+  })
+
+  it("fails the file at once with plain copy when the API can't complete it, and releases the upload", async () => {
+    const file = sizedFile("hearing.mp4", 150 * MB)
+    putPartToS3.mockResolvedValue(null)
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
+      }
+      if (url.endsWith("/multipart/complete")) throw Object.assign(new Error("Part 2 is missing from storage"), { status: 400 })
+      return undefined
+    })
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const settledWith: (string | undefined)[] = []
+
+    const result = await uploadFilesInChunks({ files: [file], caseId: "c1", onFileSettled: (_f, _s, error) => settledWith.push(error) })
+
+    expect(result.failed).toEqual([{ file, reason: "Upload couldn't be finished. Please try again or contact support." }])
+    expect(settledWith).toEqual(["Upload couldn't be finished. Please try again or contact support."])
+    expect(putPartToS3).toHaveBeenCalledTimes(2)
+    expect(apiFetch.mock.calls.filter(([url]) => url.endsWith("/multipart/complete"))).toHaveLength(1)
+    const cancel = apiFetch.mock.calls.find(([url]) => url.endsWith("/cancel"))!
+    expect(body(cancel).items).toEqual([{ key: "k1", uploadId: "up-1" }])
+    expect(apiFetch.mock.calls.some(([url]) => url.endsWith("/confirm"))).toBe(false)
+  })
+
+  it.each([
+    ["a signed-out session", Object.assign(new Error("Session expired"), { status: 401 })],
+    ["a network error", new TypeError("Failed to fetch")],
+  ])("keeps the real message when completing fails with %s", async (_label, error) => {
+    putPartToS3.mockResolvedValue(null)
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
+      }
+      if (url.endsWith("/multipart/complete")) throw error
+      return undefined
+    })
+    vi.useFakeTimers()
+    onTestFinished(() => void vi.useRealTimers())
+    const running = uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1" })
+    await vi.runAllTimersAsync()
+    const result = await running
+    expect(result.failed[0]!.reason).toBe(error.message)
+  })
+
+  describe("completing after the parts went up (ET06)", () => {
+    const COPY = "Upload couldn't be finished. Please try again or contact support."
+    const retryable = () => Object.assign(new Error("Storage is busy"), { status: 503, code: "MULTIPART_RETRYABLE" })
+
+    /** A 2-part upload whose complete call answers with `complete(attempt)` (throw to fail). */
+    async function upload(complete: (attempt: number) => unknown) {
+      vi.useFakeTimers()
+      onTestFinished(() => void vi.useRealTimers())
+      vi.spyOn(console, "error").mockImplementation(() => undefined)
+      putPartToS3.mockResolvedValue('"etag"')
+      let attempts = 0
+      apiFetch.mockImplementation(async (url: string) => {
+        if (url.endsWith("/presign")) {
+          return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
+        }
+        if (url.endsWith("/multipart/complete")) return complete(++attempts)
+        if (url.endsWith("/confirm")) return [{ id: "d1" }]
+        return undefined
+      })
+      const running = uploadFilesInChunks({ files: [sizedFile("hearing.mp4", 150 * MB)], caseId: "c1" })
+      await vi.runAllTimersAsync()
+      const result = await running
+      const calls = (suffix: string) => apiFetch.mock.calls.filter(([url]) => url.endsWith(suffix))
+      return { result, completes: calls("/multipart/complete"), cancels: calls("/cancel"), confirms: calls("/confirm") }
+    }
+
+    it("retries complete once after a 503 and confirms, without re-sending parts or releasing", async () => {
+      const { result, completes, cancels, confirms } = await upload((n) => {
+        if (n === 1) throw retryable()
+      })
+      expect(result.confirmed).toHaveLength(1)
+      expect(result.failed).toEqual([])
+      expect(completes).toHaveLength(2)
+      expect(body(completes[1]!)).toEqual(body(completes[0]!))
+      expect(putPartToS3).toHaveBeenCalledTimes(2)
+      expect(cancels).toHaveLength(0)
+      expect(confirms).toHaveLength(1)
+    })
+
+    it("fails the file with the plain copy after four 503s, then releases the upload", async () => {
+      const { result, completes, cancels, confirms } = await upload(() => {
+        throw retryable()
+      })
+      expect(completes).toHaveLength(4)
+      expect(result.failed.map((f) => f.reason)).toEqual([COPY])
+      expect(putPartToS3).toHaveBeenCalledTimes(2)
+      expect(cancels).toHaveLength(1)
+      expect(body(cancels[0]!).items).toEqual([{ key: "k1", uploadId: "up-1" }])
+      expect(confirms).toHaveLength(0)
+    })
+
+    it("fails at once on a 409 MULTIPART_INCOMPLETE and releases", async () => {
+      const { result, completes, cancels } = await upload(() => {
+        throw Object.assign(new Error("Part 2 is missing"), { status: 409, code: "MULTIPART_INCOMPLETE" })
+      })
+      expect(completes).toHaveLength(1)
+      expect(result.failed.map((f) => f.reason)).toEqual([COPY])
+      expect(cancels).toHaveLength(1)
+    })
+
+    it.each([502, 504])("retries complete after a gateway %s", async (status) => {
+      const { result, completes, cancels } = await upload((n) => {
+        if (n === 1) throw Object.assign(new Error("Gateway"), { status })
+      })
+      expect(completes).toHaveLength(2)
+      expect(result.confirmed).toHaveLength(1)
+      expect(cancels).toHaveLength(0)
+    })
+
+    it("doesn't retry an error that isn't a network failure or a retryable status", async () => {
+      const { result, completes } = await upload(() => {
+        throw new Error("Session expired")
+      })
+      expect(completes).toHaveLength(1)
+      expect(result.failed.map((f) => f.reason)).toEqual(["Session expired"])
+    })
+
+    it("reads retryAfter from the error body when the header isn't readable", async () => {
+      vi.useFakeTimers()
+      onTestFinished(() => void vi.useRealTimers())
+      putPartToS3.mockResolvedValue('"etag"')
+      let attempts = 0
+      apiFetch.mockImplementation(async (url: string) => {
+        if (url.endsWith("/presign")) return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
+        if (url.endsWith("/multipart/complete") && ++attempts === 1) throw Object.assign(retryable(), { body: { retryAfter: 3 } })
+        if (url.endsWith("/confirm")) return [{ id: "d1" }]
+        return undefined
+      })
+      const running = uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1" })
+      await vi.advanceTimersByTimeAsync(2_900)
+      expect(attempts).toBe(1)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(attempts).toBe(2)
+      expect((await running).confirmed).toHaveLength(1)
+    })
+
+    it("stops waiting and doesn't retry once the upload is cancelled", async () => {
+      vi.useFakeTimers()
+      onTestFinished(() => void vi.useRealTimers())
+      putPartToS3.mockResolvedValue('"etag"')
+      let attempts = 0
+      apiFetch.mockImplementation(async (url: string) => {
+        if (url.endsWith("/presign")) return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
+        if (url.endsWith("/multipart/complete")) {
+          attempts += 1
+          throw retryable()
+        }
+        return undefined
+      })
+      const controller = new AbortController()
+      const running = uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1", signal: controller.signal })
+      await vi.advanceTimersByTimeAsync(500)
+      controller.abort()
+      const result = await running
+      expect(attempts).toBe(1)
+      expect(result.failed.map((f) => f.reason)).toEqual(["Cancelled"])
+      const complete = apiFetch.mock.calls.find(([url]) => url.endsWith("/multipart/complete"))!
+      expect((complete[1] as { signal?: AbortSignal }).signal).toBe(controller.signal)
+    })
+
+    it("retries complete after a network error", async () => {
+      const { result, completes, cancels } = await upload((n) => {
+        if (n === 1) throw new TypeError("Failed to fetch")
+      })
+      expect(completes).toHaveLength(2)
+      expect(result.confirmed).toHaveLength(1)
+      expect(cancels).toHaveLength(0)
+    })
+
+    it("waits the API's Retry-After, capped at 8s, before trying again", async () => {
+      vi.useFakeTimers()
+      onTestFinished(() => void vi.useRealTimers())
+      putPartToS3.mockResolvedValue('"etag"')
+      let attempts = 0
+      apiFetch.mockImplementation(async (url: string) => {
+        if (url.endsWith("/presign")) return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
+        if (url.endsWith("/multipart/complete") && ++attempts === 1) throw Object.assign(retryable(), { retryAfter: 60 })
+        if (url.endsWith("/confirm")) return [{ id: "d1" }]
+        return undefined
+      })
+      const running = uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1" })
+      // Retry-After 60 is capped at 8s, like client web.
+      await vi.advanceTimersByTimeAsync(7_900)
+      expect(attempts).toBe(1)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(attempts).toBe(2)
+      expect((await running).confirmed).toHaveLength(1)
+    })
+  })
+
+  it("retries a part that fails once, then completes", async () => {
+    const file = sizedFile("hearing.mp4", 150 * MB)
+    let firstTry = true
+    putPartToS3.mockImplementation(async (url: string) => {
+      if (url === "p1" && firstTry) {
+        firstTry = false
+        throw new Error("Network error uploading to storage")
+      }
+      return null
+    })
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
+      }
+      if (url.endsWith("/confirm")) return [{ id: "d1" }]
+      return undefined
+    })
+
+    const result = await uploadFilesInChunks({ files: [file], caseId: "c1" })
+
+    expect(result.confirmed).toHaveLength(1)
+    expect(putPartToS3.mock.calls.filter(([url]) => url === "p1")).toHaveLength(2)
+    expect(putPartToS3.mock.calls.filter(([url]) => url === "p2")).toHaveLength(1)
   })
 
   it("reports the storage-full message for a chunk the API refuses", async () => {

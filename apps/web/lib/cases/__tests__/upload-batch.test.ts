@@ -8,6 +8,7 @@ import {
   UNSUPPORTED_FILE_TYPE_MESSAGE,
   formatBytes,
   putFileToS3,
+  putPartToS3,
 } from "@/lib/cases/upload-batch"
 
 const MB = 1024 * 1024
@@ -55,6 +56,8 @@ describe("putFileToS3", () => {
   class FakeXhr {
     static last: FakeXhr
     static script: (xhr: FakeXhr) => void
+    /** Response headers the page can read; S3's ETag is only here when the bucket's CORS exposes it. */
+    responseHeaders: Record<string, string> = {}
     method = ""
     url = ""
     headers: Record<string, string> = {}
@@ -72,6 +75,9 @@ describe("putFileToS3", () => {
     }
     setRequestHeader(name: string, value: string) {
       this.headers[name] = value
+    }
+    getResponseHeader(name: string) {
+      return this.responseHeaders[name] ?? null
     }
     send() {
       FakeXhr.last = this
@@ -116,6 +122,63 @@ describe("putFileToS3", () => {
     await expect(putFileToS3("https://s3.example/k", fakeFile("a.pdf", 1), "application/pdf")).rejects.toThrow(
       "Network error uploading to storage",
     )
+  })
+
+  describe("putPartToS3 (ilovelawyer-api#845)", () => {
+    it("resolves with the part's ETag when storage exposes it", async () => {
+      vi.stubGlobal("XMLHttpRequest", FakeXhr)
+      FakeXhr.script = (xhr) => {
+        xhr.status = 200
+        xhr.responseHeaders.ETag = '"abc123"'
+        xhr.onload?.()
+      }
+      await expect(putPartToS3("https://s3.example/part-1", fakeFile("p", 1))).resolves.toBe('"abc123"')
+      expect(FakeXhr.last.method).toBe("PUT")
+    })
+
+    it("resolves null, not an error, when the part was stored but the ETag header can't be read", async () => {
+      vi.stubGlobal("XMLHttpRequest", FakeXhr)
+      FakeXhr.script = (xhr) => {
+        xhr.status = 200
+        xhr.onload?.()
+      }
+      const progress: number[] = []
+      await expect(putPartToS3("https://s3.example/part-1", fakeFile("p", 1), (f) => progress.push(f))).resolves.toBeNull()
+      expect(progress).toEqual([1])
+    })
+
+    it("treats an empty ETag header like a missing one", async () => {
+      vi.stubGlobal("XMLHttpRequest", FakeXhr)
+      FakeXhr.script = (xhr) => {
+        xhr.status = 200
+        xhr.responseHeaders.ETag = "  "
+        xhr.onload?.()
+      }
+      await expect(putPartToS3("https://s3.example/part-1", fakeFile("p", 1))).resolves.toBeNull()
+    })
+
+    it("resolves null when reading the header throws", async () => {
+      class ThrowingXhr extends FakeXhr {
+        getResponseHeader(): string | null {
+          throw new Error("Refused to get unsafe header")
+        }
+      }
+      vi.stubGlobal("XMLHttpRequest", ThrowingXhr)
+      FakeXhr.script = (xhr) => {
+        xhr.status = 200
+        xhr.onload?.()
+      }
+      await expect(putPartToS3("https://s3.example/part-1", fakeFile("p", 1))).resolves.toBeNull()
+    })
+
+    it("still rejects a non-2xx part so it's retried", async () => {
+      vi.stubGlobal("XMLHttpRequest", FakeXhr)
+      FakeXhr.script = (xhr) => {
+        xhr.status = 503
+        xhr.onload?.()
+      }
+      await expect(putPartToS3("https://s3.example/part-1", fakeFile("p", 1))).rejects.toThrow(/Upload to storage failed \(503\)/)
+    })
   })
 })
 

@@ -108,7 +108,8 @@
     "hideFailures": "실패한 파일 숨기기",
     "secondsLeft": "{{count}}초 남음",
     "minutesLeft": "{{count}}분 남음",
-    "hoursLeft": "{{count}}시간 남음"
+    "hoursLeft": "{{count}}시간 남음",
+    "couldNotFinish": "업로드를 완료하지 못했습니다. 다시 시도하거나 고객센터에 문의해 주세요."
   },
   "feedback": {
     "button": "의견 보내기",

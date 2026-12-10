@@ -125,7 +125,11 @@ async function throwIfNotOk(res: Response): Promise<void> {
   // expand refused with MAX_NODES — absent on most errors. `body` is the whole parsed error
   // object, for the rarer case a caller wants a field beyond message/code (e.g. the events
   // endpoint's 422 `blockers` array) without every future field needing its own plumbing here.
-  throw Object.assign(new Error(error.message ?? "Request failed"), { status: res.status, code: error.code, body: error })
+  // `retryAfter` is the Retry-After header in seconds, when the API sent one (e.g. a 503 asking
+  // the caller to try the same request again).
+  const retryAfterHeader = res.headers?.get?.("Retry-After")?.trim()
+  const retryAfter = retryAfterHeader && /^\d+$/.test(retryAfterHeader) ? Number(retryAfterHeader) : undefined
+  throw Object.assign(new Error(error.message ?? "Request failed"), { status: res.status, code: error.code, body: error, retryAfter })
 }
 
 /** Whether an apiFetch rejection was the API answering 404 — the thing asked for doesn't exist. */

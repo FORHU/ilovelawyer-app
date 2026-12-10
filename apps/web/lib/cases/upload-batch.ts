@@ -128,17 +128,27 @@ export function putFileToS3(
 }
 
 /** One part of a multipart upload (ilovelawyer-api LawyerUploadSvc), to its presigned part URL.
- * Resolves with the part's ETag, which completing the upload needs — S3 sends it only if the
- * bucket's CORS config exposes the ETag header. */
+ * Resolves with the part's ETag, or null when S3 accepted the part (2xx) but the browser can't read
+ * the header — it's only readable cross-origin when the bucket's CORS config exposes ETag. A null
+ * part is still sent to the complete call: the API reads the missing ETags back from S3 (ListParts,
+ * ilovelawyer-api#845). Not an error, so the 100 MB part isn't uploaded again for nothing. */
 export async function putPartToS3(
   partUrl: string,
   part: Blob,
   onProgress?: (fraction: number) => void,
   signal?: AbortSignal,
-): Promise<string> {
-  const etag = await xhrPut(partUrl, part, undefined, onProgress, signal)
-  if (!etag) throw new Error("Storage didn't return the uploaded part's ETag (the bucket's CORS config must expose ETag)")
-  return etag
+): Promise<string | null> {
+  const etag = (await xhrPut(partUrl, part, undefined, onProgress, signal))?.trim()
+  return etag || null
+}
+
+/** The response's ETag, or null when it can't be read (not exposed by CORS, or no header API). */
+function readEtag(xhr: XMLHttpRequest): string | null {
+  try {
+    return typeof xhr.getResponseHeader === "function" ? xhr.getResponseHeader("ETag") : null
+  } catch {
+    return null
+  }
 }
 
 function xhrPut(
@@ -165,7 +175,7 @@ function xhrPut(
       cleanup()
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress?.(1)
-        resolve(typeof xhr.getResponseHeader === "function" ? xhr.getResponseHeader("ETag") : null)
+        resolve(readEtag(xhr))
         return
       }
       const text = typeof xhr.responseText === "string" ? xhr.responseText : ""
