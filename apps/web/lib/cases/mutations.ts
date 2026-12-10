@@ -389,20 +389,67 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
   })
   const failedPart = settled.find((r) => r.status === "rejected")
   if (failedPart) throw (failedPart as PromiseRejectedResult).reason
-  try {
-    await apiFetch("/api/lawyer/uploads/multipart/complete", {
-      method: "POST",
-      body: JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag?: string }>).value) }),
-    })
-  } catch (err) {
-    // The API answered but couldn't put the file together (e.g. its ListParts check found a part
-    // missing). Not retried; the caller's release aborts the multipart upload. A network error or
-    // a signed-out session (no status, 401, 403) keeps its own message.
-    const status = (err as { status?: unknown } | null)?.status
-    if (typeof status !== "number" || status === 401 || status === 403) throw err
-    console.error("Completing a multipart upload failed", { key: item.key, uploadId, err })
-    throw new Error(i18n.t("uploads.couldNotFinish", { ns: "common" }), { cause: err })
+  const body = JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag?: string }>).value) })
+  await completeMultipart(body, { key: item.key, uploadId }, signal)
+}
+
+/** Tries of the multipart complete call, and the backoff between them (1s, 2s, 4s; a Retry-After
+ * from the API is honored up to the cap). */
+const COMPLETE_ATTEMPTS = 4
+const COMPLETE_BACKOFF_MS = 1000
+const COMPLETE_BACKOFF_CAP_MS = 15_000
+
+function errorStatus(err: unknown): number | undefined {
+  const status = (err as { status?: unknown } | null)?.status
+  return typeof status === "number" ? status : undefined
+}
+
+/** A complete call worth repeating on the same upload ID: the API's 503 MULTIPART_RETRYABLE
+ * (S3 was slow or throttled; the upload is kept open) or no answer at all (network). The API's
+ * complete is replay-safe, so calling it again after a lost success is fine. */
+function isRetryableComplete(err: unknown): boolean {
+  const status = errorStatus(err)
+  return status === undefined || status === 503
+}
+
+function waitBeforeRetry(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve()
+    const timer = setTimeout(done, ms)
+    signal?.addEventListener("abort", done, { once: true })
+    function done() {
+      clearTimeout(timer)
+      signal?.removeEventListener("abort", done)
+      resolve()
+    }
+  })
+}
+
+/** POST multipart/complete, retried with backoff on a retryable failure. Parts are never re-sent
+ * and nothing is released between tries. A definite failure (e.g. 409 MULTIPART_INCOMPLETE) or
+ * running out of tries fails the file with the plain copy; the caller's release then aborts the
+ * upload. A signed-out session (401, 403) or a network error keeps its own message. */
+async function completeMultipart(body: string, ids: { key: string; uploadId: string }, signal?: AbortSignal) {
+  let lastError: unknown
+  for (let attempt = 0; attempt < COMPLETE_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) {
+      const retryAfter = (lastError as { retryAfter?: unknown } | null)?.retryAfter
+      const backoff = typeof retryAfter === "number" ? retryAfter * 1000 : COMPLETE_BACKOFF_MS * 2 ** (attempt - 1)
+      await waitBeforeRetry(Math.min(backoff, COMPLETE_BACKOFF_CAP_MS), signal)
+    }
+    if (signal?.aborted) throw new Error("Upload to storage was cancelled")
+    try {
+      await apiFetch("/api/lawyer/uploads/multipart/complete", { method: "POST", body })
+      return
+    } catch (err) {
+      lastError = err
+      if (!isRetryableComplete(err)) break
+    }
   }
+  const status = errorStatus(lastError)
+  if (status === undefined || status === 401 || status === 403) throw lastError
+  console.error("Completing a multipart upload failed", { ...ids, err: lastError })
+  throw new Error(i18n.t("uploads.couldNotFinish", { ns: "common" }), { cause: lastError })
 }
 
 /** Frees the space reserved for files that won't be confirmed (failed or cancelled), and drops
