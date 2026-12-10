@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
+import { useTranslation } from "react-i18next"
+import { ErrorState } from "@/components/error-state"
 import { refreshAccessToken } from "@/lib/fetch"
 import { useAuthStore, type AuthUser } from "@/lib/store/auth.store"
 import { useClientRequestProfileQuery } from "@/lib/client-requests/profile"
@@ -71,6 +73,7 @@ function CurrentUserSync({
 }) {
   const router = useRouter()
   const pathname = usePathname()
+  const { t } = useTranslation("onboarding")
   const accessToken = useAuthStore((s) => s.accessToken)
   const user = useAuthStore((s) => s.user)
   const organization = useAuthStore((s) => s.organization)
@@ -93,10 +96,7 @@ function CurrentUserSync({
   // instead of leaving them stranded wherever they landed post-login.
   const inviteQuery = useMyInviteQuery({ enabled: !!accessToken && !!user && !organization })
   const { data: pendingInvite } = inviteQuery
-  // A user with no firm, no invite and no Solo choice yet (closed the tab at the choice, or arrived
-  // via a reload or the approval email's login link) is asked to choose: Solo or Law firm.
-  // Latched rather than derived: WorkspaceSetup's create-org path sets the org *before* its
-  // invite-your-team step, and that step must stay on screen until onDone.
+  // Keep setup mounted after the Solo write updates /me, until it finishes loading the portfolio.
   const [workspaceSetupOpen, setWorkspaceSetupOpen] = useState(false)
   // A missing/expired token is a real 401/403 from the API. Anything else (a
   // dropped connection, a CORS misconfiguration, a 500) is transient and
@@ -185,7 +185,8 @@ function CurrentUserSync({
   // chosen Solo (or left their firm), their own workspace is where they work.
   const soloChosen = !!currentUser?.soloChosenAt
   const noFirm = orgsQuery.isSuccess && !orgs?.length
-  const solo = !organization && noFirm && soloChosen
+  // During setup the component that posted Solo loads the portfolio and owns its Retry UI.
+  const solo = !workspaceSetupOpen && !organization && noFirm && soloChosen
   // Their own workspace (the portfolio) sits alongside their firm. A solo lawyer is *in* it, so
   // there's no separate portfolio to switch to; the same lookup gives its site.
   const inOrganization = !!organization && !organization.isPersonal
@@ -215,9 +216,11 @@ function CurrentUserSync({
 
   // Only on a successful (empty) org list — a failed lookup isn't proof of "no org".
   const noWorkspace =
-    !organization && !needsApproval && noFirm && inviteQuery.isFetched && !pendingInvite && !soloChosen
+    !!currentUser && !organization && !needsApproval && noFirm && !orgsQuery.isFetching &&
+    inviteQuery.isSuccess && !inviteQuery.isFetching && !pendingInvite && !soloChosen
 
   if (noWorkspace && !workspaceSetupOpen) setWorkspaceSetupOpen(true)
+  if (workspaceSetupOpen && (pendingInvite || organization)) setWorkspaceSetupOpen(false)
 
   // Domain/tenant mismatch: the organization's persisted Tenant is authoritative and
   // never changes because of which subdomain the browser happens to be on — if they disagree
@@ -275,6 +278,13 @@ function CurrentUserSync({
     // On /onboarding or /verification (or on the way to either), keep setup's own layout instead of
     // the full-screen loader, so the steps don't flash between two different screens.
     return pathname === ONBOARDING_PATH || pathname === VERIFICATION_PATH || needsSetup || heldOut ? <OnboardingLoading /> : <LoadingScreen />
+
+  if (!workspaceSetupOpen && !organization && noFirm && !soloChosen && inviteQuery.isError)
+    return (
+      <OnboardingShell>
+        <ErrorState message={inviteQuery.error.message} retryLabel={t("choose.retry")} onRetry={() => void inviteQuery.refetch()} />
+      </OnboardingShell>
+    )
 
   if (workspaceSetupOpen)
     return (

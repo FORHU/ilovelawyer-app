@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { hasSessionHint, refreshAccessToken } from "@/lib/fetch";
 import { useScrollDrift } from "@/lib/landing/use-scroll-drift";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
+import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { tenantI18nContext } from "@/config/tenant-codes";
 
 // PH, UK and KR render identical markup (see hero-section-base.tsx for why this is one
@@ -117,18 +118,20 @@ export function FirmsSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
           <div className="flex flex-col gap-3.5">
             <h3 className="text-white text-[22px] tracking-[-0.02em]">{t("firms.teamsHeading")}</h3>
             <p className="text-white/75 text-base leading-[1.6]">{t("firms.teamsBody")}</p>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href={signupHref}
-                  onClick={(e: React.MouseEvent<HTMLAnchorElement>) => void handleInviteClick(e)}
-                  className="self-start text-xs tracking-[1.2px] uppercase font-semibold px-6 py-3 rounded-full bg-white text-[#0b0b0b] hover:opacity-85 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0b]"
-                >
-                  {t("firms.teamsCta")}
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent>Sign up to invite your colleagues</TooltipContent>
-            </Tooltip>
+            {!isOrganizationPlansDemo() && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    href={signupHref}
+                    onClick={(e: React.MouseEvent<HTMLAnchorElement>) => void handleInviteClick(e)}
+                    className="self-start text-xs tracking-[1.2px] uppercase font-semibold px-6 py-3 rounded-full bg-white text-[#0b0b0b] hover:opacity-85 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0b]"
+                  >
+                    {t("firms.teamsCta")}
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent>Sign up to invite your colleagues</TooltipContent>
+              </Tooltip>
+            )}
           </div>
           <div className="flex flex-col gap-3.5">
             <h3 className="text-white text-[22px] tracking-[-0.02em]">{t("firms.jurisdictionsHeading", tCtx)}</h3>

@@ -335,6 +335,8 @@
     "documentsIndexing": "Indexing documents…",
     "documentsNoteReady": "{{count}} file(s)",
     "documentsNoteIndexing": "{{count}} file(s) · {{indexing}} indexing",
+    "unsharedClientDocuments_one": "{{count}} of the client’s files couldn’t be read and wasn’t shared.",
+    "unsharedClientDocuments_other": "{{count}} of the client’s files couldn’t be read and weren’t shared.",
     "decisionsTile": "Decisions",
     "decisionsNoteCount": "{{count}} decision(s)",
     "decisionsNotePrompt": "{{count}} decision(s) from this prompt",
@@ -619,6 +621,7 @@
   "aiAllowance": {
     "lockedBanner": "Your account has reached its AI usage allowance. You can still read everything — top up to keep going.",
     "topUpCta": "Top up",
+    "trialEndedReadOnly": "Your free trial has ended. You can still read your existing work.",
     "trialEndedBanner": "Your free trial has ended. You can still read everything — choose a plan to keep using the AI and creating cases.",
     "choosePlanCta": "Choose a plan",
     "topUpTitle": "Top up your account's AI usage",

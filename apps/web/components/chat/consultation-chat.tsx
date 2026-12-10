@@ -363,6 +363,8 @@ interface ConsultationChatProps {
   mindMapOnly?: boolean;
   /** Overrides the composer placeholder. Terminal panes pass a shorter prompt. */
   inputPlaceholder?: string;
+  /** Visible recipient/action on the compact workspace composer when a client thread is available. */
+  sendLabel?: string;
   /** Shows uploaded files as clickable chips on the message they were sent with (ChatGPT-style),
    * instead of collapsing them into placeholder text. Set by the General Consultation page and
    * Case Workspace's chat; Terminal's Legal Assistant pane still leaves it off and links out to
@@ -414,6 +416,7 @@ export default function ConsultationChat({
   isolateConsultation = false,
   mindMapOnly = false,
   inputPlaceholder,
+  sendLabel,
   enableFileChips = false,
   panelTitles,
   onJumpToPanel,
@@ -2353,13 +2356,13 @@ export default function ConsultationChat({
                     <button
                       type="submit"
                       disabled={isBusy || !session || queuedFiles.some((f) => f.status === "uploading")}
-                      aria-label={t("input.sendMessage")}
-                      className="order-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-gold-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-50"
+                      aria-label={sendLabel ?? t("input.sendMessage")}
+                      className={`order-3 flex h-8 ${sendLabel ? "gap-1 px-2.5 text-xs font-semibold" : "w-8"} shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-gold-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-50`}
                     >
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {sendLabel}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>{t("input.sendMessage")}</TooltipContent>
+                  <TooltipContent>{sendLabel ?? t("input.sendMessage")}</TooltipContent>
                 </Tooltip>
               ))}
             </>
@@ -2535,9 +2538,20 @@ export default function ConsultationChat({
         />
       )}
 
-      {headerSlot && !embedded && <div className="relative z-20 shrink-0 pt-16 pb-4">{headerSlot}</div>}
+      {/* GlobalHeader is `fixed top-0`; the Lawyer Application reminder (fixed too, see its own
+          component) stacks below it and publishes its height into --app-reminder-h, defaulting
+          to 0px when absent — so this clears header + reminder, exactly once. */}
+      {headerSlot && !embedded && (
+        <div className="relative z-20 shrink-0 pb-4" style={{ paddingTop: "calc(4rem + var(--app-reminder-h,0px))" }}>
+          {headerSlot}
+        </div>
+      )}
 
-      <main ref={embeddedMainRef} className={`relative z-10 w-full mx-auto flex flex-1 min-h-0 ${embedded ? "max-w-none flex-row" : "max-w-5xl flex-col"} ${headerSlot || embedded ? "" : "pt-16"}`}>
+      <main
+        ref={embeddedMainRef}
+        className={`relative z-10 w-full mx-auto flex flex-1 min-h-0 ${embedded ? "max-w-none flex-row" : "max-w-5xl flex-col"}`}
+        style={headerSlot || embedded ? undefined : { paddingTop: "calc(4rem + var(--app-reminder-h,0px))" }}
+      >
 
         <div className="relative z-10 flex min-w-0 flex-col flex-1 min-h-0">
         {/* Terminal's Chat pane has no ConsultationSidebar (that's a full-page rail — see

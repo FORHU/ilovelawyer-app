@@ -35,7 +35,8 @@
   "reminderPassed": "이미 지남",
   "pastReadOnly": "지난 일정은 변경할 수 없습니다.",
   "titlePlaceholder": "제목",
-  "notifyEmailPlaceholder": "알림 받을 이메일 (선택 사항)",
+  "notifyEmailLabel": "알림 받을 이메일 (선택 사항)",
+  "notifyEmailPlaceholder": "name@example.com",
   "descriptionPlaceholder": "설명 (선택 사항)",
   "notePlaceholder": "메모",
   "linkedCase": "연결된 사건",
@@ -68,6 +69,7 @@
   "cancel": "취소",
   "errors": {
     "titleRequired": "제목은 필수입니다.",
+    "invalidEmail": "name@example.com 형식의 올바른 이메일 주소를 입력하세요.",
     "timeRequired": "시작 및 종료 시간이 필요합니다.",
     "invalidTime": "시작 및 종료 시간은 올바른 형식(예: 09:00)이어야 합니다.",
     "endAfterStart": "종료 시간은 시작 시간보다 이후여야 합니다.",

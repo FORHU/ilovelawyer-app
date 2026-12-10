@@ -14,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 import { TermsReviewDialog } from "./terms-review-dialog";
+import { isOrganizationPlansDemo } from "@/config/tenant-codes/capabilities";
 import { WorkspaceSetup, type WorkspaceSetupStep } from "./workspace-setup";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { useCaseLawyerInviteLookupQuery } from "@/lib/auth/case-lawyer-invite";
@@ -479,6 +480,10 @@ function UnifiedAuthContent() {
           // On to the application, the one step left before their trial.
           if (data.user.invited) {
             router.push("/onboarding");
+            return;
+          }
+          if (isOrganizationPlansDemo() && data.organizationStatus !== "none") {
+            router.push(sanitizeNextPath(searchParams.get("next")));
             return;
           }
           setOtpStep(false);

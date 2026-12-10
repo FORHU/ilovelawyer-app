@@ -353,6 +353,11 @@
     "lockedConfirmed": "Documents and the full interview open once the client has paid."
   },
   "messages": {
+    "caseLauncher": "Client messages",
+    "recipient": "To: {{client}}",
+    "sendToClient": "Send to client",
+    "closeDrawer": "Close client messages",
+    "askAi": "Ask AI",
     "open": "Messages",
     "unread": "{{count}} unread",
     "title": "Messages",
@@ -478,8 +483,8 @@
     "parties": "Parties for the conflict check",
     "purpose": "Use these names only to check for a conflict of interest.",
     "loading": "Loading party names…",
-    "waitingForConsent": "Waiting for the client to agree to share their case materials.",
-    "waitingForUpdatedConsent": "The case materials have changed. Waiting for the client to review them and renew consent.",
+    "waitingForConsent": "You can accept this request after the client agrees to share their case materials and you confirm there is no conflict.",
+    "waitingForUpdatedConsent": "The case materials have changed. You can accept this request after the client agrees to share the updated materials and you confirm there is no conflict.",
     "refresh": "Check for updated consent",
     "errorTitle": "We couldn't complete this request",
     "errors": {

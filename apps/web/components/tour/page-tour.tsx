@@ -7,6 +7,7 @@ import { TourTip } from "@/components/tour/tour-tip"
 import type { PageTourMode } from "@/lib/store/tour.store"
 import type { PageTour as PageTourDef, PageTourStep } from "@/lib/tour/page-tours"
 import { useSaveProductTourMutation } from "@/lib/tour/queries"
+import { useTourRunning } from "@/lib/tour/use-tour-running"
 import { useTourT } from "@/lib/tour/use-tour-t"
 
 // The page may still be loading its content (e.g. the case list) when the tour opens: wait for
@@ -21,6 +22,7 @@ const SETTLE_MAX_MS = 6000
  * halfway; finishing or skipping records which. Controls not on screen are left out. */
 export function PageTour({ tour, mode, onEnd }: { tour: PageTourDef; mode: PageTourMode; onEnd: () => void }) {
   const { t } = useTourT()
+  useTourRunning()
   const { mutate: saveTour } = useSaveProductTourMutation(tour.track)
   const [steps, setSteps] = useState<PageTourStep[] | null>(null)
   const [index, setIndex] = useState(0)

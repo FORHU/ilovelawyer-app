@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslation } from "react-i18next"
+import { Info } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -97,30 +98,31 @@ function ConflictReview({
         <p
           id={`consent-wait-${id}`}
           role="status"
-          className="w-full rounded-xl border border-border bg-muted px-4 py-3 text-sm"
+          className="flex w-full items-start gap-3 rounded-xl border border-warn/50 bg-warn/10 px-4 py-3 font-medium text-foreground"
         >
+          <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warn" />
           {t(scopeStale ? "direct.waitingForUpdatedConsent" : "direct.waitingForConsent")}
         </p>
       )}
       {scopeStale && (
         <Button variant="outline" onClick={onRefresh}>{t("direct.refresh")}</Button>
       )}
-      <label className="flex items-start gap-3">
-        <input
-          className="mt-1"
-          type="checkbox"
-          checked={checked}
-          disabled={!approvalConsented || !ready || review.isPending}
-          aria-describedby={
-            approvalConsented ? undefined : `consent-wait-${id}`
-          }
-          onChange={(event) => setChecked(event.target.checked)}
-        />
-        {t("direct.consent")}
-      </label>
+      {approvalConsented && (
+        <label className="flex items-start gap-3">
+          <input
+            className="mt-1"
+            type="checkbox"
+            checked={checked}
+            disabled={!ready || review.isPending}
+            onChange={(event) => setChecked(event.target.checked)}
+          />
+          {t("direct.consent")}
+        </label>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           variant="accent"
+          aria-describedby={approvalConsented ? undefined : `consent-wait-${id}`}
           disabled={
             !approvalConsented ||
             !checked ||

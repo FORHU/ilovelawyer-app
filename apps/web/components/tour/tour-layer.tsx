@@ -12,6 +12,7 @@ import { useHasActiveCase } from "@/lib/onboarding/use-is-new-account"
 import { pageGuideFor } from "@/lib/tour/page-tours"
 import { placeTip, TIP_WIDTH, type Rect } from "@/lib/tour/placement"
 import { useIsFirstVisit } from "@/lib/tour/use-first-visit"
+import { useTourRunning } from "@/lib/tour/use-tour-running"
 import { useTourT } from "@/lib/tour/use-tour-t"
 import { useAiConsentPending } from "@/lib/user/mutations"
 import { GuideDrawer } from "@/components/tour/guide-drawer"
@@ -177,11 +178,16 @@ export function TourLayer() {
     return () => clearTimeout(id)
   }, [guideSpot, hasRect])
 
+  const spotShown = !!guideSpot && !!rect && !!resolved && routeMatches(guideSpot.route, pathname)
+  // The guide's spotlight is a tour too: panels and toasts keep clear of it (page and sample tours
+  // register themselves).
+  useTourRunning(spotShown)
+  const tourActive = useTourStore((s) => s.tourActive)
+
   // The terminal's pop-out canvas windows render a single pane — no guide there.
   if (pathname.includes("/canvas/")) return null
 
   const phone = viewport.w < PHONE_MAX
-  const spotShown = !!guideSpot && !!rect && !!resolved && routeMatches(guideSpot.route, pathname)
 
   let tipStyle: React.CSSProperties = {}
   let tipShape = "rounded-2xl"
@@ -238,7 +244,7 @@ export function TourLayer() {
         </>
       )}
 
-      {guideMinimized && !guideOpen && !guideSpot && !pageTour && lastQuestion && (
+      {guideMinimized && !guideOpen && !guideSpot && !pageTour && !tourActive && lastQuestion && (
         <div
           role="status"
           className="fixed bottom-5 right-5 z-[8995] flex max-w-[min(360px,calc(100vw-40px))] items-center gap-2 rounded-full border border-border bg-card py-1.5 pl-3.5 pr-1.5 text-foreground shadow-2xl"

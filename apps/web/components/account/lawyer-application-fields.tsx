@@ -9,6 +9,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { TagInput } from "@/components/ui/tag-input";
+import { McleComplianceFields } from "@/components/account/mcle-compliance-fields";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import {
   KR_LOCAL_BARS,
@@ -21,7 +22,7 @@ import {
   type KrLocalBar,
   type LawyerPracticeArea,
 } from "@/lib/client-requests/profile";
-import { keepAmount, keepDigits, keepMcleNumber, keepRomanNumeral, keepWords } from "@/lib/forms/field-rules";
+import { keepAmount, keepDigits, keepWords } from "@/lib/forms/field-rules";
 import {
   BIO_MAX_LENGTH,
   LANGUAGES_MAX,
@@ -326,23 +327,7 @@ export function LawyerApplicationFields({
               errorText={errors.ibpMembershipNumber}
               maxLength={TEXT_MAX_LENGTH.ibpMembershipNumber}
             />
-            <div className="grid grid-cols-[1fr_8rem] gap-3">
-              <TextField
-                label={t("clientRequests.fields.mcleNumber")}
-                value={form.mcleNumber}
-                onChange={(e) => set({ mcleNumber: keepMcleNumber(e.target.value) })}
-                errorText={errors.mcleNumber}
-                maxLength={TEXT_MAX_LENGTH.mcleNumber}
-              />
-              <TextField
-                label={t("clientRequests.fields.mclePeriod")}
-                helperText={t("clientRequests.fields.mclePeriodHelp")}
-                value={form.mclePeriod}
-                onChange={(e) => set({ mclePeriod: keepRomanNumeral(e.target.value) })}
-                errorText={errors.mclePeriod}
-                maxLength={TEXT_MAX_LENGTH.mclePeriod}
-              />
-            </div>
+            <McleComplianceFields form={form} set={set} errors={errors} />
           </div>
         ) : country === "KR" ? (
           <KrRegistrationFields form={form} set={set} errors={errors} pairs={pairs} />

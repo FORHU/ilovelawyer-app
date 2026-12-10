@@ -1,5 +1,10 @@
 {
   "appName": "ilovelawyer",
+  "comingSoon": {
+    "title": "Malapit na",
+    "body": "Hindi pa available ang pahinang ito. Sinusubukan pa namin ito at magbubukas din ito sa lalong madaling panahon.",
+    "backHome": "Bumalik sa home"
+  },
   "nav": {
     "consultation": "Konsultasyon",
     "case": "Kaso",
@@ -12,8 +17,10 @@
   },
   "userMenu": {
     "accountMenu": "Menu ng account",
+    "comingSoon": "Malapit na",
     "profile": "Profile",
     "organization": "Organisasyon",
+    "plans": "Mga Plano",
     "terms": "Mga Tuntunin at Kondisyon",
     "logout": "Mag-log Out",
     "loggingOut": "Nagla-log out…",

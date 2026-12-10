@@ -13,6 +13,7 @@
     "error": "동의를 기록하지 못했습니다. 현재 계약 내용을 확인한 뒤 다시 시도해 주세요."
   },
   "legalGovernanceModule": "법률 거버넌스 모듈",
+  "backButton": "뒤로",
   "title": "이용약관",
   "effectiveDate": "시행일: 2024년 10월 24일. 관할: 필리핀 공화국.",
   "effectiveDate_KR": "시행일: 2026년 11월 12일. 준거법: 대한민국 법.",

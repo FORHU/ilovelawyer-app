@@ -37,6 +37,7 @@ import koTranscription from "@/locales/ko/transcription.json"
 import tlAuth from "@/locales/tl/auth.json"
 import tlCalendar from "@/locales/tl/calendar.json"
 import tlCasePortfolio from "@/locales/tl/case-portfolio.json"
+import tlClientRequest from "@/locales/tl/client-request.json"
 import tlCommon from "@/locales/tl/common.json"
 import tlCreateCase from "@/locales/tl/create-case.json"
 import tlHomepage from "@/locales/tl/homepage.json"
@@ -95,6 +96,7 @@ export const I18N_RESOURCES = {
     landing: tlLanding,
     homepage: tlHomepage,
     calendar: tlCalendar,
+    "client-request": tlClientRequest,
     "case-portfolio": tlCasePortfolio,
     "create-case": tlCreateCase,
     library: tlLibrary,

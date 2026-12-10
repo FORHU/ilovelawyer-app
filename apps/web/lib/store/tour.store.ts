@@ -62,6 +62,14 @@ interface TourUiState {
   /** The guide asked the sample case page to start its tour for the tab being viewed. */
   sampleTourRequested: boolean
   setSampleTourRequested: (requested: boolean) => void
+  /** How many tours (sample-case, page, guide spotlight) are on screen right now. Use
+   * `useTourRunning` to register one rather than calling these directly. */
+  tourCount: number
+  /** A tour is on screen, so nothing else may cover its spotlight or step card: floating panels
+   * (uploads, trial banner, guide pill) step aside and toasts are held back until it ends. */
+  tourActive: boolean
+  beginTour: () => void
+  endTour: () => void
   clearGuide: () => void
   /** Back to a blank slate — on sign-out, so the next account in this tab starts fresh. */
   reset: () => void
@@ -128,6 +136,17 @@ export const useTourStore = create<TourUiState>((set, get) => ({
   setPendingGoal: (pendingGoal) => set({ pendingGoal }),
   guideNudge: false,
   setGuideNudge: (guideNudge) => set({ guideNudge }),
+  // A count rather than a boolean: a guide spotlight can be replaced by a page tour (or the other
+  // way round) in the same commit, and the first one to unmount mustn't switch the flag off under
+  // the second. reset() leaves it alone — the tours own it and release it as they unmount.
+  tourCount: 0,
+  tourActive: false,
+  beginTour: () => set((s) => ({ tourCount: s.tourCount + 1, tourActive: true })),
+  endTour: () =>
+    set((s) => {
+      const tourCount = Math.max(0, s.tourCount - 1)
+      return { tourCount, tourActive: tourCount > 0 }
+    }),
 
   ask: (question, reply) => {
     stopStreaming()

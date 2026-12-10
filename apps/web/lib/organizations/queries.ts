@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { apiFetch } from "@/lib/fetch"
-import { organizationKeys } from "@/lib/query-keys"
+import { organizationKeys, userKeys } from "@/lib/query-keys"
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
 import type { KrFirmType } from "@/lib/forms/field-rules"
 
@@ -136,7 +136,7 @@ export function usePortfolioQuery(options?: { enabled?: boolean }) {
  * after checking the invite email). */
 export function useMyInviteQuery(options?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: organizationKeys.myInvite(),
+    queryKey: userKeys.organizationInvite(),
     queryFn: () => apiFetch<PendingInviteRecord | null>("/api/organizations/invites/me"),
     enabled: options?.enabled,
     staleTime: 0,

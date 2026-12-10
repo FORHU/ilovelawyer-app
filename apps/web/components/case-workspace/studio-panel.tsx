@@ -202,6 +202,13 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
       : indexingDocumentCount > 0
         ? t("workspace.documentsNoteIndexing", { count: documentCount, indexing: indexingDocumentCount })
         : t("workspace.documentsNoteReady", { count: documentCount });
+  // The client's files that couldn't be read weren't shared here, so the count above can be lower
+  // than what the client sees (FORHU/ilovelawyer-client#316). Say so on the tile and in the panel.
+  const unsharedClientDocumentCount = caseRecord?.unsharedClientDocumentCount ?? 0;
+  const unsharedClientDocumentsNote =
+    unsharedClientDocumentCount > 0
+      ? t("workspace.unsharedClientDocuments", { count: unsharedClientDocumentCount })
+      : undefined;
   const { data: session } = useChatSessionQuery();
   const queryClient = useQueryClient();
   // Lifted up from CaseTimelineView (same query key, so this doesn't add a second network
@@ -692,6 +699,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               iconSpinning={isIndexingDocuments}
               label={isIndexingDocuments ? t("workspace.documentsIndexing") : t("workspace.documentsTab")}
               note={documentsNote}
+              detail={unsharedClientDocumentsNote}
               expanded={expanded}
               onClick={() => openStudioTile("documents")}
             />
@@ -813,7 +821,12 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
       {expanded && openTile && (
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {openTile === "documents" ? (
-            <DocumentFolderBrowser caseId={caseId} variant="full" sharedEvidence={sharedEvidence} />
+            <>
+              {unsharedClientDocumentsNote && (
+                <p className="mb-3 break-keep text-[12px] text-muted-foreground">{unsharedClientDocumentsNote}</p>
+              )}
+              <DocumentFolderBrowser caseId={caseId} variant="full" sharedEvidence={sharedEvidence} />
+            </>
           ) : openTile === "decisions" ? (
             isMindMapConsultationBusy ? (
               <PaneLoadingState fill>{t("workspace.decisionsGenerating")}</PaneLoadingState>
@@ -1168,6 +1181,7 @@ function StudioTile({
   iconSpinning = false,
   label,
   note,
+  detail,
   expanded,
   onClick,
   disabled = false,
@@ -1183,11 +1197,14 @@ function StudioTile({
    * there's nothing real to report yet, rather than showing a placeholder. Collapsed rail has
    * no room for it regardless. */
   note?: string;
+  /** A muted sentence under the note that may wrap (the note itself is one truncated line). */
+  detail?: string;
   expanded: boolean;
   onClick?: () => void;
   disabled?: boolean;
   disabledHint?: string;
 }) {
+  const railLabel = [label, note, detail].filter(Boolean).join(" · ");
   const tile = expanded ? (
     <button
       type="button"
@@ -1203,6 +1220,7 @@ function StudioTile({
       <span className="flex w-full min-w-0 flex-col gap-0.5">
         <span className="truncate text-[13px] font-medium text-foreground">{label}</span>
         {note && <span className="truncate text-[11px] text-muted-foreground">{note}</span>}
+        {detail && <span className="break-keep text-[11px] text-muted-foreground">{detail}</span>}
       </span>
     </button>
   ) : (
@@ -1211,8 +1229,8 @@ function StudioTile({
       disabled={disabled}
       onClick={onClick}
       // The rail shows only the icon — name it (with its status) for screen readers and on hover.
-      aria-label={note ? `${label} · ${note}` : label}
-      title={note ? `${label} · ${note}` : label}
+      aria-label={railLabel}
+      title={railLabel}
       className="flex w-9 items-center justify-center rounded-xl border border-border px-0 py-2.5 transition-colors enabled:hover:bg-muted dark:enabled:hover:bg-overlay-hover enabled:hover:border-brand-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-50 disabled:cursor-default"
     >
       <Icon className={`h-4 w-4 shrink-0 text-brand-gold ${iconSpinning ? "animate-spin" : ""}`} aria-hidden="true" />

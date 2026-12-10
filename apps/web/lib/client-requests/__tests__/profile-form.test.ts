@@ -76,7 +76,7 @@ describe("Lawyer Application form", () => {
 
   it("round-trips a PH profile, sending only PH registration fields, in pesos", () => {
     const patch = applicationPatchFromForm(formFromProfile(phProfile))
-    expect(patch.registration).toEqual({ country: "PH", rollNumber: "12345", ibpChapter: "Manila III", ibpMembershipNumber: null, mcleNumber: "VII-0001", mclePeriod: "VII" })
+    expect(patch.registration).toEqual({ country: "PH", rollNumber: "12345", ibpChapter: "Manila III", ibpMembershipNumber: null, mcleNumber: "0001", mclePeriod: "VII" })
     expect(patch.firstConsultationFee).toEqual({ amountMinor: 150000, currency: "PHP" })
   })
 
@@ -115,6 +115,24 @@ describe("Lawyer Application form", () => {
     expect(Object.keys(validateForm({ ...blank, registrationNumber: "x".repeat(41) }))).toEqual(["registrationNumber"])
     expect(Object.keys(validateForm({ ...blank, bio: "x".repeat(1501) }))).toEqual(["bio"])
     expect(Object.keys(validateForm({ ...blank, country: "PH", ibpChapter: "x".repeat(81), mclePeriod: "x".repeat(21) }))).toEqual(["ibpChapter", "mclePeriod"])
+  })
+
+  it("splits a stored VII-0001 so it saves under the digits-only rule", () => {
+    const form = formFromProfile(phProfile)
+    expect(form).toMatchObject({ mclePeriod: "VII", mcleNumber: "0001" })
+    expect(validateForm(form)).toEqual({})
+  })
+
+  it("leaves an MCLE value it can't split as stored, and says what's wrong", () => {
+    const stored = (mcleNumber: string, mclePeriod: string | null) =>
+      formFromProfile({ ...phProfile, registration: { ...phProfile.registration, country: "PH", mcleNumber, mclePeriod } as typeof phProfile.registration })
+    expect(stored("VII0012345", null)).toMatchObject({ mclePeriod: "VII", mcleNumber: "0012345" })
+    const junk = stored("000000000000000000000000", null)
+    expect(junk.mcleNumber).toBe("000000000000000000000000")
+    expect(Object.keys(validateForm(junk))).toEqual(["mcleNumber"])
+    const conflict = stored("VII-0001", "VIII")
+    expect(conflict).toMatchObject({ mclePeriod: "VIII", mcleNumber: "VII-0001" })
+    expect(Object.keys(validateForm(conflict))).toEqual(["mcleNumber"])
   })
 
   it("names what an application still needs, per country, in the API's order", () => {

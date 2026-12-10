@@ -63,6 +63,8 @@ export const krTenantCodeConfig: TenantCodeConfig = {
       // qualification route, specialties and registration date. Approval lets a new KR lawyer in
       // (verify before plan, as on UK).
       lawyerApplication: "available",
+      organization: "available",
+      plans: "available",
     },
   },
 }

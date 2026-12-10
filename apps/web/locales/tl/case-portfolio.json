@@ -1,4 +1,7 @@
 {
+  "aiAllowance": {
+    "trialEndedReadOnly": "Tapos na ang iyong libreng pagsubok. Maaari mo pa ring basahin ang dati mong gawain."
+  },
   "sortBy": "Pagbukud-bukurin ayon sa",
   "sortByColumn": "Pagsunud-sunurin ayon sa column na ito",
   "sortedNewestFirst": "Pinakabago muna — i-click para baligtarin",
@@ -162,6 +165,8 @@
     "backToStudio": "Bumalik sa Studio",
     "documentsTab": "Mga Dokumento",
     "sharedClientEvidence": "Ebidensyang ibinahagi ng kliyente",
+    "unsharedClientDocuments_one": "{{count}} sa mga file ng kliyente ang hindi nabasa at hindi naibahagi.",
+    "unsharedClientDocuments_other": "{{count}} sa mga file ng kliyente ang hindi nabasa at hindi naibahagi.",
     "moreSharedClientEvidence": "Magpakita pa",
     "sharedEvidence_PENDING": "Naghihintay ng pagproseso",
     "sharedEvidence_PROCESSING": "Pinoproseso para sa pagsusuri",

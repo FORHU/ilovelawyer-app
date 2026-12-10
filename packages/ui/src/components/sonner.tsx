@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AlertTriangle, CheckCircle2, Info, Loader2, OctagonAlert } from "lucide-react"
 import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { Toaster as Sonner, toast, useSonner, type ToastT, type ToasterProps } from "sonner"
+import { holdToasts } from "@workspace/ui/lib/held-toasts"
 
 // Wraps each lucide icon in a soft tinted chip rather than tinting the whole toast body —
 // keeps the toast itself on the app's one neutral surface (--popover/--border, same as
@@ -23,8 +24,29 @@ function ToastIcon({ icon: Icon, tone }: { icon: typeof OctagonAlert; tone: "dan
   )
 }
 
-const Toaster = ({ ...props }: ToasterProps) => {
+type AppToasterProps = ToasterProps & {
+  /** While true, toasts are kept out of sight and shown, in order, once it turns false — e.g. while
+   * a product tour has the screen, so nothing lands on top of its spotlight. */
+  hold?: boolean
+}
+
+const Toaster = ({ hold = false, ...props }: AppToasterProps) => {
   const { resolvedTheme } = useTheme()
+  const { toasts } = useSonner()
+  const wasHeld = useRef(false)
+
+  // Sonner 2.0.8 replays its active records when the renderer subscribes. Keep the
+  // original IDs live while the renderer is unmounted so updates and dismissals still
+  // work. Apply the queue limit before its passive subscription, including notifications
+  // emitted in the same event as the tour's exit (useSonner delivers those later).
+  useLayoutEffect(() => {
+    if (hold || wasHeld.current) {
+      const active = toast.getToasts().filter((t): t is ToastT => !("dismiss" in t) && t.toasterId === props.id)
+      const keep = new Set(holdToasts([], active).map((t) => t.id))
+      for (const t of active) if (!keep.has(t.id)) toast.dismiss(t.id)
+    }
+    wasHeld.current = hold
+  }, [hold, toasts, props.id])
   // Bottom-right (desktop default) sits right over the composer's attach/mic controls on a
   // narrow phone screen — top-center keeps it clear of that whole bottom cluster there. Tracked
   // via matchMedia (not just a CSS position override) since sonner positions each toast with a
@@ -37,6 +59,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     mql.addEventListener("change", onChange)
     return () => mql.removeEventListener("change", onChange)
   }, [])
+
+  if (hold) return null
 
   return (
     <Sonner

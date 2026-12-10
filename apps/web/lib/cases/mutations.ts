@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
 import { useNotificationSocketStatus } from "@/lib/notifications/queries"
@@ -71,6 +71,10 @@ export interface CaseRecord {
   clientSide?: ClientSide | null
   status: CaseStatus
   /** Only the org owner and people with a grant can reach it (ilovelawyer-api #346). */
+  /** The client's files that couldn't be read or copied and so weren't shared into this case
+   * (FORHU/ilovelawyer-client#316). Null on a case not seeded from a client's case, and absent
+   * from older API builds — both mean nothing to report. */
+  unsharedClientDocumentCount?: number | null
   confidential?: boolean
   /** Whether the current user can change this case — the API's own rule, per-case grants (a
    * creator's included) counted. Only present on list responses. */
@@ -217,6 +221,17 @@ export function useDeleteCaseMutation() {
   })
 }
 
+/** Puts an archive/unarchive response into the case-detail cache. Only GET /api/my-cases/:id
+ * reports unsharedClientDocumentCount, so a response without it keeps the cached one — otherwise
+ * Studio's "couldn't be read" note would vanish after an archive until the next refetch. */
+export function setCaseDetail(queryClient: QueryClient, updated: CaseRecord) {
+  queryClient.setQueryData<CaseRecord>(caseKeys.detail(updated.id), (previous) =>
+    updated.unsharedClientDocumentCount === undefined && previous?.unsharedClientDocumentCount !== undefined
+      ? { ...updated, unsharedClientDocumentCount: previous.unsharedClientDocumentCount }
+      : updated,
+  )
+}
+
 // Archiving/unarchiving are independent of delete — a case in either status can still be
 // deleted, and neither action blocks anything else on the case (documents, chat, etc. all keep
 // working identically regardless of status). Both invalidate caseKeys.lists() broadly (same
@@ -228,7 +243,7 @@ export function useArchiveCaseMutation() {
     mutationFn: (id: string) => apiFetch<CaseRecord>(`/api/my-cases/${id}/archive`, { method: "POST" }),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: caseKeys.lists() })
-      queryClient.setQueryData(caseKeys.detail(updated.id), updated)
+      setCaseDetail(queryClient, updated)
     },
   })
 }
@@ -239,7 +254,7 @@ export function useUnarchiveCaseMutation() {
     mutationFn: (id: string) => apiFetch<CaseRecord>(`/api/my-cases/${id}/unarchive`, { method: "POST" }),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: caseKeys.lists() })
-      queryClient.setQueryData(caseKeys.detail(updated.id), updated)
+      setCaseDetail(queryClient, updated)
     },
   })
 }
@@ -262,7 +277,7 @@ export function useBulkArchiveCasesMutation() {
       }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: caseKeys.lists() })
-      result.succeeded.forEach((c) => queryClient.setQueryData(caseKeys.detail(c.id), c))
+      result.succeeded.forEach((c) => setCaseDetail(queryClient, c))
     },
   })
 }
@@ -280,7 +295,7 @@ export function useBulkUnarchiveCasesMutation() {
       }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: caseKeys.lists() })
-      result.succeeded.forEach((c) => queryClient.setQueryData(caseKeys.detail(c.id), c))
+      result.succeeded.forEach((c) => setCaseDetail(queryClient, c))
     },
   })
 }

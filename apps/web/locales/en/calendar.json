@@ -36,7 +36,8 @@
   "reminderPassed": "Already passed",
   "pastReadOnly": "Past appointments can't be changed.",
   "titlePlaceholder": "Title",
-  "notifyEmailPlaceholder": "Notify email (optional)",
+  "notifyEmailLabel": "Notify email (optional)",
+  "notifyEmailPlaceholder": "name@example.com",
   "descriptionPlaceholder": "Description (optional)",
   "notePlaceholder": "Note",
   "linkedCase": "Linked case",
@@ -69,6 +70,7 @@
   "cancel": "Cancel",
   "errors": {
     "titleRequired": "Title is required.",
+    "invalidEmail": "Enter a valid email address, like name@example.com.",
     "timeRequired": "Start and end time are required.",
     "invalidTime": "Start and end time must be a valid time (e.g. 09:00).",
     "endAfterStart": "End time must be after start time.",
