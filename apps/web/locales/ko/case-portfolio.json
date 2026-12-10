@@ -317,6 +317,7 @@
     "documentsIndexing": "문서 색인 중…",
     "documentsNoteReady": "파일 {{count}}개",
     "documentsNoteIndexing": "파일 {{count}}개 · {{indexing}}개 색인 중",
+    "unsharedClientDocuments_other": "의뢰인 파일 {{count}}개를 읽을 수 없어 공유되지 않았습니다.",
     "decisionsTile": "결정",
     "decisionsNoteCount": "{{count}}개의 결정",
     "decisionsNotePrompt": "이 질문의 결정 {{count}}개",

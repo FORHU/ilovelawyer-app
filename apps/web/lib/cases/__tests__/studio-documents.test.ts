@@ -35,6 +35,7 @@ const page = (items: StudioEvidence[], nextCursor: string | null = null) => ({ i
 const denied = Object.assign(new Error("Unavailable"), { status: 404 })
 const list = vi.fn<(path: string) => Promise<ReturnType<typeof page>>>()
 let ordinary: typeof owned[]
+let caseDetail: { id: string; unsharedClientDocumentCount?: number | null } | null
 let root: Root
 let client: QueryClient
 let container: HTMLElement
@@ -68,11 +69,13 @@ beforeEach(() => {
   useAuthStore.getState().setAuth({ accessToken: "synthetic", user: { id: "lawyer", email: "", username: "lawyer" } })
   useAuthStore.getState().setWorkspace("organization")
   ordinary = []
+  caseDetail = null
   list.mockReset().mockResolvedValue(page([]))
   vi.mocked(apiFetchRaw).mockReset()
   vi.mocked(apiFetch).mockImplementation(async path => {
     if (path.startsWith(`/api/my-cases/${matter}/studio-evidence?`)) return list(path)
     if (path === `/api/documents?caseId=${matter}`) return ordinary
+    if (path === `/api/my-cases/${matter}`) return caseDetail
     if (path.startsWith("/api/folders") || path.startsWith("/api/documents")) return []
     if (path.includes("graph-view")) return { nodes: [] }
     return null
@@ -96,6 +99,30 @@ afterEach(async () => {
 })
 
 describe("Studio Documents", () => {
+  it("says how many of the client's files couldn't be read and weren't shared, on the tile and in the panel", async () => {
+    ordinary = [owned]
+    caseDetail = { id: matter, unsharedClientDocumentCount: 2 }
+    await mount()
+    expect(button("workspace.documentsTab").textContent).toContain("workspace.documentsNoteReady 1")
+    expect(button("workspace.documentsTab").textContent).toContain("workspace.unsharedClientDocuments 2")
+    await click("workspace.documentsTab")
+    expect(container.querySelector("p")?.textContent).toBe("workspace.unsharedClientDocuments 2")
+    expect(container.textContent).toContain(owned.name)
+  })
+
+  it.each([
+    ["is 0", { id: matter, unsharedClientDocumentCount: 0 }],
+    ["is null (case not seeded from a client's case)", { id: matter, unsharedClientDocumentCount: null }],
+    ["is missing from an older API", { id: matter }],
+  ])("shows no unshared note when the count %s", async (_label, detail) => {
+    ordinary = [owned]
+    caseDetail = detail
+    await mount()
+    expect(button("workspace.documentsTab").textContent).not.toContain("workspace.unsharedClientDocuments")
+    await click("workspace.documentsTab")
+    expect(container.textContent).not.toContain("workspace.unsharedClientDocuments")
+  })
+
   it("counts active revisions across pages and places ordinary and shared files in one root grid", async () => {
     ordinary = [owned]
     list.mockImplementation(async path => path.includes("cursor=")

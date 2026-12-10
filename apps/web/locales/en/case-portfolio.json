@@ -335,6 +335,8 @@
     "documentsIndexing": "Indexing documents…",
     "documentsNoteReady": "{{count}} file(s)",
     "documentsNoteIndexing": "{{count}} file(s) · {{indexing}} indexing",
+    "unsharedClientDocuments_one": "{{count}} of the client’s files couldn’t be read and wasn’t shared.",
+    "unsharedClientDocuments_other": "{{count}} of the client’s files couldn’t be read and weren’t shared.",
     "decisionsTile": "Decisions",
     "decisionsNoteCount": "{{count}} decision(s)",
     "decisionsNotePrompt": "{{count}} decision(s) from this prompt",
