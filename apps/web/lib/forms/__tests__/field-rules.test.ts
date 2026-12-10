@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest"
 import {
   keepAmount,
   keepDigits,
-  keepMcleNumber,
   keepPhone,
   keepRomanNumeral,
   keepUkPostcode,
   keepWords,
   phoneProblem,
   postcodeProblem,
+  splitMcleNumber,
 } from "@/lib/forms/field-rules"
 
 describe("what a field can be typed into", () => {
@@ -30,9 +30,21 @@ describe("what a field can be typed into", () => {
 
   it("keeps a UK postcode in capitals, an MCLE number and period in their shapes, and an amount", () => {
     expect(keepUkPostcode("sw1a-1aa")).toBe("SW1A1AA")
-    expect(keepMcleNumber("vii/0012345")).toBe("VII0012345")
     expect(keepRomanNumeral("vii 2022")).toBe("VII")
     expect(keepAmount("£149.5.0x")).toBe("149.50")
+  })
+
+  it("splits a pasted MCLE number into period and number", () => {
+    expect(splitMcleNumber("VII-0012345")).toEqual({ mclePeriod: "VII", mcleNumber: "0012345" })
+    expect(splitMcleNumber(" vii – 0012345 ")).toEqual({ mclePeriod: "VII", mcleNumber: "0012345" })
+    // The old filter dropped spaces and slashes, so these were typed and saved without a dash.
+    expect(splitMcleNumber("VII0012345")).toEqual({ mclePeriod: "VII", mcleNumber: "0012345" })
+    expect(splitMcleNumber("VII 0012345")).toEqual({ mclePeriod: "VII", mcleNumber: "0012345" })
+    expect(splitMcleNumber("vii/0012345")).toEqual({ mclePeriod: "VII", mcleNumber: "0012345" })
+    expect(splitMcleNumber("0012345")).toBeNull()
+    expect(splitMcleNumber("VII")).toBeNull()
+    expect(splitMcleNumber("MCLE0012345")).toBeNull()
+    expect(splitMcleNumber("VII-12345678901")).toBeNull()
   })
 })
 

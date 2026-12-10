@@ -23,11 +23,16 @@ export const keepWords = (v: string) => v.replace(/[^\p{L}\p{M} .'’()-]/gu, ""
 /** A UK postcode as typed: letters, digits and a space, in capitals. */
 export const keepUkPostcode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9 ]/g, "");
 
-/** An MCLE compliance number, e.g. VII-0012345: capitals, digits and hyphens. */
-export const keepMcleNumber = (v: string) => v.toUpperCase().replace(/[^A-Z0-9-]/g, "");
-
 /** An MCLE compliance period, e.g. VII: Roman numerals. */
 export const keepRomanNumeral = (v: string) => v.toUpperCase().replace(/[^IVXLCDM]/g, "");
+export const MCLE_PERIOD_MAX_LENGTH = 5;
+
+/** A whole "VII-0012345", as pasted or as saved before the period had its own field, split in two.
+ * The dash may be missing: the old field dropped spaces and slashes. Null for anything else. */
+export function splitMcleNumber(v: string): { mclePeriod: string; mcleNumber: string } | null {
+  const match = /^\s*([IVXLCDM]{1,5})\s*[-–—/]?\s*(\d{1,10})\s*$/i.exec(v);
+  return match ? { mclePeriod: match[1]!.toUpperCase(), mcleNumber: match[2]! } : null;
+}
 
 /** An amount, e.g. 149.50: digits and one decimal point (a leading £ or ₱ is dropped). */
 export function keepAmount(v: string) {
