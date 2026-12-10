@@ -108,7 +108,8 @@
     "hideFailures": "Hide failed files",
     "secondsLeft": "{{count}} sec left",
     "minutesLeft": "{{count}} min left",
-    "hoursLeft": "{{count}} hr left"
+    "hoursLeft": "{{count}} hr left",
+    "couldNotFinish": "Upload couldn't be finished. Please try again or contact support."
   },
   "feedback": {
     "button": "Feedback",

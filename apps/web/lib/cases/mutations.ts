@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
+import i18n from "@/lib/i18n/i18n"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
 import { useNotificationSocketStatus } from "@/lib/notifications/queries"
 import {
@@ -376,7 +377,9 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
           sent[i] = fraction * blob.size
           report()
         }, signal)
-        return { partNumber: part.partNumber, etag }
+        // A part S3 accepted whose ETag the browser couldn't read goes up without one; the API
+        // completes it from ListParts (ilovelawyer-api#845).
+        return etag ? { partNumber: part.partNumber, etag } : { partNumber: part.partNumber }
       } catch (err) {
         lastError = err
         sent[i] = 0
@@ -386,10 +389,16 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
   })
   const failedPart = settled.find((r) => r.status === "rejected")
   if (failedPart) throw (failedPart as PromiseRejectedResult).reason
-  await apiFetch("/api/lawyer/uploads/multipart/complete", {
-    method: "POST",
-    body: JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag: string }>).value) }),
-  })
+  try {
+    await apiFetch("/api/lawyer/uploads/multipart/complete", {
+      method: "POST",
+      body: JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag?: string }>).value) }),
+    })
+  } catch (err) {
+    // The parts went up but storage couldn't put the file together (e.g. the API's ListParts
+    // check found a part missing). Not retried; the caller's release aborts the multipart upload.
+    throw new Error(i18n.t("uploads.couldNotFinish", { ns: "common" }), { cause: err })
+  }
 }
 
 /** Frees the space reserved for files that won't be confirmed (failed or cancelled), and drops
