@@ -389,15 +389,20 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
   })
   const failedPart = settled.find((r) => r.status === "rejected")
   if (failedPart) throw (failedPart as PromiseRejectedResult).reason
+  const withoutEtag = settled.filter((r) => !(r as PromiseFulfilledResult<{ etag?: string }>).value.etag).length
+  if (withoutEtag) {
+    // Diagnostics only: the bucket's CORS doesn't expose ETag, so the API completes from ListParts.
+    console.warn(`Storage didn't expose the ETag of ${withoutEtag} part(s); completing through the API (ListParts)`, { key: item.key, uploadId })
+  }
   const body = JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag?: string }>).value) })
   await completeMultipart(body, { key: item.key, uploadId }, signal)
 }
 
 /** Tries of the multipart complete call, and the backoff between them (1s, 2s, 4s; a Retry-After
- * from the API is honored up to the cap). */
+ * from the API is honored up to the 8s cap). Same as client web. */
 const COMPLETE_ATTEMPTS = 4
 const COMPLETE_BACKOFF_MS = 1000
-const COMPLETE_BACKOFF_CAP_MS = 15_000
+const COMPLETE_BACKOFF_CAP_MS = 8_000
 
 function errorStatus(err: unknown): number | undefined {
   const status = (err as { status?: unknown } | null)?.status
@@ -405,11 +410,22 @@ function errorStatus(err: unknown): number | undefined {
 }
 
 /** A complete call worth repeating on the same upload ID: the API's 503 MULTIPART_RETRYABLE
- * (S3 was slow or throttled; the upload is kept open) or no answer at all (network). The API's
- * complete is replay-safe, so calling it again after a lost success is fine. */
+ * (S3 was slow or throttled; the upload is kept open), a gateway that gave up (502, 504), or
+ * no answer at all (fetch's TypeError). Same rule as client web. A session that has ended
+ * ("Session expired", 401, 403) is never retried. The API's complete is replay-safe,
+ * so calling it again after a lost success is fine. */
+const RETRYABLE_COMPLETE_STATUSES = [502, 503, 504]
 function isRetryableComplete(err: unknown): boolean {
   const status = errorStatus(err)
-  return status === undefined || status === 503
+  return status === undefined ? err instanceof TypeError : RETRYABLE_COMPLETE_STATUSES.includes(status)
+}
+
+/** Seconds the API asked to wait: the Retry-After header, or `retryAfter` in the error body
+ * when the header isn't readable cross-origin. */
+function retryAfterSeconds(err: unknown): number | undefined {
+  const e = err as { retryAfter?: unknown; body?: { retryAfter?: unknown } } | null
+  const value = e?.retryAfter ?? e?.body?.retryAfter
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined
 }
 
 function waitBeforeRetry(ms: number, signal?: AbortSignal): Promise<void> {
@@ -428,18 +444,20 @@ function waitBeforeRetry(ms: number, signal?: AbortSignal): Promise<void> {
 /** POST multipart/complete, retried with backoff on a retryable failure. Parts are never re-sent
  * and nothing is released between tries. A definite failure (e.g. 409 MULTIPART_INCOMPLETE) or
  * running out of tries fails the file with the plain copy; the caller's release then aborts the
- * upload. A signed-out session (401, 403) or a network error keeps its own message. */
+ * upload. A signed-out session (401, 403) or a network error (also after the last try: the
+ * person is offline) keeps its own message. */
 async function completeMultipart(body: string, ids: { key: string; uploadId: string }, signal?: AbortSignal) {
   let lastError: unknown
   for (let attempt = 0; attempt < COMPLETE_ATTEMPTS; attempt += 1) {
     if (attempt > 0) {
-      const retryAfter = (lastError as { retryAfter?: unknown } | null)?.retryAfter
-      const backoff = typeof retryAfter === "number" ? retryAfter * 1000 : COMPLETE_BACKOFF_MS * 2 ** (attempt - 1)
+      const retryAfter = retryAfterSeconds(lastError)
+      const backoff = retryAfter !== undefined ? retryAfter * 1000 : COMPLETE_BACKOFF_MS * 2 ** (attempt - 1)
       await waitBeforeRetry(Math.min(backoff, COMPLETE_BACKOFF_CAP_MS), signal)
     }
     if (signal?.aborted) throw new Error("Upload to storage was cancelled")
     try {
-      await apiFetch("/api/lawyer/uploads/multipart/complete", { method: "POST", body })
+      // Raw: only the status matters, so a 2xx with an empty or non-JSON body still counts as done.
+      await apiFetchRaw("/api/lawyer/uploads/multipart/complete", { method: "POST", body, signal })
       return
     } catch (err) {
       lastError = err
