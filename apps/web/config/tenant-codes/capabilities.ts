@@ -8,9 +8,18 @@ export function isOrganizationPlansDemo(): boolean {
   return process.env.NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO === "true"
 }
 
+/** NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO=true holds features back that the tenant configs have on:
+ * Organization and Plans on every site, and case sharing on UK and PH (KR keeps it). Anything else,
+ * including a build without the variable, leaves them all on. */
 export function getTenantCapabilities(tenantCode: TenantCode | null | undefined): TenantCapabilities {
-  const capabilities = getTenantCodeConfig(tenantCode).ui.capabilities
-  return isOrganizationPlansDemo() ? { ...capabilities, organization: "coming-soon", plans: "coming-soon" } : capabilities
+  const { code, ui: { capabilities } } = getTenantCodeConfig(tenantCode)
+  if (!isOrganizationPlansDemo()) return capabilities
+  return {
+    ...capabilities,
+    organization: "coming-soon",
+    plans: "coming-soon",
+    caseSharing: code === "KR" ? capabilities.caseSharing : "coming-soon",
+  }
 }
 
 /**

@@ -41,6 +41,7 @@ import { dateLocale } from "@/lib/i18n/date-locale";
 import { CaseOrigin, OpenOriginalButton } from "@/components/cases/case-origin";
 import { CaseUnavailable, isCaseUnavailableError } from "@/components/cases/case-unavailable";
 import { ShareCaseDialog } from "@/components/cases/share-case-dialog";
+import { useCapabilityEnabled } from "@/components/capability-gate";
 
 type DetailTab = "overview" | "workspace";
 
@@ -66,6 +67,7 @@ export default function CaseDetailPage() {
   // Reading a case someone shared with this user: everything shows, read-only (the API refuses
   // any change, and canContribute hides the controls), and it can't be shared on.
   const sharedWithMe = useIsSharedWorkspace();
+  const sharingEnabled = useCapabilityEnabled("caseSharing");
 
   const activeTab: DetailTab = searchParams.get("tab") === "overview" ? "overview" : "workspace";
 
@@ -87,7 +89,7 @@ export default function CaseDetailPage() {
   const { data: snapshot } = useCaseSnapshotQuery(id);
   useMarkCaseOpened(id);
   // An archived case can't be shared until it's restored.
-  const canShare = !!caseRecord && !sharedWithMe && caseRecord.status !== "ARCHIVED";
+  const canShare = sharingEnabled && !!caseRecord && !sharedWithMe && caseRecord.status !== "ARCHIVED";
 
   const filedLine = [
     snapshot?.case.actionType,
