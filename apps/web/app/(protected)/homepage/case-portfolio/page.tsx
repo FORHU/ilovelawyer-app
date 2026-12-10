@@ -12,6 +12,7 @@ import ArchiveCaseModal from "@/components/cases/archive-case-modal";
 import BulkArchiveCasesModal from "@/components/cases/bulk-archive-cases-modal";
 import BulkRestoreCasesModal from "@/components/cases/bulk-restore-cases-modal";
 import { ShareCaseDialog } from "@/components/cases/share-case-dialog";
+import { useCapabilityEnabled } from "@/components/capability-gate";
 import { SharedCasesList } from "@/components/cases/shared-cases-list";
 import { useSharedCasesQuery } from "@/lib/cases/shared";
 import { Search, Briefcase, Archive, ArchiveRestore, ArrowDown, ArrowUp, ArrowUpDown, CheckSquare, Loader2, Pencil, Trash2, ArrowUpRight, MoreHorizontal, X, Building2, Lock, AlertTriangle, Users, Share2 } from "lucide-react";
@@ -216,9 +217,10 @@ export default function CaseManagerDashboard() {
   // An organization case is shared among that organization's members. A portfolio case is shared
   // with individual registered users, read-only — except a copy kept from an organization the
   // user has left, whose client material stays with that organization. Archived cases can't be
-  // shared until restored.
+  // shared until restored. A site without case sharing (config/tenant-codes) offers none of it.
+  const sharingEnabled = useCapabilityEnabled("caseSharing");
   const canShareCase = (c: CaseRecord) =>
-    c.status !== "ARCHIVED" && (inPortfolio ? !c.copiedFromCaseId : hasPortfolioTab);
+    sharingEnabled && c.status !== "ARCHIVED" && (inPortfolio ? !c.copiedFromCaseId : hasPortfolioTab);
   // "Shared with me": portfolio cases other people shared with this user. Shown once there are
   // any, or when a share notification links here with ?view=shared.
   // Until the user picks a view themselves, the link decides. Read through useSyncExternalStore so
@@ -442,7 +444,7 @@ export default function CaseManagerDashboard() {
               {t("title")}
             </h1>
             <p className="text-muted-foreground text-[13px] sm:text-[15px] leading-relaxed max-w-[520px]">
-              {showShared ? t("portfolioView.sharedSubtitle") : inPortfolio ? t("portfolioView.portfolioSubtitle") : t("listSubtitle")}
+              {showShared ? t("portfolioView.sharedSubtitle") : inPortfolio ? t(sharingEnabled ? "portfolioView.portfolioSubtitle" : "portfolioView.portfolioSubtitleNoSharing") : t("listSubtitle")}
             </p>
           </div>
 

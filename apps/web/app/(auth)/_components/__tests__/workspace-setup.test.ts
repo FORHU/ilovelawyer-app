@@ -48,12 +48,11 @@ afterEach(async () => {
 })
 
 describe.each(["UK", "PH", "KR"] as const)("%s workspace setup", (tenant) => {
-  it.each([undefined, "false"])("preserves the tenant default with demo %s", async value => {
+  it.each([undefined, "false"])("offers the Solo or firm choice with demo %s", async value => {
     vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", value)
-    vi.mocked(apiFetch).mockRejectedValue(new Error("offline"))
     await render(tenant)
-    expect(container.querySelectorAll('[role="radio"]')).toHaveLength(tenant === "KR" ? 2 : 0)
-    expect(apiFetch).toHaveBeenCalledTimes(tenant === "KR" ? 0 : 1)
+    expect(container.querySelectorAll('[role="radio"]')).toHaveLength(2)
+    expect(apiFetch).not.toHaveBeenCalled()
   })
 
   it.each([choose, portfolio])("waits for manual Retry after %s fails", async failedPath => {

@@ -65,6 +65,7 @@ export const krTenantCodeConfig: TenantCodeConfig = {
       lawyerApplication: "available",
       organization: "available",
       plans: "available",
+      caseSharing: "available",
     },
   },
 }

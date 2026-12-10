@@ -39,6 +39,9 @@ export interface TenantCapabilities {
   /** The Plans page and its profile-menu item. "coming-soon" greys the item out and shows a
    * Coming soon screen at /homepage/plans. */
   plans: CapabilityStatus
+  /** Sharing a case with other people: the Share button on the case page and the Share item in the
+   * case list's row menu. "coming-soon" hides both. Cases already shared stay readable. */
+  caseSharing: CapabilityStatus
 }
 
 /**

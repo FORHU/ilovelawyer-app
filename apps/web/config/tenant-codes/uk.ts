@@ -53,10 +53,11 @@ export const ukTenantCodeConfig: TenantCodeConfig = {
       // Lawyers receive clients from the client app (ilovelawyer.com): profile settings first.
       clientRequests: "available",
       lawyerApplication: "available",
-      // Switched off with PH's while this is tested: no Organization page, and sign-up sets everyone up
-      // as Solo (WorkspaceSetup skips the choice). Flip back to "available" to turn them on again.
-      organization: "coming-soon",
+      // Organization, Plans and case sharing are held off by NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO
+      // (capabilities.ts), not here.
+      organization: "available",
       plans: "available",
+      caseSharing: "available",
     },
   },
 }
