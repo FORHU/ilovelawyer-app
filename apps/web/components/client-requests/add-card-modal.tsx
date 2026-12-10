@@ -10,11 +10,11 @@ import { useOrganizationCardQuery, useStartCardSetupMutation } from "@/lib/organ
 const CAN_MANAGE_BILLING: OrganizationRole[] = ["OWNER", "ADMIN"]
 
 /**
- * Opened from the Organization Billing page's "Add card"/"Change card" action (a solo lawyer's: their
- * profile), from an AI budget top-up that answers 402 CARD_REQUIRED, and from a confirmed request
- * whose per-case fee failed. Organization OWNER/ADMIN only, matching the real route's own
- * restriction (ilovelawyer-api#505); a solo lawyer's card is their own (their workspace's role is
- * OWNER).
+ * Opened from the Organization Billing page's "Add card"/"Change card" action, from an AI budget
+ * top-up that answers 402 CARD_REQUIRED, and from a confirmed request whose per-case fee failed.
+ * Organization OWNER/ADMIN only, matching the real route's own restriction (ilovelawyer-api#505).
+ * A solo lawyer's Profile shows the card blocked (ilovelawyer-api#836) and cannot open this, but
+ * can still reach it from an AI top-up, their workspace's role being OWNER.
  *
  * Confirming redirects the whole page to Stripe's hosted Checkout (setup mode) and back — the
  * card itself never passes through this app. See use-card-setup-return.ts for the return half;

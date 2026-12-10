@@ -16,8 +16,6 @@ import ExportDataModal from "@/components/account/export-data-modal";
 import SwitchOffAiModal from "@/components/account/switch-off-ai-modal";
 import { ClientRequestsSettings } from "@/components/account/client-requests-settings";
 import { PaymentCardSection } from "@/components/organization/payment-card-section";
-import { WalletSection } from "@/components/organization/wallet-section";
-import { useCardSetupReturn } from "@/lib/organizations/use-card-setup-return";
 import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
 import { OWN_WORKSPACE_ID, useAuthStore } from "@/lib/store/auth.store";
 import { useLogoutMutation } from "@/lib/auth/mutations";
@@ -166,9 +164,9 @@ export default function ProfilePage() {
   const site = orgTenant ?? hostTenant;
   const showClientRequests = isFeatureEnabled(orgTenant, "lawyerApplication");
   // A solo lawyer has no organization to keep a card: the per-case fee for a client who confirms
-  // them is charged to their own, kept here (a firm's is on the Organization page).
+  // them is charged to their own (a firm's is on the Organization page). Blocked here for now
+  // (ilovelawyer-api#836); a card can still be added from an engagement's AI top-up.
   const solo = useAuthStore((s) => s.organization?.id === OWN_WORKSPACE_ID);
-  useCardSetupReturn(solo ? OWN_WORKSPACE_ID : undefined);
   const { data: currentUser, isLoading: isLoadingCurrentUser } = useCurrentUserQuery();
   const showSkeleton = useDelayedLoading(isLoadingCurrentUser);
   const logout = useLogoutMutation();
@@ -774,8 +772,7 @@ export default function ProfilePage() {
 
         {showClientRequests && <ClientRequestsSettings />}
 
-        {showClientRequests && solo && <WalletSection organizationId={OWN_WORKSPACE_ID} />}
-        {showClientRequests && solo && <PaymentCardSection organizationId={OWN_WORKSPACE_ID} />}
+        {showClientRequests && solo && <PaymentCardSection organizationId={OWN_WORKSPACE_ID} comingSoon />}
 
         {/* Your data */}
         <section className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">

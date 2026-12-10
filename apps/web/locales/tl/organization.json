@@ -183,6 +183,7 @@
     "card": {
       "heading": "Card para sa Bayad",
       "subheading": "Ang card na sinisingil sa mga tinanggap na client request at AI top-up ng inyong organisasyon.",
+      "subheadingSolo": "Ang card na sinisingil para sa mga AI top-up mo.",
       "add": "Magdagdag ng card",
       "change": "Palitan ang card",
       "endingIn": "nagtatapos sa {{last4}}",
