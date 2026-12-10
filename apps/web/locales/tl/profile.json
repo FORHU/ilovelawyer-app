@@ -135,5 +135,13 @@
     "disconnecting": "Dinidiskonekta…",
     "popupError": "Hindi natapos ng Google ang koneksyon. Pakisubukang muli.",
     "genericError": "Hindi na-update ang Google Calendar. Pakisubukang muli."
+  },
+  "clientRequests": {
+    "fields": {
+      "mcleComplianceNo": "MCLE compliance no.",
+      "mcleHelp": "Gaya ng nakasulat sa iyong sertipiko, hal. VII – 0012345. Opsyonal.",
+      "mcleNumber": "Numero ng MCLE compliance",
+      "mclePeriod": "Panahon ng MCLE compliance"
+    }
   }
 }

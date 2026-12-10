@@ -9,7 +9,7 @@ import {
   type LawyerCountry,
   type Regulator,
 } from "./profile"
-import { NUMBER_MAX_DIGITS } from "@/lib/forms/field-rules"
+import { keepDigits, keepRomanNumeral, MCLE_PERIOD_MAX_LENGTH, NUMBER_MAX_DIGITS, splitMcleNumber } from "@/lib/forms/field-rules"
 
 /** The application form's own state: text fields as typed, turned into the API's shapes on save.
  * It holds every country's registration fields; only the profile's own country's are shown and
@@ -61,8 +61,8 @@ export const TEXT_MAX_LENGTH: Record<TextField, number> = {
   rollNumber: NUMBER_MAX_DIGITS,
   ibpChapter: 80,
   ibpMembershipNumber: 20,
-  mcleNumber: 40,
-  mclePeriod: 10,
+  mcleNumber: NUMBER_MAX_DIGITS,
+  mclePeriod: MCLE_PERIOD_MAX_LENGTH,
 }
 /** The API's ceiling on a bar exam round or JRTI class. */
 export const KR_COHORT_MAX = 200
@@ -80,6 +80,14 @@ function feeText(amountMinor: number, country: LawyerCountry): string {
   return String(amountMinor / 10 ** FEE_DECIMALS[country])
 }
 
+/** The saved MCLE period and number. A number saved as "VII-0012345" is split, so it can be saved
+ * again; one whose prefix disagrees with the saved period is left for the lawyer to correct. */
+function mcleFromProfile(period: string | null, number: string | null): Pick<ProfileForm, "mclePeriod" | "mcleNumber"> {
+  const split = splitMcleNumber(number ?? "")
+  if (split && (!period || period.toUpperCase() === split.mclePeriod)) return split
+  return { mclePeriod: period ?? "", mcleNumber: number ?? "" }
+}
+
 export function formFromProfile(p: ClientRequestProfile): ProfileForm {
   const uk = p.registration.country === "UK" ? p.registration : null
   const ph = p.registration.country === "PH" ? p.registration : null
@@ -92,8 +100,7 @@ export function formFromProfile(p: ClientRequestProfile): ProfileForm {
     rollNumber: ph?.rollNumber ?? "",
     ibpChapter: ph?.ibpChapter ?? "",
     ibpMembershipNumber: ph?.ibpMembershipNumber ?? "",
-    mcleNumber: ph?.mcleNumber ?? "",
-    mclePeriod: ph?.mclePeriod ?? "",
+    ...mcleFromProfile(ph?.mclePeriod ?? null, ph?.mcleNumber ?? null),
     localBar: kr?.localBar ?? null,
     qualificationRoute: kr?.qualificationRoute ?? null,
     qualificationCohort: kr?.qualificationCohort == null ? "" : String(kr.qualificationCohort),
@@ -118,6 +125,14 @@ export function validateForm(f: ProfileForm, today: string = new Date().toISOStr
   const errors: ProfileFormErrors = {}
   for (const field of TEXT_FIELDS[f.country]) {
     if (f[field].trim().length > TEXT_MAX_LENGTH[field]) errors[field] = `Use ${TEXT_MAX_LENGTH[field]} characters or fewer.`
+  }
+  if (f.country === "PH") {
+    const number = f.mcleNumber.trim()
+    const period = f.mclePeriod.trim()
+    if (number && (keepDigits(number) !== number || number.length > NUMBER_MAX_DIGITS)) errors.mcleNumber = `Use digits only, ${NUMBER_MAX_DIGITS} or fewer.`
+    if (period && (keepRomanNumeral(period) !== period.toUpperCase() || period.length > MCLE_PERIOD_MAX_LENGTH)) {
+      errors.mclePeriod = `Use Roman numerals, ${MCLE_PERIOD_MAX_LENGTH} characters or fewer.`
+    }
   }
   if (f.country === "KR") {
     if (f.qualificationCohort.trim()) {
