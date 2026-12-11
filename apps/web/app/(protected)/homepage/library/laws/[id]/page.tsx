@@ -2,9 +2,10 @@
 import React, { Suspense } from "react"
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
-import { ArrowLeft, ExternalLink, Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PageShell } from "@/components/page-shell"
+import { LawDocumentHeader } from "@/components/library/law-document-header"
 import { LawPdfViewer } from "@/components/library/law-pdf-viewer"
 import { LawFullTextViewer } from "@/components/library/law-full-text-viewer"
 import {
@@ -94,14 +95,22 @@ function LawDocumentPageContent() {
             </div>
           )}
 
-          {data && <DocumentBody doc={data} section={section} />}
+          {data && <DocumentBody doc={data} section={section} backHref={backHref} />}
         </div>
       </main>
     </PageShell>
   )
 }
 
-function DocumentBody({ doc, section }: { doc: LawDocument; section: string | null }) {
+function DocumentBody({
+  doc,
+  section,
+  backHref,
+}: {
+  doc: LawDocument
+  section: string | null
+  backHref: string
+}) {
   const { t } = useTranslation("library")
   const [wholeAct, setWholeAct] = React.useState(false)
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode)
@@ -218,7 +227,9 @@ function DocumentBody({ doc, section }: { doc: LawDocument; section: string | nu
   )
 
   const documentPanel = hasDocument && (
-    <section className="flex h-[75vh] min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-3 lg:h-[calc(100vh-7rem)]">
+    // lg height: the viewport minus the app header (4rem), the compact bar (3rem) and 1rem of air,
+    // so a panel scrolled to fill the screen isn't hidden behind LawDocumentHeader's bar.
+    <section className="flex h-[75vh] min-w-0 scroll-mt-28 flex-col gap-2 rounded-lg border border-border bg-card p-3 lg:h-[calc(100vh-8rem)]">
       <div className="flex items-center justify-between gap-2 px-1">
         <h2 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
           {showSection
@@ -249,71 +260,7 @@ function DocumentBody({ doc, section }: { doc: LawDocument; section: string | nu
 
   return (
     <div className="flex flex-col gap-6">
-      {/* ── Header (full width) ──────────────────────────────────────────── */}
-      <header className="flex flex-col gap-3 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          {item.reference && (
-            <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
-              {item.reference}
-            </span>
-          )}
-          {item.case_type && (
-            <span className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              {item.case_type}
-            </span>
-          )}
-          {item.division && (
-            <span className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              {item.division}
-            </span>
-          )}
-          {item.year != null && (
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {item.year}
-            </span>
-          )}
-        </div>
-
-        <h1 className="max-w-4xl font-['Libre_Caslon_Text',serif] text-2xl leading-snug text-foreground md:text-3xl">
-          {item.title || t("lawSearch.untitled")}
-        </h1>
-
-        {item.ponente && (
-          <p className="text-xs text-muted-foreground">
-            {t(cfg.leadActorLabelKey)}: {item.ponente}
-          </p>
-        )}
-        {detail.date_enacted && (
-          <p className="text-xs text-muted-foreground">
-            {t("lawDoc.dateEnacted")}: {detail.date_enacted}
-          </p>
-        )}
-
-        {item.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {item.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {item.source_url && (
-          <a
-            href={item.source_url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex w-fit items-center gap-1 text-xs text-blue-900 hover:underline dark:text-blue-400"
-          >
-            {t("lawDoc.viewSource")}
-            <ExternalLink className="size-3" aria-hidden="true" />
-          </a>
-        )}
-      </header>
+      <LawDocumentHeader doc={doc} backHref={backHref} />
 
       {!detail.fetched && (
         <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
