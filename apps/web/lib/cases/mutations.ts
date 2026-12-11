@@ -361,7 +361,9 @@ export interface UploadHooks {
   onFileSettled?: (file: File, status: "done" | "failed" | "cancelled", error?: string) => void
 }
 
-/** Sends one file to S3: a single PUT, or its parts (each retried) and then the API's complete. */
+/** Sends one file to S3: a single PUT, or its parts (each retried) and then the API's complete.
+ * A retried part keeps the bytes it had reached until the retry passes them, so the progress it
+ * reports never goes backwards. */
 async function sendToStorage(item: PresignedUpload, file: File, contentType: string, onProgress?: (fraction: number) => void, signal?: AbortSignal) {
   if ("uploadUrl" in item) return putFileToS3(item.uploadUrl, file, contentType, onProgress, signal)
   const { uploadId, partSize, parts } = item.multipart
@@ -373,13 +375,12 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
     for (let attempt = 0; attempt < PART_ATTEMPTS && !signal?.aborted; attempt += 1) {
       try {
         const etag = await putPartToS3(part.url, blob, (fraction) => {
-          sent[i] = fraction * blob.size
+          sent[i] = Math.max(sent[i] ?? 0, fraction * blob.size)
           report()
         }, signal)
         return { partNumber: part.partNumber, etag }
       } catch (err) {
         lastError = err
-        sent[i] = 0
       }
     }
     throw lastError ?? new Error("Upload to storage was cancelled")

@@ -43,11 +43,11 @@ export const phTenantCodeConfig: TenantCodeConfig = {
       clientRequests: "coming-soon",
       // The PH application's fields aren't final (Roll number and IBP chapter required for now).
       lawyerApplication: "available",
-      // Switched off while the PH tenant is being tested: flip back to "available" to turn them on
-      // again. Organization off also means sign-up sets everyone up as Solo (WorkspaceSetup skips
-      // the Solo / Law firm choice).
-      organization: "coming-soon",
-      plans: "coming-soon",
+      // Organization, Plans and case sharing are held off by NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO
+      // (capabilities.ts), not here.
+      organization: "available",
+      plans: "available",
+      caseSharing: "available",
     },
   },
 }

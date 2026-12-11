@@ -29,6 +29,7 @@ import { CharCount } from "@/components/ui/char-count";
 import { DesignationPicker, splitDesignationLabel } from "@/components/cases/designation-picker";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { useInPortfolio } from "@/components/cases/case-origin";
+import { useCapabilityEnabled } from "@/components/capability-gate";
 import { getTenantCodeConfig, UK_JURISDICTION_LABEL_KEYS } from "@/config/tenant-codes";
 
 const DESIGNATION_OPTIONS = [
@@ -137,7 +138,9 @@ function CreateCasePageContent() {
   const folderInputRef = useRef<HTMLInputElement>(null);
   // An organization case can be walled off from the rest of the firm from the start; a portfolio
   // case is already private. Not saved with the draft, so it's always a deliberate choice.
+  // A site without case sharing has no way to add people to a confidential case, so none is offered.
   const inPortfolio = useInPortfolio();
+  const sharingEnabled = useCapabilityEnabled("caseSharing");
   const [confidential, setConfidential] = useState(false);
   // Seeded party keeps a stable id (safe for the initial server/client render);
   // parties added afterward only ever happen client-side, via addParty below.
@@ -1081,7 +1084,7 @@ function CreateCasePageContent() {
                     </div>
                   )}
 
-                  {!inPortfolio && (
+                  {sharingEnabled && !inPortfolio && (
                     <label
                       className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 ${
                         confidential ? "border-brand-gold/40 bg-brand-gold/5" : "border-border"

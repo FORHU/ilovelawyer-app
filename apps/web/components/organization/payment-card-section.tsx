@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { CreditCard } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading"
@@ -14,8 +15,33 @@ import { OWN_WORKSPACE_ID } from "@/lib/store/auth.store"
 /** The organization's card on file (ilovelawyer-api#505), shown and changed from here. Owners
  * and Admins only, same as the API's requireOrgRole(ADMIN) — mirrors FeeHistorySection and
  * AuditLogSection, its siblings on this page. With OWN_WORKSPACE_ID it's a solo lawyer's own card,
- * on their profile. */
-export function PaymentCardSection({ organizationId }: { organizationId: string }) {
+ * blocked on their profile (ilovelawyer-api#836) via `comingSoon`. */
+export function PaymentCardSection({ organizationId, comingSoon = false }: { organizationId: string; comingSoon?: boolean }) {
+  if (comingSoon) return <PaymentCardComingSoon solo={organizationId === OWN_WORKSPACE_ID} />
+  return <PaymentCardDetails organizationId={organizationId} />
+}
+
+/** Heading and subheading only, greyed out, with a "Coming soon" badge: no button, card query or modal. */
+function PaymentCardComingSoon({ solo }: { solo: boolean }) {
+  const { t } = useTranslation("organization")
+  const { t: tCommon } = useTranslation("common")
+
+  return (
+    <section aria-disabled="true" className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl ring-1 shadow-black/20 ring-black/5 dark:ring-white/[0.06]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-5 md:px-8">
+        <div className="opacity-50">
+          <h2 className="font-['Libre_Caslon_Text',serif] text-[22px] text-foreground">{t("billing.card.heading")}</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{t(solo ? "billing.card.subheadingSolo" : "billing.card.subheading")}</p>
+        </div>
+        <Badge tone="neutral" shape="pill">
+          {tCommon("userMenu.comingSoon")}
+        </Badge>
+      </div>
+    </section>
+  )
+}
+
+function PaymentCardDetails({ organizationId }: { organizationId: string }) {
   const { t } = useTranslation("organization")
   const [modalOpen, setModalOpen] = useState(false)
 

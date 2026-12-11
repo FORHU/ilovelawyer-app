@@ -5,17 +5,37 @@ describe("getTenantCapabilities / isFeatureEnabled", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", undefined))
   afterEach(() => vi.unstubAllEnvs())
 
+  // The switch holds features off per site. KR keeps Share: only UK and PH lose it (#1144).
+  const HELD_OFF = {
+    PH: ["organization", "plans", "caseSharing"],
+    UK: ["organization", "plans", "caseSharing"],
+    KR: ["organization", "plans"],
+  } as const
+
   it.each([undefined, "false", "TRUE", "true"])("applies the build override only for literal true (%s)", (value) => {
     for (const site of ["PH", "UK", "KR"] as const) {
       vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", undefined)
       const baseline = getTenantCapabilities(site)
       vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", value)
-      expect(getTenantCapabilities(site)).toEqual(value === "true"
-        ? { ...baseline, organization: "coming-soon", plans: "coming-soon" } : baseline)
+      const held = Object.fromEntries(HELD_OFF[site].map((feature) => [feature, "coming-soon"]))
+      expect(getTenantCapabilities(site)).toEqual(value === "true" ? { ...baseline, ...held } : baseline)
     }
   })
 
-  it("PH has every capability available except the UK-only client hand-off and the Organization and Plans pages held back for testing", () => {
+  it.each(["PH", "UK", "KR"] as const)("%s has Organization, Plans and case sharing with the switch off", (site) => {
+    for (const feature of ["organization", "plans", "caseSharing"] as const) {
+      expect(getStatus(site, feature)).toBe("available")
+    }
+  })
+
+  it.each(["PH", "UK", "KR"] as const)("the switch holds off only what it should on %s", (site) => {
+    vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", "true")
+    for (const feature of ["organization", "plans", "caseSharing"] as const) {
+      expect(isFeatureEnabled(site, feature)).toBe(!(HELD_OFF[site] as readonly string[]).includes(feature))
+    }
+  })
+
+  it("PH has every capability available except the UK-only client hand-off", () => {
     const caps = getTenantCapabilities("PH")
     expect(caps.aiChat).toBe("available")
     expect(caps.cases).toBe("available")
@@ -25,17 +45,14 @@ describe("getTenantCapabilities / isFeatureEnabled", () => {
     expect(caps.deadlines).toBe("available")
 
     for (const feature of Object.keys(caps) as (keyof typeof caps)[]) {
-      expect(isFeatureEnabled("PH", feature)).toBe(!["clientRequests", "organization", "plans"].includes(feature))
+      expect(isFeatureEnabled("PH", feature)).toBe(feature !== "clientRequests")
     }
   })
 
-  it("Organization is coming soon on PH and UK, Plans on PH only, and KR keeps both", () => {
-    expect(getStatus("PH", "organization")).toBe("coming-soon")
-    expect(getStatus("PH", "plans")).toBe("coming-soon")
-    expect(getStatus("UK", "organization")).toBe("coming-soon")
-    expect(isFeatureEnabled("UK", "plans")).toBe(true)
-    expect(isFeatureEnabled("KR", "organization")).toBe(true)
-    expect(isFeatureEnabled("KR", "plans")).toBe(true)
+  it("hides case sharing while the tenant is unresolved and the switch is on", () => {
+    vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", "true")
+    expect(isFeatureEnabled(null, "caseSharing")).toBe(false)
+    expect(isFeatureEnabled(undefined, "caseSharing")).toBe(false)
   })
 
   it("client requests are UK only", () => {

@@ -277,8 +277,11 @@
    under modals, which sit under the global header's own mobile drawer (the one thing that must
    always be reachable). --z-canvas-overlay is for controls layered above a self-contained
    canvas (e.g. mind-map) that only need to clear that canvas's own local stacking, not the
-   whole app — it is not "higher than everything," just higher than the canvas under it. */
+   whole app — it is not "higher than everything," just higher than the canvas under it.
+   --z-sticky-header is for an in-page bar pinned just under the global header (e.g. a Library
+   document's compact header); it sits below sidebars, modals and the header drawer. */
 :root {
+  --z-sticky-header: 30;
   --z-sidebar: 40;
   --z-modal: 50;
   --z-header-drawer: 60;
