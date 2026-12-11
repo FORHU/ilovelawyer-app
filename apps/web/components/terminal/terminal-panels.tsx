@@ -8,6 +8,7 @@ import ConsultationChat from "@/components/chat/consultation-chat"
 // (never at module-eval time), by which point both modules have finished initializing. The
 // same cycle already exists today via terminal-settings-sidebar.tsx importing PANEL_TITLES.
 import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { panelTitle } from "@/lib/terminal/panel-titles"
 import { TheoriesPanel } from "@/components/terminal/theories-panel"
 import type { CaseSnapshot, PanelId, SnapshotRisk } from "@/lib/terminal/types"
 import { CommandPanel } from "@/components/terminal/panels/command-panel"
@@ -128,6 +129,7 @@ function ChatPanel({
       // Terminal-only and ConsultationChat only renders the link when it has a real, exact match
       // (see PANEL_TITLES) between a reply's topic title and a real panel name.
       panelTitles={PANEL_TITLES}
+      panelLabels={Object.fromEntries(Object.keys(PANEL_TITLES).map((id) => [id, panelTitle(t, id)]))}
       onJumpToPanel={onJumpToPanel ? (id: string) => onJumpToPanel(id as PanelId) : undefined}
     />
   )

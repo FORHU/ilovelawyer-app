@@ -377,6 +377,9 @@ interface ConsultationChatProps {
    * the Terminal's ChatPanel passes these, so this never appears on the standalone Consultation
    * page or in Case Workspace. */
   panelTitles?: Record<string, string>;
+  /** The same panels' titles in the reader's language: shown on the link, and also accepted as a
+   * match (a reply written in Korean names the Korean title). Falls back to panelTitles. */
+  panelLabels?: Record<string, string>;
   onJumpToPanel?: (panelId: string) => void;
   /** 0-based position of a user prompt among the visible ones — once history loads, the
    * transcript lands on that prompt instead of the bottom (Case Overview's per-prompt links).
@@ -419,6 +422,7 @@ export default function ConsultationChat({
   sendLabel,
   enableFileChips = false,
   panelTitles,
+  panelLabels,
   onJumpToPanel,
   scrollToPromptNumber: scrollToPromptNumberProp,
   onScrolledToPrompt: onScrolledToPromptProp,
@@ -3013,7 +3017,7 @@ export default function ConsultationChat({
                           />
                           <ReasoningPanel reasoning={m.reasoning} />
                           {!isStreamingThis && m.content && isolateConsultation && onJumpToPanel && (() => {
-                            const matchedPanelId = matchPanelId(m.groupTitle, panelTitles);
+                            const matchedPanelId = matchPanelId(m.groupTitle, panelTitles) ?? matchPanelId(m.groupTitle, panelLabels);
                             if (!matchedPanelId) return null;
                             return (
                               <button
@@ -3021,7 +3025,7 @@ export default function ConsultationChat({
                                 onClick={() => onJumpToPanel(matchedPanelId)}
                                 className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1px] text-muted-foreground transition-colors hover:border-brand-gold/50 hover:text-foreground"
                               >
-                                {t("chat.jumpToPanel", { defaultValue: "Open {{panel}} pane", panel: panelTitles![matchedPanelId] })}
+                                {t("chat.jumpToPanel", { defaultValue: "Open {{panel}} pane", panel: panelLabels?.[matchedPanelId] ?? panelTitles?.[matchedPanelId] })}
                                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                               </button>
                             );

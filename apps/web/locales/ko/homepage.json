@@ -253,5 +253,8 @@
     "linkRing": "AI가 실제로 조회한 출처로 연결되는 링크",
     "unsourcedList": "출처가 없는 문장",
     "jumpHint": "채팅에서 보기"
+  },
+  "chat": {
+    "jumpToPanel": "{{panel}} 패널 열기"
   }
 }
