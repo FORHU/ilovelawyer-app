@@ -61,7 +61,11 @@ export function LanguageSwitcher({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-1 text-[10px] tracking-[1px] uppercase opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+          // Never wraps ("한국 / 어" in the header). In the header, Korean drops the Latin uppercase +
+          // letter-spacing, which pulls Hangul apart; the mobile drawer (inline) keeps its look.
+          className={`flex shrink-0 items-center gap-1 whitespace-nowrap ${
+            variant === "dropdown" && language === "ko" ? "text-[11px] tracking-normal normal-case" : "text-[10px] tracking-[1px] uppercase"
+          } opacity-60 hover:opacity-100 transition-opacity cursor-pointer`}
           aria-haspopup="menu"
           aria-expanded={isOpen}
           aria-label="Change display language"
