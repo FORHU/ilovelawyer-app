@@ -147,7 +147,7 @@ export function LayoutBuilderModal({ open, onOpenChange, detectedCount, caseId, 
   const panelBadges = snapshot.data ? computePanelBadges(snapshot.data, t, { hasAudioOverview }) : {}
   const focusStackSummaries = snapshot.data ? computeFocusStackSummaries(snapshot.data, t) : {}
   const labelFor = (panel: PanelLayout | { id: PanelId }) =>
-    PANEL_TITLES[panel.id] ?? catalog.data?.panels.find((p) => p.id === panel.id)?.label ?? panel.id
+    t(`panelTitles.${panel.id}`, { defaultValue: PANEL_TITLES[panel.id] ?? catalog.data?.panels.find((p) => p.id === panel.id)?.label ?? panel.id })
 
   const hidePanel = (id: PanelId) => {
     setMaximizedId((cur) => (cur === id ? null : cur))

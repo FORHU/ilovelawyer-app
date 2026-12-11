@@ -616,12 +616,20 @@ const EVENT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "S
 // event.date is a plain YYYY-MM-DD (or null) — deliberately not routed through `new Date(...)` and
 // toLocaleDateString: a date-only ISO string parses as UTC midnight, which a negative-UTC-offset
 // browser then displays as the previous day. Formatting the parts directly sidesteps that.
-function formatEventDate(date: string | null): string | null {
+// English keeps the "5 Mar 2026" form; other languages format the same UTC parts in their own
+// locale ("2026년 3월 5일") rather than showing English month names.
+function formatEventDate(date: string | null, language: string): string | null {
   if (!date) return null
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
   if (!m) return date
   const month = EVENT_MONTHS[Number(m[2]) - 1]
-  return month ? `${Number(m[3])} ${month} ${m[1]}` : date
+  if (!month) return date
+  if (!language.startsWith("en")) {
+    return new Intl.DateTimeFormat(language, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
+      Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])),
+    )
+  }
+  return `${Number(m[3])} ${month} ${m[1]}`
 }
 
 function EventStatusBadge({ status }: { status: ReconstructionEventStatus }) {
@@ -636,8 +644,8 @@ function EventRow({
   event: ReconstructionEvent
   docNameById: Map<string, string>
 }) {
-  const { t } = useTranslation("terminal")
-  const dateLabel = formatEventDate(event.date)
+  const { t, i18n } = useTranslation("terminal")
+  const dateLabel = formatEventDate(event.date, i18n.language ?? "en")
   const docName = event.sourceRef ? (docNameById.get(event.sourceRef.docId) ?? t("archivedDocument")) : null
   const otherDocs = (ids: string[]) =>
     ids.map((id, i) => (

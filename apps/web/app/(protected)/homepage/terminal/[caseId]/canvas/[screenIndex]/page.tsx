@@ -186,7 +186,7 @@ function TerminalCanvasWindow({
   }, [layout, screenIndex])
 
   const labelFor = (panel: PanelLayout | { id: PanelId }) =>
-    PANEL_TITLES[panel.id] ?? catalog.panels.find((p) => p.id === panel.id)?.label ?? panel.id
+    t(`panelTitles.${panel.id}`, { defaultValue: PANEL_TITLES[panel.id] ?? catalog.panels.find((p) => p.id === panel.id)?.label ?? panel.id })
 
   const screenSettings = layout?.screenLayouts?.[screenIndex]
   const arrangement: ArrangementValue = screenSettings?.arrangement ?? "free"

@@ -11,6 +11,7 @@ import {
 } from "react"
 import Link from "next/link"
 import { useTranslation } from "react-i18next"
+import { SUPPORTED_LANGUAGES } from "@/lib/i18n/languages"
 import {
   ArrowLeft,
   Loader2,
@@ -67,7 +68,7 @@ import type {
   PresetValue,
   WorkspaceLayout,
 } from "@/lib/terminal/types"
-import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
+import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import { dropUnknownPanels } from "@/lib/terminal/drop-unknown-panels"
 import { damagesBadge } from "@/lib/terminal/damages-format"
 import { apiFetch } from "@/lib/fetch"
@@ -145,7 +146,15 @@ export default function LegalTerminal({
   snapshot,
   snapshotUpdatedAt,
 }: { caseId: string } & TerminalData) {
-  const { t } = useTranslation("terminal")
+  const { t, i18n } = useTranslation("terminal")
+  // A layout created without a name is saved as "Untitled" in whatever language was active then,
+  // so the stored name stays English after switching to Korean. Show any language's default name
+  // in the current language; a name the lawyer typed is left as-is.
+  const untitledNames = new Set(
+    SUPPORTED_LANGUAGES.map((lng) => i18n.getResource(lng, "terminal", "untitledLayout")).filter((v): v is string => typeof v === "string"),
+  )
+  const layoutDisplayName = (name: string) => (untitledNames.has(name.trim()) ? t("untitledLayout") : name)
+  const layoutTabs = workspaces.map((w) => ({ id: w.id, name: layoutDisplayName(w.name) }))
   // Joined once here, at the Terminal's root — every useAiJobStatus(caseId, kind) call below
   // (and any panel that adds one later) shares this single case:<caseId> room membership rather
   // than each subscribing independently. See useCaseRoom's doc comment for why AI generation
@@ -710,7 +719,7 @@ export default function LegalTerminal({
   if (!layout) return <TerminalLoading />
 
   const labelFor = (panel: PanelLayout | { id: PanelId }) =>
-    PANEL_TITLES[panel.id] ?? catalog.panels.find((p) => p.id === panel.id)?.label ?? panel.id
+    t(`panelTitles.${panel.id}`, { defaultValue: PANEL_TITLES[panel.id] ?? catalog.panels.find((p) => p.id === panel.id)?.label ?? panel.id })
 
 
   // Shared screen-detection body for both the toolbar "Workflows" button (apply mode) and
@@ -803,8 +812,8 @@ export default function LegalTerminal({
                   setConfirmRefreshOpen(true)
                 }}
                 disabled={!!runningPane || viewOnly}
-                title={viewOnly ? t("viewOnlyConfidential") : runningPane ? t("refreshAnalysisWaitPane", { pane: PANEL_TITLES[runningPane] }) : undefined}
-                aria-label={viewOnly ? t("viewOnlyConfidential") : runningPane ? t("refreshAnalysisWaitPane", { pane: PANEL_TITLES[runningPane] }) : t("refresh")}
+                title={viewOnly ? t("viewOnlyConfidential") : runningPane ? t("refreshAnalysisWaitPane", { pane: panelTitle(t, runningPane) }) : undefined}
+                aria-label={viewOnly ? t("viewOnlyConfidential") : runningPane ? t("refreshAnalysisWaitPane", { pane: panelTitle(t, runningPane) }) : t("refresh")}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-muted px-3 text-[10px] font-semibold uppercase tracking-[1px] text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-overlay-hover"
               >
                 <RefreshCw className="h-3.5 w-3.5 text-brand-gold" aria-hidden="true" />
@@ -866,7 +875,7 @@ export default function LegalTerminal({
                 {refreshAnalysis.isError ? (
                   <p className="text-[11px] text-danger" role="alert">
                     {refreshBlockedBy
-                      ? t("refreshAnalysisWaitPane", { pane: PANEL_TITLES[refreshBlockedBy] })
+                      ? t("refreshAnalysisWaitPane", { pane: panelTitle(t, refreshBlockedBy) })
                       : refreshErrorStatus === 409
                       ? t("refreshAnalysisBusy")
                       : refreshError?.code === "CONSENT_REQUIRED"
@@ -911,12 +920,12 @@ export default function LegalTerminal({
         {/* Terminal bar: layout tabs, arrangement switch, pane count, and settings */}
         <div className="flex h-12 shrink-0 items-stretch gap-4 overflow-x-auto border-b border-border bg-card px-4">
           <LayoutTabStrip
-            tabs={workspaces}
+            tabs={layoutTabs}
             activeId={selectedWorkspaceId}
             onSelect={selectWorkspace}
             onClose={(id) => {
               const tab = workspaces.find((w) => w.id === id)
-              if (tab) setLayoutPendingDelete({ id: tab.id, name: tab.name })
+              if (tab) setLayoutPendingDelete({ id: tab.id, name: layoutDisplayName(tab.name) })
             }}
             onNew={openLayoutBuilder}
             onRename={(id, name) => renameWorkspace.mutate({ id, name })}

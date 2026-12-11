@@ -61,7 +61,7 @@ export default function DeleteDocumentModal({ doc, isDeleting, onConfirm, onClos
                 {t("cancel")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Keep this document and close without removing it</TooltipContent>
+            <TooltipContent>{t("keepDocumentTooltip")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -75,7 +75,7 @@ export default function DeleteDocumentModal({ doc, isDeleting, onConfirm, onClos
                 {t("removeDocumentCta")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Permanently remove {doc.name} from this case</TooltipContent>
+            <TooltipContent>{t("removeDocumentTooltip", { name: doc.name })}</TooltipContent>
           </Tooltip>
         </div>
       </DialogContent>

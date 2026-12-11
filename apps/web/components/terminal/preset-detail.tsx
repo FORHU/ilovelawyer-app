@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { panelTitle } from "@/lib/terminal/panel-titles"
 import { panelShortCode, presetDescription, presetLabel, type ScreenPresetDef } from "@/lib/terminal/screen-presets"
 import type { ArrangementValue } from "@/lib/terminal/types"
 
@@ -122,7 +123,7 @@ export function PresetDetail({ preset, monitorLabel }: PresetDetailProps) {
                     <span className="shrink-0 rounded bg-foreground/10 px-1 py-0.5 text-[9px] font-bold tracking-wider text-foreground">
                       {panelShortCode(PANEL_TITLES[id])}
                     </span>
-                    <span className="text-[11px] leading-tight text-foreground">{PANEL_TITLES[id]}</span>
+                    <span className="text-[11px] leading-tight text-foreground">{panelTitle(t, id)}</span>
                   </li>
                 ))}
               </ul>

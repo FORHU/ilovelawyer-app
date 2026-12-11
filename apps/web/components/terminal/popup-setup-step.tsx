@@ -2,6 +2,7 @@
 
 import { useTranslation } from "react-i18next"
 import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { panelTitle } from "@/lib/terminal/panel-titles"
 import { panelShortCode, type ScreenPresetDef } from "@/lib/terminal/screen-presets"
 
 // The browser's own pop-up settings page, for allowing this site by hand. Edge identifies itself
@@ -67,7 +68,7 @@ export function PopupSetupStep({ preset, refused, onKeepHere, onOpenRemaining }:
               <span className="shrink-0 rounded bg-foreground/10 px-1 py-0.5 text-[9px] font-bold tracking-wider text-foreground">
                 {panelShortCode(PANEL_TITLES[id])}
               </span>
-              <span className="min-w-0 break-words text-[11px] leading-tight text-foreground">{PANEL_TITLES[id]}</span>
+              <span className="min-w-0 break-words text-[11px] leading-tight text-foreground">{panelTitle(t, id)}</span>
             </div>
           ))}
         </div>
