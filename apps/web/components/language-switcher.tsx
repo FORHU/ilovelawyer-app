@@ -20,9 +20,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 export function LanguageSwitcher({
   align = "right",
   variant = "dropdown",
+  collapseLabel = false,
 }: {
   align?: "left" | "right"
   variant?: "dropdown" | "inline"
+  /** Below xl (1280px) show only the globe and chevron, the name of the language hidden (the
+   * tooltip and aria-label still say what it is). The desktop header passes it to save room. */
+  collapseLabel?: boolean
 }) {
   const language = useLanguageStore((state) => state.language)
   const setLanguage = useLanguageStore((state) => state.setLanguage)
@@ -71,7 +75,7 @@ export function LanguageSwitcher({
           aria-label="Change display language"
         >
           <Globe className="w-4 h-4" aria-hidden="true" />
-          {LANGUAGE_LABELS[language]}
+          <span className={collapseLabel ? "hidden xl:inline" : undefined}>{LANGUAGE_LABELS[language]}</span>
           <ChevronDown
             className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
             aria-hidden="true"
