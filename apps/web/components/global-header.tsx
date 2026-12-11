@@ -28,6 +28,7 @@ import { SharedWorkspacePill } from "@/components/shared-workspace";
 import { NotificationBellTrigger } from "@/components/notifications/notification-bell-trigger";
 import { useNotificationBellState } from "@/components/notifications/use-notification-bell-state";
 import { ThemeToggle } from "@/components/theme-provider";
+import { UnlimitedAiBalance } from "@/components/unlimited-ai-balance";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
 export const ACTIVE_TABS = [
@@ -120,7 +121,7 @@ const MOBILE_NAV_ITEMS = [
 ] as const;
 
 export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
-  const { t, i18n } = useTranslation("common");
+  const { t } = useTranslation("common");
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode);
   const openRequestCount = useClientRequestInboxCountQuery(isFeatureEnabled(tenantCode, "lawyerApplication"));
   // A trial guest has no profile or organization of their own to manage: greyed out, not hidden,
@@ -444,15 +445,8 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                   </div>
                 )}
                 {accountAllowance?.unlimitedUntil && (
-                  // An admin's invitation: no AI limit until its trial ends, so no meter, just the date.
-                  <div className="px-4 py-2.5 border-b border-border">
-                    <p className="text-[10px] uppercase tracking-[1px] text-muted-foreground">{t("userMenu.aiBalanceLabel")}</p>
-                    <p className="mt-1 text-[11px] text-foreground">
-                      {t("userMenu.aiUnlimitedUntil", {
-                        date: new Date(accountAllowance.unlimitedUntil).toLocaleDateString(i18n.language, { year: "numeric", month: "long", day: "numeric" }),
-                      })}
-                    </p>
-                  </div>
+                  // An admin's invitation: no AI limit until its trial ends, so no meter; a warning in its last day.
+                  <UnlimitedAiBalance unlimitedUntil={accountAllowance.unlimitedUntil} />
                 )}
                 {accountAllowance?.limited && (
                   <div className="px-4 py-2.5 border-b border-border">
