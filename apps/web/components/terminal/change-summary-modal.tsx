@@ -40,7 +40,7 @@ import {
   subscribeDismissedChangeSummaries,
   writeDismissedChangeSummary,
 } from "@/lib/terminal/change-summary-dismissal"
-import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
+import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import type { PanelId } from "@/lib/terminal/types"
 import { ModalOverlay } from "@/components/terminal/terminal-canvas"
 
@@ -371,7 +371,7 @@ export function ChangeSummaryModal({
     return t(key, {
       ...values,
       ...("changes" in values ? { changes: t("changeCount", { count: Number(values.changes) }) } : {}),
-      ...("pane" in values ? { pane: PANEL_TITLES[values.pane as PanelId] } : {}),
+      ...("pane" in values ? { pane: panelTitle(t, values.pane as PanelId) } : {}),
     })
   }
   const when = (iso: string, style: "full" | "time") => {
@@ -431,7 +431,7 @@ export function ChangeSummaryModal({
         close()
         onOpenPane(pane)
       }}
-      aria-label={t("changeOpenPaneLabel", { pane: PANEL_TITLES[pane] })}
+      aria-label={t("changeOpenPaneLabel", { pane: panelTitle(t, pane) })}
       className="shrink-0 text-[10px] font-semibold uppercase tracking-[1px] text-brand-gold hover:underline"
     >
       {t("changeOpenPane")}
@@ -570,7 +570,7 @@ export function ChangeSummaryModal({
                 <ul className="grid gap-2">
                   {describeEditLines(selectedSession).map((line) => (
                     <li key={line.pane} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                      <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{PANEL_TITLES[line.pane] ?? line.pane}</span>
+                      <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{panelTitle(t, line.pane)}</span>
                       <span className="min-w-0 flex-1 text-foreground">
                         {line.edits.map(editText).join("; ")}
                         {line.more > 0 ? `; ${t("editMore", { count: line.more })}` : ""}
@@ -605,7 +605,7 @@ export function ChangeSummaryModal({
                     <ul className="grid gap-2">
                       {runLines.map((line, i) => (
                         <li key={`${line.pane}-${i}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                          <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{PANEL_TITLES[line.pane]}</span>
+                          <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{panelTitle(t, line.pane)}</span>
                           <span className={`min-w-0 flex-1 ${line.notUpdated ? "text-progress" : "text-foreground"}`}>{line.parts.map(text).join(", ")}</span>
                           {openPaneButton(line.pane, close)}
                         </li>

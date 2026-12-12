@@ -1,4 +1,5 @@
 import { buildFaqJsonLd, type FaqItem } from "@/lib/seo/faq"
+import { FaqAnswer } from "@/components/landing/faq-answer"
 
 // Server component on purpose: every answer must be in the initial HTML for crawlers and AI
 // fetchers (most don't run JS). <details> keeps collapsed answers in the DOM and gives native
@@ -40,7 +41,7 @@ export function FaqSection({
                 />
               </summary>
               <div className="pb-7 md:pr-10 max-w-[68ch]">
-                <p className="text-foreground text-[16px] leading-[1.6]">{item.answer}</p>
+                <p className="text-foreground text-[16px] leading-[1.6]"><FaqAnswer answer={item.answer} /></p>
                 {item.detail && <p className="mt-3 text-muted-foreground text-[15px] leading-[1.65]">{item.detail}</p>}
               </div>
             </details>

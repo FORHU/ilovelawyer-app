@@ -19,6 +19,7 @@ import { SubscriptionSection } from "@/components/account/subscription-section";
 import { PaymentCardSection } from "@/components/organization/payment-card-section";
 import { useCapabilityEnabled } from "@/components/capability-gate";
 import { isFeatureEnabled } from "@/config/tenant-codes/capabilities";
+import { googleOAuthClientId } from "@/config/google-oauth";
 import { OWN_WORKSPACE_ID, useAuthStore } from "@/lib/store/auth.store";
 import { useLogoutMutation } from "@/lib/auth/mutations";
 import {
@@ -52,6 +53,44 @@ function getInitials(value: string): string {
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const GOOGLE_CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+
+function ConnectGoogleCalendarButton({ onError }: { onError: (message: string | null) => void }) {
+  const { t } = useTranslation("profile");
+  const connectCalendar = useConnectGoogleCalendarMutation();
+  // Separate from sign-in: asks only for Calendar access, with any Google account, and hands the
+  // one-time code to the API (never a token to this page). Doesn't change how the user signs in.
+  const launchCalendarConnect = useGoogleLogin({
+    flow: "auth-code",
+    scope: GOOGLE_CALENDAR_SCOPE,
+    select_account: true,
+    onSuccess: ({ code }) => {
+      onError(null);
+      connectCalendar.mutate(code, {
+        onError: (err) => onError((err as Error).message || t("googleCalendar.genericError")),
+      });
+    },
+    onError: () => onError(t("googleCalendar.popupError")),
+    onNonOAuthError: (err) => {
+      // Closing the popup isn't an error worth showing.
+      if (err.type !== "popup_closed") onError(t("googleCalendar.popupError"));
+    },
+  });
+
+  return (
+    <button
+      type="button"
+      disabled={connectCalendar.isPending}
+      onClick={() => {
+        onError(null);
+        launchCalendarConnect();
+      }}
+      className="ml-auto shrink-0 cursor-pointer flex items-center gap-2 bg-brand-navy-900 text-white px-6 py-2.5 text-[12px] font-semibold tracking-[1.2px] uppercase rounded-lg hover:bg-brand-navy-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy-900/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <CalendarDays className="w-3.5 h-3.5" />
+      {connectCalendar.isPending ? t("googleCalendar.connecting") : t("googleCalendar.connect")}
+    </button>
+  );
+}
 
 function slugify(value: string): string {
   return value
@@ -185,7 +224,6 @@ export default function ProfilePage() {
   const changePassword = useChangePasswordMutation();
   const uploadAvatar = useUploadAvatarMutation();
   const removeAvatar = useRemoveAvatarMutation();
-  const connectCalendar = useConnectGoogleCalendarMutation();
   const disconnectCalendar = useDisconnectGoogleCalendarMutation();
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -217,25 +255,6 @@ export default function ProfilePage() {
     setAvatarError(null);
     removeAvatar.mutate(undefined, { onError: (err) => setAvatarError((err as Error).message || t("avatar.genericError")) });
   };
-
-  // Separate from sign-in: asks only for Calendar access, with any Google account, and hands the
-  // one-time code to the API (never a token to this page). Doesn't change how the user signs in.
-  const launchCalendarConnect = useGoogleLogin({
-    flow: "auth-code",
-    scope: GOOGLE_CALENDAR_SCOPE,
-    select_account: true,
-    onSuccess: ({ code }) => {
-      setCalendarError(null);
-      connectCalendar.mutate(code, {
-        onError: (err) => setCalendarError((err as Error).message || t("googleCalendar.genericError")),
-      });
-    },
-    onError: () => setCalendarError(t("googleCalendar.popupError")),
-    onNonOAuthError: (err) => {
-      // Closing the popup isn't an error worth showing.
-      if (err.type !== "popup_closed") setCalendarError(t("googleCalendar.popupError"));
-    },
-  });
 
   const handleDisconnectCalendar = () => {
     setCalendarError(null);
@@ -705,45 +724,36 @@ export default function ProfilePage() {
               </div>
             )}
 
-            <div className="px-6 md:px-8 py-5 flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex flex-1 min-w-[16rem] gap-4 items-center">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary">
-                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            {(calendarConnected || googleOAuthClientId) && (
+              <div className="px-6 md:px-8 py-5 flex items-center justify-between gap-4 flex-wrap">
+                <div className="flex flex-1 min-w-[16rem] gap-4 items-center">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary">
+                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground text-[16px]">{t("googleCalendar.title")}</p>
+                    <p className="text-muted-foreground text-[14px]">
+                      {calendarConnected ? t("googleCalendar.connectedDescription") : t("googleCalendar.disconnectedDescription")}
+                    </p>
+                    {calendarError && (
+                      <p role="alert" className="mt-1 text-[13px] text-red-600 dark:text-red-400">{calendarError}</p>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <p className="font-medium text-foreground text-[16px]">{t("googleCalendar.title")}</p>
-                  <p className="text-muted-foreground text-[14px]">
-                    {calendarConnected ? t("googleCalendar.connectedDescription") : t("googleCalendar.disconnectedDescription")}
-                  </p>
-                  {calendarError && (
-                    <p role="alert" className="mt-1 text-[13px] text-red-600 dark:text-red-400">{calendarError}</p>
-                  )}
-                </div>
+                {calendarConnected ? (
+                  <button
+                    type="button"
+                    disabled={disconnectCalendar.isPending}
+                    onClick={handleDisconnectCalendar}
+                    className="ml-auto shrink-0 cursor-pointer flex items-center gap-2 border border-border text-foreground px-6 py-2.5 text-[12px] font-semibold tracking-[1.2px] uppercase rounded-lg hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy-900/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {disconnectCalendar.isPending ? t("googleCalendar.disconnecting") : t("googleCalendar.disconnect")}
+                  </button>
+                ) : (
+                  <ConnectGoogleCalendarButton onError={setCalendarError} />
+                )}
               </div>
-              {calendarConnected ? (
-                <button
-                  type="button"
-                  disabled={disconnectCalendar.isPending}
-                  onClick={handleDisconnectCalendar}
-                  className="ml-auto shrink-0 cursor-pointer flex items-center gap-2 border border-border text-foreground px-6 py-2.5 text-[12px] font-semibold tracking-[1.2px] uppercase rounded-lg hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy-900/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {disconnectCalendar.isPending ? t("googleCalendar.disconnecting") : t("googleCalendar.disconnect")}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={connectCalendar.isPending}
-                  onClick={() => {
-                    setCalendarError(null);
-                    launchCalendarConnect();
-                  }}
-                  className="ml-auto shrink-0 cursor-pointer flex items-center gap-2 bg-brand-navy-900 text-white px-6 py-2.5 text-[12px] font-semibold tracking-[1.2px] uppercase rounded-lg hover:bg-brand-navy-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy-900/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <CalendarDays className="w-3.5 h-3.5" />
-                  {connectCalendar.isPending ? t("googleCalendar.connecting") : t("googleCalendar.connect")}
-                </button>
-              )}
-            </div>
+            )}
 
             <div className="px-6 md:px-8 py-5 flex items-center justify-between gap-4 flex-wrap">
               <div className="flex gap-4 items-center">

@@ -254,5 +254,8 @@
     "linkRing": "Link to a source the AI retrieved",
     "unsourcedList": "No source behind these",
     "jumpHint": "Show in chat"
+  },
+  "chat": {
+    "jumpToPanel": "Open {{panel}} pane"
   }
 }

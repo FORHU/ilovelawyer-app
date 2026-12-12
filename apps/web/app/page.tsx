@@ -177,10 +177,6 @@ export default async function LandingPage() {
     <LandingLocaleProvider tenantCode={tenantCode}>
       {jsonLdScript}
       <LandingNavbar />
-      {/* Portal target for the fixed, ScrollSmoother-safe footer (footer-reveal-portal.tsx)
-          — a sibling of the navbar, outside ScrollSmootherProvider, same reason the navbar
-          itself has to be outside it. */}
-      <div id="footer-reveal-portal-target" />
       <ScrollSmootherProvider>
         {/* pointer-events-auto opts this real content back in — #smooth-content (its parent,
             see scroll-smoother-provider.tsx) is pointer-events-none so the empty footer-reveal
@@ -197,6 +193,8 @@ export default async function LandingPage() {
         </main>
         <FooterSectionBase tenantCode={tenantCode} />
       </ScrollSmootherProvider>
+      {/* Keep the fixed footer outside the smoother and after main in the tab order. */}
+      <div id="footer-reveal-portal-target" />
     </LandingLocaleProvider>
   );
 }

@@ -6,6 +6,7 @@ import { CircleCheck, Loader2, PanelLeft, PanelLeftClose, Plus, Search, X } from
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { MobileDrawer } from "@/components/mobile-drawer"
 import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { panelTitle } from "@/lib/terminal/panel-titles"
 import { PANE_CATEGORY_META, PANE_CATEGORY_ORDER, PANEL_CATEGORY, type PaneCategory } from "@/components/terminal/terminal-pane-categories"
 import { useConsultationsQuery } from "@/lib/chat/mutations"
 import { useCaseSnapshotQuery } from "@/lib/terminal/mutations"
@@ -15,14 +16,14 @@ import type { PanelCatalogEntry, PanelId } from "@/lib/terminal/types"
 // What the library search matches a pane against: its shown title, the catalog label, and its id
 // as words ("mindMap" -> "mind map") — panes are often known by a name that isn't their title (the
 // mind map is titled "Visual Strategy Map"), and searching "mind map" found nothing. Spaces are
-// also ignored, so "mindmap" works too.
-function searchText(panel: PanelCatalogEntry): string {
+// also ignored, so "mindmap" works too. The translated title is searched as well as the English one.
+function searchText(panel: PanelCatalogEntry, localizedTitle: string): string {
   const idWords = panel.id.replace(/([a-z])([A-Z])/g, "$1 $2")
-  return [PANEL_TITLES[panel.id], panel.label, idWords].filter(Boolean).join(" ").toLowerCase()
+  return [localizedTitle, PANEL_TITLES[panel.id], panel.label, idWords].filter(Boolean).join(" ").toLowerCase()
 }
 
-function matchesQuery(panel: PanelCatalogEntry, query: string): boolean {
-  const text = searchText(panel)
+function matchesQuery(panel: PanelCatalogEntry, query: string, localizedTitle: string): boolean {
+  const text = searchText(panel, localizedTitle)
   return text.includes(query) || text.replace(/\s+/g, "").includes(query.replace(/\s+/g, ""))
 }
 
@@ -119,7 +120,7 @@ export default function TerminalSettingsSidebar({
     // Search overrides the category filter; a filtered category lists its empty panes too.
     const category = q ? null : activeCategory
     const matches = allPanels.filter((panel) => {
-      if (q) return matchesQuery(panel, q)
+      if (q) return matchesQuery(panel, q, panelTitle(t, panel.id).toLowerCase())
       if (category) return PANEL_CATEGORY[panel.id] === category
       return showEmpty || isPopulated(panel.id)
     })
@@ -128,7 +129,7 @@ export default function TerminalSettingsSidebar({
       panels: matches.filter((panel) => PANEL_CATEGORY[panel.id] === category),
     })).filter((group) => group.panels.length > 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allPanels, query, showEmpty, activeCategory, panelBadges, loadingPanels, visibleSet])
+  }, [allPanels, query, showEmpty, activeCategory, panelBadges, loadingPanels, visibleSet, t])
 
   const filterChip =
     activeCategory && !query.trim() ? (
@@ -213,7 +214,7 @@ export default function TerminalSettingsSidebar({
                           : "cursor-grab text-foreground hover:border-border hover:bg-muted dark:hover:bg-overlay-hover active:cursor-grabbing"
                       }`}
                     >
-                      <span className="min-w-0 flex-1 truncate">{PANEL_TITLES[panel.id] ?? panel.label}</span>
+                      <span className="min-w-0 flex-1 truncate">{t(`panelTitles.${panel.id}`, { defaultValue: PANEL_TITLES[panel.id] ?? panel.label })}</span>
                       {/* An em-dash placeholder here (badge ?? "—") used to sit right before the
                        * Plus/checkmark icon on every row without a badge — easy to misread as a
                        * second "-" control paired with the "+" (see #301). "Empty" spells out

@@ -20,9 +20,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 export function LanguageSwitcher({
   align = "right",
   variant = "dropdown",
+  collapseLabel = false,
 }: {
   align?: "left" | "right"
   variant?: "dropdown" | "inline"
+  /** Below xl (1280px) show only the globe and chevron, the name of the language hidden (the
+   * tooltip and aria-label still say what it is). The desktop header passes it to save room. */
+  collapseLabel?: boolean
 }) {
   const language = useLanguageStore((state) => state.language)
   const setLanguage = useLanguageStore((state) => state.setLanguage)
@@ -61,13 +65,17 @@ export function LanguageSwitcher({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-1 text-[10px] tracking-[1px] uppercase opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+          // Never wraps ("한국 / 어" in the header). In the header, Korean drops the Latin uppercase +
+          // letter-spacing, which pulls Hangul apart; the mobile drawer (inline) keeps its look.
+          className={`flex shrink-0 items-center gap-1 whitespace-nowrap ${
+            variant === "dropdown" && language === "ko" ? "text-[11px] tracking-normal normal-case" : "text-[10px] tracking-[1px] uppercase"
+          } opacity-60 hover:opacity-100 transition-opacity cursor-pointer`}
           aria-haspopup="menu"
           aria-expanded={isOpen}
           aria-label="Change display language"
         >
           <Globe className="w-4 h-4" aria-hidden="true" />
-          {LANGUAGE_LABELS[language]}
+          <span className={collapseLabel ? "hidden xl:inline" : undefined}>{LANGUAGE_LABELS[language]}</span>
           <ChevronDown
             className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
             aria-hidden="true"

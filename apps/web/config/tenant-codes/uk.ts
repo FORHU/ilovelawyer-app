@@ -11,7 +11,7 @@ export const ukTenantCodeConfig: TenantCodeConfig = {
   i18nContext: "UK",
   paysLawyerDirectly: true,
   weekStartsOn: 1,
-  trial: true,
+  trial: false,
   branding: {
     flag: "🇬🇧",
   },

@@ -1,7 +1,7 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useGoogleLogin } from "@react-oauth/google";
+import { useGoogleLogin, type UseGoogleLoginOptionsImplicitFlow } from "@react-oauth/google";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ArrowLeft, Eye, EyeOff, Mail } from "lucide-react";
@@ -10,6 +10,7 @@ import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { ThemeToggle } from "@/components/theme-provider";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { getTenantCodeConfig, tenantI18nContext } from "@/config/tenant-codes";
+import { googleOAuthClientId } from "@/config/google-oauth";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
@@ -52,6 +53,18 @@ function tabFromParam(value: string | null): Tab {
 const inputClass =
   "w-full border border-border rounded-xl border-b-2 bg-transparent px-3 py-4 text-base text-foreground placeholder-muted-foreground outline-none focus:border-brand-gold transition-colors";
 
+function GoogleSignInClient({
+  launchRef,
+  onSuccess,
+  onError,
+}: Pick<UseGoogleLoginOptionsImplicitFlow, "onSuccess" | "onError"> & {
+  launchRef: Ref<() => void>;
+}) {
+  const launch = useGoogleLogin({ onSuccess, onError });
+  useImperativeHandle(launchRef, () => launch, [launch]);
+  return null;
+}
+
 function UnifiedAuthContent() {
   const { t } = useTranslation("auth");
   const router = useRouter();
@@ -75,7 +88,7 @@ function UnifiedAuthContent() {
     lookup: inviteLookup.data,
   });
 
-  const [tab, setTab] = useState<Tab>(() => tabFromParam(searchParams.get("tab")));
+  const [requestedTab, setTab] = useState<Tab>(() => tabFromParam(searchParams.get("tab")));
   const [error, setError] = useState<string | null>(null);
   const tenantCodeHint = useTenantCodeHint();
   const tenantCodeConfig = getTenantCodeConfig(tenantCodeHint);
@@ -96,6 +109,10 @@ function UnifiedAuthContent() {
     site: tenantCodeHint,
   });
   const lawyerInviteEmail = lawyerInviteBanner.kind === "valid" ? lawyerInviteBanner.email : null;
+  // Firm invitations use the existing email-bound organization flow.
+  const firmInviteEmail = searchParams.get("invite") === "1" ? searchParams.get("email") : null;
+  const canSignUp = tenantCodeHint !== "UK" || !!lawyerInviteEmail || inviteBannerState.kind === "valid" || !!firmInviteEmail;
+  const tab = requestedTab === "signup" && !canSignUp ? "signin" : requestedTab;
 
   // Sign in fields
   const [signinEmail, setSigninEmail] = useState("");
@@ -123,7 +140,7 @@ function UnifiedAuthContent() {
   }
   // From that invite link (&invite=1), or a lawyer invitation: the invite is for that address only,
   // so it can't be changed.
-  const inviteEmailLocked = (searchParams.get("invite") === "1" && !!searchParams.get("email")) || !!lawyerInviteEmail;
+  const inviteEmailLocked = !!firmInviteEmail || !!lawyerInviteEmail;
   const [signupPassword, setSignupPassword] = useState("");
   const [confirmSignupPassword, setConfirmSignupPassword] = useState("");
   const [showSignupPw, setShowSignupPw] = useState(false);
@@ -150,6 +167,7 @@ function UnifiedAuthContent() {
   // tab launched it — and the remember/Terms choices in effect at that moment — are captured
   // in refs by launchGoogle rather than read from (possibly stale) state inside the callback.
   const googleTokenRef = useRef<string | null>(null);
+  const googleLoginRef = useRef<(() => void) | null>(null);
   const googleRememberRef = useRef(true);
   const googleAcceptedTermsRef = useRef(false);
   // Sign-up tab's Google button clicked before agreeing — resume the popup once they agree.
@@ -182,6 +200,7 @@ function UnifiedAuthContent() {
   }, [resendCooldown]);
 
   function selectTab(next: Tab) {
+    if (next === "signup" && !canSignUp) return;
     setTab(next);
     setError(null);
     // Keeps the other params (an invite link's next/email) so switching tabs doesn't lose them.
@@ -252,6 +271,11 @@ function UnifiedAuthContent() {
           // Keep the token and retry with it once they agree (see the second
           // TermsReviewDialog below), rather than sending them through the popup again.
           if (code === "TERMS_ACCEPTANCE_REQUIRED") {
+            if (!canSignUp) {
+              googleTokenRef.current = null;
+              setError("Use the link in your invitation email to set up your account.");
+              return;
+            }
             googleTermsAgreedRef.current = false;
             setGoogleTermsOpen(true);
             return;
@@ -270,14 +294,6 @@ function UnifiedAuthContent() {
     );
   }
 
-  const googleLogin = useGoogleLogin({
-    onSuccess: ({ access_token }) => {
-      googleTokenRef.current = access_token;
-      submitGoogle(access_token, googleAcceptedTermsRef.current);
-    },
-    onError: () => setError(t("login.googleError")),
-  });
-
   /** The sign-in tab honors its Remember checkbox; the sign-up tab always remembers, same as
    * a password signup's verify-otp session. The sign-up tab also requires the Terms first —
    * if not yet agreed, the Terms dialog opens and its onAgree resumes the popup. */
@@ -290,7 +306,7 @@ function UnifiedAuthContent() {
       return;
     }
     googleAcceptedTermsRef.current = source === "signup";
-    googleLogin();
+    googleLoginRef.current?.();
   }
 
   function handleGoogleTermsOpenChange(open: boolean) {
@@ -398,6 +414,7 @@ function UnifiedAuthContent() {
 
   function handleSignUp(e: React.SyntheticEvent) {
     e.preventDefault();
+    if (!canSignUp) return;
     if (!isPasswordValid(signupPassword)) {
       setError(t("signup.passwordRequirements.notMet"));
       return;
@@ -545,6 +562,16 @@ function UnifiedAuthContent() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
+      {googleOAuthClientId && (
+        <GoogleSignInClient
+          launchRef={googleLoginRef}
+          onSuccess={({ access_token }) => {
+            googleTokenRef.current = access_token;
+            submitGoogle(access_token, googleAcceptedTermsRef.current);
+          }}
+          onError={() => setError(t("login.googleError"))}
+        />
+      )}
       {/* LEFT — fixed navy brand panel, unaffected by theme (see reset-password/page.tsx) */}
       <AuthBrandPanel />
 
@@ -599,7 +626,9 @@ function UnifiedAuthContent() {
           {lawyerInviteBanner.kind === "unavailable" && !otpStep && (
             <div className="border border-border bg-accent/40 px-4 py-3">
               <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                {t("lawyerInvite.unavailable")}
+                {tenantCodeHint === "UK"
+                  ? "This invitation link no longer works. Contact the person who invited you to check your access."
+                  : t("lawyerInvite.unavailable")}
               </p>
             </div>
           )}
@@ -978,7 +1007,7 @@ function UnifiedAuthContent() {
 
               {/* Tab navigation */}
               <div className="flex gap-8 border-b border-border pb-px">
-                {tabs.map(({ key, labelKey, tooltip }) => {
+                {tabs.filter(({ key }) => key !== "signup" || canSignUp).map(({ key, labelKey, tooltip }) => {
                   const active = tab === key;
                   return (
                     <Tooltip key={key}>
@@ -1106,35 +1135,39 @@ function UnifiedAuthContent() {
                     <TooltipContent>Log in with your email and password</TooltipContent>
                   </Tooltip>
 
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 h-px border-t border-border" />
-                    <span
-                      className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      {t("login.or")}
-                    </span>
-                    <div className="flex-1 h-px border-t border-border" />
-                  </div>
-
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => launchGoogle("signin")}
-                        className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
+                  {googleOAuthClientId && (
+                    <>
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1 h-px border-t border-border" />
                         <span
-                          className="text-foreground text-base tracking-[3.2px] uppercase"
+                          className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
                           style={{ fontFamily: "Inter, sans-serif" }}
                         >
-                          {googleMutation.isPending ? t("login.connecting") : t("login.continueWithGoogle")}
+                          {t("login.or")}
                         </span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>Skip the password and log in with your Google account</TooltipContent>
-                  </Tooltip>
+                        <div className="flex-1 h-px border-t border-border" />
+                      </div>
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => launchGoogle("signin")}
+                            className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <span
+                              className="text-foreground text-base tracking-[3.2px] uppercase"
+                              style={{ fontFamily: "Inter, sans-serif" }}
+                            >
+                              {googleMutation.isPending ? t("login.connecting") : t("login.continueWithGoogle")}
+                            </span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Skip the password and log in with your Google account</TooltipContent>
+                      </Tooltip>
+                    </>
+                  )}
                 </form>
               )}
 
@@ -1145,32 +1178,36 @@ function UnifiedAuthContent() {
                     <span style={{ fontFamily: "Inter, sans-serif" }}>{tenantCodeConfig.displayName}</span>
                   </div>
 
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => launchGoogle("signup")}
-                        className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <span className="text-foreground text-base font-semibold" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {googleMutation.isPending ? t("signup.connecting") : t("signup.continueWithGoogle")}
-                        </span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>Create your account instantly using Google</TooltipContent>
-                  </Tooltip>
+                  {googleOAuthClientId && (
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => launchGoogle("signup")}
+                            className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <span className="text-foreground text-base font-semibold" style={{ fontFamily: "Inter, sans-serif" }}>
+                              {googleMutation.isPending ? t("signup.connecting") : t("signup.continueWithGoogle")}
+                            </span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Create your account instantly using Google</TooltipContent>
+                      </Tooltip>
 
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 h-px border-t border-border" />
-                    <span
-                      className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      {t("signup.or")}
-                    </span>
-                    <div className="flex-1 h-px border-t border-border" />
-                  </div>
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1 h-px border-t border-border" />
+                        <span
+                          className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
+                          style={{ fontFamily: "Inter, sans-serif" }}
+                        >
+                          {t("signup.or")}
+                        </span>
+                        <div className="flex-1 h-px border-t border-border" />
+                      </div>
+                    </>
+                  )}
 
                   <form onSubmit={handleSignUp} className="flex flex-col gap-5">
                     <div className="flex flex-col gap-2">
@@ -1362,7 +1399,7 @@ function UnifiedAuthContent() {
                         if (googleAfterTermsRef.current) {
                           googleAfterTermsRef.current = false;
                           googleAcceptedTermsRef.current = true;
-                          googleLogin();
+                          googleLoginRef.current?.();
                         }
                       }}
                     />

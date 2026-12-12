@@ -1,119 +1,145 @@
-"use client"
-
-import { useEffect } from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Clock, Loader2, Lock, MessagesSquare, ShieldCheck } from "lucide-react"
-import { useTranslation } from "react-i18next"
 import { LandingNavbar } from "@/components/landing/navbar"
-import { useTenantCodeHint } from "@/components/tenant-code-provider"
-import { getTenantCodeConfig } from "@/config/tenant-codes"
-import { useStartTrialMutation } from "@/lib/auth/mutations"
-import { useTrialConfig } from "@/lib/trial"
+import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
+import GuestTrial from "./guest-trial"
 
-const PRIMARY_BUTTON =
-  "inline-flex h-12 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-brand-gold px-8 text-xs font-semibold uppercase tracking-[1.2px] text-brand-gold-foreground transition-[background-color,transform] duration-200 hover:bg-brand-gold/85 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-70"
-const SECONDARY_BUTTON =
-  "inline-flex h-12 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border px-8 text-xs font-semibold uppercase tracking-[1.2px] text-foreground transition-[background-color,transform] duration-200 hover:bg-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-70"
+const title = "UK Lawyer Workspace Pilot | ilovelawyer"
+const description = "Explore AI-assisted legal research and case preparation in the ilovelawyer UK lawyer pilot. Use your invitation email to get started or sign in."
 
-// Where the landing page's "Start a consultation" goes for a visitor with no account: the notice
-// they accept, then a throwaway guest account and the real consultation page. Only on sites whose
-// tenant config has `trial` (UK; KR once its AI chat ships); any other host carries on to the
-// normal sign-in.
-export default function TrialPage() {
-  const { t } = useTranslation("landing")
-  const router = useRouter()
-  const tenantCode = useTenantCodeHint()
-  const hasTrial = !!tenantCode && getTenantCodeConfig(tenantCode).trial
-  const start = useStartTrialMutation()
-  const config = useTrialConfig()
+export async function generateMetadata(): Promise<Metadata> {
+  if (await getTenantCodeHint() !== "UK") return {}
 
-  useEffect(() => {
-    if (!hasTrial) router.replace("/login?next=%2Fhomepage")
-  }, [hasTrial, router])
+  return {
+    title: { absolute: title },
+    description,
+    robots: { index: false, follow: false },
+    openGraph: { title, description, url: "/trial", locale: "en_GB", type: "website" },
+    twitter: { title, description },
+  }
+}
 
-  if (!hasTrial) return null
+const workflows = [
+  {
+    title: "Start with a research question",
+    body: "Use a fictional scenario to see how the assistant helps you frame a legal research question and identify possible lines of enquiry.",
+  },
+  {
+    title: "Review the research response",
+    body: "Read the suggested lines of enquiry and check them against your own research.",
+  },
+  {
+    title: "Prepare a matter for review",
+    body: "For a pilot walkthrough, start with a fictional matter. Outline the key facts, list the questions you want to investigate and make a note of the sources you want to check.",
+  },
+]
 
-  const included = [
-    { icon: MessagesSquare, title: config ? t("trial.answersTitle", { count: config.messageLimit }) : t("trial.answersTitleLoading"), body: t("trial.answersBody") },
-    { icon: Clock, title: config ? t("trial.timeTitle", { count: config.durationHours }) : t("trial.timeTitleLoading"), body: t("trial.timeBody") },
-    { icon: Lock, title: t("trial.scopeTitle"), body: t("trial.scopeBody") },
-  ]
+const questions = [
+  {
+    title: "Who can join?",
+    body: "The UK lawyer workspace pilot is open to invited lawyers. Use the link in your invitation email to set up access.",
+  },
+  {
+    title: "What should I use for a first walkthrough?",
+    body: "Start with a fictional scenario. Leave out client names, confidential information and identifying details.",
+  },
+  {
+    title: "What if my invitation link has expired?",
+    body: "Contact the person who invited you to check your access.",
+  },
+]
+
+const WRAP = "mx-auto w-[calc(100%-2.5rem)] max-w-280 md:w-[calc(100%-4rem)]"
+const SECTION = "border-t border-border py-8 md:pt-11 md:pb-12"
+const SECTION_HEADING = "font-display text-[clamp(1.75rem,3.5vw,2.625rem)] leading-[1.12] tracking-tight"
+const ITEM_HEADING = "text-[1.0625rem] font-semibold leading-[1.4]"
+const SECONDARY_TEXT = "text-foreground/75"
+const LINK_FOCUS = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold"
+
+export default async function TrialPage() {
+  if (await getTenantCodeHint() !== "UK") return <GuestTrial />
 
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col bg-background text-foreground">
-      <LandingNavbar overHero={false} sectionLinks={false} />
-      <main className="flex flex-1 px-6 pb-16 pt-24 md:px-16">
-        <div className="mx-auto my-auto grid w-full max-w-[1100px] grid-cols-1 items-start gap-10 py-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
-          <div className="flex flex-col items-start gap-6">
-            <h1 className="m-0 max-w-[16ch] font-['Libre_Caslon_Text'] text-[clamp(34px,5vw,56px)] font-light leading-[1.04] tracking-[-0.02em] text-balance">
-              {t("trial.heading")}
+    <div className="flex min-h-dvh flex-col bg-background text-foreground [overflow-wrap:anywhere]">
+      <a
+        href="#pilot-main"
+        className={`sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-3 focus:z-(--z-header-drawer) focus:inline-flex focus:min-h-11 focus:items-center focus:bg-card focus:px-3 ${LINK_FOCUS}`}
+      >
+        Skip to content
+      </a>
+      <LandingNavbar compact />
+
+      <main id="pilot-main" tabIndex={-1} className={`${WRAP} flex-1 leading-[1.65]`}>
+        <section
+          aria-labelledby="pilot-title"
+          className="grid items-center gap-6 py-9 md:pt-14 md:pb-12 min-[60rem]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[60rem]:gap-16 min-[60rem]:pt-20 min-[60rem]:pb-18"
+        >
+          <div>
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-[0.8125rem] font-semibold">
+              <span aria-hidden="true" className="size-1.75 shrink-0 rounded-full bg-brand-gold" />
+              Invitation only
+            </p>
+            <h1 id="pilot-title" className="max-w-[16ch] font-display text-[clamp(2.375rem,5.2vw,4.25rem)] leading-[1.04] tracking-tight text-balance">
+              UK lawyer workspace pilot
             </h1>
-            <p className="m-0 max-w-[52ch] text-base leading-relaxed text-muted-foreground">{t("trial.body")}</p>
-
-            <div className="flex w-full max-w-[52ch] items-start gap-3 rounded-2xl border border-border bg-muted/40 p-4">
-              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-gold" aria-hidden="true" />
-              <p className="m-0 text-[13.5px] leading-relaxed text-foreground">{t("trial.notice")}</p>
-            </div>
-
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-              {config?.sampleCase && (
-                <button
-                  type="button"
-                  disabled={start.isPending}
-                  onClick={() => start.mutate("case")}
-                  className={`${PRIMARY_BUTTON} gap-2`}
-                >
-                  {start.isPending && start.variables === "case" && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-                  {start.isPending && start.variables === "case" ? t("trial.starting") : t("trial.startCase")}
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={start.isPending}
-                onClick={() => start.mutate("consultation")}
-                className={config?.sampleCase ? SECONDARY_BUTTON : `${PRIMARY_BUTTON} gap-2`}
-              >
-                {start.isPending && start.variables !== "case" && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-                {start.isPending && start.variables !== "case"
-                  ? t("trial.starting")
-                  : config?.sampleCase
-                    ? t("trial.startConsultation")
-                    : t("trial.start")}
-              </button>
-              <Link
-                href="/login"
-                className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full px-6 text-xs uppercase tracking-[1.2px] text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {t("trial.haveAccount")}
-              </Link>
-            </div>
-
-            <p role="alert" className="m-0 min-h-5 text-sm text-destructive">
-              {start.isError ? t("trial.error") : ""}
+            <p className={`mt-3.5 max-w-[42ch] md:mt-5 md:text-lg md:leading-[1.65] ${SECONDARY_TEXT}`}>
+              Explore AI-assisted legal research and case preparation in the ilovelawyer workspace.
             </p>
           </div>
 
-          <section aria-labelledby="trial-included" className="rounded-2xl border border-border bg-card p-6 md:p-8">
-            <h2 id="trial-included" className="m-0 font-['Libre_Caslon_Text'] text-xl font-light tracking-[-0.01em]">
-              {t("trial.includedHeading")}
-            </h2>
-            <ul className="m-0 mt-5 flex list-none flex-col gap-6 p-0">
-              {included.map(({ icon: Icon, title, body }) => (
-                <li key={title} className="flex items-start gap-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
-                    <Icon className="size-[18px]" aria-hidden="true" />
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-[15px] font-medium leading-snug">{title}</span>
-                    <span className="text-[13.5px] leading-relaxed text-muted-foreground">{body}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+          <div className="max-w-160 rounded-2xl border border-white/25 bg-brand-navy-900 p-5 text-white/80 md:p-7">
+            <p>The pilot is open to invited lawyers.</p>
+            <p className="mt-2">If you’ve received an invitation, use the link in your email to set up your account.</p>
+            <Link
+              href="/login"
+              className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-gold px-6 py-2.5 text-center font-semibold text-brand-gold-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold md:w-auto"
+            >
+              Sign in
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="pilot-explore" className={SECTION}>
+          <h2 id="pilot-explore" className={SECTION_HEADING}>What you can explore</h2>
+          <div className="mt-4 grid gap-2.5 md:mt-5.5 md:grid-cols-3 md:gap-4">
+            {workflows.map((item) => (
+              <article key={item.title} className="rounded-xl border border-border bg-card p-4 md:p-5.5">
+                <h3 className={ITEM_HEADING}>{item.title}</h3>
+                <p className={`mt-2 ${SECONDARY_TEXT}`}>{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="pilot-access" className={SECTION}>
+          <h2 id="pilot-access" className={SECTION_HEADING}>How to access the pilot</h2>
+          <ol className="mt-5 max-w-[64ch] list-decimal space-y-2 pl-[1.6em] [&>li]:pl-1.5 [&>li]:marker:font-bold [&>li]:marker:text-brand-gold">
+            <li>Open the invitation link from your ilovelawyer email.</li>
+            <li>Follow the setup instructions using the email address that received the invitation.</li>
+            <li>If you’ve already set up your account, sign in to the lawyer workspace.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="pilot-questions" className={SECTION}>
+          <h2 id="pilot-questions" className={SECTION_HEADING}>Pilot questions</h2>
+          <div className="mt-4.5 max-w-[68ch] divide-y divide-border">
+            {questions.map((item) => (
+              <article key={item.title} className="py-3.5">
+                <h3 className={ITEM_HEADING}>{item.title}</h3>
+                <p className={`mt-2 ${SECONDARY_TEXT}`}>{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-border bg-card">
+        <div className={`${WRAP} flex flex-wrap items-center gap-x-5 gap-y-1 py-3 text-sm`}>
+          <span>ilovelawyer</span>
+          <Link href="/privacy" className={`inline-flex min-h-11 items-center underline underline-offset-4 ${LINK_FOCUS}`}>Privacy policy</Link>
+          <Link href="/terms" className={`inline-flex min-h-11 items-center underline underline-offset-4 ${LINK_FOCUS}`}>Terms of service</Link>
+        </div>
+      </footer>
     </div>
   )
 }

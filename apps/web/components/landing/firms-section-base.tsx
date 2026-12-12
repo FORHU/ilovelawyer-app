@@ -15,9 +15,6 @@ import { tenantI18nContext } from "@/config/tenant-codes";
 // component instead of two hand-copied files) — differing only in i18next context.
 
 const ORGANIZATION_ROUTE = "/homepage/organization";
-// Not signed up yet: sign up first, then land on the Organization page to invite the team.
-const signupHref = `/login?tab=signup&next=${encodeURIComponent(ORGANIZATION_ROUTE)}`;
-
 interface Member {
   initials: string;
   name: string;
@@ -34,9 +31,10 @@ export function FirmsSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
   const members = t("firms.roster", { ...tCtx, returnObjects: true }) as Member[];
   const [ref, y] = useScrollDrift([-20, 20]);
   const router = useRouter();
+  const accessHref = tenantCode === "UK" ? "/trial" : `/login?tab=signup&next=${encodeURIComponent(ORGANIZATION_ROUTE)}`;
 
   // Same session check as the Legal Terminal CTA: a signed-in visitor goes straight to the
-  // Organization page; anyone else (or a stale session hint) is sent to sign up.
+  // Organization page; signed-out visitors continue to their site's access flow.
   const handleInviteClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (hasSessionHint()) {
@@ -48,7 +46,7 @@ export function FirmsSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
         // fall through — hint was stale, visitor isn't actually logged in
       }
     }
-    router.push(signupHref);
+    router.push(accessHref);
   };
 
   return (
@@ -122,14 +120,14 @@ export function FirmsSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link
-                    href={signupHref}
+                    href={accessHref}
                     onClick={(e: React.MouseEvent<HTMLAnchorElement>) => void handleInviteClick(e)}
                     className="self-start text-xs tracking-[1.2px] uppercase font-semibold px-6 py-3 rounded-full bg-white text-[#0b0b0b] hover:opacity-85 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0b]"
                   >
                     {t("firms.teamsCta")}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent>Sign up to invite your colleagues</TooltipContent>
+                <TooltipContent>{tenantCode === "UK" ? "See how to access the UK lawyer pilot" : "Sign up to invite your colleagues"}</TooltipContent>
               </Tooltip>
             )}
           </div>

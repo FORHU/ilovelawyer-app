@@ -1,11 +1,12 @@
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
+import { UK_FAQ_ITEMS } from "@/lib/seo/uk-faq"
+
+type FaqAnswerPart = string | { href: string; label: string }
 
 export interface FaqItem {
   question: string
-  /** The direct, self-contained answer (1–2 sentences) — shown as the lead line and the part
-   * answer engines quote. Always names the product ("ilovelawyer …") so it still makes sense
-   * when lifted out of the page. */
-  answer: string
+  /** The visible answer, with optional inline links. */
+  answer: string | readonly FaqAnswerPart[]
   /** Optional supporting detail, shown beneath the lead. */
   detail?: string
 }
@@ -99,20 +100,7 @@ const BY_TENANT: Record<TenantCode, FaqItem[]> = {
     },
     ...SHARED,
   ],
-  UK: [
-    {
-      question: "Is there AI legal research software for UK solicitors and barristers?",
-      answer:
-        "Yes. ilovelawyer UK answers with cited UK precedent across England and Wales, Scotland and Northern Ireland, and searches live case law and legislation from TNA Find Case Law and legislation.gov.uk.",
-    },
-    {
-      question: "How does ilovelawyer handle Civil Procedure Rules (CPR) deadlines?",
-      answer:
-        "ilovelawyer UK provides provisional CPR deadline tracking, and a deadline is not treated as final until two members of your team have confirmed it. In a solo or personal workspace, one confirmation is enough.",
-      detail: "This confirmation gate exists so that a calculated date is checked by a person before anyone relies on it.",
-    },
-    ...SHARED,
-  ],
+  UK: UK_FAQ_ITEMS,
   // In Korean: the KR site opens in Korean, and this is server-rendered before any language choice
   // is known. Only what the KR site offers today — the SHARED answers describe AI features KR
   // doesn't have yet; translate and add them when Korean AI ships.
@@ -148,7 +136,7 @@ export function getFaqItems(tenantCode: TenantCode): FaqItem[] {
 
 const LEDE: Record<TenantCode, string> = {
   PH: "Short, direct answers about ilovelawyer Philippines: cited Philippine jurisprudence, the statutory code library, and how citations are checked.",
-  UK: "Short, direct answers about ilovelawyer UK: cited UK precedent, live TNA and legislation.gov.uk search, and how deadlines are confirmed.",
+  UK: "Answers about ilovelawyer research, case preparation and UK lawyer pilot access.",
   KR: "ilovelawyer Korea에 대한 짧고 명확한 답변: AI 상담의 근거, 사건 관리, 이용할 수 있는 곳.",
 }
 
@@ -171,11 +159,16 @@ export function buildFaqJsonLd(items: FaqItem[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      // Same text as the visible lead + detail, so markup and page never disagree.
-      acceptedAnswer: { "@type": "Answer", text: item.detail ? `${item.answer} ${item.detail}` : item.answer },
-    })),
+    mainEntity: items.map(({ question, answer, detail }) => {
+      const text = typeof answer === "string"
+        ? answer
+        : answer.map((part) => typeof part === "string" ? part : part.label).join("")
+
+      return {
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: detail ? `${text} ${detail}` : text },
+      }
+    }),
   }
 }

@@ -1440,5 +1440,29 @@
   "changeGapsFirst_one": "1 gap",
   "changeGapsFirst_other": "{{count}} gaps",
   "changeMapFirst_one": "Map built with 1 branch",
-  "changeMapFirst_other": "Map built with {{count}} branches"
+  "changeMapFirst_other": "Map built with {{count}} branches",
+  "panelTitles": {
+    "command": "Case Summary",
+    "evidence": "Evidence & Timeline",
+    "law": "Law & Precedent",
+    "dates": "Timeline",
+    "chat": "AI Legal Assistant",
+    "mindMap": "Visual Strategy Map",
+    "redTeam": "Red Team",
+    "procedure": "Case Strategy",
+    "legalIssues": "Legal Issues",
+    "weaknesses": "Weaknesses",
+    "strengths": "Strengths",
+    "attackStrategy": "Attack Strategies",
+    "defenseStrategy": "Defense Strategies",
+    "witnesses": "Witnesses",
+    "damages": "Damages & Remedies",
+    "caseReconstruction": "Case Reconstruction",
+    "audioOverview": "Audio Overview",
+    "decisions": "Decisions",
+    "theories": "Theories",
+    "trace": "AI Reasoning"
+  },
+  "keepDocumentTooltip": "Keep this document and close without removing it",
+  "removeDocumentTooltip": "Permanently remove {{name}} from this case"
 }
