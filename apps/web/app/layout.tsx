@@ -50,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s · ilovelawyer",
     },
     description: "AI-native case management, legal research, and drafting built for practicing lawyers.",
-    // Default-deny: every route that doesn't explicitly opt back in (only app/page.tsx does)
+    // Default-deny: every route that doesn't explicitly opt back in
     // stays unindexed — this is also the only lever available for app/(auth)/** and
     // app/(protected)/**, since those are all "use client" and can't export their own metadata.
     robots: { index: false, follow: false },

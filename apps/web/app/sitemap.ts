@@ -2,12 +2,15 @@ import type { MetadataRoute } from "next"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { getRequestOrigin } from "@/lib/tenant-code/get-request-origin"
 import { getTenantCodeConfig } from "@/config/tenant-codes"
+import { PUBLIC_FOOTER_PATHS } from "@/config/public-footer-pages"
 import { TENANT_CODES, hostForTenantCode, type TenantCode } from "@/lib/tenant-code/resolve-host"
 
-// Real "last changed" dates, so Google can trust <lastmod>. Bump one when its content changes:
-// the landing page (app/page.tsx, locales/*/landing.json, lib/seo/*) or public/llms.txt.
+// Update these dates when the listed content changes. Dates use UTC.
 const LANDING_LAST_MODIFIED = "2026-12-01"
+const UK_LANDING_LAST_MODIFIED = "2026-12-12"
 const LLMS_TXT_LAST_MODIFIED = "2026-12-01"
+const UK_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-12"
+const REGIONAL_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-12"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tenantCode, origin] = await Promise.all([getTenantCodeHint(), getRequestOrigin()])
@@ -25,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: `${origin}/`,
-      lastModified: LANDING_LAST_MODIFIED,
+      lastModified: tenantCode === "UK" ? UK_LANDING_LAST_MODIFIED : LANDING_LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 1,
       alternates: { languages: { ...languages, "x-default": urlFor("PH") } },
@@ -39,5 +42,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.1,
     },
+    ...PUBLIC_FOOTER_PATHS.map((path) => ({
+      url: `${origin}${path}`,
+      lastModified: tenantCode === "UK" ? UK_PUBLIC_PAGES_LAST_MODIFIED : REGIONAL_PUBLIC_PAGES_LAST_MODIFIED,
+    })),
   ]
 }

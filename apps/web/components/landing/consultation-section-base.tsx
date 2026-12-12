@@ -24,8 +24,6 @@ import { siteVariantKey } from "@/lib/i18n/site-variant-key";
 // as it actually looks in dark mode.
 
 const CONSULTATION_ROUTE = "/homepage";
-// A visitor with no account tries the consultation as a trial guest (UK; /trial sends other
-// hosts on to the normal sign-in).
 const TRIAL_ROUTE = "/trial";
 
 interface MockCitation {
@@ -86,10 +84,10 @@ export function ConsultationSectionBase({ tenantCode }: { tenantCode: TenantCode
                 onClick={(e: React.MouseEvent<HTMLAnchorElement>) => void handleCtaClick(e)}
                 className="self-start text-xs tracking-[1.2px] uppercase font-semibold px-6 py-3 rounded-full bg-brand-gold text-brand-gold-foreground hover:bg-brand-gold/85 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0b]"
               >
-                {t("consultation.cta")}
+                {tenantCode === "UK" ? "Pilot access" : t("consultation.cta")}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>{t("capabilities.tileTooltip")}</TooltipContent>
+            <TooltipContent>{tenantCode === "UK" ? "See how to access the UK lawyer pilot" : t("capabilities.tileTooltip")}</TooltipContent>
           </Tooltip>
         </div>
 

@@ -37,16 +37,28 @@ const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visibl
 
 // `sectionLinks={false}` for pages without the tenant landing sections (the neutral jurisdiction
 // splash) — every NAV_LINKS entry scrolls to one of them, so there they'd silently do nothing.
-export function LandingNavbar({ overHero = true, sectionLinks = true }: { overHero?: boolean; sectionLinks?: boolean }) {
+export function LandingNavbar({
+  overHero = true,
+  sectionLinks = true,
+  compact = false,
+  compactSignInLabel,
+}: {
+  overHero?: boolean;
+  sectionLinks?: boolean;
+  compact?: boolean;
+  compactSignInLabel?: string;
+}) {
   const { t } = useTranslation("landing");
   // Sites with a trial (tenant config `trial`) let visitors try the product first (see app/trial);
   // the rest go straight to sign-up.
   const tenantHint = useTenantCodeHint();
+  const isUk = tenantHint === "UK";
   const hasTrial = getTenantCodeConfig(tenantHint).trial;
   // The KR site is bilingual (Korean and English) and says so up front; the other tenants only offer the footer switch.
   const showLanguageToggle = tenantHint === "KR" && sectionLinks;
-  const ctaHref = hasTrial ? "/trial" : "/signup";
-  const ctaLabel = hasTrial ? t("navbar.startTrial") : t("navbar.getStarted");
+  const ctaHref = isUk || hasTrial ? "/trial" : "/signup";
+  const ctaLabel = isUk ? "Pilot access" : hasTrial ? t("navbar.startTrial") : t("navbar.getStarted");
+  const ctaTooltip = isUk ? "See how to access the UK lawyer pilot" : hasTrial ? "Try a consultation without an account" : "Create your free ilovelawyer account";
   const [mobileOpen, setMobileOpen] = useState(false);
   const hasAccessToken = useAuthStore((s) => !!s.accessToken);
   // The public page never runs a silent refresh, so a signed-in visitor arriving fresh has no
@@ -91,6 +103,25 @@ export function LandingNavbar({ overHero = true, sectionLinks = true }: { overHe
       : "bg-white/75 backdrop-blur-lg border-b-white/25";
   // The trial's own button is the call to action there; a second one to the same page is noise.
   const onTrialPage = usePathname() === "/trial";
+
+  if (compact) {
+    const compactFocus = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold";
+    return (
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex min-h-15 w-[calc(100%-2.5rem)] max-w-280 flex-wrap items-center justify-between gap-x-4 text-sm md:min-h-18 md:w-[calc(100%-4rem)]">
+          <Link href="/" aria-label="ilovelawyer" className={`inline-flex min-h-11 items-center ${compactFocus}`}>
+            <Logo forBackground="current" size={40} />
+          </Link>
+          <Link
+            href={isAuthenticated && !compactSignInLabel ? "/homepage" : "/login"}
+            className={`inline-flex min-h-11 items-center underline underline-offset-4 ${compactFocus}`}
+          >
+            {compactSignInLabel ?? (isAuthenticated ? t("navbar.goToDashboard") : "Sign in")}
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   // `bg-clip-padding` keeps the frosted white fill out from under the bottom border — otherwise
   // the translucent white border sits on white and never shows against the page below.
@@ -174,7 +205,7 @@ export function LandingNavbar({ overHero = true, sectionLinks = true }: { overHe
                     {ctaLabel}
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent>{hasTrial ? "Try a consultation without an account" : "Create your free ilovelawyer account"}</TooltipContent>
+                <TooltipContent>{ctaTooltip}</TooltipContent>
               </Tooltip>
             )}
           </>

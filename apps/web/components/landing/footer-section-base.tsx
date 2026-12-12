@@ -1,131 +1,95 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { FooterRevealPortal } from "@/components/landing/footer-reveal-portal";
+import { REGIONAL_FOOTER_PAGES, type RegionalFooterPage, type RegionalFooterTenant } from "@/config/public-footer-pages";
+import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { LANGUAGE_LABELS } from "@/lib/i18n/languages";
 import { useTenantLanguages } from "@/lib/i18n/use-tenant-languages";
 import { useLanguageStore } from "@/lib/store/language.store";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
 
-// PH, UK and KR render the same footer shell (see hero-section-base.tsx for why this is one
-// component instead of two hand-copied files), but their column links genuinely differ
-// (different jurisdiction) —
-// so, unlike the other merged sections, this one branches on real per-tenant data rather
-// than just an i18next context suffix.
+type FooterLink = { key: string; href: string; labels?: Record<RegionalFooterTenant, string> };
 
-// FORHU Inc. runs every site, so one customer contact serves all three (confirmed 20–23 Nov 2026).
-// The operator line under the columns (`footer.operator`) carries the same details in each language.
-const CUSTOMER_CONTACT_HREF = "mailto:ilovelawyer@forhu.ai";
+function pageLink(key: RegionalFooterPage) {
+  const { path, labels } = REGIONAL_FOOTER_PAGES[key];
+  return { key, href: path, labels };
+}
 
-const PH_COLUMNS = [
-  {
-    columnKey: "product",
-    links: [
-      { key: "aiConsultation", href: "#capabilities" },
-      { key: "caseFiles", href: "#capabilities" },
-      { key: "caseWorkspace", href: "#control" },
-      { key: "legalTerminal", href: "#control" },
-      { key: "researchLibrary", href: "#capabilities" },
-    ],
-  },
-  {
-    columnKey: "firms",
-    links: [
-      { key: "plansAndPricing", href: "#business" },
-      { key: "rolesAndPermissions", href: "#business" },
-      { key: "inviteYourTeam", href: "#business" },
-      { key: "firmSettings", href: "#business" },
-    ],
-  },
-  { columnKey: "jurisdictions", links: [{ key: "philippines", href: "#business" }] },
-  {
-    columnKey: "resources",
-    links: [
-      { key: "helpCentre", href: CUSTOMER_CONTACT_HREF },
-      { key: "documentUpload", href: "#capabilities" },
-      { key: "calendar", href: "#capabilities" },
-    ],
-  },
-  {
-    columnKey: "company",
-    links: [
-      { key: "aboutUs", href: "#" },
-      { key: "careers", href: "#" },
-      { key: "termsOfService", href: "/terms" },
-      { key: "privacyPolicy", href: "/privacy" },
-      { key: "accessibility", href: "#" },
-    ],
-  },
-] as const;
+const JURISDICTION_KEYS = { PH: "philippines", UK: "unitedKingdom", KR: "southKorea" } as const;
 
-const UK_COLUMNS = [
-  PH_COLUMNS[0],
-  PH_COLUMNS[1],
-  { columnKey: "jurisdictions", links: [{ key: "unitedKingdom", href: "#business" }] },
-  {
-    columnKey: "resources",
-    links: [
-      { key: "helpCentre", href: CUSTOMER_CONTACT_HREF },
-      { key: "documentUpload", href: "#capabilities" },
-      { key: "calendar", href: "#capabilities" },
-    ],
-  },
-  PH_COLUMNS[4],
-] as const;
+const PRODUCT_LINKS = [
+  pageLink("aiConsultation"),
+  pageLink("caseFiles"),
+  pageLink("caseWorkspace"),
+  pageLink("legalTerminal"),
+  pageLink("researchLibrary"),
+];
+const FIRM_LINKS = [
+  pageLink("plansAndPricing"),
+  pageLink("rolesAndPermissions"),
+  pageLink("inviteYourTeam"),
+  pageLink("firmSettings"),
+];
+const RESOURCE_LINKS = [pageLink("helpCentre"), pageLink("documentUpload"), pageLink("calendar")];
+const COMPANY_LINKS = [
+  { key: "termsOfService", href: "/terms" },
+  { key: "privacyPolicy", href: "/privacy" },
+];
 
-const KR_COLUMNS = [
-  PH_COLUMNS[0],
-  PH_COLUMNS[1],
-  { columnKey: "jurisdictions", links: [{ key: "southKorea", href: "#business" }] },
-  {
-    columnKey: "resources",
-    links: [
-      { key: "helpCentre", href: CUSTOMER_CONTACT_HREF },
-      { key: "documentUpload", href: "#capabilities" },
-      { key: "calendar", href: "#capabilities" },
-    ],
-  },
-  PH_COLUMNS[4],
-] as const;
-
-const COLUMNS: Record<TenantCode, typeof PH_COLUMNS | typeof UK_COLUMNS | typeof KR_COLUMNS> = {
-  PH: PH_COLUMNS,
-  UK: UK_COLUMNS,
-  KR: KR_COLUMNS,
-};
-
-export function FooterSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
+export function FooterSectionBase({
+  tenantCode,
+  standalone = false,
+  currentPage,
+}: {
+  tenantCode: TenantCode;
+  standalone?: boolean;
+  currentPage?: string;
+}) {
   const { t } = useTranslation("landing");
-  // Company links with no public page yet (About, Careers, Accessibility) point to "#" — a link that
-  // went nowhere — so they're left out until those pages exist, and a column with nothing left in it
-  // is dropped.
-  const columns = (COLUMNS[tenantCode] as readonly { columnKey: string; links: readonly { key: string; href: string }[] }[])
-    .map((col) => ({ ...col, links: col.links.filter((link) => (link.href as string) !== "#") }))
-    .filter((col) => col.links.length > 0);
+  const columns: { columnKey: string; links: FooterLink[] }[] = [
+    { columnKey: "product", links: PRODUCT_LINKS },
+    { columnKey: "firms", links: FIRM_LINKS },
+    { columnKey: "jurisdictions", links: [{ key: JURISDICTION_KEYS[tenantCode], href: "#business" }] },
+    { columnKey: "resources", links: RESOURCE_LINKS },
+    { columnKey: "company", links: COMPANY_LINKS },
+  ];
+  const { locale } = getTenantCodeConfig(tenantCode);
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const languages = useTenantLanguages(tenantCode);
+  const FooterWrapper = standalone ? Fragment : FooterRevealPortal;
 
   return (
-    <FooterRevealPortal>
+    <FooterWrapper>
       <footer id="footer" className="bg-brand-navy-900 text-white py-16 px-6 md:px-16">
         <div className="max-w-[1440px] mx-auto">
           <div className={`grid grid-cols-2 gap-8 mb-12 ${columns.length >= 5 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
             {columns.map((col) => (
               <div key={col.columnKey} className="flex flex-col gap-3 text-sm">
                 <span className="text-[13px] text-white/50">{t(`footer.columns.${col.columnKey}.heading`)}</span>
-                {col.links.map((link) => (
-                  <Tooltip key={link.key}>
-                    <TooltipTrigger asChild>
-                      <Link href={link.href} className="text-white/80 hover:text-white transition-colors duration-200">
-                        {t(`footer.columns.${col.columnKey}.links.${link.key}`)}
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent>{t(`footer.columns.${col.columnKey}.links.${link.key}`)}</TooltipContent>
-                  </Tooltip>
-                ))}
+                {col.links.map((link) => {
+                  const regionalLabel = tenantCode === "UK" ? undefined : link.labels?.[tenantCode];
+                  const label = regionalLabel ?? t(`footer.columns.${col.columnKey}.links.${link.key}`);
+                  return (
+                    <Tooltip key={link.key}>
+                      <TooltipTrigger asChild>
+                        <Link
+                          href={standalone && link.href.startsWith("#") ? `/${link.href}` : link.href}
+                          aria-current={link.href === currentPage ? "page" : undefined}
+                          lang={regionalLabel ? locale : undefined}
+                          className={`rounded-sm text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white${standalone ? " inline-flex min-h-11 items-center" : ""}${tenantCode === "KR" ? " break-keep [overflow-wrap:anywhere]" : ""}`}
+                        >
+                          {label}
+                        </Link>
+                      </TooltipTrigger>
+                      <TooltipContent lang={regionalLabel ? locale : undefined}>{label}</TooltipContent>
+                    </Tooltip>
+                  );
+                })}
               </div>
             ))}
           </div>
@@ -154,6 +118,6 @@ export function FooterSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
           </div>
         </div>
       </footer>
-    </FooterRevealPortal>
+    </FooterWrapper>
   );
 }

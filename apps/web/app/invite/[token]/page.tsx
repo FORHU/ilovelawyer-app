@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react"
 import { Trans, useTranslation } from "react-i18next"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { ThemeToggle } from "@/components/theme-provider"
+import { useTenantCodeHint } from "@/components/tenant-code-provider"
 import { useCaseLawyerInviteLookupQuery, useStartCaseLawyerInvitePreviewMutation } from "@/lib/auth/case-lawyer-invite"
 import { previewErrorKey } from "./_components/preview-error"
 
@@ -24,6 +25,7 @@ const PRIMARY_BUTTON =
  * the API's own `EMAIL_REQUIRED` vs `INVITE_EMAIL_MISMATCH` draws. */
 export default function InvitePreviewPage() {
   const { t } = useTranslation("auth")
+  const tenantCode = useTenantCodeHint()
   const params = useParams<{ token: string }>()
   const token = params.token
   const lookup = useCaseLawyerInviteLookupQuery(token)
@@ -51,7 +53,7 @@ export default function InvitePreviewPage() {
       <Centered>
         <p className="max-w-sm text-center text-sm text-muted-foreground">{t("invitePreview.unavailable")}</p>
         <Link href="/login" className="text-sm font-semibold text-brand-gold underline-offset-4 hover:underline">
-          {t("invitePreview.signUpInstead")}
+          {tenantCode === "UK" ? "Sign in" : t("invitePreview.signUpInstead")}
         </Link>
       </Centered>
     )

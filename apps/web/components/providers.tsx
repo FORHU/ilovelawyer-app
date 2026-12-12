@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { I18nProvider } from "@/components/i18n-provider"
 import { TenantCodeProvider } from "@/components/tenant-code-provider"
 import { GoogleOAuthProvider } from "@react-oauth/google"
+import { googleOAuthClientId } from "@/config/google-oauth"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import { Toaster } from "@workspace/ui/components/sonner"
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
@@ -60,8 +61,8 @@ export function Providers({
 }) {
   const queryClient = getQueryClient()
 
-  return (
-    <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ""}>
+  const providers = (
+    <>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <I18nProvider tenantCodeHint={tenantCodeHint}>
@@ -74,6 +75,10 @@ export function Providers({
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
       <TourAwareToaster />
-    </GoogleOAuthProvider>
+    </>
   )
+
+  return googleOAuthClientId ? (
+    <GoogleOAuthProvider clientId={googleOAuthClientId}>{providers}</GoogleOAuthProvider>
+  ) : providers
 }

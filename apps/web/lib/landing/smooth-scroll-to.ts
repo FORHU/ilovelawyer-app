@@ -10,9 +10,7 @@ gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 // Clears the fixed header before the target's own top edge.
 const HEADER_OFFSET = 80;
 
-/** The navbar's "Resources" link. The footer is `position: fixed` under the page and only fully
- * shows once the page is scrolled all the way down (footer-reveal-portal.tsx) — scrolling the
- * #footer-spacer's top edge to the header instead stopped on an empty band above the footer. */
+/** The navbar's "Resources" link. */
 export const FOOTER_HASH = "#footer";
 
 /** Eased scroll-to for the navbar's anchor links and the hero's scroll-cue arrow (handoff's
@@ -22,22 +20,41 @@ export const FOOTER_HASH = "#footer";
  * lookup, so this works from components (like the navbar) that render outside the
  * ScrollSmoother wrapper. */
 export function smoothScrollToHash(hash: string) {
-  const toEnd = hash === FOOTER_HASH;
-  const target = toEnd ? null : document.querySelector<HTMLElement>(hash);
-  if (!toEnd && !target) return;
+  const target = document.querySelector<HTMLElement>(hash);
+  if (!target) return;
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const toEnd = hash === FOOTER_HASH && target.closest("#footer-reveal-portal-target") !== null;
+  const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const smoother = ScrollSmoother.get();
 
   if (smoother) {
-    if (toEnd) smoother.scrollTo(ScrollTrigger.maxScroll(window), !reduce);
-    else smoother.scrollTo(target, !reduce, `top ${HEADER_OFFSET}px`);
+    if (toEnd) smoother.scrollTo(ScrollTrigger.maxScroll(window), animate);
+    else smoother.scrollTo(target, animate, `top ${HEADER_OFFSET}px`);
     return;
   }
 
   gsap.to(window, {
-    duration: reduce ? 0 : 1,
-    scrollTo: toEnd ? { y: "max" } : { y: target!, offsetY: HEADER_OFFSET },
+    duration: animate ? 1 : 0,
+    scrollTo: toEnd ? { y: "max" } : { y: target, offsetY: HEADER_OFFSET },
     ease: "power2.inOut",
   });
+}
+
+export function revealFooterFocus(target: HTMLElement, fixed: boolean) {
+  const smoother = ScrollSmoother.get();
+  const smoothing = smoother && smoother.smooth() > 0;
+  const maxScroll = ScrollTrigger.maxScroll(window);
+  let top = maxScroll;
+
+  if (!fixed) {
+    const bounds = target.getBoundingClientRect();
+    const current = smoothing ? smoother.scrollTop() : window.scrollY;
+    const visible = bounds.top >= HEADER_OFFSET && bounds.bottom <= window.innerHeight;
+    top = visible ? current : current + bounds.top - (window.innerHeight - bounds.height) / 2;
+    top = Math.min(maxScroll, Math.max(0, top));
+  }
+
+  // Set both positions synchronously so keyboard focus isn't covered during the scroll.
+  if (smoothing) smoother.scrollTo(top, false);
+  window.scrollTo({ top, behavior: "instant" });
 }
