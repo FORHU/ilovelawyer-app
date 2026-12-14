@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -42,11 +42,15 @@ export function LandingNavbar({
   sectionLinks = true,
   compact = false,
   compactSignInLabel,
+  sticky = false,
 }: {
   overHero?: boolean;
   sectionLinks?: boolean;
   compact?: boolean;
   compactSignInLabel?: string;
+  /** In the page flow, pinned on scroll, instead of fixed over it — for pages with no hero that
+   * would otherwise need their own space reserved under the bar (the footer's pages). */
+  sticky?: boolean;
 }) {
   const { t } = useTranslation("landing");
   // Sites with a trial (tenant config `trial`) let visitors try the product first (see app/trial);
@@ -55,7 +59,8 @@ export function LandingNavbar({
   const isUk = tenantHint === "UK";
   const hasTrial = getTenantCodeConfig(tenantHint).trial;
   // The KR site is bilingual (Korean and English) and says so up front; the other tenants only offer the footer switch.
-  const showLanguageToggle = tenantHint === "KR" && sectionLinks;
+  // The footer's pages (sticky) drop the section links but keep the switch.
+  const showLanguageToggle = tenantHint === "KR" && (sectionLinks || sticky);
   const ctaHref = isUk || hasTrial ? "/trial" : "/signup";
   const ctaLabel = isUk ? "Pilot access" : hasTrial ? t("navbar.startTrial") : t("navbar.getStarted");
   const ctaTooltip = isUk ? "See how to access the UK lawyer pilot" : hasTrial ? "Try a consultation without an account" : "Create your free ilovelawyer account";
@@ -102,7 +107,18 @@ export function LandingNavbar({
       ? "bg-transparent border-transparent"
       : "bg-white/75 backdrop-blur-lg border-b-white/25";
   // The trial's own button is the call to action there; a second one to the same page is noise.
-  const onTrialPage = usePathname() === "/trial";
+  const pathname = usePathname();
+  const onTrialPage = pathname === "/trial";
+  // Off the landing page its sections aren't here: section links go back to them (the landing
+  // scrolls to the hash on load, see scroll-smoother-provider.tsx). A target this page does have
+  // (the footer, for "Resources") still scrolls in place.
+  const onLanding = pathname === "/";
+  const sectionHref = (hash: string) => (onLanding ? hash : `/${hash}`);
+  const onSectionClick = (event: MouseEvent<HTMLAnchorElement>, hash: string) => {
+    if (!document.querySelector(hash)) return;
+    event.preventDefault();
+    smoothScrollToHash(hash);
+  };
 
   if (compact) {
     const compactFocus = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold";
@@ -127,7 +143,7 @@ export function LandingNavbar({
   // the translucent white border sits on white and never shows against the page below.
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-(--z-header-drawer) w-full flex flex-wrap items-center justify-between gap-3 px-8 py-3.5 backdrop-blur-0 border-b bg-clip-padding transition-[background-color,backdrop-filter,border-color] duration-300 ${surface}`}
+      className={`${sticky ? "sticky" : "fixed inset-x-0"} top-0 z-(--z-header-drawer) w-full flex flex-wrap items-center justify-between gap-3 px-8 py-3.5 backdrop-blur-0 border-b bg-clip-padding transition-[background-color,backdrop-filter,border-color] duration-300 ${surface}`}
     >
       {/* Only with section links: it is the flex-1 that centres the logo against the right side.
           Without links the logo sits at the left instead of floating alone in the middle. */}
@@ -136,22 +152,21 @@ export function LandingNavbar({
         {NAV_LINKS.map((link) => (
           <Tooltip key={link.key}>
             <TooltipTrigger asChild>
-              <a
-                href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  smoothScrollToHash(link.href);
-                }}
+              <Link
+                href={sectionHref(link.href)}
+                onClick={(e: MouseEvent<HTMLAnchorElement>) => onSectionClick(e, link.href)}
                 className="px-2 py-1 opacity-100 hover:opacity-62 transition-opacity duration-200 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/60"
               >
                 {t(`navbar.links.${link.key}`)}
-              </a>
+              </Link>
             </TooltipTrigger>
             <TooltipContent>{link.tooltip}</TooltipContent>
           </Tooltip>
         ))}
       </nav>
       )}
+      {/* The footer's pages have no section links, but keep the landing's centred logo. */}
+      {!sectionLinks && sticky && <div aria-hidden className="hidden lg:block flex-1" />}
 
       {/* `forBackground="current"` (not the dashboard header's `"auto"`) — this logo needs to
           transition with `LINK_INK` (transparent-over-hero white → solid-ink-on-hover), which a
@@ -232,18 +247,17 @@ export function LandingNavbar({
           {sectionLinks && (
             <nav className="flex flex-col gap-4">
               {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.key}
-                href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
+                href={sectionHref(link.href)}
+                onClick={(e: MouseEvent<HTMLAnchorElement>) => {
                   setMobileOpen(false);
-                  smoothScrollToHash(link.href);
+                  onSectionClick(e, link.href);
                 }}
                 className={`text-xs tracking-[1px] uppercase text-white/70 hover:text-white transition-colors duration-200 rounded-xs ${FOCUS_RING}`}
               >
                 {t(`navbar.links.${link.key}`)}
-              </a>
+              </Link>
               ))}
             </nav>
           )}

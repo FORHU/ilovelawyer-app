@@ -825,7 +825,14 @@
     }
   },
   "footer": {
-    "operator": "ilovelawyer is operated by FORHU Inc., a Delaware corporation (File No. 10371682). Representative: Jungkwan Shin. 30 Wall Street, 8th Floor, New York, NY 10005, USA. Contact: ilovelawyer@forhu.ai.",
+    "contact": {
+      "heading": "Questions? Email us",
+      "gmail": "Open in Gmail",
+      "gmailHint": "Opens a new Gmail message to us in a new tab",
+      "copy": "Copy address",
+      "copied": "Copied",
+      "mailHint": "Opens your email app"
+    },
     "columns": {
       "product": {
         "heading": "Product",

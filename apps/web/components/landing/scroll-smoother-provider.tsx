@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { useGSAP } from "@gsap/react";
+import { smoothScrollToHash } from "@/lib/landing/smooth-scroll-to";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -48,6 +49,19 @@ export function ScrollSmootherProvider({ children }: { children: ReactNode }) {
     },
     { dependencies: [reducedMotion], scope: wrapperRef },
   );
+
+  // Arriving with a section hash (a navbar link from one of the footer's pages, or the footer's
+  // own "/#business"): the browser's native jump doesn't coordinate with the smoother, so scroll
+  // there ourselves once the smoother (created in the layout effect above) and layout are ready.
+  useEffect(() => {
+    const { hash } = window.location;
+    if (!/^#[\w-]+$/.test(hash)) return;
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      smoothScrollToHash(hash);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     // `pointer-events-none` on BOTH this and #smooth-content below, restored to `auto` by each

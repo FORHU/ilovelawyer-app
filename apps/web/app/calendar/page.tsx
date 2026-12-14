@@ -5,6 +5,8 @@ import { FooterSectionBase } from "@/components/landing/footer-section-base"
 import { UkPilotAccessActions } from "@/components/landing/uk-pilot-access-actions"
 import { LandingNavbar } from "@/components/landing/navbar"
 import { RegionalFooterContent, getRegionalFooterMetadata } from "@/components/landing/regional-footer-content"
+import { PageJsonLd } from "@/components/landing/page-json-ld"
+import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const title = "Calendar for the UK Lawyer Pilot | ilovelawyer"
@@ -20,8 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: "/calendar" },
-    openGraph: { title, description, url: "/calendar", locale: "en_GB", type: "website" },
-    twitter: { title, description },
+    openGraph: { title, description, url: "/calendar", locale: "en_GB", type: "website", images: shareImages("UK", title) },
+    twitter: { card: "summary_large_image", title, description, images: shareImages("UK", title) },
   }
 }
 
@@ -71,7 +73,8 @@ export default async function CalendarPage() {
       >
         Skip to content
       </a>
-      <LandingNavbar compact />
+      <LandingNavbar overHero={false} sectionLinks={false} sticky />
+      <PageJsonLd tenantCode="UK" page="calendar" />
 
       <main id="calendar-main" tabIndex={-1} className="mx-auto w-[calc(100%-40px)] max-w-[1120px] flex-1 leading-[1.65] md:w-[calc(100%-64px)] [html:has(&)]:scroll-auto">
         <section

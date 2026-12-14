@@ -4,8 +4,9 @@ import Link from "next/link";
 import { LawyerAddendumLink } from "@/components/account/lawyer-addendum";
 import { useTranslation } from "react-i18next";
 import { PageShell } from "@/components/page-shell";
-import { Logo } from "@/components/logo";
-import { LegalPageBackButton } from "@/components/legal-page-back-button";
+import { LandingNavbar } from "@/components/landing/navbar";
+import { FooterSectionBase } from "@/components/landing/footer-section-base";
+import { LandingLocaleProvider } from "@/components/landing/landing-locale-provider";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { privacyNoticeFor } from "@/config/privacy";
 
@@ -13,18 +14,15 @@ import { privacyNoticeFor } from "@/config/privacy";
 // own (config/privacy), or "being prepared" — never another site's text.
 export default function PrivacyPage() {
   const { t } = useTranslation("term");
-  const notice = privacyNoticeFor(useTenantCodeHint());
+  const hostTenant = useTenantCodeHint();
+  const notice = privacyNoticeFor(hostTenant);
   const sections = notice?.sections ?? [{ title: t("privacyPage.preparingTitle"), paragraphs: [t("privacyPage.preparingBody")] }];
 
   return (
     <PageShell className="bg-gradient-to-b from-slate-100 via-slate-300 to-[#3d4763] dark:from-background dark:via-muted dark:to-brand-navy-950">
+      {/* The landing site's header, as on every other page the footer links to. */}
+      <LandingNavbar overHero={false} sectionLinks={false} sticky />
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-12 sm:px-6 sm:pt-20">
-        <div className="mb-8 flex flex-col items-start gap-1">
-          <Link href="/" aria-label="ilovelawyer" className="inline-block">
-            <Logo forBackground="current" size={28} className="text-foreground" />
-          </Link>
-          <LegalPageBackButton />
-        </div>
         <article className="overflow-hidden rounded-2xl bg-card shadow-2xl ring-1 ring-border">
           <div className="px-6 pb-4 pt-10 sm:px-14 sm:pt-12">
             <p className="border-b border-border pb-2 text-xs font-medium uppercase tracking-[2px] text-primary/70">
@@ -58,6 +56,12 @@ export default function PrivacyPage() {
           </nav>
         </article>
       </main>
+      {/* The landing site's footer, as on every other page it links to. */}
+      {hostTenant && (
+        <LandingLocaleProvider tenantCode={hostTenant} className="contents">
+          <FooterSectionBase tenantCode={hostTenant} standalone currentPage="/privacy" />
+        </LandingLocaleProvider>
+      )}
     </PageShell>
   );
 }

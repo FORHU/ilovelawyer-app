@@ -7,6 +7,8 @@ import { UK_PILOT_INVITATION_GUIDANCE } from "@/components/landing/uk-pilot-acce
 import { LandingNavbar } from "@/components/landing/navbar"
 import { RegionalFooterContent, getRegionalFooterMetadata } from "@/components/landing/regional-footer-content"
 import { UK_FAQ_ITEMS, UK_FAQ_TOPICS } from "@/lib/seo/uk-faq"
+import { PageJsonLd } from "@/components/landing/page-json-ld"
+import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const title = "UK Help Centre and FAQ | ilovelawyer"
@@ -22,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: "/help" },
-    openGraph: { title, description, url: "/help", locale: "en_GB", type: "website" },
-    twitter: { title, description },
+    openGraph: { title, description, url: "/help", locale: "en_GB", type: "website", images: shareImages("UK", title) },
+    twitter: { card: "summary_large_image", title, description, images: shareImages("UK", title) },
   }
 }
 
@@ -48,7 +50,8 @@ export default async function HelpPage() {
       >
         Skip to content
       </a>
-      <LandingNavbar compact />
+      <LandingNavbar overHero={false} sectionLinks={false} sticky />
+      <PageJsonLd tenantCode="UK" page="helpCentre" faq={UK_FAQ_ITEMS.map(({ question, answer }) => ({ question, answer }))} />
 
       {/* Keep native fragment focus and scrolling in sync on this page. */}
       <main id="help-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)] [html:has(&)]:scroll-auto">
