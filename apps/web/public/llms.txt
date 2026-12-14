@@ -29,6 +29,18 @@ ilovelawyer is a software application — not a law firm or legal service provid
 - [ilovelawyer UK](https://uk.ilovelawyer.com/): the above, with cited UK precedent (England and Wales, Scotland, Northern Ireland), live case law/legislation search (TNA Find Case Law, legislation.gov.uk), and provisional CPR deadline tracking (dual-attorney-confirmation gated).
 - [ilovelawyer Korea](https://kr.ilovelawyer.com/): the above, in Korean and English, with AI legal research grounded in Korean statutes, local ordinances and court decisions, and a research library of Korean statutes and court decisions (law.go.kr) with court filters. Deadline tracking is not available on the Korean site yet.
 
+## Pages
+
+Each site has its own version of these pages at the same path. Philippine links are shown; use uk.ilovelawyer.com or kr.ilovelawyer.com for the others.
+
+- [AI legal consultation](https://ph.ilovelawyer.com/ai-legal-consultation)
+- [Case files](https://ph.ilovelawyer.com/case-files)
+- [Case workspace](https://ph.ilovelawyer.com/case-workspace)
+- [Legal Terminal](https://ph.ilovelawyer.com/legal-terminal)
+- [Research library](https://ph.ilovelawyer.com/research-library)
+- [Plans and pricing](https://ph.ilovelawyer.com/pricing)
+- [Help center](https://ph.ilovelawyer.com/help)
+
 ## FAQ
 
 Each site has a FAQ section with answers about what ilovelawyer is, how citations are verified, the Legal Terminal, Case Workspace, firm plans and jurisdiction coverage: https://ph.ilovelawyer.com/#faq, https://uk.ilovelawyer.com/#faq and https://kr.ilovelawyer.com/#faq

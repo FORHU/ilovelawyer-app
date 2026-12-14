@@ -35,6 +35,11 @@ export function proxy(request: NextRequest) {
     ? NextResponse.rewrite(new URL("/_not-found", request.url), requestOverrides)
     : NextResponse.next(requestOverrides)
 
+  // Test sites (ph-dev., uk-dev., kr-dev.) stay crawlable so search engines can read this and drop them.
+  if (/^[a-z]+-dev\./i.test(request.headers.get("host") ?? "")) {
+    response.headers.set("X-Robots-Tag", "noindex")
+  }
+
   // Non-httpOnly, presentation-only hint so client components can read the current hostname's
   // Tenant code without a hydration flash. Never treated as a trust boundary.
   if (tenantCode) {
