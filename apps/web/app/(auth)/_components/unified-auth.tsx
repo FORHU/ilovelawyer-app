@@ -42,7 +42,16 @@ type Tab = "signin" | "signup" | "recover";
 const OTP_LENGTH = 6;
 // Where an invited user with no organization yet goes to accept their invite.
 const ORGANIZATION_PATH = "/homepage/organization";
-const RESEND_COOLDOWN_SECONDS = 30;
+// Matches the API's EMAIL_VERIFICATION_RESEND_COOLDOWN_MS, which equals the code's 3-minute expiry:
+// a new code can be asked for once the last one has expired. A resend inside it is ignored there.
+const RESEND_COOLDOWN_SECONDS = 3 * 60;
+
+/** A countdown in seconds as m:ss ("2:59"). */
+function formatCountdown(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
 
 function tabFromParam(value: string | null): Tab {
   if (value === "signup") return "signup";
@@ -704,7 +713,7 @@ function UnifiedAuthContent() {
                         className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold cursor-pointer bg-transparent border-0 hover:text-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                         style={{ fontFamily: "Inter, sans-serif" }}
                       >
-                        {resendCooldown > 0 ? t("otp.resendIn", { seconds: resendCooldown }) : t("otp.resend")}
+                        {resendCooldown > 0 ? t("otp.resendIn", { time: formatCountdown(resendCooldown) }) : t("otp.resend")}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>Send a new verification code</TooltipContent>
