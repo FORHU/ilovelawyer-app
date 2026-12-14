@@ -11,6 +11,7 @@ const UK_LANDING_LAST_MODIFIED = "2026-12-12"
 const LLMS_TXT_LAST_MODIFIED = "2026-12-14"
 const UK_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-12"
 const REGIONAL_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-12"
+const CONTACT_LAST_MODIFIED = "2026-12-14"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tenantCode, origin] = await Promise.all([getTenantCodeHint(), getRequestOrigin()])
@@ -50,5 +51,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: tenantCode === "UK" ? UK_PUBLIC_PAGES_LAST_MODIFIED : REGIONAL_PUBLIC_PAGES_LAST_MODIFIED,
       alternates: alternatesFor(path),
     })),
+    {
+      url: `${origin}/contact`,
+      lastModified: CONTACT_LAST_MODIFIED,
+      alternates: alternatesFor("/contact"),
+    },
   ]
 }
