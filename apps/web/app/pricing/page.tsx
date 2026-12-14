@@ -11,8 +11,8 @@ import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { getUkLawyerPlans } from "./catalog"
 
 const PAGE_PATH = "/pricing"
-const title = "Plans and Pricing for UK Solicitors | ilovelawyer"
-const description = "Learn what ilovelawyer subscriptions cover for UK solicitors, what to consider when choosing a plan and how invitation-only UK pilot access works."
+const title = "Legal Software Pricing for UK Solicitors | ilovelawyer"
+const description = "What ilovelawyer plans for UK solicitors cover, what to weigh when choosing one and how pricing works during the invitation-only UK pilot."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -74,12 +74,12 @@ export default async function PricingPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Plans and pricing · For UK solicitors</p>
             <h1 id="pricing-title" className="max-w-[16ch] font-display text-[clamp(2.375rem,5vw,4rem)] leading-[1.04] tracking-tight text-balance">
-              What to consider in a UK lawyer workspace plan
+              Legal software pricing for UK solicitors
             </h1>
           </div>
           <div>
             <p className={`max-w-[60ch] ${SECONDARY_TEXT}`}>
-              Compare your expected caseload and use of AI-assisted research before considering a workspace subscription.
+              Choose a plan by your expected caseload and how often you’ll use AI-assisted research. During the invitation-only pilot, confirm the terms with the person who invited you.
             </p>
             <UkPilotAccessActions />
           </div>
@@ -125,7 +125,7 @@ export default async function PricingPage() {
               </p>
             </div>
             <div className="pt-4">
-              <h3 className={ITEM_HEADING}>Check the offer before deciding.</h3>
+              <h3 className={ITEM_HEADING}>How do I check the offer that applies to me?</h3>
               <p className={`mt-2 ${SECONDARY_TEXT}`}>If you’ve been invited, ask the person who invited you about the plan terms applicable to you.</p>
             </div>
             <div className="py-4">

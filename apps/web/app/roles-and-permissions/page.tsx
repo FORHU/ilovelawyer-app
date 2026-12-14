@@ -9,8 +9,8 @@ import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const path = "/roles-and-permissions"
-const title = "Roles and Permissions for UK Solicitors | ilovelawyer"
-const description = "See what to check for UK lawyer pilot access, firm workspace access and matter access in ilovelawyer. Use your invitation to get started."
+const title = "Law Firm Roles and Permissions for UK Solicitors | ilovelawyer"
+const description = "See what Owners, Admins and Members can do in an ilovelawyer firm workspace, how matter access works and how to check your access during the UK pilot."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -26,6 +26,25 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image", title, description, images: shareImages("UK", title) },
   }
 }
+
+const roles = [
+  {
+    title: "Owner",
+    body: "Runs the firm workspace, invites colleagues and can manage access to every matter. An Owner names a successor before leaving the firm.",
+  },
+  {
+    title: "Admin",
+    body: "Invites colleagues and helps run the workspace, including editing matters and changing who can access them.",
+  },
+  {
+    title: "Member",
+    body: "Works on the firm’s matters. Everyone in the workspace can view a matter unless it’s confidential, and a Member who creates a matter can edit it.",
+  },
+  {
+    title: "Matter access",
+    body: "Give a colleague View, Edit or Manage access to a single matter. Mark a matter confidential to hide it from everyone except the Owner and the people you add.",
+  },
+]
 
 const section = "border-t border-border py-8 md:pt-12 md:pb-13"
 const sectionHeading = "font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.12] tracking-tight text-balance"
@@ -56,32 +75,26 @@ export default async function RolesAndPermissionsPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Roles and permissions · For UK solicitors</p>
             <h1 id="roles-and-permissions-title" className="max-w-[17ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Know who needs access to which matter
+              Law firm roles and matter permissions
             </h1>
           </div>
           <div>
             <p className="max-w-[60ch] text-foreground/75">
-              Confirm the right firm workspace and matter before you start work or share material.
+              Each colleague joins the firm workspace as an Owner, Admin or Member, and each matter has its own access. Confirm both before you start work or share material.
             </p>
             <UkPilotAccessActions />
           </div>
         </section>
 
         <section aria-labelledby="access-checks" className={section}>
-          <h2 id="access-checks" className={sectionHeading}>What to check before you start</h2>
+          <h2 id="access-checks" className={sectionHeading}>Roles in a firm workspace</h2>
           <div className="mt-4 grid gap-2.5 md:mt-6 md:grid-cols-2 md:gap-4">
-            <article className="min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5.5">
-              <h3 className={itemHeading}>Your firm workspace</h3>
-              <p className="mt-2 text-foreground/75">
-                Confirm which workspace you should use and who to contact at your firm if you need access or your responsibilities change.
-              </p>
-            </article>
-            <article className="min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5.5">
-              <h3 className={itemHeading}>The matter you’re working on</h3>
-              <p className="mt-2 text-foreground/75">
-                Confirm which matter you’ve been asked to work on and what you need to do there. Ask the person coordinating the matter if you expected access and can’t find it.
-              </p>
-            </article>
+            {roles.map((role) => (
+              <article key={role.title} className="min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5.5">
+                <h3 className={itemHeading}>{role.title}</h3>
+                <p className="mt-2 text-foreground/75">{role.body}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -95,7 +108,7 @@ export default async function RolesAndPermissionsPage() {
               </p>
             </article>
             <article className="py-4">
-              <h3 className={itemHeading}>Check the scope.</h3>
+              <h3 className={itemHeading}>I can sign in but can’t find a matter. What should I check?</h3>
               <p className="mt-2 text-foreground/75">
                 If you can sign in but can’t find a matter, check which account you used and confirm access with the person coordinating that matter.
               </p>

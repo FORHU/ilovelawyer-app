@@ -10,8 +10,8 @@ import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const path = "/firm-settings"
-const title = "Firm Settings for UK Solicitors | ilovelawyer"
-const description = "Find where to start with your personal profile or a firm workspace change, and learn how to access the invitation-only UK lawyer pilot."
+const title = "Firm Workspace Settings for UK Solicitors | ilovelawyer"
+const description = "Where UK solicitors change their own profile, who manages firm workspace members and roles, and who to ask when a change affects colleagues."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -71,12 +71,12 @@ export default async function FirmSettingsPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Firm settings · For UK solicitors</p>
             <h1 id="firm-settings-title" className="max-w-[17ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Know where to start with a firm workspace change
+              Firm workspace settings and your profile
             </h1>
           </div>
           <div>
             <p className="max-w-[60ch] text-foreground/75">
-              Your profile concerns your own account. If a change affects colleagues, agree what needs to change and who at your firm should handle it.
+              Your profile covers your own account. Firm changes, such as who joins the workspace and with which role, are made by an Owner or Admin.
             </p>
             <UkPilotAccessActions />
           </div>
@@ -92,9 +92,9 @@ export default async function FirmSettingsPage() {
               </p>
             </article>
             <article className={card}>
-              <h3 className={cardHeading}>Put the request in context.</h3>
+              <h3 className={cardHeading}>Changes that affect colleagues</h3>
               <p className="mt-2 text-foreground/75">
-                Name the workspace and who is affected. Check with your firm’s pilot contact about the next step.
+                Name the workspace and the people affected, then agree the change with your firm’s Owner or Admin, or with your pilot contact.
               </p>
             </article>
           </div>
