@@ -75,23 +75,27 @@ const PH_EN: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "Get the right documents ready for case review",
+      heading: "Keep every document tied to the facts it supports",
       title: "Case Files for Philippine Lawyers",
-      description: "See how to organize matter documents, key dates, and open evidence questions for a case review.",
-      intro: "Organize matter documents around the facts they support. Make gaps and conflicting dates easy to spot.",
+      description: "See how Philippine lawyers can keep a matter’s documents and key dates in one case, and spot gaps and conflicting records before a review.",
+      intro: "For Philippine lawyers preparing a matter. Keep a case’s documents and key dates in one place, note what each document supports, and spot gaps or conflicting dates before your review.",
       sections: [
         {
           heading: "List the key documents.",
-          body: "Note what each document relates to and what it can support.",
+          body: "Add the documents for the case and note what each one relates to, such as an agreement, a notice, an email, or a receipt.",
         },
         {
           heading: "Connect documents to events.",
-          body: "Record dates and flag any conflicting account.",
+          body: "Record each key date, the document it came from, and whether it is confirmed. Flag any account that conflicts with another.",
+        },
+        {
+          heading: "Ask about what they say.",
+          body: "Documents added to a case can be used in that case’s chat, and ilovelawyer can flag inconsistencies across a case’s documents and testimony. Check each point against the document itself.",
         },
         {
           label: "Fictional example",
           heading: "Compare the records.",
-          body: "In a fictional dispute, line up the delivery note and the buyer’s email. Mark which version or receipt you still need to find.",
+          body: "In a fictional delivery dispute, the delivery note is dated March 12, but the buyer’s email of March 14 says the goods had not arrived. Mark which receipt or courier record you still need to find.",
         },
       ],
       related: ["caseWorkspace"],
@@ -337,23 +341,27 @@ const KR_KO: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "사건 검토에 필요한 문서부터 정리하세요",
+      heading: "사건 문서를 사실관계와 연결해 정리하세요",
       title: "한국 변호사를 위한 사건 파일 정리",
-      description: "사건 검토에 필요한 문서와 주요 일자를 정리하고, 추가로 확인할 증거를 파악하는 방법을 살펴보세요.",
-      intro: "주요 사실을 어떤 문서가 뒷받침하는지 정리하고, 일자가 서로 다르거나 빠진 기록이 있으면 표시하세요.",
+      description: "사건 기록과 문서를 한곳에서 관리하고, 주요 일자와 추가로 확인할 증거를 정리하는 방법을 살펴보세요.",
+      intro: "한국 변호사를 위한 안내입니다. 사건 기록과 문서를 한곳에서 관리하고, 각 문서가 어떤 사실을 뒷받침하는지 정리하세요. 일자가 서로 다르거나 빠진 기록이 있으면 검토 전에 표시해 두세요.",
       sections: [
         {
-          heading: "주요 문서를 확인하세요.",
-          body: "문서마다 어떤 사실과 관련이 있는지 적어 두세요.",
+          heading: "주요 문서를 모으세요.",
+          body: "계약서, 통지서, 이메일, 영수증 등 사건 문서를 한곳에 모으고, 문서마다 어떤 사실과 관련이 있는지 적어 두세요.",
         },
         {
           heading: "문서와 사건 경과를 연결하세요.",
-          body: "주요 일자를 기록하고 서로 다른 설명이 있으면 표시하세요.",
+          body: "주요 일자와 그 근거가 된 문서를 기록하고, 확정된 일자인지 표시하세요. 서로 다른 설명이 있으면 함께 적어 두세요.",
+        },
+        {
+          heading: "확인할 사항은 따로 적으세요.",
+          body: "증거의 공백, 서로 맞지 않는 기록, 추가로 받아야 할 문서는 확정된 사실과 구분해 기록하세요. 다음 검토를 이 목록에서 시작할 수 있습니다.",
         },
         {
           label: "가상 사례",
           heading: "두 기록을 비교하세요.",
-          body: "가상의 납품 분쟁에서 납품 확인서와 구매자의 이메일을 대조하고, 추가로 확인할 기록을 적으세요.",
+          body: "가상의 납품 분쟁에서 납품 확인서에는 3월 12일로 적혀 있지만, 구매자는 3월 14일 이메일에서 물품을 받지 못했다고 합니다. 수령인 서명이나 택배 배송 기록처럼 추가로 확인할 자료를 적으세요.",
         },
       ],
       related: ["caseWorkspace"],
@@ -599,23 +607,27 @@ const KR_EN: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "Start by organizing the documents your case review needs",
+      heading: "Keep each case document tied to the facts it supports",
       title: "Case Files for Korean Lawyers",
-      description: "See how to organize the documents and key dates a case review needs, and identify evidence you still need to check.",
-      intro: "Note which documents support each key fact, and flag any conflicting dates or missing records.",
+      description: "See how to keep case records and documents in one place, and organize the key dates and the evidence you still need to check.",
+      intro: "A guide for Korean lawyers. Keep case records and documents in one place, and note which facts each document supports. Flag conflicting dates or missing records before your review.",
       sections: [
         {
-          heading: "Check the key documents.",
-          body: "Note which facts each document relates to.",
+          heading: "Gather the key documents.",
+          body: "Keep the case documents, such as contracts, notices, emails and receipts, in one place, and note which facts each one relates to.",
         },
         {
           heading: "Connect documents to the course of events.",
-          body: "Record key dates and flag any conflicting accounts.",
+          body: "Record each key date and the document it comes from, and mark whether it is confirmed. Note any conflicting accounts alongside it.",
+        },
+        {
+          heading: "List what still needs checking.",
+          body: "Record gaps in the evidence, records that don’t match and documents you still need, separately from confirmed facts. Your next review can start from this list.",
         },
         {
           label: "Fictional example",
           heading: "Compare the two records.",
-          body: "In a fictional delivery dispute, compare the delivery confirmation with the buyer’s email, and note which records you still need to check.",
+          body: "In a fictional delivery dispute, the delivery confirmation is dated March 12, but the buyer’s email of March 14 says the goods hadn’t arrived. Note the records you still need, such as the recipient’s signature or the courier’s delivery record.",
         },
       ],
       related: ["caseWorkspace"],
@@ -861,23 +873,27 @@ const PH_TL: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "Ihanda ang mga tamang dokumento para sa case review",
+      heading: "Iugnay ang bawat dokumento sa katotohanang sinusuportahan nito",
       title: "Mga Case File para sa mga Abogado sa Pilipinas",
-      description: "Alamin kung paano ayusin ang mga dokumento ng matter, mahahalagang petsa, at mga bukas na tanong sa ebidensya para sa isang case review.",
-      intro: "Ayusin ang mga dokumento ng matter ayon sa mga katotohanang sinusuportahan nila. Gawing madaling makita ang mga puwang at magkasalungat na petsa.",
+      description: "Alamin kung paano pagsamahin ng mga abogado sa Pilipinas ang mga dokumento at mahahalagang petsa ng isang matter sa iisang kaso, at makita ang mga puwang at magkasalungat na rekord bago ang review.",
+      intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Pagsamahin sa iisang lugar ang mga dokumento at mahahalagang petsa ng kaso, itala kung ano ang sinusuportahan ng bawat dokumento, at tukuyin ang mga puwang o magkasalungat na petsa bago ang iyong review.",
       sections: [
         {
           heading: "Ilista ang mahahalagang dokumento.",
-          body: "Itala kung saan may kaugnayan ang bawat dokumento at kung ano ang kaya nitong suportahan.",
+          body: "Idagdag ang mga dokumento ng kaso at itala kung saan may kaugnayan ang bawat isa, gaya ng kasunduan, abiso, email, o resibo.",
         },
         {
           heading: "Iugnay ang mga dokumento sa mga pangyayari.",
-          body: "Itala ang mga petsa at markahan ang anumang magkasalungat na salaysay.",
+          body: "Itala ang bawat mahalagang petsa, ang dokumentong pinagmulan nito, at kung kumpirmado na ito. Markahan ang anumang salaysay na sumasalungat sa iba.",
+        },
+        {
+          heading: "Magtanong tungkol sa nilalaman nila.",
+          body: "Magagamit sa chat ng kaso ang mga dokumentong idinagdag dito, at kayang markahan ng ilovelawyer ang mga hindi pagkakatugma sa mga dokumento at testimonya ng kaso. Suriin ang bawat punto laban sa mismong dokumento.",
         },
         {
           label: "Kathang-isip na halimbawa",
           heading: "Paghambingin ang mga rekord.",
-          body: "Sa isang kathang-isip na alitan, pagtabihin ang delivery note at ang email ng buyer. Markahan kung aling bersyon o resibo ang kailangan mo pang hanapin.",
+          body: "Sa isang kathang-isip na alitan sa delivery, may petsang Marso 12 ang delivery note, pero sinasabi ng email ng buyer noong Marso 14 na hindi pa dumarating ang mga produkto. Markahan kung aling resibo o rekord ng courier ang kailangan mo pang hanapin.",
         },
       ],
       related: ["caseWorkspace"],
