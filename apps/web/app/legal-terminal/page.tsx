@@ -9,9 +9,11 @@ import { PANEL_TEXTURES, cardKeyOf, cardTitleOf, orderForCategory, panelsForTena
 import { PageJsonLd } from "@/components/landing/page-json-ld"
 import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
+import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
+import { UK_PILOT_INVITATION_GUIDANCE } from "@/components/landing/uk-pilot-access-actions"
 
 const title = "Legal Terminal for UK Solicitors | ilovelawyer"
-const description = "Explore ilovelawyer’s Legal Terminal through a fictional matter review for UK solicitors. See how to check disputed facts and learn about pilot access."
+const description = "See how ilovelawyer’s Legal Terminal sets out the facts, the law, the evidence and the other side’s arguments in one view, using a fictional inheritance dispute."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -31,15 +33,15 @@ export async function generateMetadata(): Promise<Metadata> {
 const questions = [
   {
     title: "What is agreed?",
-    body: "Start with the agreed order date and the dates each party gives for the notice. Keep the agreed facts separate from each party’s account.",
+    body: "The deceased made regular transfers to the claimant, and the bank statements record them. Keep those recorded facts separate from each side’s explanation of why the payments were made.",
   },
   {
-    title: "What would help resolve the dispute?",
-    body: "Look for the original notice and any delivery or receipt record. Ask what each item supports and where the account still depends on an assumption.",
+    title: "Where do the accounts differ?",
+    body: "The claimant says the payments were maintenance. The trustees say they were gifts and question the claimant’s financial need. Note which documents each account relies on.",
   },
   {
     title: "What should you check next?",
-    body: "Write down what you still need to establish. In this example, the next check is whether the original notice and its receipt record show when the buyer received it.",
+    body: "Look for any record that explains the payments and for the evidence of the claimant’s needs that is still outstanding. Confirm the timing point before you rely on any assessment.",
   },
 ]
 
@@ -97,25 +99,25 @@ export default async function LegalTerminalShowcasePage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Legal Terminal · For UK solicitors</p>
             <h1 id="legal-terminal-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              See a matter from more than one angle
+              See both sides of a matter in one view
             </h1>
           </div>
           <div>
             <p className={`max-w-[60ch] md:text-lg md:leading-[1.65] ${SECONDARY_TEXT}`}>
-              Explore how a solicitor could review facts, competing arguments and supporting material in one fictional matter.
+              For UK solicitors preparing a matter. The Legal Terminal sets out views of one matter side by side: the facts, the law, the evidence, the other side’s likely arguments and the questions still open. The previews below use a fictional inheritance dispute.
             </p>
             <UkPilotAccessActions />
           </div>
         </section>
 
         <section aria-labelledby="legal-terminal-previews" className={SECTION}>
-          <h2 id="legal-terminal-previews" className={SECTION_HEADING}>Legal Terminal pane previews</h2>
-          <p className="mt-3 text-sm font-semibold">Fictional walkthrough</p>
+          <h2 id="legal-terminal-previews" className={SECTION_HEADING}>What each pane shows</h2>
+          <p className="mt-3 text-sm font-semibold">Fictional inheritance dispute</p>
           <p className={`mt-2 max-w-[66ch] ${SECONDARY_TEXT}`}>
-            <strong>Compare the accounts.</strong> In the inheritance showcase, the parties disagree about why regular payments were made. Use the existing labelled pane previews to see which facts and records each account depends on.
+            Every preview uses the same fictional matter. A claimant seeks provision from an estate, and the parties disagree about why the deceased made regular payments to the claimant. Each pane shows one part of the picture.
           </p>
           <p className={`mt-4 max-w-[66ch] ${SECONDARY_TEXT}`}>
-            These previews use a fictional inheritance dispute to illustrate the Legal Terminal panels. AI assessments shown here are examples for professional review.
+            AI assessments shown here are examples for a solicitor to review. They are not conclusions about any real matter.
           </p>
           <ul role="list" className="mt-6 grid gap-4">
             {previewCards.map(({ panel, key, texture }) => (
@@ -141,9 +143,9 @@ export default async function LegalTerminalShowcasePage() {
         </section>
 
         <section aria-labelledby="legal-terminal-walkthrough" className={SECTION}>
-          <h2 id="legal-terminal-walkthrough" className={SECTION_HEADING}>Fictional example</h2>
+          <h2 id="legal-terminal-walkthrough" className={SECTION_HEADING}>Work through the fictional matter</h2>
           <p className={`mt-4 max-w-[66ch] ${SECONDARY_TEXT}`}>
-            A fictional supplier says it notified the buyer of a change to the delivery date. The buyer disputes when it received the notice. Use the example to work through three questions.
+            Take the inheritance dispute from the previews above and work through three questions, as you would when reviewing a real matter.
           </p>
           <ol role="list" className="mt-4 grid gap-2.5 md:mt-6 md:grid-cols-3 md:gap-4">
             {questions.map(({ title, body }, index) => (
@@ -159,7 +161,7 @@ export default async function LegalTerminalShowcasePage() {
         <section aria-labelledby="legal-terminal-access" className={SECTION}>
           <h2 id="legal-terminal-access" className={SECTION_HEADING}>UK lawyer pilot access</h2>
           <p className={`mt-4 max-w-[66ch] ${SECONDARY_TEXT}`}>
-            Visit the UK lawyer pilot page for invitation and sign-in instructions. Use fictional material for a first walkthrough. Leave out client names, confidential details and identifying information.
+            {UK_PILOT_INVITATION_GUIDANCE} {UK_PILOT_DOCUMENT_POLICY} Leave out client names, confidential details and identifying information.
           </p>
         </section>
       </main>
