@@ -119,19 +119,27 @@ const PH_EN: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "Start legal research with a sharper question",
+      heading: "From the facts of a case to cited research",
       title: "AI Legal Consultation for Philippine Lawyers",
-      description: "See how Philippine lawyers can frame a research question, review an AI-assisted response, and check the original sources.",
-      intro: "For Philippine lawyers preparing a matter. Turn the facts into a research question and decide what to verify before relying on a response. For advice about your own matter, speak with a qualified lawyer.",
+      description: "See how Philippine lawyers can turn case facts into a research question, get an answer that cites Philippine jurisprudence, and check each source.",
+      intro: "For Philippine lawyers preparing a matter. Set out the facts, ask one focused question and get an answer that cites Philippine jurisprudence, with the related cases listed beside it. Read the sources before relying on the answer. For advice about your own matter, speak with a qualified lawyer.",
       sections: [
+        {
+          heading: "Set out the facts.",
+          body: "Write a short timeline of what happened. Note what is established, what is disputed, and which dates matter. You can attach a document, such as a contract, and ask about it.",
+        },
+        {
+          heading: "Ask one focused question.",
+          body: "Ask which issues to research, which rules may apply, or what records would prove a point. Take one issue at a time so you can test each answer against your facts.",
+        },
+        {
+          heading: "Check before you rely on it.",
+          body: "Open each cited case or statute and read the original. Confirm that it applies to your facts and is still good law. The workspace is for legal professionals.",
+        },
         {
           label: "Fictional example",
           heading: "Start with one issue.",
-          body: "In a fictional delivery dispute, ask what records would establish when the buyer received notice. Review any cited source yourself.",
-        },
-        {
-          heading: "Review the response.",
-          body: "Check the original material and any cited authority before relying on the answer. The workspace is for legal professionals. For advice about your own matter, speak with a qualified lawyer.  ",
+          body: "In a fictional delivery dispute, the seller says it emailed a change of delivery date. Ask what records would show when the buyer received the notice, and whether the contract says how notice must be given.",
         },
       ],
       related: ["researchLibrary"],
@@ -373,19 +381,27 @@ const KR_KO: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "사건의 쟁점을 리서치 질문으로 정리하세요",
+      heading: "핵심 사실에서 출발해 법령과 판례로 답을 찾으세요",
       title: "한국 변호사를 위한 AI 법률 리서치",
-      description: "법률 리서치 질문을 구체화하고, AI 답변과 인용된 원문을 검토하는 방법을 살펴보세요.",
-      intro: "한국 변호사를 위한 안내입니다. 핵심 사실을 바탕으로 조사할 질문을 정하고, 답변을 활용하기 전에 원문을 확인하세요. 개별 사건에 대한 법률 자문은 변호사에게 문의하세요.",
+      description: "핵심 사실로 리서치 질문을 정하고, 한국 법령·자치법규·법원 판결을 근거로 한 AI 답변과 인용된 원문을 검토하는 방법을 살펴보세요.",
+      intro: "한국 변호사를 위한 안내입니다. 핵심 사실을 바탕으로 질문하면 AI가 한국 법령·자치법규와 법원 판결을 찾아 근거로 답하고, 법령명과 조문, 사건번호를 밝힙니다. 답변을 활용하기 전에 원문을 확인하세요. 개별 사건에 대한 법률 자문은 변호사에게 문의하세요.",
       sections: [
+        {
+          heading: "핵심 사실을 정리하세요.",
+          body: "사건 경과를 시간 순서대로 적고, 확인된 사실과 다툼이 있는 사실, 중요한 날짜를 구분하세요.",
+        },
+        {
+          heading: "쟁점은 하나씩 물어보세요.",
+          body: "어떤 법령이나 판례가 적용될 수 있는지, 어떤 증거가 필요한지 물어보세요. 질문이 구체적일수록 답변을 사실관계와 비교해 검토하기 쉽습니다.",
+        },
+        {
+          heading: "인용된 근거를 확인하세요.",
+          body: "답변에 표시된 법령 조문과 사건번호를 원문에서 직접 읽고, 사건에 적용되는지 판단한 뒤 활용하세요. 이 서비스는 변호사의 업무를 지원합니다.",
+        },
         {
           label: "가상 사례",
           heading: "한 가지 쟁점부터 시작하세요.",
-          body: "가상의 납품 분쟁에서 구매자가 통지를 언제 받았는지 확인하려면 어떤 기록이 필요한지 물어보세요. 인용된 자료는 원문에서 확인하세요.",
-        },
-        {
-          heading: "답변을 검토하세요.",
-          body: "답변을 활용하기 전에 관련 자료와 인용된 근거를 원문에서 확인하세요. 이 서비스는 변호사의 업무를 지원합니다. 개별 사건에 대한 법률 자문은 변호사에게 문의하세요.  ",
+          body: "가상의 납품 분쟁에서 구매자가 통지를 언제 받았는지 확인하려면 어떤 기록이 필요한지, 통지 방법을 정한 규정은 무엇인지 물어보세요.",
         },
       ],
       related: ["researchLibrary"],
@@ -627,19 +643,27 @@ const KR_EN: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "Turn the issues in your case into research questions",
+      heading: "Start from the facts and find answers in Korean law",
       title: "AI Legal Research for Korean Lawyers",
-      description: "See how to sharpen a legal research question and review an AI response against the cited sources.",
-      intro: "A guide for Korean lawyers. Frame your research question from the key facts, and check the original sources before relying on an answer. For legal advice on your own matter, speak with a lawyer.",
+      description: "See how Korean lawyers can frame a research question and review an AI answer based on Korean statutes, local ordinances and court decisions, with each source cited.",
+      intro: "A guide for Korean lawyers. Ask a question based on the key facts, and the AI finds Korean statutes, local ordinances and court decisions and answers with them, naming the statute and article or the case number. Check the original before relying on an answer. For legal advice on your own matter, speak with a lawyer.",
       sections: [
+        {
+          heading: "Set out the key facts.",
+          body: "Write down what happened in order. Separate the confirmed facts from the disputed ones, and note the dates that matter.",
+        },
+        {
+          heading: "Ask about one issue at a time.",
+          body: "Ask which statutes or decisions may apply, or what evidence would prove a point. A narrow question gives you an answer that is easier to check against your facts.",
+        },
+        {
+          heading: "Check the cited authority.",
+          body: "Read each cited article and case in the original, and decide whether it applies to your matter before you rely on it. This service supports lawyers’ work.",
+        },
         {
           label: "Fictional example",
           heading: "Start with a single issue.",
-          body: "In a fictional delivery dispute, ask which records would show when the buyer received notice. Check any cited material in the original.",
-        },
-        {
-          heading: "Review the answer.",
-          body: "Before relying on an answer, check the relevant materials and cited authority in the original. This service supports lawyers’ work. For legal advice on your own matter, speak with a lawyer.",
+          body: "In a fictional delivery dispute, ask which records would show when the buyer received notice, and which rules govern how notice must be given.",
         },
       ],
       related: ["researchLibrary"],
@@ -881,19 +905,27 @@ const PH_TL: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "Simulan ang legal research sa mas malinaw na tanong",
+      heading: "Mula sa mga katotohanan ng kaso hanggang sa research na may sinipi",
       title: "AI Legal Consultation para sa mga Abogado sa Pilipinas",
-      description: "Alamin kung paano bumuo ng research question ang mga abogado sa Pilipinas, suriin ang sagot na tinulungan ng AI, at tingnan ang mga orihinal na source.",
-      intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Gawing research question ang mga katotohanan at tukuyin kung ano ang dapat beripikahin bago pagbatayan ang isang sagot. Para sa payo tungkol sa sarili mong usapin, kumonsulta sa isang kwalipikadong abogado.",
+      description: "Alamin kung paano gawing research question ng mga abogado sa Pilipinas ang mga katotohanan ng kaso, makakuha ng sagot na sumisipi ng jurisprudence ng Pilipinas, at suriin ang bawat source.",
+      intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Isulat ang mga katotohanan, magtanong ng iisang malinaw na tanong, at makakuha ng sagot na sumisipi ng jurisprudence ng Pilipinas, kasama ang listahan ng mga kaugnay na kaso. Basahin ang mga source bago pagbatayan ang sagot. Para sa payo tungkol sa sarili mong usapin, kumonsulta sa isang kwalipikadong abogado.",
       sections: [
+        {
+          heading: "Isulat ang mga katotohanan.",
+          body: "Gumawa ng maikling timeline ng mga nangyari. Tukuyin kung ano ang napatunayan na, ano ang pinagtatalunan, at aling mga petsa ang mahalaga. Maaari kang mag-attach ng dokumento, gaya ng kontrata, at magtanong tungkol dito.",
+        },
+        {
+          heading: "Magtanong ng iisang malinaw na tanong.",
+          body: "Itanong kung aling mga isyu ang dapat saliksikin, aling mga patakaran ang maaaring umiral, o aling mga rekord ang magpapatunay ng isang punto. Isa-isahin ang mga isyu para masuri mo ang bawat sagot laban sa iyong mga katotohanan.",
+        },
+        {
+          heading: "Suriin bago pagbatayan.",
+          body: "Buksan ang bawat siniping kaso o batas at basahin ang orihinal. Tiyaking angkop ito sa iyong mga katotohanan at umiiral pa rin. Ang workspace ay para sa mga legal professional.",
+        },
         {
           label: "Kathang-isip na halimbawa",
           heading: "Magsimula sa iisang isyu.",
-          body: "Sa isang kathang-isip na alitan sa delivery, itanong kung aling mga rekord ang magpapatunay kung kailan natanggap ng buyer ang abiso. Suriin mo mismo ang anumang siniping source.",
-        },
-        {
-          heading: "Suriin ang sagot.",
-          body: "Tingnan ang orihinal na materyal at anumang siniping awtoridad bago pagbatayan ang sagot. Ang workspace ay para sa mga legal professional. Para sa payo tungkol sa sarili mong usapin, kumonsulta sa isang kwalipikadong abogado.",
+          body: "Sa isang kathang-isip na alitan sa delivery, sinasabi ng seller na nag-email ito ng pagbabago sa delivery date. Itanong kung aling mga rekord ang magpapakita kung kailan natanggap ng buyer ang abiso, at kung sinasabi ng kontrata kung paano dapat ibigay ang abiso.",
         },
       ],
       related: ["researchLibrary"],
