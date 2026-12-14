@@ -53,10 +53,10 @@ const PH_EN: RegionalFooterCopy = {
   },
   pages: {
     helpCentre: {
-      heading: "Get help with your ilovelawyer Philippines account",
-      title: "Philippines Help Center and FAQ",
-      description: "Get help signing in to ilovelawyer Philippines, resetting your password, and asking about account access.",
-      intro: "Find sign-in, password reset, and contact information in one place.",
+      heading: "ilovelawyer Philippines Help Center and FAQ",
+      title: "Help Center and FAQ for Philippine Lawyers",
+      description: "Answers for Philippine lawyers on signing in, resetting your password, finding a case in your firm workspace, and contacting ilovelawyer.",
+      intro: "Find sign-in and password help, answers about your firm workspace, and how to contact us.",
       sections: [
         {
           heading: "How do I sign in?",
@@ -67,12 +67,16 @@ const PH_EN: RegionalFooterCopy = {
           body: [{ href: "/forgot-password", label: "Reset your password" }, "."],
         },
         {
-          heading: "How do I contact ilovelawyer?",
-          body: ["Email ", contact, " with the step you reached and any error message, with personal and case details removed. Keep passwords, client files, and private case details out of the email."],
+          heading: "I can’t find a case. What should I check?",
+          body: "Check that you signed in with the right email. Everyone in your firm workspace can view its cases unless a case is confidential, so ask an Owner or Admin to add you to it.",
         },
         {
-          heading: "Tell us where you got stuck.",
-          body: "Include the step and any error message with personal information removed. Keep client files, passwords, and private case details out of email.",
+          heading: "Is ilovelawyer a law firm, and does it give legal advice?",
+          body: "No. ilovelawyer is software for lawyers. It is not a law firm and does not give legal advice, so review any research or draft before relying on it.",
+        },
+        {
+          heading: "How do I contact ilovelawyer?",
+          body: ["Email ", contact, " with the step you reached and any error message, with personal and case details removed. Keep passwords, client files, and private case details out of the email."],
         },
       ],
     },
@@ -155,40 +159,44 @@ const PH_EN: RegionalFooterCopy = {
       related: ["researchLibrary"],
     },
     calendar: {
-      heading: "Keep matter dates clear and traceable",
-      title: "Calendar and Matter Dates for Philippine Lawyers",
-      description: "Record key matter dates, identify their sources, and check what remains unconfirmed.",
-      intro: "Record what each date is for, where it came from, and whether it has been confirmed.",
+      heading: "A legal calendar for hearings, deadlines, and case notes",
+      title: "Legal Calendar for Philippine Lawyers",
+      description: "Track hearings, deadlines, and case notes in the ilovelawyer calendar, link each date to its case, set reminders, and record where each date came from.",
+      intro: "For Philippine lawyers. Add appointments and notes, link them to a case, and set a reminder. Verify any deadline independently before relying on it.",
       sections: [
         {
-          heading: "Record the source and status.",
-          body: "Note whether a date came from an order, correspondence, or your team’s review plan.",
+          heading: "Add the date to its case.",
+          body: "Add an appointment or a note on the day and link it to the case. Note where the date came from, such as an order, correspondence, or your team’s review plan.",
+        },
+        {
+          heading: "Set a reminder.",
+          body: "Choose a reminder from one day to a week before. Mark an appointment done or cancelled once it’s settled.",
         },
         {
           label: "Fictional example",
-          heading: "Confirm the date.",
+          heading: "Confirm before you rely on it.",
           body: "If a fictional email proposes a meeting, keep it tentative until the parties confirm. Verify any deadline independently.",
         },
       ],
       related: ["caseWorkspace"],
     },
     documentUpload: {
-      heading: "Prepare documents for case review",
-      title: "Preparing Documents for ilovelawyer Philippines",
-      description: "Review which documents you need, check what you may share, and find help with document questions.",
-      intro: "Gather the relevant documents and confirm you have the right versions.",
+      heading: "Upload case documents and keep your folders in order",
+      title: "Case Document Upload for Philippine Lawyers",
+      description: "Upload PDFs, Word and Excel files, images, audio, and video to a case in ilovelawyer, keep your folder structure, and check what your firm allows you to share.",
+      intro: "For Philippine lawyers. Add files or whole folders to a case, so your team reviews the right documents in the right version.",
       sections: [
         {
-          heading: "Check before you add a file.",
-          body: "Confirm what your firm permits and which formats the workspace accepts before adding material.",
+          heading: "What files can I upload?",
+          body: "PDF, Word (DOC, DOCX), Excel (XLSX, XLSM, XLAM), and text files, images (JPG, PNG, WEBP, HEIC), and audio or video (MP3, MP4, M4A, WAV).",
         },
         {
-          heading: "Check each document.",
-          body: "Make sure it belongs to the right matter and that you have the correct version.",
+          heading: "Can I upload a whole folder?",
+          body: "Yes. Upload a folder and its subfolders keep their structure in the case, so evidence stays where your team expects it.",
         },
         {
-          heading: "Ask about upload requirements.",
-          body: "Check the instructions available to you or ask for help before trying an unfamiliar file type. Keep client documents and private case details out of support emails.  ",
+          heading: "What should I check before I share a file?",
+          body: "Confirm what your firm permits, that each document belongs to the right case, and that it’s the version to review. Keep client documents out of support emails.",
         },
       ],
       related: ["caseFiles", "helpCentre"],
@@ -355,10 +363,10 @@ const KR_KO: RegionalFooterCopy = {
   },
   pages: {
     helpCentre: {
-      heading: "ilovelawyer 한국 계정 이용 안내",
-      title: "한국 변호사 서비스 고객센터 및 FAQ",
-      description: "ilovelawyer 한국 변호사 서비스의 로그인, 비밀번호 재설정, 계정 문의 방법을 확인하세요.",
-      intro: "로그인과 비밀번호 재설정 방법, 계정 문제를 문의할 곳을 확인하세요.",
+      heading: "ilovelawyer 한국 고객센터 및 자주 묻는 질문",
+      title: "한국 변호사를 위한 고객센터 및 FAQ",
+      description: "로그인, 비밀번호 재설정, 로펌 계정에서 사건을 찾는 방법, ilovelawyer 문의 방법을 한국 변호사를 위해 정리했습니다.",
+      intro: "로그인과 비밀번호 재설정, 로펌 계정 이용, 계정 문제를 문의할 곳을 확인하세요.",
       sections: [
         {
           heading: "어떻게 로그인하나요?",
@@ -369,12 +377,16 @@ const KR_KO: RegionalFooterCopy = {
           body: [{ href: "/forgot-password", label: "비밀번호를 재설정하세요" }, "."],
         },
         {
-          heading: "어디에 문의하나요?",
-          body: [contact, "로 진행하던 단계와 오류 내용을 알려 주세요. 이메일에서 개인정보와 사건 정보를 지우고, 비밀번호나 의뢰인 자료는 보내지 마세요."],
+          heading: "사건이 보이지 않으면 무엇을 확인하나요?",
+          body: "올바른 이메일로 로그인했는지 확인하세요. 비공개가 아닌 사건은 로펌 계정의 모든 구성원이 볼 수 있으니, 비공개 사건이라면 소유자나 관리자에게 추가해 달라고 요청하세요.",
         },
         {
-          heading: "어느 단계에서 문제가 발생했는지 알려 주세요.",
-          body: "문의할 때는 오류 내용에서 개인정보를 지우고, 비밀번호와 의뢰인 자료는 보내지 마세요.",
+          heading: "ilovelawyer는 법률사무소인가요? 법률 자문을 제공하나요?",
+          body: "아닙니다. ilovelawyer는 변호사를 위한 소프트웨어이며, 법률사무소가 아니고 법률 자문을 제공하지 않습니다. 리서치 결과나 초안은 활용하기 전에 직접 검토하세요.",
+        },
+        {
+          heading: "어디에 문의하나요?",
+          body: [contact, "로 진행하던 단계와 오류 내용을 알려 주세요. 이메일에서 개인정보와 사건 정보를 지우고, 비밀번호나 의뢰인 자료는 보내지 마세요."],
         },
       ],
     },
@@ -457,40 +469,44 @@ const KR_KO: RegionalFooterCopy = {
       related: ["researchLibrary"],
     },
     calendar: {
-      heading: "사건 일정의 근거와 확정 여부를 확인하세요",
-      title: "한국 변호사를 위한 사건 일정 관리",
-      description: "사건의 주요 일자와 출처를 정리하고, 확정되지 않은 일정을 확인하는 방법을 살펴보세요.",
-      intro: "사건 관련 일자마다 출처와 확정 여부를 기록하세요. 기한은 활용하기 전에 별도로 확인하세요.",
+      heading: "변론기일, 기한, 사건 메모를 한곳에서 관리하는 법률 캘린더",
+      title: "한국 변호사를 위한 법률 일정 관리 캘린더",
+      description: "ilovelawyer 캘린더에서 변론기일, 기한, 사건 메모를 관리하고, 일정을 사건에 연결하고, 알림을 설정하고, 일자의 출처를 기록하세요.",
+      intro: "한국 변호사를 위한 안내입니다. 일정과 메모를 추가해 사건에 연결하고 알림을 설정하세요. 기한은 활용하기 전에 별도로 확인하세요.",
       sections: [
         {
-          heading: "일자의 근거와 상태를 기록하세요.",
-          body: "법원 문서, 서신, 내부 검토 계획 등 일자의 출처를 적으세요.",
+          heading: "일정을 사건에 연결하세요.",
+          body: "해당 날짜에 일정이나 메모를 추가하고 사건에 연결하세요. 법원 문서, 서신, 내부 검토 계획 등 일자의 출처도 적어 두세요.",
+        },
+        {
+          heading: "알림을 설정하세요.",
+          body: "하루 전부터 일주일 전까지 알림을 고를 수 있습니다. 끝난 일정은 완료나 취소로 표시하세요.",
         },
         {
           label: "가상 사례",
-          heading: "일정의 출처를 확인하세요.",
-          body: "가상의 이메일에 회의 날짜가 제안돼 있다면, 참석자가 동의했는지 확인한 뒤 확정으로 표시하세요.",
+          heading: "확정 전에 출처를 확인하세요.",
+          body: "가상의 이메일에 회의 날짜가 제안돼 있다면, 참석자가 동의했는지 확인한 뒤 확정으로 표시하세요. 기한은 별도로 확인하세요.",
         },
       ],
       related: ["caseWorkspace"],
     },
     documentUpload: {
-      heading: "사건 검토에 필요한 문서를 준비하세요",
-      title: "ilovelawyer 한국 서비스의 문서 준비",
-      description: "사건에 필요한 문서를 정리하고, 공유할 수 있는 자료의 범위와 문의 방법을 확인하세요.",
-      intro: "검토할 문서가 해당 사건의 자료인지, 올바른 버전인지, 사무소에서 공유를 허용하는지 확인하세요.",
+      heading: "사건 문서를 업로드하고 폴더 구조를 그대로 유지하세요",
+      title: "한국 변호사를 위한 사건 문서 업로드",
+      description: "PDF, 워드, 엑셀, 이미지, 음성, 영상 파일을 ilovelawyer 사건에 업로드하고, 폴더 구조를 유지하고, 사무소에서 공유를 허용하는 자료인지 확인하세요.",
+      intro: "한국 변호사를 위한 안내입니다. 파일이나 폴더 전체를 사건에 추가해 팀이 올바른 버전의 문서를 검토하게 하세요.",
       sections: [
         {
-          heading: "자료의 범위를 확인하세요.",
-          body: "자료를 추가하기 전에 사무소에서 허용하는 자료와 작업공간에서 지원하는 파일 형식을 확인하세요. 문의 메일에 의뢰인 자료를 첨부하지 마세요.",
+          heading: "어떤 파일을 올릴 수 있나요?",
+          body: "PDF, 워드(DOC, DOCX), 엑셀(XLSX, XLSM, XLAM), 텍스트 파일, 이미지(JPG, PNG, WEBP, HEIC), 음성·영상(MP3, MP4, M4A, WAV) 파일을 올릴 수 있습니다.",
         },
         {
-          heading: "문서와 버전을 확인하세요.",
-          body: "해당 사건의 자료인지, 검토할 버전이 맞는지 확인하세요.",
+          heading: "폴더째 올릴 수 있나요?",
+          body: "네. 폴더를 올리면 하위 폴더 구조가 사건 안에 그대로 유지되어, 증거 자료가 팀이 예상한 위치에 있습니다.",
         },
         {
-          heading: "업로드 요건을 확인하세요.",
-          body: "익숙하지 않은 형식은 안내를 확인하거나 먼저 문의하세요. 문의 이메일에는 의뢰인 문서나 민감한 사건 정보를 넣지 마세요.  ",
+          heading: "공유하기 전에 무엇을 확인하나요?",
+          body: "사무소에서 허용하는 자료인지, 해당 사건의 문서인지, 검토할 버전이 맞는지 확인하세요. 문의 이메일에는 의뢰인 자료를 첨부하지 마세요.",
         },
       ],
       related: ["caseFiles", "helpCentre"],
@@ -657,10 +673,10 @@ const KR_EN: RegionalFooterCopy = {
   },
   pages: {
     helpCentre: {
-      heading: "Get help with your ilovelawyer Korea account",
-      title: "Korea Help Center and FAQ",
-      description: "Find how to sign in, reset your password, and ask about your account on ilovelawyer for Korean lawyers.",
-      intro: "Find how to sign in, reset your password, and where to ask about an account problem.",
+      heading: "ilovelawyer Korea Help Center and FAQ",
+      title: "Help Center and FAQ for Korean Lawyers",
+      description: "Answers for Korean lawyers on signing in, resetting your password, finding a case in your firm workspace, and contacting ilovelawyer.",
+      intro: "Find sign-in and password help, answers about your firm workspace, and where to ask about an account problem.",
       sections: [
         {
           heading: "How do I sign in?",
@@ -671,12 +687,16 @@ const KR_EN: RegionalFooterCopy = {
           body: [{ href: "/forgot-password", label: "Reset your password" }, "."],
         },
         {
-          heading: "Where do I ask for help?",
-          body: ["Email ", contact, " with the step you were on and the error you saw. Remove personal and case details from the email, and don’t send passwords or client materials."],
+          heading: "I can’t find a case. What should I check?",
+          body: "Check that you signed in with the right email. Everyone in your firm workspace can view its cases unless a case is confidential, so ask an Owner or Admin to add you to it.",
         },
         {
-          heading: "Tell us where the problem happened.",
-          body: "When you contact us, remove personal information from the error details, and don’t send passwords or client materials.",
+          heading: "Is ilovelawyer a law firm, and does it give legal advice?",
+          body: "No. ilovelawyer is software for lawyers. It is not a law firm and does not give legal advice, so review any research or draft before relying on it.",
+        },
+        {
+          heading: "Where do I ask for help?",
+          body: ["Email ", contact, " with the step you were on and the error you saw. Remove personal and case details from the email, and don’t send passwords or client materials."],
         },
       ],
     },
@@ -759,40 +779,44 @@ const KR_EN: RegionalFooterCopy = {
       related: ["researchLibrary"],
     },
     calendar: {
-      heading: "Check where each case date comes from and whether it’s confirmed",
-      title: "Case Calendar for Korean Lawyers",
-      description: "See how to organize key case dates and their sources, and check which dates aren’t confirmed yet.",
-      intro: "Record the source and confirmation status of each case date. Verify deadlines separately before relying on them.",
+      heading: "A legal calendar for hearings, deadlines, and case notes",
+      title: "Legal Calendar for Korean Lawyers",
+      description: "Track hearings, deadlines, and case notes in the ilovelawyer calendar, link each date to its case, set reminders, and record where each date came from.",
+      intro: "A guide for Korean lawyers. Add appointments and notes, link them to a case, and set a reminder. Verify any deadline independently before relying on it.",
       sections: [
         {
-          heading: "Record each date’s source and status.",
-          body: "Note where a date came from, such as a court document, correspondence, or an internal review plan.",
+          heading: "Add the date to its case.",
+          body: "Add an appointment or a note on the day and link it to the case. Note where the date came from, such as a court document, correspondence, or an internal review plan.",
+        },
+        {
+          heading: "Set a reminder.",
+          body: "Choose a reminder from one day to a week before. Mark an appointment done or cancelled once it’s settled.",
         },
         {
           label: "Fictional example",
-          heading: "Check where the date came from.",
-          body: "If a fictional email proposes a meeting date, confirm the attendees have agreed before marking it as confirmed.",
+          heading: "Confirm before you rely on it.",
+          body: "If a fictional email proposes a meeting date, check that the attendees agreed before marking it confirmed. Verify any deadline independently.",
         },
       ],
       related: ["caseWorkspace"],
     },
     documentUpload: {
-      heading: "Prepare the documents your case review needs",
-      title: "Preparing Documents for ilovelawyer Korea",
-      description: "Organize the documents your case needs, check what you may share, and find out how to ask for help.",
-      intro: "Check that each document belongs to the case, is the right version, and is cleared for sharing by your firm.",
+      heading: "Upload case documents and keep your folders in order",
+      title: "Case Document Upload for Korean Lawyers",
+      description: "Upload PDFs, Word and Excel files, images, audio, and video to a case in ilovelawyer, keep your folder structure, and check what your firm allows you to share.",
+      intro: "A guide for Korean lawyers. Add files or whole folders to a case, so your team reviews the right documents in the right version.",
       sections: [
         {
-          heading: "Check what you can share.",
-          body: "Before adding material, check what your firm permits and which file formats the workspace supports. Don’t attach client materials to support emails.",
+          heading: "What files can I upload?",
+          body: "PDF, Word (DOC, DOCX), Excel (XLSX, XLSM, XLAM), and text files, images (JPG, PNG, WEBP, HEIC), and audio or video (MP3, MP4, M4A, WAV).",
         },
         {
-          heading: "Check the document and version.",
-          body: "Make sure it belongs to the case and is the version you need to review.",
+          heading: "Can I upload a whole folder?",
+          body: "Yes. Upload a folder and its subfolders keep their structure in the case, so evidence stays where your team expects it.",
         },
         {
-          heading: "Check the upload requirements.",
-          body: "For an unfamiliar format, check the instructions or ask us first. Keep client documents and sensitive case details out of support emails.",
+          heading: "What should I check before I share a file?",
+          body: "Confirm what your firm permits, that each document belongs to the right case, and that it’s the version to review. Don’t attach client documents to support emails.",
         },
       ],
       related: ["caseFiles", "helpCentre"],
@@ -959,26 +983,30 @@ const PH_TL: RegionalFooterCopy = {
   },
   pages: {
     helpCentre: {
-      heading: "Humingi ng tulong sa iyong ilovelawyer Philippines account",
-      title: "Philippines Help Center at FAQ",
-      description: "Humingi ng tulong sa pag-sign in sa ilovelawyer Philippines, pag-reset ng password, at mga tanong tungkol sa access sa account.",
-      intro: "Hanapin sa iisang lugar ang impormasyon tungkol sa pag-sign in, pag-reset ng password, at pakikipag-ugnayan.",
+      heading: "Help Center at FAQ ng ilovelawyer Philippines",
+      title: "Help Center at FAQ para sa mga Abogado sa Pilipinas",
+      description: "Mga sagot para sa mga abogado sa Pilipinas tungkol sa pag-sign in, pag-reset ng password, paghahanap ng kaso sa firm workspace, at pakikipag-ugnayan sa ilovelawyer.",
+      intro: "Hanapin dito ang tulong sa pag-sign in at password, mga sagot tungkol sa iyong firm workspace, at kung paano kami makokontak.",
       sections: [
         {
-          heading: "Paano ako magsa-sign in?",
-          body: "Gamitin ang email na naka-link sa iyong account.",
+          heading: "Paano ako mag-sign in?",
+          body: "Gamitin ang email na nakaugnay sa iyong account.",
         },
         {
           heading: "Paano kung nakalimutan ko ang password ko?",
           body: [{ href: "/forgot-password", label: "I-reset ang iyong password" }, "."],
         },
         {
-          heading: "Paano ako makikipag-ugnayan sa ilovelawyer?",
-          body: ["Mag-email sa ", contact, " at sabihin ang hakbang na naabot mo at ang anumang error message, nang inalis ang personal at case details. Huwag isama sa email ang mga password, client file, at pribadong detalye ng kaso."],
+          heading: "Hindi ko makita ang isang kaso. Ano ang dapat kong suriin?",
+          body: "Tiyaking tamang email ang ginamit mo sa pag-sign in. Makikita ng lahat sa iyong firm workspace ang mga kaso nito maliban kung confidential ang kaso, kaya hilingin sa isang Owner o Admin na idagdag ka rito.",
         },
         {
-          heading: "Sabihin sa amin kung saan ka natigil.",
-          body: "Isama ang hakbang at ang anumang error message, nang inalis ang personal na impormasyon. Huwag isama sa email ang mga client file, password, at pribadong detalye ng kaso.",
+          heading: "Law firm ba ang ilovelawyer, at nagbibigay ba ito ng legal advice?",
+          body: "Hindi. Ang ilovelawyer ay software para sa mga abogado. Hindi ito law firm at hindi ito nagbibigay ng legal advice, kaya suriin ang anumang research o draft bago umasa rito.",
+        },
+        {
+          heading: "Paano ko makokontak ang ilovelawyer?",
+          body: ["Mag-email sa ", contact, " at sabihin ang hakbang na naabot mo at anumang error message, nang walang personal na impormasyon at detalye ng kaso. Huwag isama sa email ang mga password, file ng kliyente, at pribadong detalye ng kaso."],
         },
       ],
     },
@@ -1061,40 +1089,44 @@ const PH_TL: RegionalFooterCopy = {
       related: ["researchLibrary"],
     },
     calendar: {
-      heading: "Panatilihing malinaw at nasusubaybayan ang mga petsa ng matter",
-      title: "Kalendaryo at mga Petsa ng Matter para sa mga Abogado sa Pilipinas",
-      description: "Itala ang mahahalagang petsa ng matter, tukuyin ang pinagmulan ng mga ito, at alamin kung alin ang hindi pa kumpirmado.",
-      intro: "Itala kung para saan ang bawat petsa, saan ito nanggaling, at kung nakumpirma na ito.",
+      heading: "Legal calendar para sa mga hearing, deadline, at case note",
+      title: "Legal Calendar para sa mga Abogado sa Pilipinas",
+      description: "Subaybayan ang mga hearing, deadline, at case note sa ilovelawyer calendar, iugnay ang bawat petsa sa kaso nito, mag-set ng reminder, at itala kung saan nanggaling ang bawat petsa.",
+      intro: "Para sa mga abogado sa Pilipinas. Magdagdag ng appointment at note, iugnay ang mga ito sa kaso, at mag-set ng reminder. Beripikahin nang hiwalay ang anumang deadline bago umasa rito.",
       sections: [
         {
-          heading: "Itala ang pinagmulan at status.",
-          body: "Tandaan kung ang petsa ay mula sa isang order, sulat, o review plan ng iyong team.",
+          heading: "Idagdag ang petsa sa kaso nito.",
+          body: "Magdagdag ng appointment o note sa araw na iyon at iugnay ito sa kaso. Itala kung saan nanggaling ang petsa, gaya ng order, sulat, o review plan ng iyong team.",
+        },
+        {
+          heading: "Mag-set ng reminder.",
+          body: "Pumili ng reminder mula isang araw hanggang isang linggo bago ang petsa. Markahang done o cancelled ang appointment kapag naayos na.",
         },
         {
           label: "Kathang-isip na halimbawa",
-          heading: "Kumpirmahin ang petsa.",
-          body: "Kung may kathang-isip na email na nagmumungkahi ng meeting, panatilihin itong pansamantala hanggang kumpirmahin ng mga partido. Beripikahin nang hiwalay ang anumang deadline.",
+          heading: "Kumpirmahin bago umasa rito.",
+          body: "Kung may kathang-isip na email na nagmumungkahi ng meeting, panatilihin itong tentative hanggang magkumpirma ang mga partido. Beripikahin nang hiwalay ang anumang deadline.",
         },
       ],
       related: ["caseWorkspace"],
     },
     documentUpload: {
-      heading: "Ihanda ang mga dokumento para sa case review",
-      title: "Paghahanda ng mga Dokumento para sa ilovelawyer Philippines",
-      description: "Alamin kung aling mga dokumento ang kailangan mo, kung ano ang maaari mong ibahagi, at kung saan hihingi ng tulong sa mga tanong tungkol sa dokumento.",
-      intro: "Tipunin ang mga kaugnay na dokumento at tiyaking tama ang mga bersyon mo.",
+      heading: "Mag-upload ng mga dokumento ng kaso at panatilihing maayos ang iyong mga folder",
+      title: "Pag-upload ng Dokumento ng Kaso para sa mga Abogado sa Pilipinas",
+      description: "Mag-upload ng PDF, Word at Excel file, larawan, audio, at video sa isang kaso sa ilovelawyer, panatilihin ang ayos ng iyong mga folder, at alamin kung ano ang pinapayagan ng iyong firm na ibahagi.",
+      intro: "Para sa mga abogado sa Pilipinas. Magdagdag ng mga file o buong folder sa isang kaso, para tamang dokumento at tamang bersyon ang suriin ng iyong team.",
       sections: [
         {
-          heading: "Suriin muna bago magdagdag ng file.",
-          body: "Alamin kung ano ang pinapayagan ng iyong firm at kung aling mga format ang tinatanggap ng workspace bago magdagdag ng materyal.",
+          heading: "Anong mga file ang puwede kong i-upload?",
+          body: "PDF, Word (DOC, DOCX), Excel (XLSX, XLSM, XLAM), at text file, mga larawan (JPG, PNG, WEBP, HEIC), at audio o video (MP3, MP4, M4A, WAV).",
         },
         {
-          heading: "Suriin ang bawat dokumento.",
-          body: "Tiyaking kabilang ito sa tamang matter at tama ang bersyon nito.",
+          heading: "Puwede ba akong mag-upload ng buong folder?",
+          body: "Oo. Kapag nag-upload ka ng folder, mananatili sa kaso ang ayos ng mga subfolder nito, kaya nasa inaasahang lugar ng iyong team ang ebidensya.",
         },
         {
-          heading: "Magtanong tungkol sa mga kinakailangan sa pag-upload.",
-          body: "Tingnan ang mga tagubiling available sa iyo o humingi ng tulong bago subukan ang isang hindi pamilyar na uri ng file. Huwag isama sa mga support email ang mga dokumento ng kliyente at pribadong detalye ng kaso.",
+          heading: "Ano ang dapat kong suriin bago magbahagi ng file?",
+          body: "Tiyakin kung ano ang pinapayagan ng iyong firm, na kabilang sa tamang kaso ang bawat dokumento, at na ito ang bersyong susuriin. Huwag isama ang mga dokumento ng kliyente sa mga email sa support.",
         },
       ],
       related: ["caseFiles", "helpCentre"],
