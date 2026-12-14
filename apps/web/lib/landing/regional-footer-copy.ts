@@ -11,6 +11,8 @@ type Section = {
   label?: string
   heading: string
   body: string | readonly (string | InlineLink)[]
+  /** Showcase layout only: the Legal Terminal pane (its landing card key) previewed above this step. */
+  pane?: string
 }
 
 type PageCopy = {
@@ -234,22 +236,34 @@ const PH_EN: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "Examine the same dispute from different angles",
+      heading: "See every side of a case in one view you set up",
       title: "Legal Terminal for Philippine Lawyers",
-      description: "Walk through a fictional matter and see how to review competing accounts, supporting material, and questions still open.",
-      intro: "Use a fictional walkthrough to compare accounts, review supporting records, and identify what needs another look.",
+      description: "See how Philippine lawyers can use the Legal Terminal to compare accounts, test a position against the other side’s likely argument, and weigh the evidence, using a fictional illegal dismissal case.",
+      intro: "For Philippine lawyers preparing a case. The Legal Terminal lets you arrange panes of case intelligence side by side, then save the layout and reload it on any device. The previews below use a fictional illegal dismissal case.",
       sections: [
         {
           label: "Fictional walkthrough",
+          pane: "caseReconstruction",
           heading: "Separate the accounts.",
-          body: "In a fictional delivery dispute, the supplier and buyer give different dates for receipt. Identify the record that could resolve the difference.",
+          body: "Case Reconstruction drafts a timeline from the case documents and marks each event as sourced or disputed. Here, the employer says the employee abandoned work from 4 August, and only the termination letter says so.",
         },
         {
-          heading: "Check the evidence.",
-          body: "Record what each account relies on and decide which record would help clarify when the notice arrived.  ",
+          pane: "redTeam",
+          heading: "Test your position.",
+          body: "Red Team ranks the arguments the employer is likely to make, such as absence without leave and the lack of a written protest, so you can prepare a response before they raise it.",
+        },
+        {
+          pane: "decisions",
+          heading: "Weigh the evidence.",
+          body: "Decisions shows the conclusions in the latest AI answer, the evidence for each, and the alternative it rejected. Check each point against the payroll records and the letters before you rely on it.",
+        },
+        {
+          pane: "command",
+          heading: "Keep the risks in view.",
+          body: "The case summary lists the parties, the claims, and a risk register. In this example, the position paper deadline is flagged because it was computed, not confirmed.",
         },
       ],
-      caption: "Illustrated review of a fictional delivery notice dispute.",
+      caption: "A fictional illegal dismissal case, reviewed pane by pane.",
       related: ["caseWorkspace"],
     },
     plansAndPricing: {
@@ -504,22 +518,34 @@ const KR_KO: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "하나의 사건을 여러 관점에서 검토하세요",
+      heading: "당사자 설명과 근거를 한눈에 비교하세요",
       title: "한국 변호사를 위한 리걸 터미널",
-      description: "가상의 사건을 바탕으로 상반된 설명, 이를 뒷받침하는 자료, 추가로 확인할 쟁점을 검토해 보세요.",
-      intro: "가상의 사건을 살펴보며 당사자 설명과 근거 자료를 비교하고, 추가로 확인할 쟁점을 정리하세요.",
+      description: "가상의 부당해고 구제신청 사건으로 엇갈리는 당사자 설명과 근거 자료, 상대방의 주장, 추가로 확인할 사항을 함께 검토하는 방법을 살펴보세요.",
+      intro: "한국 변호사를 위한 안내입니다. 아래 화면은 가상의 부당해고 구제신청 사건을 예로 들어 당사자 설명, 근거 자료, 상대방의 주장, 남은 확인 사항을 나란히 놓고 검토하는 방법을 보여 줍니다.",
       sections: [
         {
           label: "가상 사례",
-          heading: "엇갈리는 설명을 비교하세요.",
-          body: "납품 일정 변경 통지를 언제 받았는지 다툰다면, 도달 시점을 확인할 수 있는 기록이 무엇인지 살펴보세요.",
+          pane: "caseReconstruction",
+          heading: "엇갈리는 설명을 나눠 보세요.",
+          body: "사건 재구성 화면은 사건 기록을 시간 순서로 정리하고, 각 사건이 자료로 확인되는지 다툼이 있는지 표시합니다. 이 사례에서 회사는 8월 4일부터 무단결근했다고 주장하지만, 이를 뒷받침하는 자료는 해고 통지서뿐입니다.",
         },
         {
-          heading: "증거를 확인하세요.",
-          body: "각 주장의 근거를 적고, 통지 도달 시점을 확인할 수 있는 기록을 찾아보세요.  ",
+          pane: "evidence",
+          heading: "각 주장의 근거를 확인하세요.",
+          body: "증거·타임라인 화면에서 해고 통지서, 구제신청서, 출근 기록을 날짜별 사건과 함께 보며 회사 주장과 맞는지 비교하세요.",
+        },
+        {
+          pane: "redTeam",
+          heading: "상대방의 주장을 미리 검토하세요.",
+          body: "레드팀 분석 화면은 회사 측이 내세울 수 있는 주장을 정리합니다. 무단결근이나 서면 이의 제기가 없었다는 주장에 대한 대응과 필요한 자료를 미리 준비하세요.",
+        },
+        {
+          pane: "command",
+          heading: "다음에 확인할 사항을 정하세요.",
+          body: "사건 요약 화면은 당사자, 청구 내용, 위험 목록을 보여 줍니다. 이 사례에서는 이유서 제출 기한이 계산된 값일 뿐 노동위원회에 확인되지 않았다는 점이 표시되어 있습니다.",
         },
       ],
-      caption: "가상의 납품 일정 변경 통지 분쟁을 검토하는 예시입니다.",
+      caption: "가상의 부당해고 구제신청 사건을 화면별로 검토하는 예시입니다.",
       related: ["caseWorkspace"],
     },
     plansAndPricing: {
@@ -774,22 +800,34 @@ const KR_EN: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "Review a single case from several angles",
+      heading: "Compare the parties’ accounts and their evidence side by side",
       title: "Legal Terminal for Korean Lawyers",
-      description: "Use a fictional case to review conflicting accounts, the material behind them, and the issues still to check.",
-      intro: "Work through a fictional case to compare the parties’ accounts and supporting material, and list the issues still to check.",
+      description: "Use a fictional unfair dismissal remedy case to review conflicting accounts, the material behind them, the other side’s likely arguments, and what still needs checking.",
+      intro: "A guide for Korean lawyers. The screens below use a fictional unfair dismissal remedy case to show how to set the parties’ accounts, the supporting material, the other side’s arguments, and the open checks side by side.",
       sections: [
         {
           label: "Fictional example",
-          heading: "Compare the conflicting accounts.",
-          body: "If the parties dispute when a notice of a delivery schedule change was received, look for the records that could show when it arrived.",
+          pane: "caseReconstruction",
+          heading: "Separate the conflicting accounts.",
+          body: "The Case Reconstruction screen puts the case record in date order and marks whether each event is supported by a document or disputed. Here, the employer says the employee was absent without leave from 4 August, and only the termination notice says so.",
         },
         {
-          heading: "Check the evidence.",
-          body: "Note what each claim relies on, and find the records that could establish when the notice arrived.",
+          pane: "evidence",
+          heading: "Check what each claim relies on.",
+          body: "On the Evidence & Timeline screen, review the termination notice, the remedy application, and the attendance records next to the dated events, and compare them with the employer’s account.",
+        },
+        {
+          pane: "redTeam",
+          heading: "Review the other side’s arguments early.",
+          body: "The Red Team screen sets out the arguments the employer may raise. Prepare your response to points such as unauthorised absence and the lack of a written objection, and the material you will need.",
+        },
+        {
+          pane: "command",
+          heading: "Decide what to check next.",
+          body: "The case summary shows the parties, the claims, and a risk register. In this example, it flags that the deadline for the reasons brief was computed and has not been confirmed with the Commission.",
         },
       ],
-      caption: "An example review of a fictional dispute over a delivery schedule change notice.",
+      caption: "An example review of a fictional unfair dismissal remedy case, one screen at a time.",
       related: ["caseWorkspace"],
     },
     plansAndPricing: {
@@ -1044,22 +1082,34 @@ const PH_TL: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "Suriin ang iisang alitan mula sa iba't ibang anggulo",
+      heading: "Tingnan ang bawat panig ng kaso sa iisang view na ikaw ang nag-ayos",
       title: "Legal Terminal para sa mga Abogado sa Pilipinas",
-      description: "Dumaan sa isang kathang-isip na matter at alamin kung paano suriin ang magkasalungat na salaysay, sumusuportang materyal, at mga tanong na bukas pa.",
-      intro: "Gumamit ng kathang-isip na walkthrough para paghambingin ang mga salaysay, suriin ang mga sumusuportang rekord, at tukuyin kung ano ang kailangang tingnan muli.",
+      description: "Alamin kung paano gamitin ng mga abogado sa Pilipinas ang Legal Terminal para paghambingin ang mga salaysay, subukin ang posisyon laban sa malamang na argumento ng kabilang panig, at timbangin ang ebidensya, gamit ang isang kathang-isip na kaso ng illegal dismissal.",
+      intro: "Para sa mga abogado sa Pilipinas na naghahanda ng kaso. Sa Legal Terminal, maaari mong ayusin nang magkakatabi ang mga pane ng case intelligence, saka i-save ang layout at buksan itong muli sa anumang device. Gumagamit ang mga preview sa ibaba ng isang kathang-isip na kaso ng illegal dismissal.",
       sections: [
         {
           label: "Kathang-isip na walkthrough",
+          pane: "caseReconstruction",
           heading: "Paghiwalayin ang mga salaysay.",
-          body: "Sa isang kathang-isip na alitan sa delivery, magkaiba ang petsa ng pagtanggap na sinasabi ng supplier at ng buyer. Tukuyin ang rekord na maaaring lumutas sa pagkakaibang ito.",
+          body: "Gumagawa ang Case Reconstruction ng timeline mula sa mga dokumento ng kaso at minamarkahan kung may pinagmulang dokumento o pinagtatalunan ang bawat pangyayari. Dito, sinasabi ng employer na iniwan ng empleyado ang trabaho mula 4 Agosto, at ang termination letter lang ang nagsasabi nito.",
         },
         {
-          heading: "Suriin ang ebidensya.",
-          body: "Itala kung saan nakabatay ang bawat salaysay at pagpasyahan kung aling rekord ang makatutulong na linawin kung kailan dumating ang abiso.",
+          pane: "redTeam",
+          heading: "Subukin ang iyong posisyon.",
+          body: "Inihahanay ng Red Team ang mga argumentong malamang gamitin ng employer, gaya ng pagliban nang walang paalam at kawalan ng nakasulat na protesta, para maihanda mo ang tugon bago pa nila ito iharap.",
+        },
+        {
+          pane: "decisions",
+          heading: "Timbangin ang ebidensya.",
+          body: "Ipinapakita ng Decisions ang mga konklusyon sa pinakahuling sagot ng AI, ang ebidensya para sa bawat isa, at ang alternatibong tinanggihan nito. Suriin ang bawat punto laban sa payroll records at sa mga sulat bago mo ito pagbatayan.",
+        },
+        {
+          pane: "command",
+          heading: "Bantayan ang mga panganib.",
+          body: "Nakalista sa case summary ang mga partido, ang mga claim, at ang risk register. Sa halimbawang ito, minarkahan ang deadline ng position paper dahil kinalkula lang ito at hindi pa kumpirmado.",
         },
       ],
-      caption: "Inilarawang pagsusuri ng isang kathang-isip na alitan tungkol sa delivery notice.",
+      caption: "Isang kathang-isip na kaso ng illegal dismissal, sinuri pane por pane.",
       related: ["caseWorkspace"],
     },
     plansAndPricing: {
