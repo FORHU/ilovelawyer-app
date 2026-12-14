@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { FooterRevealPortal } from "@/components/landing/footer-reveal-portal";
 import { REGIONAL_FOOTER_PAGES, type RegionalFooterPage, type RegionalFooterTenant } from "@/config/public-footer-pages";
+import { SOCIAL_LINKS } from "@/config/social-links";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { LANGUAGE_LABELS } from "@/lib/i18n/languages";
 import { useTenantLanguages } from "@/lib/i18n/use-tenant-languages";
@@ -114,7 +115,27 @@ export function FooterSectionBase({
                 </button>
               ))}
             </div>
-            <span>&copy; ilovelawyer</span>
+            <div className="flex items-center gap-5">
+              <ul role="list" className="flex items-center gap-1">
+                {SOCIAL_LINKS.map(({ name, href, icon }) => (
+                  <li key={name}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={name}
+                      title={name}
+                      className="inline-flex size-10 items-center justify-center rounded-full text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] fill-current">
+                        <path d={icon} />
+                      </svg>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <span>&copy; ilovelawyer</span>
+            </div>
           </div>
         </div>
       </footer>
