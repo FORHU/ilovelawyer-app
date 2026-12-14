@@ -10,8 +10,8 @@ import { PageJsonLd } from "@/components/landing/page-json-ld"
 import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
-const title = "Document Upload for the UK Lawyer Pilot | ilovelawyer"
-const description = "Find out which documents to use in the invitation-only ilovelawyer UK lawyer pilot and where to get help with pilot access."
+const title = "Uploading Case Documents in the UK Pilot | ilovelawyer"
+const description = "Which documents UK solicitors use in the invitation-only ilovelawyer pilot, why your own case files stay out of it and where to get help with access."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -30,12 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const guidance = [
   {
-    title: "Check before you start.",
-    body: "Follow the walkthrough instructions. If you’re unsure which file they refer to, ask the person who invited you.",
+    title: "Which documents should I use?",
+    body: "Use the fictional materials supplied with the pilot and follow the walkthrough instructions. If you’re unsure which file they refer to, ask the person who invited you.",
   },
   {
-    title: "Keep real matter files out of the pilot",
-    body: "Keep client documents, personal information and confidential material out of the pilot. Use the supplied fictional materials even if you have a redacted copy of a real case file.",
+    title: "Why can’t I upload my own case files?",
+    body: "The pilot runs on fictional materials only, so client documents, personal information and confidential material stay out of it. Use the supplied materials even if you have a redacted copy of a real case file.",
   },
 ]
 
@@ -80,7 +80,7 @@ export default async function DocumentUploadPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Document upload · For UK solicitors</p>
             <h1 id="document-upload-title" className="font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Know what documents to use in the UK pilot
+              Case documents in the UK pilot
             </h1>
           </div>
           <div>
@@ -90,7 +90,7 @@ export default async function DocumentUploadPage() {
         </section>
 
         <section aria-labelledby="document-upload-guidance" className={SECTION}>
-          <h2 id="document-upload-guidance" className={SECTION_HEADING}>Before working with pilot documents</h2>
+          <h2 id="document-upload-guidance" className={SECTION_HEADING}>Documents in the pilot</h2>
           <div className="mt-4 grid gap-2.5 md:mt-6 md:grid-cols-2 md:gap-4">
             {guidance.map((item) => (
               <div key={item.title} className="min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5.5">

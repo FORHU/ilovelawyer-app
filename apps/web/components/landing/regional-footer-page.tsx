@@ -6,6 +6,8 @@ import { FooterSectionBase } from "@/components/landing/footer-section-base"
 import { LandingNavbar } from "@/components/landing/navbar"
 import { REGIONAL_FOOTER_PAGES, regionalFooterLabel, type RegionalFooterPage, type RegionalFooterTenant } from "@/config/public-footer-pages"
 import { getRegionalFooterCopy } from "@/lib/landing/regional-footer-copy"
+import { TerminalMockWindow } from "@/components/landing/terminal-mock-window"
+import { PANEL_TEXTURES, cardKeyOf, panelsForTenant } from "@/components/landing/terminal-panel-cards"
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold"
 const INLINE_LINK = `font-semibold text-foreground underline underline-offset-4 ${FOCUS}`
@@ -41,23 +43,35 @@ export function RegionalFooterPageBody({
     guidance: "rounded-2xl border border-border bg-card p-4 md:p-5.5",
     showcase: "rounded-xl border border-white/25 p-4",
   }[layout]
-  const steps = sections.map(({ label, heading, body }) => (
-    <Step key={heading} className={`min-w-0 ${stepStyle}`}>
-      {label && <p className="mb-1 text-sm font-semibold">{label}</p>}
-      <h2 className={`text-lg font-semibold leading-[1.4] ${headingWrap}`}>{heading}</h2>
-      <p className={`mt-2 ${layout === "showcase" ? "text-white/85" : "text-foreground/85"}`}>
-        {typeof body === "string" ? body : body.map((part) => (
-          typeof part === "string" ? part : (
-            part.href.startsWith("mailto:") ? (
-              <a key={part.href} href={part.href} className={TARGET_LINK}>{part.label}</a>
-            ) : (
-              <Link key={part.href} href={part.href} className={TARGET_LINK}>{part.label}</Link>
+  const panels = panelsForTenant(tenantCode)
+  const steps = sections.map(({ label, heading, body, pane }, index) => {
+    const panel = layout === "showcase" && pane ? panels.find((p) => cardKeyOf(p) === pane) : undefined
+    return (
+      <Step key={heading} className={`min-w-0 ${stepStyle}`}>
+        {panel && (
+          <div
+            className="mb-4 min-w-0 rounded-lg bg-brand-navy-950 bg-cover bg-center p-3"
+            style={{ backgroundImage: `url('${PANEL_TEXTURES[index % PANEL_TEXTURES.length]}')` }}
+          >
+            <TerminalMockWindow panel={panel} tenantCode={tenantCode} placement="inline" />
+          </div>
+        )}
+        {label && <p className="mb-1 text-sm font-semibold">{label}</p>}
+        <h2 className={`text-lg font-semibold leading-[1.4] ${headingWrap}`}>{heading}</h2>
+        <p className={`mt-2 ${layout === "showcase" ? "text-white/85" : "text-foreground/85"}`}>
+          {typeof body === "string" ? body : body.map((part) => (
+            typeof part === "string" ? part : (
+              part.href.startsWith("mailto:") ? (
+                <a key={part.href} href={part.href} className={TARGET_LINK}>{part.label}</a>
+              ) : (
+                <Link key={part.href} href={part.href} className={TARGET_LINK}>{part.label}</Link>
+              )
             )
-          )
-        ))}
-      </p>
-    </Step>
-  ))
+          ))}
+        </p>
+      </Step>
+    )
+  })
 
   return (
     <>
