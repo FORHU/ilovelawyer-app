@@ -20,7 +20,7 @@ ilovelawyer is a software application — not a law firm or legal service provid
   - **Visual Strategy Map**, **Mind Map**, **Timeline**, and others.
 - **Research library** — searchable case law and statutory/legislative sources, with citation checking so every quoted authority is verified against a real source document (reduces hallucinated citations).
 - **Contradiction scan** — flags inconsistencies across a case's documents and testimony.
-- **Case files, transcription, and calendar** — document management, transcription, and deadline/calendar tracking tied to each case.
+- **Case files and calendar** — document management and deadline/calendar tracking tied to each case.
 - **Firms & teams** — multi-user firm accounts (Solo/Professional/Enterprise plans), role-based invites (Owner/Admin/Member).
 
 ## Sites

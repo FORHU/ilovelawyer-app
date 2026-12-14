@@ -78,7 +78,7 @@ export default async function ResearchLibraryPage() {
       >
         Skip to content
       </a>
-      <LandingNavbar compact />
+      <LandingNavbar overHero={false} sectionLinks={false} sticky />
 
       <main id="research-library-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)]">
         <section

@@ -5,19 +5,17 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { FooterRevealPortal } from "@/components/landing/footer-reveal-portal";
-import { REGIONAL_FOOTER_PAGES, type RegionalFooterPage, type RegionalFooterTenant } from "@/config/public-footer-pages";
+import { REGIONAL_FOOTER_PAGES, regionalFooterLabel, type RegionalFooterPage } from "@/config/public-footer-pages";
 import { SOCIAL_LINKS } from "@/config/social-links";
-import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { LANGUAGE_LABELS } from "@/lib/i18n/languages";
 import { useTenantLanguages } from "@/lib/i18n/use-tenant-languages";
 import { useLanguageStore } from "@/lib/store/language.store";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
 
-type FooterLink = { key: string; href: string; labels?: Record<RegionalFooterTenant, string> };
+type FooterLink = { key: string; href: string; page?: RegionalFooterPage };
 
-function pageLink(key: RegionalFooterPage) {
-  const { path, labels } = REGIONAL_FOOTER_PAGES[key];
-  return { key, href: path, labels };
+function pageLink(key: RegionalFooterPage): FooterLink {
+  return { key, href: REGIONAL_FOOTER_PAGES[key].path, page: key };
 }
 
 const JURISDICTION_KEYS = { PH: "philippines", UK: "unitedKingdom", KR: "southKorea" } as const;
@@ -50,7 +48,7 @@ export function FooterSectionBase({
   standalone?: boolean;
   currentPage?: string;
 }) {
-  const { t } = useTranslation("landing");
+  const { t, i18n } = useTranslation("landing");
   const columns: { columnKey: string; links: FooterLink[] }[] = [
     { columnKey: "product", links: PRODUCT_LINKS },
     { columnKey: "firms", links: FIRM_LINKS },
@@ -58,7 +56,6 @@ export function FooterSectionBase({
     { columnKey: "resources", links: RESOURCE_LINKS },
     { columnKey: "company", links: COMPANY_LINKS },
   ];
-  const { locale } = getTenantCodeConfig(tenantCode);
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const languages = useTenantLanguages(tenantCode);
@@ -66,14 +63,19 @@ export function FooterSectionBase({
 
   return (
     <FooterWrapper>
-      <footer id="footer" className="bg-brand-navy-900 text-white py-16 px-6 md:px-16">
+      {/* Same footer on the landing page and every page it links to: `standalone` only changes how it
+          is mounted (in flow rather than the landing reveal), never how it looks. font-sans pins the app
+          font, since some page wrappers (PageShell) set their own. */}
+      <footer id="footer" className="bg-brand-navy-900 font-sans text-white py-16 px-6 md:px-16">
         <div className="max-w-[1440px] mx-auto">
           <div className={`grid grid-cols-2 gap-8 mb-12 ${columns.length >= 5 ? "md:grid-cols-5" : "md:grid-cols-4"}`}>
             {columns.map((col) => (
               <div key={col.columnKey} className="flex flex-col gap-3 text-sm">
                 <span className="text-[13px] text-white/50">{t(`footer.columns.${col.columnKey}.heading`)}</span>
                 {col.links.map((link) => {
-                  const regionalLabel = tenantCode === "UK" ? undefined : link.labels?.[tenantCode];
+                  // The regional sites word some pages their own way; otherwise use the shared translation
+                  // so the footer follows the display language.
+                  const regionalLabel = tenantCode === "UK" || !link.page ? undefined : regionalFooterLabel(link.page, tenantCode, i18n.language);
                   const label = regionalLabel ?? t(`footer.columns.${col.columnKey}.links.${link.key}`);
                   return (
                     <Tooltip key={link.key}>
@@ -81,13 +83,13 @@ export function FooterSectionBase({
                         <Link
                           href={standalone && link.href.startsWith("#") ? `/${link.href}` : link.href}
                           aria-current={link.href === currentPage ? "page" : undefined}
-                          lang={regionalLabel ? locale : undefined}
-                          className={`rounded-sm text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white${standalone ? " inline-flex min-h-11 items-center" : ""}${tenantCode === "KR" ? " break-keep [overflow-wrap:anywhere]" : ""}`}
+                          lang={regionalLabel ? i18n.language : undefined}
+                          className={`rounded-sm text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white${tenantCode === "KR" ? " break-keep [overflow-wrap:anywhere]" : ""}`}
                         >
                           {label}
                         </Link>
                       </TooltipTrigger>
-                      <TooltipContent lang={regionalLabel ? locale : undefined}>{label}</TooltipContent>
+                      <TooltipContent lang={regionalLabel ? i18n.language : undefined}>{label}</TooltipContent>
                     </Tooltip>
                   );
                 })}
