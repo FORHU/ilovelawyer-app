@@ -101,23 +101,27 @@ const PH_EN: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "Turn your case review into a next step",
+      heading: "Review a case with its sources, chat, and work product in one place",
       title: "Case Workspace for Philippine Lawyers",
-      description: "Plan a matter review, identify questions that could affect your decision, and record the next step.",
-      intro: "Identify the decision you need to make and the questions that could change it.",
+      description: "See how Philippine lawyers can review a matter in one case workspace, with the case’s documents, AI chat, and generated work product side by side.",
+      intro: "For Philippine lawyers preparing a matter. The Case Workspace puts a case’s sources, its chat, and its work product in one view, so you can decide what the review must resolve and leave with a next step.",
       sections: [
         {
           heading: "Define the decision.",
-          body: "Write down what you need to decide before taking the next step.",
+          body: "Write down what this review needs to decide, such as whether to accept a proposal or what to ask the other side for.",
         },
         {
-          heading: "Prioritize the checks.",
-          body: "Identify which facts or sources could change your view.",
+          heading: "Work from the case’s own sources.",
+          body: "Documents added to the case become its sources, and the case chat draws on them. Ask about one issue at a time and check each point against the document.",
+        },
+        {
+          heading: "Generate what you need.",
+          body: "Studio can build a mind map, timeline, data table, audio overview, or a downloadable Word or PDF case brief from the case’s chat and documents. Review each one before you use it.",
         },
         {
           label: "Fictional example",
           heading: "Set the next task.",
-          body: "If a supplier proposes different delivery dates, check which orders the change covers before deciding how to respond.",
+          body: "In a fictional dispute, a supplier proposes moving three deliveries back by two weeks. Check which orders the change covers and what the contract says about changing delivery dates, then record who will confirm the affected orders with the client.",
         },
       ],
       related: ["caseFiles"],
@@ -367,23 +371,27 @@ const KR_KO: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "사건을 검토하고 다음 할 일을 정하세요",
+      heading: "사건 검토의 목표를 정하고 다음 할 일까지 기록하세요",
       title: "한국 변호사를 위한 사건 작업 공간",
-      description: "사건 검토 목표를 정하고, 판단에 영향을 줄 쟁점과 다음에 할 일을 정리하세요.",
-      intro: "이번 검토에서 무엇을 판단할지 정하고, 판단에 영향을 줄 사실과 질문부터 살펴보세요.",
+      description: "사건 검토에서 무엇을 판단할지 정하고, 판단에 영향을 줄 쟁점의 우선순위와 다음에 할 일을 정리하는 방법을 살펴보세요.",
+      intro: "한국 변호사를 위한 안내입니다. 이번 검토에서 무엇을 판단할지 정하고, 판단을 바꿀 수 있는 질문부터 확인한 뒤, 다음에 할 일을 기록해 두세요.",
       sections: [
         {
           heading: "검토 목표를 정하세요.",
-          body: "다음 단계로 넘어가기 전에 어떤 판단이 필요한지 적으세요.",
+          body: "제안을 받아들일지, 상대방에게 무엇을 요청할지처럼 이번 검토에서 판단할 내용을 한 문장으로 적으세요.",
         },
         {
           heading: "확인할 사항의 우선순위를 정하세요.",
-          body: "판단을 바꿀 수 있는 사실이나 자료부터 살펴보세요.",
+          body: "판단을 바꿀 수 있는 질문을 적고, 각각 법령·판례 조사, 의뢰인 확인, 증거 검토 중 무엇이 필요한지 표시하세요. 가장 중요한 것부터 처리하세요.",
+        },
+        {
+          heading: "결과와 다음 할 일을 기록하세요.",
+          body: "결정한 내용, 아직 남은 쟁점, 누가 무엇을 할지 적어 두세요. 다음에 사건을 다시 볼 때 이 기록에서 시작할 수 있습니다.",
         },
         {
           label: "가상 사례",
-          heading: "다음 단계를 기록하세요.",
-          body: "공급업체가 변경 일정을 제안했다면, 답변하기 전에 어느 주문에 적용되는지 확인하세요.",
+          heading: "다음 단계를 정하세요.",
+          body: "가상의 사례에서 공급업체가 납품 세 건을 2주씩 미루자고 제안했습니다. 변경이 적용되는 주문과 납기 변경에 관한 계약 조항을 확인하고, 답변하기 전에 의뢰인과 해당 주문을 확인할 담당자를 정하세요.",
         },
       ],
       related: ["caseFiles"],
@@ -633,23 +641,27 @@ const KR_EN: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "Review the case and decide the next step",
+      heading: "Set the goal of each case review and record what comes next",
       title: "Case Workspace for Korean Lawyers",
-      description: "Set the goal of your case review and organize the issues that could affect your decision and what to do next.",
-      intro: "Decide what this review needs to determine, and start with the facts and questions that could affect that decision.",
+      description: "See how to decide what a case review needs to determine, prioritize the issues that could change it, and record what to do next.",
+      intro: "A guide for Korean lawyers. Decide what this review needs to determine, check the questions that could change your decision first, and record what to do next.",
       sections: [
         {
           heading: "Set the review goal.",
-          body: "Write down what you need to decide before moving to the next step.",
+          body: "In one sentence, write down what this review needs to decide, such as whether to accept a proposal or what to ask the other side for.",
         },
         {
           heading: "Prioritize what to check.",
-          body: "Start with the facts or materials that could change your decision.",
+          body: "List the questions that could change your decision, and note whether each needs statute or case law research, a check with the client, or a review of the evidence. Deal with the most important first.",
+        },
+        {
+          heading: "Record the outcome and next steps.",
+          body: "Write down what you decided, which issues remain open, and who will do what. The next time you return to the case, you can start from this record.",
         },
         {
           label: "Fictional example",
-          heading: "Record the next step.",
-          body: "If a supplier proposes a revised schedule, check which orders it applies to before you respond.",
+          heading: "Decide the next step.",
+          body: "In a fictional case, a supplier proposes delaying three deliveries by two weeks each. Check which orders the change applies to and what the contract says about changing delivery dates, and decide who will confirm the affected orders with the client before you reply.",
         },
       ],
       related: ["caseFiles"],
@@ -899,23 +911,27 @@ const PH_TL: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "Gawing susunod na hakbang ang iyong case review",
+      heading: "Suriin ang kaso kasama ang mga source, chat, at work product nito sa iisang lugar",
       title: "Case Workspace para sa mga Abogado sa Pilipinas",
-      description: "Planuhin ang pagsusuri ng isang matter, tukuyin ang mga tanong na maaaring makaapekto sa iyong desisyon, at itala ang susunod na hakbang.",
-      intro: "Tukuyin ang desisyong kailangan mong gawin at ang mga tanong na maaaring magpabago rito.",
+      description: "Alamin kung paano masusuri ng mga abogado sa Pilipinas ang isang matter sa iisang case workspace, kung saan magkakatabi ang mga dokumento ng kaso, ang AI chat, at ang nabuong work product.",
+      intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Pinagsasama ng Case Workspace sa iisang view ang mga source, chat, at work product ng kaso, para matukoy mo kung ano ang dapat lutasin ng review at may malinaw kang susunod na hakbang.",
       sections: [
         {
           heading: "Tukuyin ang desisyon.",
-          body: "Isulat kung ano ang kailangan mong pagpasyahan bago gawin ang susunod na hakbang.",
+          body: "Isulat kung ano ang kailangang pagpasyahan sa review na ito, gaya ng kung tatanggapin ang isang mungkahi o kung ano ang hihilingin sa kabilang panig.",
         },
         {
-          heading: "Unahin ang mga dapat suriin.",
-          body: "Tukuyin kung aling mga katotohanan o source ang maaaring magpabago sa iyong pananaw.",
+          heading: "Gamitin ang sariling mga source ng kaso.",
+          body: "Nagiging source ng kaso ang mga dokumentong idinagdag dito, at ginagamit ang mga ito ng chat ng kaso. Isa-isahin ang mga isyu at suriin ang bawat punto laban sa dokumento.",
+        },
+        {
+          heading: "Gawin ang kailangan mo.",
+          body: "Kayang gumawa ng Studio ng mind map, timeline, data table, audio overview, o case brief na mada-download bilang Word o PDF mula sa chat at mga dokumento ng kaso. Suriin ang bawat isa bago gamitin.",
         },
         {
           label: "Kathang-isip na halimbawa",
           heading: "Itakda ang susunod na gawain.",
-          body: "Kung magmungkahi ang isang supplier ng ibang delivery date, alamin kung aling mga order ang saklaw ng pagbabago bago magpasya kung paano tutugon.",
+          body: "Sa isang kathang-isip na alitan, nagmungkahi ang isang supplier na iurong nang dalawang linggo ang tatlong delivery. Alamin kung aling mga order ang saklaw ng pagbabago at kung ano ang sinasabi ng kontrata tungkol sa pagbabago ng delivery date, saka itala kung sino ang magkukumpirma ng mga apektadong order sa kliyente.",
         },
       ],
       related: ["caseFiles"],
