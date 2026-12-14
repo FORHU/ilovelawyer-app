@@ -8,9 +8,10 @@ import { RegionalFooterContent, getRegionalFooterMetadata } from "@/components/l
 import { PageJsonLd } from "@/components/landing/page-json-ld"
 import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
+import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
 
 const title = "Case Files for UK Solicitors | ilovelawyer"
-const description = "See how UK solicitors can organise matter documents, key dates and open questions for review in the ilovelawyer workspace. Learn about pilot access."
+const description = "How UK solicitors can organise the documents, key dates and open questions in a matter, so a review starts from what the evidence shows."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -30,15 +31,51 @@ export async function generateMetadata(): Promise<Metadata> {
 const workflow = [
   {
     title: "Start with the key dates",
-    body: "Write a short chronology. Note which dates are confirmed and which you still need to check.",
+    body: "Write a short chronology of the events. Mark each date as confirmed or still to check, and note where it came from.",
   },
   {
-    title: "Identify the documents that matter",
-    body: "List the documents that support each event, such as an agreement, an email or a delivery record. Make a note of what each document shows and what’s missing.",
+    title: "Link each document to the facts",
+    body: "For each event, list the documents that support it, such as an agreement, an email or a delivery record. Note what each one shows and what it doesn’t.",
   },
   {
-    title: "Write down the open questions",
-    body: "Record conflicting accounts, gaps in the evidence and questions for your next review. Keep those separate from the facts you’ve already confirmed.",
+    title: "Keep the open questions separate",
+    body: "Record conflicting accounts, gaps in the evidence and documents you still need. Keep them apart from confirmed facts, so the next review starts with what is unresolved.",
+  },
+]
+
+const example = [
+  {
+    term: "The dispute",
+    detail: "A buyer says the goods arrived late. The supplier says it delivered them on time.",
+  },
+  {
+    term: "The documents",
+    detail: "An order confirmation with the agreed date, a delivery note signed on 12 March, and the buyer’s email of 14 March saying the goods hadn’t arrived.",
+  },
+  {
+    term: "The open question",
+    detail: "Who signed the delivery note, and for which order? Ask for the courier’s proof of delivery before the review.",
+  },
+]
+
+type AnswerPart = string | { href: string; label: string }
+
+const questions: { title: string; body: AnswerPart[] }[] = [
+  {
+    title: "Can I upload my own case files during the pilot?",
+    body: [UK_PILOT_DOCUMENT_POLICY],
+  },
+  {
+    title: "How should I handle documents that disagree?",
+    body: ["Compare the originals, note exactly where the accounts differ and record what would resolve the difference. Keep both versions until you have resolved it."],
+  },
+  {
+    title: "Who can open Case Files?",
+    body: ["Access to the UK lawyer pilot is by invitation. Follow the link in your invitation email to set up access, or see the pilot page."],
+  },
+  {
+    title: "Where can I explore a research question?",
+    body: ["See ", { href: "/ai-legal-consultation", label: "AI Legal Consultation" }, " for how to turn a question from your case review into a research plan."],
   },
 ]
 
@@ -62,7 +99,7 @@ export default async function CaseFilesPage() {
         Skip to content
       </a>
       <LandingNavbar overHero={false} sectionLinks={false} sticky />
-      <PageJsonLd tenantCode="UK" page="caseFiles" />
+      <PageJsonLd tenantCode="UK" page="caseFiles" faq={questions.map(({ title, body }) => ({ question: title, answer: body }))} />
 
       <main id="case-files-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)]">
         <section
@@ -72,19 +109,19 @@ export default async function CaseFilesPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Case Files · For UK solicitors</p>
             <h1 id="case-files-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Prepare the documents that matter
+              See what each document supports
             </h1>
           </div>
           <div>
             <p className={`max-w-[60ch] md:text-lg md:leading-[1.65] ${SECONDARY_TEXT}`}>
-              Put the key documents and dates in order so you can see what supports each account and what’s still missing.
+              For UK solicitors preparing a matter. Put the key documents and dates in order, link each one to the facts it supports, and see what is agreed, what is disputed and what is still missing.
             </p>
             <UkPilotAccessActions />
           </div>
         </section>
 
         <section aria-labelledby="case-files-workflow" className={SECTION}>
-          <h2 id="case-files-workflow" className={SECTION_HEADING}>Prepare a matter for review</h2>
+          <h2 id="case-files-workflow" className={SECTION_HEADING}>Get a matter ready for review</h2>
           <ol role="list" className="mt-4 grid gap-2.5 md:mt-6 md:grid-cols-3 md:gap-4">
             {workflow.map((step, index) => (
               <li key={step.title} className="min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5.5">
@@ -99,17 +136,17 @@ export default async function CaseFilesPage() {
         <section aria-labelledby="case-files-example" className={SECTION}>
           <div className="grid items-start gap-4 rounded-2xl border border-white/25 bg-brand-navy-900 p-5 text-white md:gap-6 md:p-8 min-[60rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] min-[60rem]:gap-x-10">
             <h2 id="case-files-example" className={SECTION_HEADING}>Fictional example</h2>
-            <div className="min-w-0 border-s-2 border-brand-gold ps-3 md:ps-4.5">
-              <p>
-                <strong>Follow the evidence.</strong> In a fictional delivery dispute, compare the date on the delivery note with the buyer’s email. Note which document you still need to check.
-              </p>
-              <ul className="my-3.5 list-disc ps-5">
-                <li>Order confirmation</li>
-                <li>Delivery note</li>
-                <li>Email</li>
-              </ul>
-              <p className="text-sm leading-[1.65] text-white/80">
-                Use fictional material for your first walkthrough. Leave out client names, confidential documents and identifying details.
+            <div className="min-w-0">
+              <dl className="grid gap-3 border-s-2 border-brand-gold ps-3 leading-[1.6] md:gap-4 md:ps-4.5 md:text-lg md:leading-[1.6]">
+                {example.map((item) => (
+                  <div key={item.term}>
+                    <dt className="font-semibold">{item.term}</dt>
+                    <dd className="select-text text-white/90">{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm leading-[1.65] text-white/80">
+                {UK_PILOT_DOCUMENT_POLICY} Leave out client names, confidential documents and identifying details.
               </p>
             </div>
           </div>
@@ -118,25 +155,24 @@ export default async function CaseFilesPage() {
         <section aria-labelledby="case-files-questions" className={SECTION}>
           <h2 id="case-files-questions" className={SECTION_HEADING}>Common questions</h2>
           <div className="mt-4 max-w-[70ch] divide-y divide-border">
-            <article className="py-4">
-              <h3 className={ITEM_HEADING}>Who can open the Case Files workspace?</h3>
-              <p className={`mt-2 ${SECONDARY_TEXT}`}>
-                Access to the UK lawyer pilot is by invitation. Visit the pilot page for setup and sign-in instructions.
-              </p>
-            </article>
-            <article className="py-4">
-              <h3 className={ITEM_HEADING}>Where can I explore a research question?</h3>
-              <p className={`mt-2 ${SECONDARY_TEXT}`}>
-                See{" "}
-                <Link
-                  href="/ai-legal-consultation"
-                  className={`inline-flex min-h-11 max-w-full items-center align-middle font-semibold text-foreground underline underline-offset-4 ${LINK_FOCUS}`}
-                >
-                  AI Legal Consultation
-                </Link>{" "}
-                for an example of how to turn a question from your case review into a research plan.
-              </p>
-            </article>
+            {questions.map((question) => (
+              <article key={question.title} className="py-4">
+                <h3 className={ITEM_HEADING}>{question.title}</h3>
+                <p className={`mt-2 ${SECONDARY_TEXT}`}>
+                  {question.body.map((part) => (
+                    typeof part === "string" ? part : (
+                      <Link
+                        key={part.href}
+                        href={part.href}
+                        className={`inline-flex min-h-11 max-w-full items-center align-middle font-semibold text-foreground underline underline-offset-4 ${LINK_FOCUS}`}
+                      >
+                        {part.label}
+                      </Link>
+                    )
+                  ))}
+                </p>
+              </article>
+            ))}
           </div>
         </section>
       </main>
