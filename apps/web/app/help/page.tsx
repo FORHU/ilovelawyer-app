@@ -11,8 +11,8 @@ import { PageJsonLd } from "@/components/landing/page-json-ld"
 import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
-const title = "UK Help Centre and FAQ | ilovelawyer"
-const description = "Get help with UK lawyer pilot invitations, sign-in and password resets, and find answers about ilovelawyer research, case preparation and firm access."
+const title = "Help Centre and FAQ for UK Solicitors | ilovelawyer"
+const description = "Answers for UK solicitors on pilot invitations, signing in and password resets, AI-assisted legal research, case preparation and firm access."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -60,11 +60,11 @@ export default async function HelpPage() {
           className="grid items-center gap-5 py-9 md:pt-14 md:pb-12 min-[60rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[60rem]:gap-16 min-[60rem]:pt-19 min-[60rem]:pb-16"
         >
           <h1 id="help-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-            Get help with the UK lawyer pilot
+            Help Centre for UK solicitors
           </h1>
           <div>
             <p className="max-w-[60ch] text-foreground/75 md:text-lg md:leading-[1.65]">
-              Find your next step if you’re setting up an invited account, trying to sign in or looking for an answer about the workspace.
+              Answers on your pilot invitation, signing in, AI-assisted legal research, case preparation and firm access, and how to contact us.
             </p>
             <div className="mt-5.5 flex flex-wrap gap-3">
               <Link href="/login" className={`${action} bg-brand-gold text-brand-gold-foreground`}>
@@ -85,7 +85,7 @@ export default async function HelpPage() {
           <h2 id="account-help" className={sectionHeading}>Invitation and account help</h2>
           <div className="mt-4 max-w-[70ch] divide-y divide-border rounded-2xl border border-border bg-card px-4 md:mt-6 md:px-6">
             <div className="py-4">
-              <h3 className={questionHeading}>Start with the email that received your invitation.</h3>
+              <h3 className={questionHeading}>How do I set up my invited account?</h3>
               <p className="mt-2 text-foreground/75">
                 Follow the invitation to set up access, or use password reset if you already have an account. If the link has expired or you were expecting an invitation, contact the person coordinating your pilot access.
               </p>
