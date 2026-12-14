@@ -180,7 +180,14 @@
     }
   },
   "footer": {
-    "operator": "Pinapatakbo ang ilovelawyer ng FORHU Inc., isang korporasyong Delaware (File No. 10371682). Kinatawan: Jungkwan Shin. 30 Wall Street, 8th Floor, New York, NY 10005, USA. Makipag-ugnayan: ilovelawyer@forhu.ai.",
+    "contact": {
+      "heading": "May tanong? Mag-email sa amin",
+      "gmail": "Buksan sa Gmail",
+      "gmailHint": "Magbubukas ng bagong Gmail message para sa amin sa bagong tab",
+      "copy": "Kopyahin ang address",
+      "copied": "Nakopya na",
+      "mailHint": "Bubuksan ang iyong email app"
+    },
     "columns": {
       "product": {
         "heading": "Produkto",

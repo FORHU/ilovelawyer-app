@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { Check, Copy, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { FooterRevealPortal } from "@/components/landing/footer-reveal-portal";
@@ -16,6 +17,79 @@ type FooterLink = { key: string; href: string; page?: RegionalFooterPage };
 
 function pageLink(key: RegionalFooterPage): FooterLink {
   return { key, href: REGIONAL_FOOTER_PAGES[key].path, page: key };
+}
+
+const SUPPORT_EMAIL = "ilovelawyer@forhu.ai";
+// Gmail's web compose screen, addressed to support. Visitors who use another mail service take
+// the address itself (a mailto: link to their default app) or copy it.
+const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SUPPORT_EMAIL)}`;
+const PILL =
+  "inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
+/** How to reach support: Gmail compose in a new tab, the address as a mailto: link, or a copy button. */
+function FooterContact() {
+  const { t } = useTranslation("landing");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copyAddress = () => {
+    // Clipboard access can be refused (permissions, an insecure origin); the address stays on screen.
+    navigator.clipboard?.writeText(SUPPORT_EMAIL).then(() => setCopied(true), () => {});
+  };
+
+  return (
+    <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-white/[0.12] bg-white/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white">
+          <Mail className="size-[18px]" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[13px] text-white/60">{t("footer.contact.heading")}</p>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="rounded-sm text-[15px] font-medium text-white underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </TooltipTrigger>
+            <TooltipContent>{t("footer.contact.mailHint")}</TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <a
+              href={GMAIL_COMPOSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${PILL} bg-white text-[#1a1a1a] hover:bg-white/85`}
+            >
+              <Mail aria-hidden className="size-4" />
+              {t("footer.contact.gmail")}
+            </a>
+          </TooltipTrigger>
+          <TooltipContent>{t("footer.contact.gmailHint")}</TooltipContent>
+        </Tooltip>
+        <button
+          type="button"
+          onClick={copyAddress}
+          className={`${PILL} border border-white/30 text-white/85 hover:border-white/60 hover:text-white`}
+        >
+          {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+          {/* Announced when it flips to "Copied". */}
+          <span aria-live="polite">{copied ? t("footer.contact.copied") : t("footer.contact.copy")}</span>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 const JURISDICTION_KEYS = { PH: "philippines", UK: "unitedKingdom", KR: "southKorea" } as const;
@@ -97,7 +171,7 @@ export function FooterSectionBase({
             ))}
           </div>
 
-          <p className="mb-6 max-w-[900px] text-pretty text-[13px] leading-[1.6] text-white/60">{t("footer.operator")}</p>
+          <FooterContact />
 
           <div className="pt-5 border-t border-white/[0.16] flex items-center justify-between gap-6 flex-wrap text-[13px] text-white/70">
             <div className="flex gap-2.5">
