@@ -77,9 +77,9 @@ const PH_EN: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "Keep every document tied to the facts it supports",
-      title: "Case Files for Philippine Lawyers",
-      description: "See how Philippine lawyers can keep a matter’s documents and key dates in one case, and spot gaps and conflicting records before a review.",
+      heading: "Case file management that ties each document to the facts",
+      title: "Case File Management for Philippine Lawyers",
+      description: "Keep a case’s documents and key dates in one place, see which facts each document supports, and spot gaps or conflicting records. For Philippine lawyers.",
       intro: "For Philippine lawyers preparing a matter. Keep a case’s documents and key dates in one place, note what each document supports, and spot gaps or conflicting dates before your review.",
       sections: [
         {
@@ -103,9 +103,9 @@ const PH_EN: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "Review a case with its sources, chat, and work product in one place",
-      title: "Case Workspace for Philippine Lawyers",
-      description: "See how Philippine lawyers can review a matter in one case workspace, with the case’s documents, AI chat, and generated work product side by side.",
+      heading: "One case workspace for sources, AI chat, and work product",
+      title: "Case Management Workspace for Philippine Lawyers",
+      description: "Review a case with its documents, an AI chat grounded in them, and work product such as case briefs and timelines side by side. For Philippine law firms.",
       intro: "For Philippine lawyers preparing a matter. The Case Workspace puts a case’s sources, its chat, and its work product in one view, so you can decide what the review must resolve and leave with a next step.",
       sections: [
         {
@@ -129,9 +129,9 @@ const PH_EN: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "From the facts of a case to cited research",
-      title: "AI Legal Consultation for Philippine Lawyers",
-      description: "See how Philippine lawyers can turn case facts into a research question, get an answer that cites Philippine jurisprudence, and check each source.",
+      heading: "AI legal research with cited Philippine jurisprudence",
+      title: "AI Legal Research for Philippine Lawyers",
+      description: "Turn the facts of a case into a research question and get an AI answer that cites Philippine jurisprudence, with each source to check. For Philippine lawyers.",
       intro: "For Philippine lawyers preparing a matter. Set out the facts, ask one focused question and get an answer that cites Philippine jurisprudence, with the related cases listed beside it. Read the sources before relying on the answer. For advice about your own matter, speak with a qualified lawyer.",
       sections: [
         {
@@ -236,9 +236,9 @@ const PH_EN: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "See every side of a case in one view you set up",
-      title: "Legal Terminal for Philippine Lawyers",
-      description: "See how Philippine lawyers can use the Legal Terminal to compare accounts, test a position against the other side’s likely argument, and weigh the evidence, using a fictional illegal dismissal case.",
+      heading: "Legal case analysis: see every side of a case in one view",
+      title: "Legal Case Analysis Terminal for Philippine Lawyers",
+      description: "Compare each party’s account, test your position against the other side, and weigh the evidence in one view you set up. Shown with a fictional illegal dismissal case.",
       intro: "For Philippine lawyers preparing a case. The Legal Terminal lets you arrange panes of case intelligence side by side, then save the layout and reload it on any device. The previews below use a fictional illegal dismissal case.",
       sections: [
         {
@@ -284,19 +284,27 @@ const PH_EN: RegionalFooterCopy = {
       related: ["helpCentre"],
     },
     researchLibrary: {
-      heading: "Build a source record you can return to",
-      title: "Research Library for Philippine Lawyers",
-      description: "Keep a practical record of legal sources, relevant passages, and follow-up checks for a matter.",
-      intro: "Keep the original reference, relevant passage, and next check together for each research question.",
+      heading: "Search Philippine jurisprudence, republic acts, and the codals",
+      title: "Philippine Jurisprudence and Republic Acts Search",
+      description: "Browse Philippine jurisprudence and republic acts, search by case title, G.R. number, or R.A. number, and open the codals. A research library for Philippine lawyers.",
+      intro: "For Philippine lawyers researching a case. Find decisions and republic acts, open the codals, and read each source in full before you cite it.",
       sections: [
         {
-          heading: "Keep a source note.",
-          body: "Record the title, citation or reference, and where to find the original. Note which passage bears on your question.",
+          heading: "Browse or search.",
+          body: "Browse Philippine jurisprudence and republic acts, or search by case title, G.R. number, or R.A. number.",
+        },
+        {
+          heading: "Open the codals.",
+          body: "Go straight to the unannotated text of the codals, such as the Civil Code, the Revised Penal Code, the Labor Code, and the 1987 Constitution.",
+        },
+        {
+          heading: "Read the source in full.",
+          body: "Open the decision or the law itself before you cite it, and check that the text you quote is the one that applies to your case.",
         },
         {
           label: "Fictional example",
-          heading: "Make the source useful.",
-          body: "Record where a notice clause came from and confirm it is from the signed agreement before using it in a fictional review.",
+          heading: "Keep a source note.",
+          body: "For a fictional illegal dismissal case, note the decisions you found on the notice requirement, the passage that bears on your case, and what you still need to read.",
         },
       ],
       related: ["aiConsultation"],
@@ -359,9 +367,9 @@ const KR_KO: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "사건 문서를 사실관계와 연결해 정리하세요",
-      title: "한국 변호사를 위한 사건 파일 정리",
-      description: "사건 기록과 문서를 한곳에서 관리하고, 주요 일자와 추가로 확인할 증거를 정리하는 방법을 살펴보세요.",
+      heading: "사건 문서 관리, 문서를 사실관계와 연결해 정리하세요",
+      title: "한국 변호사를 위한 사건 문서 관리",
+      description: "사건 기록과 문서를 한곳에서 관리하고, 주요 일자와 추가로 확인할 증거를 정리하는 사건 문서 관리 방법을 살펴보세요.",
       intro: "한국 변호사를 위한 안내입니다. 사건 기록과 문서를 한곳에서 관리하고, 각 문서가 어떤 사실을 뒷받침하는지 정리하세요. 일자가 서로 다르거나 빠진 기록이 있으면 검토 전에 표시해 두세요.",
       sections: [
         {
@@ -385,9 +393,9 @@ const KR_KO: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "사건 검토의 목표를 정하고 다음 할 일까지 기록하세요",
-      title: "한국 변호사를 위한 사건 작업 공간",
-      description: "사건 검토에서 무엇을 판단할지 정하고, 판단에 영향을 줄 쟁점의 우선순위와 다음에 할 일을 정리하는 방법을 살펴보세요.",
+      heading: "사건 관리 작업 공간, 검토 목표부터 다음 할 일까지",
+      title: "한국 변호사를 위한 사건 관리 작업 공간",
+      description: "사건 관리 작업 공간에서 이번 검토로 무엇을 판단할지 정하고, 판단에 영향을 줄 쟁점의 우선순위와 다음에 할 일을 정리하는 방법을 살펴보세요.",
       intro: "한국 변호사를 위한 안내입니다. 이번 검토에서 무엇을 판단할지 정하고, 판단을 바꿀 수 있는 질문부터 확인한 뒤, 다음에 할 일을 기록해 두세요.",
       sections: [
         {
@@ -411,7 +419,7 @@ const KR_KO: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "핵심 사실에서 출발해 법령과 판례로 답을 찾으세요",
+      heading: "AI 법률 리서치, 핵심 사실에서 법령과 판례까지",
       title: "한국 변호사를 위한 AI 법률 리서치",
       description: "핵심 사실로 리서치 질문을 정하고, 한국 법령·자치법규·법원 판결을 근거로 한 AI 답변과 인용된 원문을 검토하는 방법을 살펴보세요.",
       intro: "한국 변호사를 위한 안내입니다. 핵심 사실을 바탕으로 질문하면 AI가 한국 법령·자치법규와 법원 판결을 찾아 근거로 답하고, 법령명과 조문, 사건번호를 밝힙니다. 답변을 활용하기 전에 원문을 확인하세요. 개별 사건에 대한 법률 자문은 변호사에게 문의하세요.",
@@ -518,8 +526,8 @@ const KR_KO: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "당사자 설명과 근거를 한눈에 비교하세요",
-      title: "한국 변호사를 위한 리걸 터미널",
+      heading: "사건 분석, 당사자 설명과 근거를 한눈에 비교하세요",
+      title: "한국 변호사를 위한 사건 분석 리걸 터미널",
       description: "가상의 부당해고 구제신청 사건으로 엇갈리는 당사자 설명과 근거 자료, 상대방의 주장, 추가로 확인할 사항을 함께 검토하는 방법을 살펴보세요.",
       intro: "한국 변호사를 위한 안내입니다. 아래 화면은 가상의 부당해고 구제신청 사건을 예로 들어 당사자 설명, 근거 자료, 상대방의 주장, 남은 확인 사항을 나란히 놓고 검토하는 방법을 보여 줍니다.",
       sections: [
@@ -566,19 +574,27 @@ const KR_KO: RegionalFooterCopy = {
       related: ["helpCentre"],
     },
     researchLibrary: {
-      heading: "확인한 법률 자료를 다시 찾기 쉽게 정리하세요",
-      title: "한국 변호사를 위한 리서치 라이브러리",
-      description: "사건과 관련된 법률 자료의 출처, 핵심 부분, 추가 확인 사항을 정리하는 방법을 살펴보세요.",
-      intro: "원문을 찾을 수 있는 정보와 관련 부분, 다음에 확인할 사항을 함께 기록하세요.",
+      heading: "한국 판례와 법령을 검색하고 원문으로 확인하세요",
+      title: "한국 판례·법령 검색 리서치 라이브러리",
+      description: "대법원과 각급 법원의 최신 판례를 법원별로 찾아보고, 법령명으로 법률·시행령·시행규칙을 검색하세요. 국가법령정보센터(law.go.kr) 자료를 바탕으로 한 변호사용 리서치 라이브러리입니다.",
+      intro: "한국 변호사를 위한 안내입니다. 법원별 최신 판례를 찾아보고, 법령명으로 법률·시행령·시행규칙을 검색한 뒤, 인용하기 전에 원문 전체를 확인하세요.",
       sections: [
         {
-          heading: "자료의 출처를 기록하세요.",
-          body: "제목과 인용 정보, 원문을 찾을 수 있는 위치를 적으세요. 검토 중인 질문과 관련된 부분도 표시하세요.",
+          heading: "판례를 법원별로 찾아보세요.",
+          body: "대법원, 고등법원, 지방법원 등 법원을 골라 최신 판례부터 살펴보세요. 판결마다 판시사항과 판결요지를 함께 확인할 수 있습니다.",
+        },
+        {
+          heading: "법령명으로 검색하세요.",
+          body: "법률, 시행령, 시행규칙을 이름으로 검색하세요. 자료는 국가법령정보센터(law.go.kr)에서 가져옵니다.",
+        },
+        {
+          heading: "원문을 끝까지 확인하세요.",
+          body: "인용하기 전에 판결이나 법령 원문을 직접 읽고, 검토 중인 사건에 적용되는 시점의 내용인지 확인하세요.",
         },
         {
           label: "가상 사례",
-          heading: "원문이 무엇인지 기록하세요.",
-          body: "가상의 납품 분쟁이라면 검토 중인 통지 조항이 당사자가 서명한 계약서에 있는지 확인하세요.",
+          heading: "자료 메모를 남기세요.",
+          body: "가상의 부당해고 사건이라면 찾은 판례, 사건과 관련된 부분, 아직 읽지 않은 자료를 함께 기록해 두세요.",
         },
       ],
       related: ["aiConsultation"],
@@ -641,9 +657,9 @@ const KR_EN: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "Keep each case document tied to the facts it supports",
-      title: "Case Files for Korean Lawyers",
-      description: "See how to keep case records and documents in one place, and organize the key dates and the evidence you still need to check.",
+      heading: "Case document management that ties each document to the facts",
+      title: "Case Document Management for Korean Lawyers",
+      description: "Keep case records and documents in one place, and organize the key dates and the evidence you still need to check. For Korean lawyers.",
       intro: "A guide for Korean lawyers. Keep case records and documents in one place, and note which facts each document supports. Flag conflicting dates or missing records before your review.",
       sections: [
         {
@@ -667,9 +683,9 @@ const KR_EN: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "Set the goal of each case review and record what comes next",
-      title: "Case Workspace for Korean Lawyers",
-      description: "See how to decide what a case review needs to determine, prioritize the issues that could change it, and record what to do next.",
+      heading: "A case management workspace, from review goal to next step",
+      title: "Case Management Workspace for Korean Lawyers",
+      description: "Use a case management workspace to decide what a review needs to determine, prioritize the issues that could change it, and record what to do next.",
       intro: "A guide for Korean lawyers. Decide what this review needs to determine, check the questions that could change your decision first, and record what to do next.",
       sections: [
         {
@@ -693,7 +709,7 @@ const KR_EN: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "Start from the facts and find answers in Korean law",
+      heading: "AI legal research, from the key facts to Korean statutes and case law",
       title: "AI Legal Research for Korean Lawyers",
       description: "See how Korean lawyers can frame a research question and review an AI answer based on Korean statutes, local ordinances and court decisions, with each source cited.",
       intro: "A guide for Korean lawyers. Ask a question based on the key facts, and the AI finds Korean statutes, local ordinances and court decisions and answers with them, naming the statute and article or the case number. Check the original before relying on an answer. For legal advice on your own matter, speak with a lawyer.",
@@ -800,8 +816,8 @@ const KR_EN: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "Compare the parties’ accounts and their evidence side by side",
-      title: "Legal Terminal for Korean Lawyers",
+      heading: "Case analysis: compare the parties’ accounts and evidence side by side",
+      title: "Case Analysis Legal Terminal for Korean Lawyers",
       description: "Use a fictional unfair dismissal remedy case to review conflicting accounts, the material behind them, the other side’s likely arguments, and what still needs checking.",
       intro: "A guide for Korean lawyers. The screens below use a fictional unfair dismissal remedy case to show how to set the parties’ accounts, the supporting material, the other side’s arguments, and the open checks side by side.",
       sections: [
@@ -848,19 +864,27 @@ const KR_EN: RegionalFooterCopy = {
       related: ["helpCentre"],
     },
     researchLibrary: {
-      heading: "Keep the legal sources you’ve checked easy to find again",
-      title: "Research Library for Korean Lawyers",
-      description: "See how to record the source, key passages, and follow-up checks for legal materials related to a case.",
-      intro: "Record where to find the original, the relevant passage, and what to check next, all in one place.",
+      heading: "Search Korean case law and statutes, then check the original",
+      title: "Korean Case Law and Statutes Research Library",
+      description: "Browse the latest decisions from Korean courts by court, and search statutes, enforcement decrees, and rules by name. A research library for lawyers, based on law.go.kr.",
+      intro: "A guide for Korean lawyers. Browse recent decisions by court, search statutes, decrees, and rules by name, and read the full original before you cite it.",
       sections: [
         {
-          heading: "Record the source.",
-          body: "Note the title, citation, and where to find the original. Mark the passages relevant to the question you’re reviewing.",
+          heading: "Browse decisions by court.",
+          body: "Pick a court, such as the Supreme Court, a High Court, or a District Court, and start from the latest decisions. Each decision shows its holdings and summary of judgment.",
+        },
+        {
+          heading: "Search statutes by name.",
+          body: "Search acts, enforcement decrees, and enforcement rules by name. The material comes from the National Law Information Center (law.go.kr).",
+        },
+        {
+          heading: "Read the original in full.",
+          body: "Read the decision or the statute itself before you cite it, and check that the text applies at the time that matters to your case.",
         },
         {
           label: "Fictional example",
-          heading: "Record what the original is.",
-          body: "In a fictional delivery dispute, check that the notice clause you’re reviewing appears in the contract the parties signed.",
+          heading: "Keep a source note.",
+          body: "For a fictional unfair dismissal case, note the decisions you found, the part that bears on your case, and what you still need to read.",
         },
       ],
       related: ["aiConsultation"],
@@ -923,9 +947,9 @@ const PH_TL: RegionalFooterCopy = {
       ],
     },
     caseFiles: {
-      heading: "Iugnay ang bawat dokumento sa katotohanang sinusuportahan nito",
-      title: "Mga Case File para sa mga Abogado sa Pilipinas",
-      description: "Alamin kung paano pagsamahin ng mga abogado sa Pilipinas ang mga dokumento at mahahalagang petsa ng isang matter sa iisang kaso, at makita ang mga puwang at magkasalungat na rekord bago ang review.",
+      heading: "Case file management na nag-uugnay ng bawat dokumento sa mga katotohanan",
+      title: "Case File Management para sa mga Abogado sa Pilipinas",
+      description: "Pagsamahin sa iisang lugar ang mga dokumento at mahahalagang petsa ng kaso, tingnan kung anong katotohanan ang sinusuportahan ng bawat dokumento, at makita ang mga puwang o magkasalungat na rekord.",
       intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Pagsamahin sa iisang lugar ang mga dokumento at mahahalagang petsa ng kaso, itala kung ano ang sinusuportahan ng bawat dokumento, at tukuyin ang mga puwang o magkasalungat na petsa bago ang iyong review.",
       sections: [
         {
@@ -949,9 +973,9 @@ const PH_TL: RegionalFooterCopy = {
       related: ["caseWorkspace"],
     },
     caseWorkspace: {
-      heading: "Suriin ang kaso kasama ang mga source, chat, at work product nito sa iisang lugar",
-      title: "Case Workspace para sa mga Abogado sa Pilipinas",
-      description: "Alamin kung paano masusuri ng mga abogado sa Pilipinas ang isang matter sa iisang case workspace, kung saan magkakatabi ang mga dokumento ng kaso, ang AI chat, at ang nabuong work product.",
+      heading: "Iisang case workspace para sa mga source, AI chat, at work product",
+      title: "Case Management Workspace para sa mga Abogado sa Pilipinas",
+      description: "Suriin ang kaso kasama ang mga dokumento nito, isang AI chat na nakabatay sa mga ito, at work product gaya ng case brief at timeline, nang magkakatabi. Para sa mga law firm sa Pilipinas.",
       intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Pinagsasama ng Case Workspace sa iisang view ang mga source, chat, at work product ng kaso, para matukoy mo kung ano ang dapat lutasin ng review at may malinaw kang susunod na hakbang.",
       sections: [
         {
@@ -975,9 +999,9 @@ const PH_TL: RegionalFooterCopy = {
       related: ["caseFiles"],
     },
     aiConsultation: {
-      heading: "Mula sa mga katotohanan ng kaso hanggang sa research na may sinipi",
-      title: "AI Legal Consultation para sa mga Abogado sa Pilipinas",
-      description: "Alamin kung paano gawing research question ng mga abogado sa Pilipinas ang mga katotohanan ng kaso, makakuha ng sagot na sumisipi ng jurisprudence ng Pilipinas, at suriin ang bawat source.",
+      heading: "AI legal research na may sinipi na Philippine jurisprudence",
+      title: "AI Legal Research para sa mga Abogado sa Pilipinas",
+      description: "Gawing research question ang mga katotohanan ng kaso at makakuha ng sagot ng AI na sumisipi ng Philippine jurisprudence, kasama ang bawat source na susuriin. Para sa mga abogado sa Pilipinas.",
       intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Isulat ang mga katotohanan, magtanong ng iisang malinaw na tanong, at makakuha ng sagot na sumisipi ng jurisprudence ng Pilipinas, kasama ang listahan ng mga kaugnay na kaso. Basahin ang mga source bago pagbatayan ang sagot. Para sa payo tungkol sa sarili mong usapin, kumonsulta sa isang kwalipikadong abogado.",
       sections: [
         {
@@ -1082,9 +1106,9 @@ const PH_TL: RegionalFooterCopy = {
       related: ["rolesAndPermissions"],
     },
     legalTerminal: {
-      heading: "Tingnan ang bawat panig ng kaso sa iisang view na ikaw ang nag-ayos",
-      title: "Legal Terminal para sa mga Abogado sa Pilipinas",
-      description: "Alamin kung paano gamitin ng mga abogado sa Pilipinas ang Legal Terminal para paghambingin ang mga salaysay, subukin ang posisyon laban sa malamang na argumento ng kabilang panig, at timbangin ang ebidensya, gamit ang isang kathang-isip na kaso ng illegal dismissal.",
+      heading: "Legal case analysis: tingnan ang bawat panig ng kaso sa iisang view",
+      title: "Legal Case Analysis Terminal para sa mga Abogado sa Pilipinas",
+      description: "Paghambingin ang salaysay ng bawat partido, subukin ang iyong posisyon laban sa kabilang panig, at timbangin ang ebidensya sa iisang view na ikaw ang nag-ayos. Ipinakita gamit ang isang kathang-isip na kaso ng illegal dismissal.",
       intro: "Para sa mga abogado sa Pilipinas na naghahanda ng kaso. Sa Legal Terminal, maaari mong ayusin nang magkakatabi ang mga pane ng case intelligence, saka i-save ang layout at buksan itong muli sa anumang device. Gumagamit ang mga preview sa ibaba ng isang kathang-isip na kaso ng illegal dismissal.",
       sections: [
         {
@@ -1130,19 +1154,27 @@ const PH_TL: RegionalFooterCopy = {
       related: ["helpCentre"],
     },
     researchLibrary: {
-      heading: "Bumuo ng rekord ng mga source na mababalikan mo",
-      title: "Research Library para sa mga Abogado sa Pilipinas",
-      description: "Magtabi ng praktikal na rekord ng mga legal source, kaugnay na sipi, at mga follow-up na pagsusuri para sa isang matter.",
-      intro: "Pagsamahin para sa bawat research question ang orihinal na reference, ang kaugnay na sipi, at ang susunod na susuriin.",
+      heading: "Maghanap sa Philippine jurisprudence, republic acts, at mga codal",
+      title: "Paghahanap ng Philippine Jurisprudence at Republic Acts",
+      description: "Mag-browse sa Philippine jurisprudence at republic acts, maghanap ayon sa pamagat ng kaso, G.R. number, o R.A. number, at buksan ang mga codal. Research library para sa mga abogado sa Pilipinas.",
+      intro: "Para sa mga abogado sa Pilipinas na nagre-research ng kaso. Hanapin ang mga desisyon at republic act, buksan ang mga codal, at basahin nang buo ang bawat source bago mo ito sipiin.",
       sections: [
         {
-          heading: "Gumawa ng tala ng source.",
-          body: "Itala ang pamagat, citation o reference, at kung saan makikita ang orihinal. Tandaan kung aling sipi ang may kinalaman sa iyong tanong.",
+          heading: "Mag-browse o maghanap.",
+          body: "Mag-browse sa Philippine jurisprudence at republic acts, o maghanap ayon sa pamagat ng kaso, G.R. number, o R.A. number.",
+        },
+        {
+          heading: "Buksan ang mga codal.",
+          body: "Diretsong puntahan ang walang anotasyong teksto ng mga codal, gaya ng Civil Code, Revised Penal Code, Labor Code, at 1987 Constitution.",
+        },
+        {
+          heading: "Basahin nang buo ang source.",
+          body: "Buksan mismo ang desisyon o ang batas bago mo ito sipiin, at tiyaking ang tekstong sinisipi mo ang naaangkop sa iyong kaso.",
         },
         {
           label: "Kathang-isip na halimbawa",
-          heading: "Gawing kapaki-pakinabang ang source.",
-          body: "Itala kung saan nanggaling ang isang notice clause at kumpirmahing mula ito sa pinirmahang kasunduan bago ito gamitin sa isang kathang-isip na pagsusuri.",
+          heading: "Gumawa ng tala ng source.",
+          body: "Para sa isang kathang-isip na kaso ng illegal dismissal, itala ang mga desisyong nakita mo tungkol sa notice requirement, ang siping may kinalaman sa iyong kaso, at ang kailangan mo pang basahin.",
         },
       ],
       related: ["aiConsultation"],

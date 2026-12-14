@@ -10,8 +10,8 @@ import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
 
-const title = "Case Workspace for UK Solicitors | ilovelawyer"
-const description = "How UK solicitors can plan a matter review: set the decision it needs to make, rank the open questions that could change it and record the next step."
+const title = "Matter Management Workspace for UK Solicitors | ilovelawyer"
+const description = "Plan a matter review in one legal workspace: set the decision it needs to make, rank the open questions that could change it and record the next step."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -113,7 +113,7 @@ export default async function CaseWorkspacePage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Case Workspace · For UK solicitors</p>
             <h1 id="case-workspace-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Plan the review around one decision
+              A matter workspace for UK solicitors
             </h1>
           </div>
           <div>
