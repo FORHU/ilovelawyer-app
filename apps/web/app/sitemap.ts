@@ -9,8 +9,8 @@ import { TENANT_CODES, hostForTenantCode, type TenantCode } from "@/lib/tenant-c
 const LANDING_LAST_MODIFIED = "2026-12-01"
 const UK_LANDING_LAST_MODIFIED = "2026-12-12"
 const LLMS_TXT_LAST_MODIFIED = "2026-12-14"
-const UK_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-12"
-const REGIONAL_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-12"
+const UK_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-14"
+const REGIONAL_PUBLIC_PAGES_LAST_MODIFIED = "2026-12-14"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tenantCode, origin] = await Promise.all([getTenantCodeHint(), getRequestOrigin()])
