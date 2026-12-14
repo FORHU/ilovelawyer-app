@@ -24,7 +24,10 @@
     "terms": "Mga Tuntunin at Kondisyon",
     "logout": "Mag-log Out",
     "loggingOut": "Nagla-log out…",
-    "aiUnlimitedUntil": "Walang limitasyon hanggang {{date}}"
+    "aiUnlimitedUntil": "Walang limitasyon hanggang {{date}}",
+    "aiUnlimitedEndsInHours": "Matatapos ang walang limitasyong AI sa loob ng {{hours}} oras (sa {{time}})",
+    "aiUnlimitedEndsInMinutes": "Matatapos ang walang limitasyong AI sa loob ng {{minutes}} minuto (sa {{time}})",
+    "aiUnlimitedEnded": "Tapos na ang walang limitasyong AI"
   },
   "mobileMenu": {
     "open": "Buksan ang menu",
