@@ -10,8 +10,8 @@ import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
 
-const title = "Case Files for UK Solicitors | ilovelawyer"
-const description = "How UK solicitors can organise the documents, key dates and open questions in a matter, so a review starts from what the evidence shows."
+const title = "Case File Management for UK Solicitors | ilovelawyer"
+const description = "Case file management for UK solicitors: keep a matter’s documents, key dates and open questions together, and see what each document supports before a review."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -109,7 +109,7 @@ export default async function CaseFilesPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Case Files · For UK solicitors</p>
             <h1 id="case-files-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              See what each document supports
+              Case file management for UK solicitors
             </h1>
           </div>
           <div>

@@ -12,8 +12,8 @@ import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
 import { UK_PILOT_INVITATION_GUIDANCE } from "@/components/landing/uk-pilot-access-actions"
 
-const title = "Legal Terminal for UK Solicitors | ilovelawyer"
-const description = "See how ilovelawyer’s Legal Terminal sets out the facts, the law, the evidence and the other side’s arguments in one view, using a fictional inheritance dispute."
+const title = "Legal Case Analysis Terminal for UK Solicitors | ilovelawyer"
+const description = "Analyse a matter in one view: the facts, the law, the evidence and the other side’s arguments. See ilovelawyer’s Legal Terminal with a fictional inheritance dispute."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -99,7 +99,7 @@ export default async function LegalTerminalShowcasePage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Legal Terminal · For UK solicitors</p>
             <h1 id="legal-terminal-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              See both sides of a matter in one view
+              Legal case analysis in one view
             </h1>
           </div>
           <div>

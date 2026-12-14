@@ -9,8 +9,8 @@ import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
 
-const title = "AI Legal Consultation for UK Solicitors | ilovelawyer"
-const description = "How UK solicitors can use ilovelawyer’s AI assistant to frame a research question, organise the facts of a matter and plan which sources to read."
+const title = "AI Legal Research Assistant for UK Solicitors | ilovelawyer"
+const description = "Set out the facts, ask a focused question and plan which UK sources to check with ilovelawyer’s AI legal research assistant. General information, not legal advice."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -110,7 +110,7 @@ export default async function AiLegalConsultationPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">AI Legal Consultation</p>
             <h1 id="consultation-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Turn the facts into a research plan
+              AI legal research for UK solicitors
             </h1>
           </div>
           <div>
