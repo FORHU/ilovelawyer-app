@@ -61,7 +61,7 @@ export default async function PricingPage() {
       >
         Skip to content
       </a>
-      <LandingNavbar compact />
+      <LandingNavbar overHero={false} sectionLinks={false} sticky />
 
       <main id="pricing-main" tabIndex={-1} className="mx-auto w-[calc(100%-40px)] max-w-280 flex-1 text-base leading-[1.65] md:w-[calc(100%-64px)]">
         <section

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import enLanding from "@/locales/en/landing.json";
 import koLanding from "@/locales/ko/landing.json";
-import tlLanding from "@/locales/tl/landing.json";
 import { cardKeyOf, panelsForTenant } from "@/components/landing/terminal-panel-cards";
 import { getTenantCodeConfig, tenantI18nContext } from "@/config/tenant-codes";
 
@@ -111,15 +110,6 @@ describe.each(LOCALES)("terminal sample wording (%s)", (_lang, landing) => {
       walk(block, (key, value) => {
         if (key === "status") expect(["VERIFIED", "확인"], `${name} has status ${String(value)}`).not.toContain(value);
       });
-    }
-  });
-});
-
-describe.each([...LOCALES, ["tl", tlLanding as unknown as Landing] as [string, Landing]])("footer operator line (%s)", (_lang, landing) => {
-  it("names FORHU Inc. and where to reach it, the same on every site", () => {
-    const operator = (landing.footer as unknown as { operator?: string }).operator ?? "";
-    for (const fact of ["FORHU Inc.", "10371682", "Jungkwan Shin", "30 Wall Street, 8th Floor, New York, NY 10005, USA", "ilovelawyer@forhu.ai"]) {
-      expect(operator, fact).toContain(fact);
     }
   });
 });

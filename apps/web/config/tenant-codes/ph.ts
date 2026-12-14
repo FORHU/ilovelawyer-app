@@ -5,7 +5,7 @@ export const phTenantCodeConfig: TenantCodeConfig = {
   displayName: "Philippines",
   countryName: "Philippines",
   locale: "en-PH",
-  languages: ["en", "ko", "tl"],
+  languages: ["en", "tl"],
   defaultLanguage: "en",
   currency: "PHP",
   i18nContext: null,

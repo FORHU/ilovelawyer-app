@@ -1240,7 +1240,14 @@
     }
   },
   "footer": {
-    "operator": "ilovelawyer는 FORHU Inc.(미국 델라웨어주 법인, File No. 10371682)가 운영합니다. 대표: Jungkwan Shin · 주소: 30 Wall Street, 8th Floor, New York, NY 10005, USA · 고객 문의: ilovelawyer@forhu.ai",
+    "contact": {
+      "heading": "문의 사항은 이메일로 보내 주세요",
+      "gmail": "Gmail로 보내기",
+      "gmailHint": "새 탭에서 Gmail 새 메일 작성 창을 엽니다",
+      "copy": "주소 복사",
+      "copied": "복사됨",
+      "mailHint": "기본 메일 앱을 엽니다"
+    },
     "columns": {
       "product": {
         "heading": "제품",

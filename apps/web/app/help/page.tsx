@@ -48,7 +48,7 @@ export default async function HelpPage() {
       >
         Skip to content
       </a>
-      <LandingNavbar compact />
+      <LandingNavbar overHero={false} sectionLinks={false} sticky />
 
       {/* Keep native fragment focus and scrolling in sync on this page. */}
       <main id="help-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)] [html:has(&)]:scroll-auto">

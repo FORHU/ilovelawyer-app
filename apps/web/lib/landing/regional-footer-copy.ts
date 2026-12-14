@@ -1,4 +1,6 @@
 import type { RegionalFooterPage, RegionalFooterTenant } from "@/config/public-footer-pages"
+import { getTenantCodeConfig } from "@/config/tenant-codes"
+import { isSupportedLanguage, type SupportedLanguage } from "@/lib/i18n/languages"
 
 type InlineLink = {
   href: `/forgot-password` | `mailto:${string}`
@@ -26,25 +28,28 @@ const contact: InlineLink = {
   label: "ilovelawyer@forhu.ai",
 }
 
-export const REGIONAL_PAGE_UI = {
-  PH: {
+type PageUi = {
+  signIn: string
+  signUp: string
+  resetPassword: string
+  audience: string
+  skip: string
+}
+
+export type RegionalFooterCopy = {
+  ui: PageUi
+  pages: Record<RegionalFooterPage, PageCopy>
+}
+
+const PH_EN: RegionalFooterCopy = {
+  ui: {
     signIn: "Sign in",
     signUp: "Create an account",
     resetPassword: "Reset your password",
     audience: "For Philippine lawyers",
     skip: "Skip to content",
   },
-  KR: {
-    signIn: "로그인",
-    signUp: "계정 만들기",
-    resetPassword: "비밀번호 재설정",
-    audience: "한국 변호사를 위한 안내",
-    skip: "본문으로 건너뛰기",
-  },
-} satisfies Record<RegionalFooterTenant, { signIn: string; signUp: string; resetPassword: string; audience: string; skip: string }>
-
-export const REGIONAL_FOOTER_COPY: Record<RegionalFooterTenant, Record<RegionalFooterPage, PageCopy>> = {
-  PH: {
+  pages: {
     helpCentre: {
       heading: "Get help with your ilovelawyer Philippines account",
       title: "Philippines Help Center and FAQ",
@@ -288,7 +293,17 @@ export const REGIONAL_FOOTER_COPY: Record<RegionalFooterTenant, Record<RegionalF
       related: ["inviteYourTeam", "firmSettings"],
     },
   },
-  KR: {
+}
+
+const KR_KO: RegionalFooterCopy = {
+  ui: {
+    signIn: "로그인",
+    signUp: "계정 만들기",
+    resetPassword: "비밀번호 재설정",
+    audience: "한국 변호사를 위한 안내",
+    skip: "본문으로 건너뛰기",
+  },
+  pages: {
     helpCentre: {
       heading: "ilovelawyer 한국 계정 이용 안내",
       title: "한국 변호사 서비스 고객센터 및 FAQ",
@@ -532,4 +547,526 @@ export const REGIONAL_FOOTER_COPY: Record<RegionalFooterTenant, Record<RegionalF
       related: ["inviteYourTeam", "firmSettings"],
     },
   },
+}
+
+const KR_EN: RegionalFooterCopy = {
+  ui: {
+    signIn: "Sign in",
+    signUp: "Create an account",
+    resetPassword: "Reset your password",
+    audience: "For Korean lawyers",
+    skip: "Skip to content",
+  },
+  pages: {
+    helpCentre: {
+      heading: "Get help with your ilovelawyer Korea account",
+      title: "Korea Help Center and FAQ",
+      description: "Find how to sign in, reset your password, and ask about your account on ilovelawyer for Korean lawyers.",
+      intro: "Find how to sign in, reset your password, and where to ask about an account problem.",
+      sections: [
+        {
+          heading: "How do I sign in?",
+          body: "Sign in with the email address registered to your account.",
+        },
+        {
+          heading: "Forgot your password?",
+          body: [{ href: "/forgot-password", label: "Reset your password" }, "."],
+        },
+        {
+          heading: "Where do I ask for help?",
+          body: ["Email ", contact, " with the step you were on and the error you saw. Remove personal and case details from the email, and don’t send passwords or client materials."],
+        },
+        {
+          heading: "Tell us where the problem happened.",
+          body: "When you contact us, remove personal information from the error details, and don’t send passwords or client materials.",
+        },
+      ],
+    },
+    caseFiles: {
+      heading: "Start by organizing the documents your case review needs",
+      title: "Case Files for Korean Lawyers",
+      description: "See how to organize the documents and key dates a case review needs, and identify evidence you still need to check.",
+      intro: "Note which documents support each key fact, and flag any conflicting dates or missing records.",
+      sections: [
+        {
+          heading: "Check the key documents.",
+          body: "Note which facts each document relates to.",
+        },
+        {
+          heading: "Connect documents to the course of events.",
+          body: "Record key dates and flag any conflicting accounts.",
+        },
+        {
+          label: "Fictional example",
+          heading: "Compare the two records.",
+          body: "In a fictional delivery dispute, compare the delivery confirmation with the buyer’s email, and note which records you still need to check.",
+        },
+      ],
+      related: ["caseWorkspace"],
+    },
+    caseWorkspace: {
+      heading: "Review the case and decide the next step",
+      title: "Case Workspace for Korean Lawyers",
+      description: "Set the goal of your case review and organize the issues that could affect your decision and what to do next.",
+      intro: "Decide what this review needs to determine, and start with the facts and questions that could affect that decision.",
+      sections: [
+        {
+          heading: "Set the review goal.",
+          body: "Write down what you need to decide before moving to the next step.",
+        },
+        {
+          heading: "Prioritize what to check.",
+          body: "Start with the facts or materials that could change your decision.",
+        },
+        {
+          label: "Fictional example",
+          heading: "Record the next step.",
+          body: "If a supplier proposes a revised schedule, check which orders it applies to before you respond.",
+        },
+      ],
+      related: ["caseFiles"],
+    },
+    aiConsultation: {
+      heading: "Turn the issues in your case into research questions",
+      title: "AI Legal Research for Korean Lawyers",
+      description: "See how to sharpen a legal research question and review an AI response against the cited sources.",
+      intro: "A guide for Korean lawyers. Frame your research question from the key facts, and check the original sources before relying on an answer. For legal advice on your own matter, speak with a lawyer.",
+      sections: [
+        {
+          label: "Fictional example",
+          heading: "Start with a single issue.",
+          body: "In a fictional delivery dispute, ask which records would show when the buyer received notice. Check any cited material in the original.",
+        },
+        {
+          heading: "Review the answer.",
+          body: "Before relying on an answer, check the relevant materials and cited authority in the original. This service supports lawyers’ work. For legal advice on your own matter, speak with a lawyer.",
+        },
+      ],
+      related: ["researchLibrary"],
+    },
+    calendar: {
+      heading: "Check where each case date comes from and whether it’s confirmed",
+      title: "Case Calendar for Korean Lawyers",
+      description: "See how to organize key case dates and their sources, and check which dates aren’t confirmed yet.",
+      intro: "Record the source and confirmation status of each case date. Verify deadlines separately before relying on them.",
+      sections: [
+        {
+          heading: "Record each date’s source and status.",
+          body: "Note where a date came from, such as a court document, correspondence, or an internal review plan.",
+        },
+        {
+          label: "Fictional example",
+          heading: "Check where the date came from.",
+          body: "If a fictional email proposes a meeting date, confirm the attendees have agreed before marking it as confirmed.",
+        },
+      ],
+      related: ["caseWorkspace"],
+    },
+    documentUpload: {
+      heading: "Prepare the documents your case review needs",
+      title: "Preparing Documents for ilovelawyer Korea",
+      description: "Organize the documents your case needs, check what you may share, and find out how to ask for help.",
+      intro: "Check that each document belongs to the case, is the right version, and is cleared for sharing by your firm.",
+      sections: [
+        {
+          heading: "Check what you can share.",
+          body: "Before adding material, check what your firm permits and which file formats the workspace supports. Don’t attach client materials to support emails.",
+        },
+        {
+          heading: "Check the document and version.",
+          body: "Make sure it belongs to the case and is the version you need to review.",
+        },
+        {
+          heading: "Check the upload requirements.",
+          body: "For an unfamiliar format, check the instructions or ask us first. Keep client documents and sensitive case details out of support emails.",
+        },
+      ],
+      related: ["caseFiles", "helpCentre"],
+    },
+    firmSettings: {
+      heading: "Confirm firm workspace changes with the person in charge",
+      title: "Firm Settings for Korean Lawyers",
+      description: "Find where to start with a personal account question or a request to change your firm workspace.",
+      intro: "First check whether it’s a question about your own account or a workspace change that also affects colleagues.",
+      sections: [
+        {
+          heading: "Identify who is affected.",
+          body: "If you have trouble signing in, visit the Help Center. For a firm change, list the workspace and the people affected, then contact the person in charge.",
+        },
+        {
+          heading: "Your account.",
+          body: "Sign in with the email registered to your account. If you have trouble signing in, check Help.",
+        },
+        {
+          heading: "Your firm workspace.",
+          body: "List the workspace you want to change and the people affected, then ask your firm’s contact how to request the change.",
+        },
+      ],
+      related: ["rolesAndPermissions", "helpCentre"],
+    },
+    inviteYourTeam: {
+      heading: "Check before a colleague starts work on a case",
+      title: "Team Access for Korean Law Firms",
+      description: "Before a team member joins, confirm their individual account, firm workspace, and access to the cases they’ll handle.",
+      intro: "Decide which account a new colleague will use, which workspace they’ll work in, and which cases they’ll handle.",
+      sections: [
+        {
+          heading: "Set roles before sharing material.",
+          body: "Ask your firm’s contact how to set up an individual account, and confirm which cases they’ll handle and what access they need.",
+        },
+        {
+          heading: "Check how to get an individual account.",
+          body: "Ask your firm’s contact what your colleague needs to do to start with their own account.",
+        },
+        {
+          heading: "Check case access.",
+          body: "Before sharing material, confirm which cases your colleague will handle and what work they’ll do.",
+        },
+      ],
+      related: ["rolesAndPermissions"],
+    },
+    legalTerminal: {
+      heading: "Review a single case from several angles",
+      title: "Legal Terminal for Korean Lawyers",
+      description: "Use a fictional case to review conflicting accounts, the material behind them, and the issues still to check.",
+      intro: "Work through a fictional case to compare the parties’ accounts and supporting material, and list the issues still to check.",
+      sections: [
+        {
+          label: "Fictional example",
+          heading: "Compare the conflicting accounts.",
+          body: "If the parties dispute when a notice of a delivery schedule change was received, look for the records that could show when it arrived.",
+        },
+        {
+          heading: "Check the evidence.",
+          body: "Note what each claim relies on, and find the records that could establish when the notice arrived.",
+        },
+      ],
+      caption: "An example review of a fictional dispute over a delivery schedule change notice.",
+      related: ["caseWorkspace"],
+    },
+    plansAndPricing: {
+      heading: "Choose a plan based on your caseload and research needs",
+      title: "Plans and Pricing for Korean Lawyers",
+      description: "See what to check when considering a subscription to the ilovelawyer lawyer workspace in Korea.",
+      intro: "Consider a lawyer workspace subscription based on how many cases you’ll review and how often you’ll use AI legal research.",
+      sections: [
+        {
+          heading: "Check the terms before you subscribe.",
+          body: "If your account shows a plan, check its price, inclusions, and billing terms. If anything is unclear, see the Help Center for how to contact us.",
+        },
+        {
+          heading: "Where can I ask about plans?",
+          body: "See Help for how to ask about plans or account access.",
+        },
+      ],
+      related: ["helpCentre"],
+    },
+    researchLibrary: {
+      heading: "Keep the legal sources you’ve checked easy to find again",
+      title: "Research Library for Korean Lawyers",
+      description: "See how to record the source, key passages, and follow-up checks for legal materials related to a case.",
+      intro: "Record where to find the original, the relevant passage, and what to check next, all in one place.",
+      sections: [
+        {
+          heading: "Record the source.",
+          body: "Note the title, citation, and where to find the original. Mark the passages relevant to the question you’re reviewing.",
+        },
+        {
+          label: "Fictional example",
+          heading: "Record what the original is.",
+          body: "In a fictional delivery dispute, check that the notice clause you’re reviewing appears in the contract the parties signed.",
+        },
+      ],
+      related: ["aiConsultation"],
+    },
+    rolesAndPermissions: {
+      heading: "Check your access to workspaces and cases",
+      title: "Roles and Permissions for Korean Lawyers",
+      description: "Find out where to confirm the access you need to your account, your firm workspace, and individual cases.",
+      intro: "Before starting work on a case, check which workspace you should use and which materials you need access to.",
+      sections: [
+        {
+          heading: "Can’t see a case you expected?",
+          body: "Check which account you used, then ask the person handling the case about the access you need.",
+        },
+        {
+          heading: "Check workspace access.",
+          body: "Check which workspace you should use and who at your firm manages access.",
+        },
+        {
+          heading: "Check case access.",
+          body: "If you can sign in but can’t see a case you need, check the account you used and ask the person handling the case for the access you need.",
+        },
+      ],
+      related: ["inviteYourTeam", "firmSettings"],
+    },
+  },
+}
+
+const PH_TL: RegionalFooterCopy = {
+  ui: {
+    signIn: "Mag-sign In",
+    signUp: "Gumawa ng account",
+    resetPassword: "I-reset ang iyong password",
+    audience: "Para sa mga abogado sa Pilipinas",
+    skip: "Lumaktaw sa nilalaman",
+  },
+  pages: {
+    helpCentre: {
+      heading: "Humingi ng tulong sa iyong ilovelawyer Philippines account",
+      title: "Philippines Help Center at FAQ",
+      description: "Humingi ng tulong sa pag-sign in sa ilovelawyer Philippines, pag-reset ng password, at mga tanong tungkol sa access sa account.",
+      intro: "Hanapin sa iisang lugar ang impormasyon tungkol sa pag-sign in, pag-reset ng password, at pakikipag-ugnayan.",
+      sections: [
+        {
+          heading: "Paano ako magsa-sign in?",
+          body: "Gamitin ang email na naka-link sa iyong account.",
+        },
+        {
+          heading: "Paano kung nakalimutan ko ang password ko?",
+          body: [{ href: "/forgot-password", label: "I-reset ang iyong password" }, "."],
+        },
+        {
+          heading: "Paano ako makikipag-ugnayan sa ilovelawyer?",
+          body: ["Mag-email sa ", contact, " at sabihin ang hakbang na naabot mo at ang anumang error message, nang inalis ang personal at case details. Huwag isama sa email ang mga password, client file, at pribadong detalye ng kaso."],
+        },
+        {
+          heading: "Sabihin sa amin kung saan ka natigil.",
+          body: "Isama ang hakbang at ang anumang error message, nang inalis ang personal na impormasyon. Huwag isama sa email ang mga client file, password, at pribadong detalye ng kaso.",
+        },
+      ],
+    },
+    caseFiles: {
+      heading: "Ihanda ang mga tamang dokumento para sa case review",
+      title: "Mga Case File para sa mga Abogado sa Pilipinas",
+      description: "Alamin kung paano ayusin ang mga dokumento ng matter, mahahalagang petsa, at mga bukas na tanong sa ebidensya para sa isang case review.",
+      intro: "Ayusin ang mga dokumento ng matter ayon sa mga katotohanang sinusuportahan nila. Gawing madaling makita ang mga puwang at magkasalungat na petsa.",
+      sections: [
+        {
+          heading: "Ilista ang mahahalagang dokumento.",
+          body: "Itala kung saan may kaugnayan ang bawat dokumento at kung ano ang kaya nitong suportahan.",
+        },
+        {
+          heading: "Iugnay ang mga dokumento sa mga pangyayari.",
+          body: "Itala ang mga petsa at markahan ang anumang magkasalungat na salaysay.",
+        },
+        {
+          label: "Kathang-isip na halimbawa",
+          heading: "Paghambingin ang mga rekord.",
+          body: "Sa isang kathang-isip na alitan, pagtabihin ang delivery note at ang email ng buyer. Markahan kung aling bersyon o resibo ang kailangan mo pang hanapin.",
+        },
+      ],
+      related: ["caseWorkspace"],
+    },
+    caseWorkspace: {
+      heading: "Gawing susunod na hakbang ang iyong case review",
+      title: "Case Workspace para sa mga Abogado sa Pilipinas",
+      description: "Planuhin ang pagsusuri ng isang matter, tukuyin ang mga tanong na maaaring makaapekto sa iyong desisyon, at itala ang susunod na hakbang.",
+      intro: "Tukuyin ang desisyong kailangan mong gawin at ang mga tanong na maaaring magpabago rito.",
+      sections: [
+        {
+          heading: "Tukuyin ang desisyon.",
+          body: "Isulat kung ano ang kailangan mong pagpasyahan bago gawin ang susunod na hakbang.",
+        },
+        {
+          heading: "Unahin ang mga dapat suriin.",
+          body: "Tukuyin kung aling mga katotohanan o source ang maaaring magpabago sa iyong pananaw.",
+        },
+        {
+          label: "Kathang-isip na halimbawa",
+          heading: "Itakda ang susunod na gawain.",
+          body: "Kung magmungkahi ang isang supplier ng ibang delivery date, alamin kung aling mga order ang saklaw ng pagbabago bago magpasya kung paano tutugon.",
+        },
+      ],
+      related: ["caseFiles"],
+    },
+    aiConsultation: {
+      heading: "Simulan ang legal research sa mas malinaw na tanong",
+      title: "AI Legal Consultation para sa mga Abogado sa Pilipinas",
+      description: "Alamin kung paano bumuo ng research question ang mga abogado sa Pilipinas, suriin ang sagot na tinulungan ng AI, at tingnan ang mga orihinal na source.",
+      intro: "Para sa mga abogado sa Pilipinas na naghahanda ng isang matter. Gawing research question ang mga katotohanan at tukuyin kung ano ang dapat beripikahin bago pagbatayan ang isang sagot. Para sa payo tungkol sa sarili mong usapin, kumonsulta sa isang kwalipikadong abogado.",
+      sections: [
+        {
+          label: "Kathang-isip na halimbawa",
+          heading: "Magsimula sa iisang isyu.",
+          body: "Sa isang kathang-isip na alitan sa delivery, itanong kung aling mga rekord ang magpapatunay kung kailan natanggap ng buyer ang abiso. Suriin mo mismo ang anumang siniping source.",
+        },
+        {
+          heading: "Suriin ang sagot.",
+          body: "Tingnan ang orihinal na materyal at anumang siniping awtoridad bago pagbatayan ang sagot. Ang workspace ay para sa mga legal professional. Para sa payo tungkol sa sarili mong usapin, kumonsulta sa isang kwalipikadong abogado.",
+        },
+      ],
+      related: ["researchLibrary"],
+    },
+    calendar: {
+      heading: "Panatilihing malinaw at nasusubaybayan ang mga petsa ng matter",
+      title: "Kalendaryo at mga Petsa ng Matter para sa mga Abogado sa Pilipinas",
+      description: "Itala ang mahahalagang petsa ng matter, tukuyin ang pinagmulan ng mga ito, at alamin kung alin ang hindi pa kumpirmado.",
+      intro: "Itala kung para saan ang bawat petsa, saan ito nanggaling, at kung nakumpirma na ito.",
+      sections: [
+        {
+          heading: "Itala ang pinagmulan at status.",
+          body: "Tandaan kung ang petsa ay mula sa isang order, sulat, o review plan ng iyong team.",
+        },
+        {
+          label: "Kathang-isip na halimbawa",
+          heading: "Kumpirmahin ang petsa.",
+          body: "Kung may kathang-isip na email na nagmumungkahi ng meeting, panatilihin itong pansamantala hanggang kumpirmahin ng mga partido. Beripikahin nang hiwalay ang anumang deadline.",
+        },
+      ],
+      related: ["caseWorkspace"],
+    },
+    documentUpload: {
+      heading: "Ihanda ang mga dokumento para sa case review",
+      title: "Paghahanda ng mga Dokumento para sa ilovelawyer Philippines",
+      description: "Alamin kung aling mga dokumento ang kailangan mo, kung ano ang maaari mong ibahagi, at kung saan hihingi ng tulong sa mga tanong tungkol sa dokumento.",
+      intro: "Tipunin ang mga kaugnay na dokumento at tiyaking tama ang mga bersyon mo.",
+      sections: [
+        {
+          heading: "Suriin muna bago magdagdag ng file.",
+          body: "Alamin kung ano ang pinapayagan ng iyong firm at kung aling mga format ang tinatanggap ng workspace bago magdagdag ng materyal.",
+        },
+        {
+          heading: "Suriin ang bawat dokumento.",
+          body: "Tiyaking kabilang ito sa tamang matter at tama ang bersyon nito.",
+        },
+        {
+          heading: "Magtanong tungkol sa mga kinakailangan sa pag-upload.",
+          body: "Tingnan ang mga tagubiling available sa iyo o humingi ng tulong bago subukan ang isang hindi pamilyar na uri ng file. Huwag isama sa mga support email ang mga dokumento ng kliyente at pribadong detalye ng kaso.",
+        },
+      ],
+      related: ["caseFiles", "helpCentre"],
+    },
+    firmSettings: {
+      heading: "I-coordinate ang mga pagbabago sa workspace ng iyong firm",
+      title: "Firm Settings para sa mga Abogado sa Pilipinas",
+      description: "Alamin kung saan magsisimula sa isang tanong tungkol sa personal na account o sa pagbabago sa workspace ng firm.",
+      intro: "Alamin kung sino ang maaapektuhan at pagkasunduan ang pagbabago kasama ang taong namamahala sa workspace ng iyong firm.",
+      sections: [
+        {
+          heading: "Magsimula sa tamang lugar.",
+          body: "Gamitin ang Help para sa problema sa personal na pag-sign in. Para sa pagbabago sa firm, tukuyin ang workspace at ang mga taong maaapektuhan nito.",
+        },
+        {
+          heading: "Ang sarili mong account.",
+          body: "Gamitin ang email na naka-link sa iyong account kapag nagsa-sign in. Kung hindi ka makapasok, magsimula sa Help Center.",
+        },
+        {
+          heading: "Ang workspace ng iyong firm.",
+          body: "Itala kung aling workspace at sinong mga tao ang apektado, pagkatapos ay tanungin ang taong nagko-coordinate ng workspace kung paano hilingin ang pagbabago.",
+        },
+      ],
+      related: ["rolesAndPermissions", "helpCentre"],
+    },
+    inviteYourTeam: {
+      heading: "Ihanda ang iyong team na magtrabaho sa isang matter",
+      title: "Team Access para sa mga Law Firm sa Pilipinas",
+      description: "Alamin kung ano ang dapat kumpirmahin tungkol sa indibidwal na account, access sa workspace ng firm, at access sa matter bago sumali ang isang kasamahan.",
+      intro: "Pagpasyahan kung aling mga kasamahan ang nangangailangan ng sariling account, anong workspace ang gagamitin nila, at aling mga matter ang hahawakan nila.",
+      sections: [
+        {
+          heading: "Pagkasunduan muna ang access.",
+          body: "Tanungin ang contact ng iyong firm kung paano dapat magsimula ang bawat kasamahan. Kumpirmahin kung aling mga kaso ang kailangan nila bago magbahagi ng materyal.",
+        },
+        {
+          heading: "Kumpirmahin ang access sa account.",
+          body: "Tanungin ang contact ng iyong firm kung paano dapat magsimula ang kasamahan gamit ang sarili niyang account.",
+        },
+        {
+          heading: "Kumpirmahin ang access sa matter.",
+          body: "Pagkasunduan kung aling mga matter ang kailangan nila at kung ano ang dapat nilang gawin doon bago magbahagi ng materyal.",
+        },
+      ],
+      related: ["rolesAndPermissions"],
+    },
+    legalTerminal: {
+      heading: "Suriin ang iisang alitan mula sa iba't ibang anggulo",
+      title: "Legal Terminal para sa mga Abogado sa Pilipinas",
+      description: "Dumaan sa isang kathang-isip na matter at alamin kung paano suriin ang magkasalungat na salaysay, sumusuportang materyal, at mga tanong na bukas pa.",
+      intro: "Gumamit ng kathang-isip na walkthrough para paghambingin ang mga salaysay, suriin ang mga sumusuportang rekord, at tukuyin kung ano ang kailangang tingnan muli.",
+      sections: [
+        {
+          label: "Kathang-isip na walkthrough",
+          heading: "Paghiwalayin ang mga salaysay.",
+          body: "Sa isang kathang-isip na alitan sa delivery, magkaiba ang petsa ng pagtanggap na sinasabi ng supplier at ng buyer. Tukuyin ang rekord na maaaring lumutas sa pagkakaibang ito.",
+        },
+        {
+          heading: "Suriin ang ebidensya.",
+          body: "Itala kung saan nakabatay ang bawat salaysay at pagpasyahan kung aling rekord ang makatutulong na linawin kung kailan dumating ang abiso.",
+        },
+      ],
+      caption: "Inilarawang pagsusuri ng isang kathang-isip na alitan tungkol sa delivery notice.",
+      related: ["caseWorkspace"],
+    },
+    plansAndPricing: {
+      heading: "Piliin kung ano ang mahalaga sa isang lawyer workspace plan",
+      title: "Mga Plano at Presyo para sa mga Abogado sa Pilipinas",
+      description: "Alamin kung ano ang dapat isaalang-alang kapag sinusuri ang isang ilovelawyer lawyer workspace subscription sa Pilipinas.",
+      intro: "Paghambingin ang trabahong inaasahan mong hawakan at kung gaano kadalas mong inaasahang gamitin ang AI-assisted research.",
+      sections: [
+        {
+          heading: "Suriin ang mga tuntuning iniaalok sa iyong account.",
+          body: "Kung may planong ipinapakita ang iyong account, suriin ang presyo, mga kasama, at mga tuntunin sa pagsingil nito bago mag-subscribe. Gamitin ang Help kung may hindi malinaw.",
+        },
+        {
+          heading: "Saan ako puwedeng magtanong tungkol sa mga opsyon ko?",
+          body: "Bisitahin ang Help Center kung may tanong ka tungkol sa mga plano o access sa account.",
+        },
+      ],
+      related: ["helpCentre"],
+    },
+    researchLibrary: {
+      heading: "Bumuo ng rekord ng mga source na mababalikan mo",
+      title: "Research Library para sa mga Abogado sa Pilipinas",
+      description: "Magtabi ng praktikal na rekord ng mga legal source, kaugnay na sipi, at mga follow-up na pagsusuri para sa isang matter.",
+      intro: "Pagsamahin para sa bawat research question ang orihinal na reference, ang kaugnay na sipi, at ang susunod na susuriin.",
+      sections: [
+        {
+          heading: "Gumawa ng tala ng source.",
+          body: "Itala ang pamagat, citation o reference, at kung saan makikita ang orihinal. Tandaan kung aling sipi ang may kinalaman sa iyong tanong.",
+        },
+        {
+          label: "Kathang-isip na halimbawa",
+          heading: "Gawing kapaki-pakinabang ang source.",
+          body: "Itala kung saan nanggaling ang isang notice clause at kumpirmahing mula ito sa pinirmahang kasunduan bago ito gamitin sa isang kathang-isip na pagsusuri.",
+        },
+      ],
+      related: ["aiConsultation"],
+    },
+    rolesAndPermissions: {
+      heading: "Dalhin ang mga tamang tao sa mga tamang matter",
+      title: "Mga Role at Pahintulot para sa mga Abogado sa Pilipinas",
+      description: "Alamin kung sino ang makatutulong sa access sa iyong lawyer account, workspace ng firm, o isang partikular na matter.",
+      intro: "Kumpirmahin kung sino ang nangangailangan ng access sa isang workspace at kung ano ang kailangan nilang gawin sa isang partikular na kaso.",
+      sections: [
+        {
+          heading: "I-follow up ang kulang na access.",
+          body: "Suriin ang iyong account at tanungin ang taong nagko-coordinate ng matter kung anong access ang dapat mayroon ka.",
+        },
+        {
+          heading: "Kumpirmahin ang access sa workspace.",
+          body: "Alamin kung aling workspace ang dapat mong gamitin at kung sino sa iyong firm ang nagko-coordinate ng access.",
+        },
+        {
+          heading: "Kumpirmahin ang access sa matter.",
+          body: "Kung nakakapag-sign in ka pero hindi mo makita ang inaasahang matter, suriin ang account na ginamit mo at tanungin ang taong nagko-coordinate ng matter tungkol sa access na kailangan mo.",
+        },
+      ],
+      related: ["inviteYourTeam", "firmSettings"],
+    },
+  },
+}
+
+const REGIONAL_FOOTER_COPY: Record<RegionalFooterTenant, Partial<Record<SupportedLanguage, RegionalFooterCopy>>> = {
+  PH: { en: PH_EN, tl: PH_TL },
+  KR: { ko: KR_KO, en: KR_EN },
+}
+
+/** The tenant's footer-page copy in `language`, or in the tenant's default language when that
+ * language has none (Tagalog on the PH site reads the English pages). */
+export function getRegionalFooterCopy(tenant: RegionalFooterTenant, language?: string | null): RegionalFooterCopy & { language: SupportedLanguage } {
+  const copies = REGIONAL_FOOTER_COPY[tenant]
+  const requested = language ?? null
+  const resolved = isSupportedLanguage(requested) && copies[requested] ? requested : getTenantCodeConfig(tenant).defaultLanguage
+  return { ...copies[resolved]!, language: resolved }
 }
