@@ -285,6 +285,18 @@ export function getFaqTranslations(tenantCode: TenantCode): Partial<Record<Suppo
   return TRANSLATIONS[tenantCode] ?? {}
 }
 
+/** The page sections whose heading is a question, as FAQ items. */
+export function questionSections(
+  sections: readonly { heading: string; body: FaqItem["answer"] }[],
+): FaqItem[] {
+  return sections
+    .filter(({ heading }) => /[?？]$/.test(heading))
+    .map(({ heading, body }) => ({
+      question: heading,
+      answer: typeof body === "string" ? body : body.map((part) => (typeof part === "string" ? part : part.label)).join("").trim(),
+    }))
+}
+
 export function buildFaqJsonLd(items: FaqItem[]) {
   return {
     "@context": "https://schema.org",

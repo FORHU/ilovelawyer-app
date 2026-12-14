@@ -6,6 +6,8 @@ import { LandingNavbar } from "@/components/landing/navbar"
 import { RegionalFooterContent, getRegionalFooterMetadata } from "@/components/landing/regional-footer-content"
 import { TerminalMockWindow } from "@/components/landing/terminal-mock-window"
 import { PANEL_TEXTURES, cardKeyOf, cardTitleOf, orderForCategory, panelsForTenant } from "@/components/landing/terminal-panel-cards"
+import { PageJsonLd } from "@/components/landing/page-json-ld"
+import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const title = "Legal Terminal for UK Solicitors | ilovelawyer"
@@ -21,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: "/legal-terminal" },
-    openGraph: { title, description, url: "/legal-terminal", locale: "en_GB", type: "website" },
-    twitter: { title, description },
+    openGraph: { title, description, url: "/legal-terminal", locale: "en_GB", type: "website", images: shareImages("UK", title) },
+    twitter: { card: "summary_large_image", title, description, images: shareImages("UK", title) },
   }
 }
 
@@ -85,6 +87,7 @@ export default async function LegalTerminalShowcasePage() {
         Skip to content
       </a>
       <LandingNavbar overHero={false} sectionLinks={false} sticky />
+      <PageJsonLd tenantCode="UK" page="legalTerminal" />
 
       <main id="legal-terminal-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)]">
         <section

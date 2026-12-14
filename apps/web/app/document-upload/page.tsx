@@ -6,6 +6,8 @@ import { UkPilotAccessActions } from "@/components/landing/uk-pilot-access-actio
 import { LandingNavbar } from "@/components/landing/navbar"
 import { RegionalFooterContent, getRegionalFooterMetadata } from "@/components/landing/regional-footer-content"
 import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
+import { PageJsonLd } from "@/components/landing/page-json-ld"
+import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const title = "Document Upload for the UK Lawyer Pilot | ilovelawyer"
@@ -21,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: "/document-upload" },
-    openGraph: { title, description, url: "/document-upload", locale: "en_GB", type: "website" },
-    twitter: { title, description },
+    openGraph: { title, description, url: "/document-upload", locale: "en_GB", type: "website", images: shareImages("UK", title) },
+    twitter: { card: "summary_large_image", title, description, images: shareImages("UK", title) },
   }
 }
 
@@ -68,6 +70,7 @@ export default async function DocumentUploadPage() {
         Skip to content
       </a>
       <LandingNavbar overHero={false} sectionLinks={false} sticky />
+      <PageJsonLd tenantCode="UK" page="documentUpload" />
 
       <main id="document-upload-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)]">
         <section
