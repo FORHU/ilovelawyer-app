@@ -9,8 +9,8 @@ import { PageJsonLd } from "@/components/landing/page-json-ld"
 import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
-const title = "Calendar for the UK Lawyer Pilot | ilovelawyer"
-const description = "Learn how to record matter dates, check their sources and follow up on unconfirmed dates during the invitation-only ilovelawyer UK lawyer pilot."
+const title = "Legal Calendar for Hearings and Deadlines | ilovelawyer UK"
+const description = "Track hearings, deadlines and case notes in the ilovelawyer calendar, link each date to its matter and set a reminder. For UK solicitors in the pilot."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -29,12 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const reviewSteps = [
   {
-    title: "Record the date and its source",
-    description: "Write down what the date is for and where you found it. For example, note whether it came from an email, a case document or an internal review plan.",
+    title: "Add the date to its matter",
+    description: "Add an appointment or a note on the day and link it to the matter. Note what the date is for and where it came from, such as an email, a case document or an internal review plan.",
   },
   {
-    title: "Mark what still needs checking",
-    description: "Keep proposed and confirmed dates clearly labelled in your usual matter workflow. Verify any deadline independently before relying on it.",
+    title: "Set a reminder and mark what needs checking",
+    description: "Choose a reminder from one day to a week before. Keep proposed and confirmed dates clearly labelled, and verify any deadline independently before relying on it.",
   },
   {
     label: "Fictional example",
@@ -84,19 +84,19 @@ export default async function CalendarPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Calendar · For UK solicitors</p>
             <h1 id="calendar-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Know which matter dates still need checking
+              A legal calendar for hearings and deadlines
             </h1>
           </div>
           <div>
             <p className="max-w-[60ch] text-foreground/75">
-              Record where a date came from and whether it’s proposed or confirmed. Verify any deadline independently before relying on it.
+              Add appointments and notes, link them to a matter and set a reminder. Record where each date came from, and verify any deadline independently before relying on it.
             </p>
             <UkPilotAccessActions />
           </div>
         </section>
 
         <section aria-labelledby="calendar-review" className={section}>
-          <h2 id="calendar-review" className={sectionHeading}>Review the dates in a matter</h2>
+          <h2 id="calendar-review" className={sectionHeading}>Keep matter dates in one calendar</h2>
           <p className="mt-2 text-foreground/75">During the pilot, use the supplied fictional materials to practise reviewing dates alongside the rest of a matter.</p>
           <ol role="list" className="mt-4 grid items-start gap-[10px] md:mt-6 md:grid-cols-3 md:gap-[16px] min-[60rem]:items-stretch">
             {reviewSteps.map((step) => (

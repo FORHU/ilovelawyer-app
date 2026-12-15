@@ -7,9 +7,10 @@ import { RegionalFooterContent, getRegionalFooterMetadata } from "@/components/l
 import { PageJsonLd } from "@/components/landing/page-json-ld"
 import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
+import { UK_PILOT_DOCUMENT_POLICY } from "@/lib/seo/uk-faq"
 
-const title = "AI Legal Consultation for UK Solicitors | ilovelawyer"
-const description = "See how UK solicitors can use ilovelawyer’s AI assistant to explore research questions, organise case facts and review what to check next. Learn about pilot access."
+const title = "AI Legal Research Assistant for UK Solicitors | ilovelawyer"
+const description = "Set out the facts, ask a focused question and plan which UK sources to check with ilovelawyer’s AI legal research assistant. General information, not legal advice."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -29,26 +30,53 @@ export async function generateMetadata(): Promise<Metadata> {
 const workflow = [
   {
     title: "Set out the facts",
-    body: "Start with a short chronology. Separate what you know from what you still need to establish. Give the question a jurisdiction and a date where they matter.",
+    body: "Write a short chronology. Mark what is agreed, what is disputed and what you still need to find out. Say which jurisdiction applies and which dates matter.",
   },
   {
-    title: "Ask a focused question",
-    body: "Ask the assistant to suggest issues to research, assumptions to test or types of authority to look for. Follow up on one issue at a time so you can assess the response against the facts you provided.",
+    title: "Ask one focused question",
+    body: "Ask which issues to research, which assumptions to test or what kind of authority to look for. Take one issue at a time, so you can read each response against the facts you gave.",
   },
   {
-    title: "Check before relying on the response",
-    body: "Review the suggested lines of enquiry and check them against your own research. Check any cited authority against the original source and decide whether it applies to the matter.",
+    title: "Check the sources yourself",
+    body: "Treat the response as a set of leads. Open each authority it mentions, read the passage in the original and decide whether it applies to the matter before you rely on it.",
+  },
+]
+
+const example = [
+  {
+    term: "The facts",
+    detail: "A supplier says it emailed a change to the delivery dates on 3 March. The buyer says it first saw the email on 10 March, after the original date had passed.",
+  },
+  {
+    term: "The question",
+    detail: "What would establish when the buyer received the notice, and does the contract say how notice must be given?",
+  },
+  {
+    term: "Your checks",
+    detail: "Read the contract’s notice clause and the email records, then check any authority the response mentions against the original source.",
   },
 ]
 
 const questions = [
   {
-    title: "Does an AI response count as legal advice?",
-    body: "The assistant supports research and case preparation. The solicitor remains responsible for checking the research and deciding what advice to give. This page provides product information. It does not offer a consultation with a solicitor.",
+    title: "Is an AI response legal advice?",
+    body: "No. The assistant supports research and case preparation. You remain responsible for checking the research and deciding what advice to give. This page describes the product. It is not a consultation with a solicitor.",
   },
   {
-    title: "Can I open the assistant from this page?",
-    body: "The assistant is available through the lawyer workspace during the invitation-only UK pilot. See the pilot page for access instructions.",
+    title: "What should I check before relying on a response?",
+    body: "Check that each authority exists, read the original passage and decide whether it supports the point in your matter. Confirm that it applies in the right jurisdiction and that it is still current.",
+  },
+  {
+    title: "Which parts of the UK does it cover?",
+    body: "The UK site covers England and Wales, Scotland and Northern Ireland. State the jurisdiction in your question, because the law can differ between them.",
+  },
+  {
+    title: "Can I use real client matters during the pilot?",
+    body: `${UK_PILOT_DOCUMENT_POLICY} Keep client names and confidential information out of your questions.`,
+  },
+  {
+    title: "How do I get access?",
+    body: "The assistant is in the lawyer workspace, which is open to invited lawyers during the UK pilot. Follow the link in your invitation email to set up access, or see the pilot page.",
   },
 ]
 
@@ -72,7 +100,7 @@ export default async function AiLegalConsultationPage() {
         Skip to content
       </a>
       <LandingNavbar overHero={false} sectionLinks={false} sticky />
-      <PageJsonLd tenantCode="UK" page="aiConsultation" />
+      <PageJsonLd tenantCode="UK" page="aiConsultation" faq={questions.map(({ title, body }) => ({ question: title, answer: body }))} />
 
       <main id="consultation-main" tabIndex={-1} className="mx-auto w-[calc(100%-2.5rem)] max-w-280 flex-1 leading-[1.65] md:w-[calc(100%-4rem)]">
         <section
@@ -82,19 +110,19 @@ export default async function AiLegalConsultationPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">AI Legal Consultation</p>
             <h1 id="consultation-title" className="max-w-[15ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Turn a legal question into a research plan
+              AI legal research for UK solicitors
             </h1>
           </div>
           <div>
             <p className={`max-w-[60ch] md:text-lg md:leading-[1.65] ${SECONDARY_TEXT}`}>
-              For UK solicitors preparing a matter. Start with the facts, identify the legal issues and decide which original sources to read. For advice about your own matter, speak with a qualified lawyer.
+              For UK solicitors preparing a matter. Set out the facts, ask the assistant which issues and authorities to look at, and leave with a list of original sources to read. You stay in charge of the research and the advice. For advice about your own matter, speak with a qualified lawyer.
             </p>
             <UkPilotAccessActions />
           </div>
         </section>
 
         <section aria-labelledby="consultation-workflow" className={SECTION}>
-          <h2 id="consultation-workflow" className={`${SECTION_HEADING} min-[60rem]:max-w-none`}>From a broad question to a research plan</h2>
+          <h2 id="consultation-workflow" className={`${SECTION_HEADING} min-[60rem]:max-w-none`}>How it fits into your research</h2>
           <ol role="list" className="mt-4 grid gap-2.5 md:mt-6 md:grid-cols-3 md:gap-4">
             {workflow.map((step, index) => (
               <li key={step.title} className="min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5.5">
@@ -109,12 +137,19 @@ export default async function AiLegalConsultationPage() {
         <section aria-labelledby="consultation-example" className={SECTION}>
           <div className="grid items-start gap-4 rounded-2xl border border-white/25 bg-brand-navy-900 p-5 text-white md:gap-6 md:p-8 min-[60rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] min-[60rem]:gap-x-10">
             <h2 id="consultation-example" className={SECTION_HEADING}>Fictional example</h2>
-            <p className="select-text border-s-2 border-brand-gold ps-4.5 leading-[1.6] md:text-lg md:leading-[1.6]">
-              <strong>Start with one question.</strong> A supplier says it gave notice of a delivery change. Ask what facts would establish when the other party received it, then check the sources yourself.
-            </p>
-            <p className="text-sm leading-[1.65] text-white/80 min-[60rem]:col-start-2">
-              Use a fictional scenario for your first walkthrough. Leave out client names, confidential information and identifying details.
-            </p>
+            <div className="min-w-0">
+              <dl className="grid gap-3 border-s-2 border-brand-gold ps-4.5 leading-[1.6] md:gap-4 md:text-lg md:leading-[1.6]">
+                {example.map((item) => (
+                  <div key={item.term}>
+                    <dt className="font-semibold">{item.term}</dt>
+                    <dd className="select-text text-white/90">{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm leading-[1.65] text-white/80">
+                {UK_PILOT_DOCUMENT_POLICY} Leave out client names, confidential information and identifying details.
+              </p>
+            </div>
           </div>
         </section>
 

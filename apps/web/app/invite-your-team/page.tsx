@@ -10,8 +10,8 @@ import { shareImages } from "@/config/share-images"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 
 const path = "/invite-your-team"
-const title = "Invite Your Team | ilovelawyer UK"
-const description = "See what to confirm before colleagues join the invitation-only UK lawyer pilot, from individual account setup to firm workspace and matter access."
+const title = "Invite Colleagues to Your Firm Workspace | ilovelawyer UK"
+const description = "How UK solicitors invite colleagues to an ilovelawyer firm workspace by email, choose each person’s role and agree matter access during the invitation-only pilot."
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenantCode = await getTenantCodeHint()
@@ -34,12 +34,12 @@ const preparationSteps = [
     description: "If a colleague is expecting access to the pilot, ask them to check for an invitation addressed to them. If it hasn’t arrived, ask the person coordinating your firm’s pilot who should follow up.",
   },
   {
-    title: "Confirm their firm workspace",
-    description: "Agree which workspace the colleague should use and check with your firm how to arrange their access. A pilot invitation sets up a lawyer account. Confirm workspace membership separately.",
+    title: "Add them to the firm workspace",
+    description: "An Owner or Admin invites the colleague to the firm workspace by email and chooses their role: Owner, Admin or Member. A pilot invitation sets up a lawyer account only, so confirm workspace membership separately.",
   },
   {
     title: "Confirm which matters they need",
-    description: "Agree which matters the colleague is expected to work on and what they need to do there. Check access for each matter with the person coordinating it before sharing any material.",
+    description: "Agree which matters the colleague will work on, then give them View, Edit or Manage access to each one. Check with the person coordinating a matter before sharing any material.",
   },
 ]
 
@@ -71,12 +71,12 @@ export default async function InviteYourTeamPage() {
           <div className="min-w-0">
             <p className="mb-2 font-semibold">Invite your team · For UK solicitors</p>
             <h1 id="invite-your-team-title" className="max-w-[17ch] font-display text-[clamp(2.375rem,6vw,4.5rem)] leading-[1.04] tracking-tight text-balance">
-              Get colleagues ready for the UK lawyer pilot
+              Invite colleagues to your firm workspace
             </h1>
           </div>
           <div>
             <p className="max-w-[60ch] text-foreground/75">
-              Confirm who needs a pilot account, which workspace they should use and which matters they’ll work on.
+              Each colleague needs their own pilot invitation. An Owner or Admin then adds them to the firm workspace with a role, and you agree which matters they’ll work on.
             </p>
             <UkPilotAccessActions />
           </div>
@@ -96,7 +96,7 @@ export default async function InviteYourTeamPage() {
 
         <section aria-labelledby="already-invited" className={section}>
           <div className="max-w-[66ch]">
-            <h2 id="already-invited" className={sectionHeading}>Start with the right invitation.</h2>
+            <h2 id="already-invited" className={sectionHeading}>Already have an invitation?</h2>
             <p className="mt-4 text-foreground/75">
               Each invited colleague should use their own pilot email. Confirm firm membership and matter access with the person coordinating the pilot. If you’ve received an invitation, use the link in your email. If it has expired or you expected a different workspace, contact the person who invited you.
             </p>
