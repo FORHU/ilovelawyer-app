@@ -217,5 +217,11 @@
     "preparingTitle": "This notice is being prepared",
     "preparingBody": "We're finalising the privacy notice for this site with our lawyers and will publish it here. Questions about your data in the meantime: ilovelawyer@forhu.ai.",
     "comingSoon": "Coming soon"
+  },
+  "cookieConsent": {
+    "message": "We'd like to use Google Analytics cookies to see how our public pages are used. They stay off unless you accept.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "details": "Cookie details"
   }
 }

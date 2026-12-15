@@ -157,5 +157,11 @@
     "preparingTitle": "개인정보처리방침을 준비하고 있습니다",
     "preparingBody": "이 사이트의 개인정보처리방침을 법률 검토 중이며 이곳에 게시할 예정입니다. 그동안 개인정보에 관한 문의는 ilovelawyer@forhu.ai로 보내 주세요.",
     "comingSoon": "곧 게시됩니다"
+  },
+  "cookieConsent": {
+    "message": "공개 페이지 이용 현황을 파악하기 위해 Google 애널리틱스 쿠키를 사용하고자 합니다. 동의하지 않으면 사용하지 않습니다.",
+    "accept": "동의",
+    "reject": "거부",
+    "details": "쿠키 안내"
   }
 }
