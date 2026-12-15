@@ -3,6 +3,7 @@
 import * as React from "react"
 import { usePathname } from "next/navigation"
 import { gtmIdFor } from "@/lib/google-tag"
+import { useCookieConsentStore } from "@/lib/store/cookie-consent.store"
 
 const SCRIPT_ID = "google-tag"
 
@@ -23,16 +24,22 @@ function loadTag(gtmId: string) {
   document.head.appendChild(script)
 }
 
-// TODO: no cookie consent yet; it must gate loadTag before this goes live.
+// Loads only after the visitor accepts analytics cookies (CookieConsentBanner); until then nothing
+// is requested from Google.
 export function GoogleTag() {
   const pathname = usePathname()
+  const consent = useCookieConsentStore((s) => s.consent)
+  const hydrate = useCookieConsentStore((s) => s.hydrate)
+
+  React.useEffect(() => hydrate(), [hydrate])
 
   React.useEffect(() => {
+    if (consent === undefined) return
     const gtmId = gtmIdFor(window.location.hostname, pathname)
-    if (gtmId) loadTag(gtmId)
-    // A loaded script survives in-app navigation; a full reload is the only way to drop it.
+    if (gtmId && consent === "granted") loadTag(gtmId)
+    // A loaded script survives in-app navigation and withdrawn consent; a full reload is the only way to drop it.
     else if (document.getElementById(SCRIPT_ID)) window.location.reload()
-  }, [pathname])
+  }, [pathname, consent])
 
   return null
 }

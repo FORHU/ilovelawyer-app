@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Libre_Caslon_Text, Source_Serif_4 } from "next/font/
 
 import "@workspace/ui/globals.css"
 import { Providers } from "@/components/providers"
+import { CookieConsentBanner } from "@/components/cookie-consent-banner"
 import { GoogleTag } from "@/components/google-tag"
 import { cn } from "@workspace/ui/lib/utils";
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
@@ -148,6 +149,7 @@ export default async function RootLayout({
         <Providers tenantCodeHint={tenantCodeHint}>
           {children}
           <GoogleTag />
+          <CookieConsentBanner />
         </Providers>
       </body>
     </html>

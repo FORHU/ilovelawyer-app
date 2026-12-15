@@ -5,6 +5,7 @@ import { Fragment, useEffect, useState } from "react";
 import { Check, Copy, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { CookieSettingsButton } from "@/components/cookie-consent-banner";
 import { FooterRevealPortal } from "@/components/landing/footer-reveal-portal";
 import { REGIONAL_FOOTER_PAGES, regionalFooterLabel, type RegionalFooterPage } from "@/config/public-footer-pages";
 import { SOCIAL_LINKS } from "@/config/social-links";
@@ -167,6 +168,11 @@ export function FooterSectionBase({
                     </Tooltip>
                   );
                 })}
+                {col.columnKey === "company" && (
+                  <CookieSettingsButton className="self-start rounded-sm text-left text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    {t("footer.columns.company.links.cookieSettings")}
+                  </CookieSettingsButton>
+                )}
               </div>
             ))}
           </div>
