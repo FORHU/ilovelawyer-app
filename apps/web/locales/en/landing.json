@@ -4,7 +4,8 @@
       "capabilities": "Capabilities",
       "legalTerminal": "Legal Terminal",
       "firms": "Firms",
-      "resources": "Resources"
+      "resources": "Resources",
+      "contact": "Contact"
     },
     "signIn": "Log in",
     "getStarted": "Get started",
@@ -824,15 +825,31 @@
       }
     }
   },
-  "footer": {
-    "contact": {
-      "heading": "Questions? Email us",
-      "gmail": "Open in Gmail",
-      "gmailHint": "Opens a new Gmail message to us in a new tab",
-      "copy": "Copy address",
-      "copied": "Copied",
-      "mailHint": "Opens your email app"
+  "contact": {
+    "heading": "Contact us",
+    "intro": "Questions about your account, your firm or the platform? Send us a message and the ilovelawyer team will reply by email.",
+    "emailInstead": "Prefer email? Write to",
+    "form": {
+      "name": "Your name",
+      "email": "Email",
+      "firm": "Firm",
+      "optional": "(optional)",
+      "subject": "Subject",
+      "message": "Message",
+      "required": "required",
+      "privacy": "We use these details only to reply to you. Leave out passwords, invitation links and client or case details.",
+      "send": "Send message",
+      "sending": "Sending…",
+      "failed": "We couldn't send your message just now. Please try again, or email us at",
+      "tooMany": "You've sent several messages just now. Please try again later, or email us at"
     },
+    "sent": {
+      "heading": "Message sent",
+      "body": "Thanks for getting in touch. We'll reply to the email address you gave us.",
+      "another": "Send another message"
+    }
+  },
+  "footer": {
     "columns": {
       "product": {
         "heading": "Product",
@@ -866,7 +883,8 @@
         "links": {
           "helpCentre": "Help centre and FAQ",
           "documentUpload": "Document upload",
-          "calendar": "Calendar"
+          "calendar": "Calendar",
+          "contact": "Contact us"
         }
       },
       "company": {

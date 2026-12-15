@@ -4,7 +4,8 @@
       "capabilities": "Mga Kakayahan",
       "legalTerminal": "Legal Terminal",
       "firms": "Mga Law Firm",
-      "resources": "Mga Resource"
+      "resources": "Mga Resource",
+      "contact": "Makipag-ugnayan"
     },
     "signIn": "Mag-sign In",
     "getStarted": "Magsimula",
@@ -179,15 +180,31 @@
       }
     }
   },
-  "footer": {
-    "contact": {
-      "heading": "May tanong? Mag-email sa amin",
-      "gmail": "Buksan sa Gmail",
-      "gmailHint": "Magbubukas ng bagong Gmail message para sa amin sa bagong tab",
-      "copy": "Kopyahin ang address",
-      "copied": "Nakopya na",
-      "mailHint": "Bubuksan ang iyong email app"
+  "contact": {
+    "heading": "Makipag-ugnayan sa amin",
+    "intro": "May tanong tungkol sa iyong account, law firm o sa platform? Magpadala ng mensahe at sasagot ang ilovelawyer team sa pamamagitan ng email.",
+    "emailInstead": "Mas gusto mo ba ang email? Sumulat sa",
+    "form": {
+      "name": "Pangalan mo",
+      "email": "Email",
+      "firm": "Law firm",
+      "optional": "(opsyonal)",
+      "subject": "Paksa",
+      "message": "Mensahe",
+      "required": "kailangan",
+      "privacy": "Gagamitin lang namin ang mga detalyeng ito para sagutin ka. Huwag isama ang mga password, invitation link, o detalye ng kliyente o kaso.",
+      "send": "Ipadala ang mensahe",
+      "sending": "Ipinapadala…",
+      "failed": "Hindi namin maipadala ang mensahe mo ngayon. Pakisubukang muli, o mag-email sa",
+      "tooMany": "Ilang mensahe na ang naipadala mo ngayon lang. Pakisubukang muli mamaya, o mag-email sa"
     },
+    "sent": {
+      "heading": "Naipadala na ang mensahe",
+      "body": "Salamat sa pakikipag-ugnayan. Sasagot kami sa email address na ibinigay mo.",
+      "another": "Magpadala ng isa pang mensahe"
+    }
+  },
+  "footer": {
     "columns": {
       "product": {
         "heading": "Produkto",
@@ -220,7 +237,8 @@
         "links": {
           "helpCentre": "Help Centre at FAQ",
           "documentUpload": "Pag-upload ng dokumento",
-          "calendar": "Kalendaryo"
+          "calendar": "Kalendaryo",
+          "contact": "Makipag-ugnayan sa amin"
         }
       },
       "company": {
