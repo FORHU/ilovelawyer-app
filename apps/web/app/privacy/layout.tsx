@@ -5,8 +5,7 @@ import { getTenantCodeConfig } from "@/config/tenant-codes"
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
 
-// The page is a client component, so its title and description live here. Indexing and the
-// canonical URL are left to the root layout's defaults on purpose.
+// The page is a client component, so its title, description and indexing live here.
 const COPY: Record<TenantCode, { title: string; description: string }> = {
   UK: {
     title: "Privacy Policy | ilovelawyer UK",
@@ -31,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
+    robots: { index: true, follow: true }, // overrides the root layout's default-deny
     openGraph: { title, description, url: "/privacy", locale, type: "website", images: shareImages(tenant, title) },
     twitter: { card: "summary_large_image", title, description, images: shareImages(tenant, title) },
   }
