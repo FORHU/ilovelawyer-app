@@ -5,10 +5,9 @@ const GTM_IDS: Record<string, string> = {
   "uk.ilovelawyer.com": "GTM-WPPH2K6G",
   "ph.ilovelawyer.com": "GTM-WCL68JPB",
   "kr.ilovelawyer.com": "GTM-MN536M8Z",
-  // TEMP local check — revert before committing
-  "ph-dev.ilovelawyer.local": "GTM-LOCALTEST",
-  "uk-dev.ilovelawyer.local": "GTM-LOCALTEST",
-  "kr-dev.ilovelawyer.local": "GTM-LOCALTEST",
+  "uk-dev.ilovelawyer.com": "GTM-MM74D8XX",
+  "ph-dev.ilovelawyer.com": "GTM-NJXHLJZ2",
+  "kr-dev.ilovelawyer.com": "GTM-5JR3NDDS",
 }
 
 const PUBLIC_PATHS = new Set(["/", "/privacy", "/terms", ...PUBLIC_FOOTER_PATHS])
