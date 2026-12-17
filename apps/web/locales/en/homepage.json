@@ -2,7 +2,48 @@
   "emptyState": {
     "heading": "Expert Legal Consultation",
     "subheading": "Secure, AI-powered legal analysis and case drafting for the modern practitioner.",
-    "summarizeDocumentPrompt": "Summarize \"{{fileName}}\""
+    "summarizeDocumentPrompt": "Summarize \"{{fileName}}\"",
+    "greeting": "What can I help you with, {{name}}?",
+    "prompts": [
+      "Draft a demand letter",
+      "Check a citation",
+      "Assess illegal-dismissal remedies",
+      "Summarize an attached contract",
+      "Explain the elements of breach of contract",
+      "Draft a cease-and-desist letter",
+      "Review a non-disclosure agreement",
+      "Outline the small-claims filing process",
+      "Explain a tenant's rights in an eviction",
+      "Draft an employment termination notice",
+      "Explain the statute of limitations for a claim",
+      "Summarize a court decision"
+    ],
+    "prompts_UK": [
+      "Draft a letter before claim",
+      "Check a citation",
+      "Assess unfair dismissal remedies",
+      "Summarise an attached contract",
+      "Explain the elements of breach of contract",
+      "Draft a cease and desist letter",
+      "Review a non-disclosure agreement",
+      "Outline the small claims track process",
+      "Explain a tenant's rights in a possession claim",
+      "Draft a letter of dismissal",
+      "Explain the limitation period for a claim",
+      "Summarise a court judgment"
+    ],
+    "prompts_KR": [
+      "Draft a certified-mail demand letter (naeyong-jeungmyeong)",
+      "Check a cited precedent",
+      "Review the requirements for an unfair dismissal remedy application",
+      "Summarize an attached contract",
+      "Explain the requirements for a damages claim for breach of obligation",
+      "Review a non-disclosure agreement",
+      "Outline the small claims procedure",
+      "Explain how to claim the return of a lease deposit",
+      "Explain the extinctive prescription period for a claim",
+      "Summarize a Supreme Court decision"
+    ]
   },
   "consultationFiles": {
     "open": "Files",

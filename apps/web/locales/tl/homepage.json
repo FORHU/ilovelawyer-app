@@ -2,7 +2,22 @@
   "emptyState": {
     "heading": "Dalubhasang Konsultasyon Legal",
     "subheading": "Secure, AI-powered na legal analysis at case drafting para sa modernong practitioner.",
-    "summarizeDocumentPrompt": "Ibuod ang \"{{fileName}}\""
+    "summarizeDocumentPrompt": "Ibuod ang \"{{fileName}}\"",
+    "greeting": "Ano ang maitutulong ko sa iyo, {{name}}?",
+    "prompts": [
+      "Gumawa ng demand letter",
+      "Suriin ang isang citation",
+      "Tasahin ang mga remedyo sa illegal dismissal",
+      "Ibuod ang isang kalakip na kontrata",
+      "Ipaliwanag ang mga elemento ng paglabag sa kontrata",
+      "Gumawa ng cease-and-desist letter",
+      "Repasuhin ang isang non-disclosure agreement",
+      "Ilarawan ang proseso ng paghahain ng small claims",
+      "Ipaliwanag ang mga karapatan ng nangungupahan sa isang eviction",
+      "Gumawa ng abiso ng pagwawakas ng trabaho",
+      "Ipaliwanag ang statute of limitations para sa isang paghahabol",
+      "Ibuod ang isang desisyon ng korte"
+    ]
   },
   "consultationFiles": {
     "open": "Mga file",
