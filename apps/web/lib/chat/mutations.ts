@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, isNotFoundError } from "@/lib/fetch"
+import { useLanguageStore } from "@/lib/store/language.store"
 import { chatKeys } from "@/lib/query-keys"
 import { getNotificationSocket } from "@/lib/notifications/socket"
 import type { MindMapItem, TraceStep } from "@/lib/chat/mind-map-parser"
@@ -407,7 +408,17 @@ export async function sendChatMessage({
 }): Promise<SendChatMessageResult> {
   return apiFetch<SendChatMessageResult>(`/api/chat/consultations/${consultationId}/messages`, {
     method: "POST",
-    body: JSON.stringify({ message, sessionId, documentContext, caseDocumentId, documentIds, caseId }),
+    // The language the UI is showing, so the AI writes its decision records and reasoning in it
+    // even when this one message was typed in another language.
+    body: JSON.stringify({
+      message,
+      sessionId,
+      documentContext,
+      caseDocumentId,
+      documentIds,
+      caseId,
+      uiLanguage: useLanguageStore.getState().language,
+    }),
   })
 }
 
