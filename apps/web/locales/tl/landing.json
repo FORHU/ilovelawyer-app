@@ -184,6 +184,10 @@
     "heading": "Makipag-ugnayan sa amin",
     "intro": "May tanong tungkol sa iyong account, law firm o sa platform? Magpadala ng mensahe at sasagot ang ilovelawyer team sa pamamagitan ng email.",
     "emailInstead": "Mas gusto mo ba ang email? Sumulat sa",
+    "topic": {
+      "demo": "Kahilingan para sa demo",
+      "pilot": "Access sa UK pilot"
+    },
     "form": {
       "name": "Pangalan mo",
       "email": "Email",
