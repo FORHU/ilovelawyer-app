@@ -829,6 +829,10 @@
     "heading": "Contact us",
     "intro": "Questions about your account, your firm or the platform? Send us a message and the ilovelawyer team will reply by email.",
     "emailInstead": "Prefer email? Write to",
+    "topic": {
+      "demo": "Demo request",
+      "pilot": "UK pilot access"
+    },
     "form": {
       "name": "Your name",
       "email": "Email",

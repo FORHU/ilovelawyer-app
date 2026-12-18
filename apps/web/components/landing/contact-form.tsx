@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { CheckCircle2, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Input, RequiredMark } from "@workspace/ui/components/input";
 import { apiFetch } from "@/lib/fetch";
+import { contactSubjectKey } from "@/lib/landing/contact-topic";
 
 export const CONTACT_EMAIL = "ilovelawyer@forhu.ai";
 
@@ -40,6 +41,14 @@ export function ContactForm() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const sending = status.kind === "sending";
+
+  // Read after mount, so the server's render and the first client render match. Never overwrites
+  // a subject already typed.
+  useEffect(() => {
+    const key = contactSubjectKey(window.location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only readable after mount
+    if (key) setFields((current) => (current.subject ? current : { ...current, subject: t(key) }));
+  }, [t]);
 
   const set = (key: keyof Fields) => (event: { target: { value: string } }) =>
     setFields((current) => ({ ...current, [key]: event.target.value }));
