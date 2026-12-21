@@ -65,7 +65,9 @@ export const krTenantCodeConfig: TenantCodeConfig = {
       lawyerApplication: "available",
       organization: "available",
       plans: "available",
-      caseSharing: "available",
+      // Share is off on KR too (#1187), so no site offers it. Set here rather than left to
+      // NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO, so it stays hidden whether or not that switch is on.
+      caseSharing: "coming-soon",
     },
   },
 }

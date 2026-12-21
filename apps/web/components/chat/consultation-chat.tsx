@@ -32,7 +32,7 @@ import { useTopicNavigator, evidenceQuoteElementId } from "@/lib/chat/use-topic-
 import { useSendingConsultationsStore } from "@/lib/store/sending-consultations.store";
 import { useConsultationPanelsStore } from "@/lib/store/consultation-panels.store";
 import { appendOptimisticUserMessage, resolveOptimisticMessageId, isOptimisticMessageId } from "@/lib/chat/optimistic-messages";
-import { isSuggestableTitle } from "@/lib/chat/suggestable-title";
+import { isSuggestableTitle, isTitleInLanguage } from "@/lib/chat/suggestable-title";
 import { composerAction, shouldHoldAnswer, ANSWER_HOLD_CAP_MS } from "@/lib/chat/composer-action";
 import { shouldScrollTranscriptToBottom } from "@/lib/chat/transcript-scroll";
 import { ThreadPicker } from "@/components/chat/thread-picker";
@@ -433,7 +433,9 @@ export default function ConsultationChat({
   scrollToPromptNumber: scrollToPromptNumberProp,
   onScrolledToPrompt: onScrolledToPromptProp,
 }: ConsultationChatProps) {
-  const { t } = useTranslation("homepage");
+  const { t, i18n } = useTranslation("homepage");
+  // Which language the chips must be in: the switcher's, not the site's (#1185).
+  const language = i18n.language;
   const router = useRouter();
   // Lifted out of ConsultationSidebar so the workspace below can reserve room for the
   // expanded rail (pushing content over) instead of letting it overlay whatever's at the
@@ -1030,11 +1032,13 @@ export default function ConsultationChat({
           .map((d) => t("emptyState.summarizeDocumentPrompt", { defaultValue: `Summarize "${d.name}"`, fileName: d.name })),
       ),
     );
+    // A title is saved in the language it was written in and never translated, so one in the
+    // other language is passed over and the pool fills its slot instead (#1185).
     const historyTitles = Array.from(
       new Set(
         (caseConsultations ?? [])
           .map((c) => c.title?.trim())
-          .filter((title): title is string => !!title && isSuggestableTitle(title)),
+          .filter((title): title is string => !!title && isSuggestableTitle(title) && isTitleInLanguage(title, language)),
       ),
     );
 
@@ -1045,7 +1049,7 @@ export default function ConsultationChat({
     const taken = new Set([...documentPicks, ...historyPicks]);
     const poolPicks = shuffle(pool.filter((p) => !taken.has(p))).slice(0, poolSlots);
     return shuffle([...documentPicks, ...historyPicks, ...poolPicks]);
-  }, [caseDocuments, caseConsultations, emptyStatePrompts, t]);
+  }, [caseDocuments, caseConsultations, emptyStatePrompts, language, t]);
 
   // For a case's chat, arriving with no `?c=` param (e.g. leaving and coming back to the
   // case, rather than clicking "New Chat" from within it) shouldn't dump you on the blank
