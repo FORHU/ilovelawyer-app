@@ -1314,6 +1314,8 @@
   "editSessionHeadline_other": "{{name}} 님이 {{count}}개 항목을 수정했습니다",
   "editCount_other": "수정 {{count}}개",
   "editMore_other": "외 {{count}}개",
+  "editViaChat": "채팅에서",
+  "editViaChatLabel": "이 수정의 채팅 질문 열기: {{prompt}}",
   "editsBeforeRun_other": "이전 실행 이후 수정 {{count}}개, 수정한 사람: {{people}}",
   "editYes": "예",
   "editNo": "아니요",

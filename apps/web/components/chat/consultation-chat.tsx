@@ -86,6 +86,7 @@ import { clientRequestKeys } from "@/lib/query-keys";
 import { generateId } from "@/lib/id";
 import { useMediaQueueStore, type TranscriptionStatus } from "@/lib/store/media-queue.store";
 import { useConsultationDraft, useConsultationDraftsStore } from "@/lib/store/consultation-drafts.store";
+import { promptNumberOf, useChatFocusStore } from "@/lib/store/chat-focus.store";
 import { DRAFT_CONSULTATION_PARAM, consultationIdFromParam, isDraftConsultationParam, isForeignConsultation } from "@/lib/chat/consultation-param";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
@@ -1255,6 +1256,24 @@ export default function ConsultationChat({
     if (promptNumber !== undefined) setLocalPromptNumber(promptNumber);
     navigateToConsultation(param);
   };
+
+  // Terminal's Chat pane only: something outside it (the History modal's "via chat" link) asked to
+  // open one of this case's consultations at a prompt (chat-focus.store.ts). Open it, then land on
+  // the prompt once its history has loaded — or drop the request when the prompt isn't there.
+  const focusRequest = useChatFocusStore((s) => s.request);
+  const clearFocusRequest = useChatFocusStore((s) => s.clear);
+  const focusHere = isolateConsultation && !mindMapOnly && !!caseId && focusRequest?.caseId === caseId ? focusRequest : null;
+  useEffect(() => {
+    if (!focusHere || focusHere.consultationId === consultationId) return;
+    setActiveTab("chat");
+    navigateToConsultation(focusHere.consultationId);
+  }, [focusHere, consultationId, navigateToConsultation]);
+  useEffect(() => {
+    if (!focusHere || focusHere.consultationId !== consultationId || historyLoading || !history) return;
+    const promptNumber = promptNumberOf(visibleMessages, focusHere.messageId);
+    if (promptNumber !== null) setLocalPromptNumber(promptNumber);
+    clearFocusRequest();
+  }, [focusHere, consultationId, historyLoading, history, visibleMessages, clearFocusRequest]);
 
   const handleSelectConsultation = (id: string) => {
     if (id === consultationId) return;

@@ -1,5 +1,5 @@
 import type { CaseChangeSummary } from "./change-summary"
-import type { PanelId } from "./types"
+import type { DecisionSourcePrompt, PanelId } from "./types"
 
 // Lawyers' manual edits in the Terminal's panes, grouped into editing sessions — the "What changed"
 // modal shows them beside the AI runs. Mirrors ilovelawyer-api's types/manual-edit.ts and
@@ -46,6 +46,11 @@ export interface ManualEdit {
   /** The item's name when it was edited, kept after a delete. */
   label: string
   changes: ManualEditChange[] | null
+  /** The chat reply this edit was applied from; null for an edit made in the pane. */
+  sourceMessageId: string | null
+  /** The prompt behind that reply, the same shape as a decision's. Null for an edit made in the
+   * pane, and for one applied from a chat that isn't on this case (whose wording stays private). */
+  sourcePrompt: DecisionSourcePrompt | null
   createdAt: string
 }
 

@@ -1367,6 +1367,8 @@
   "editCount_other": "{{count}} edits",
   "editMore_one": "and 1 more",
   "editMore_other": "and {{count}} more",
+  "editViaChat": "via chat",
+  "editViaChatLabel": "Open the chat prompt behind this edit: {{prompt}}",
   "editsBeforeRun_one": "1 edit since the previous run, by {{people}}",
   "editsBeforeRun_other": "{{count}} edits since the previous run, by {{people}}",
   "editYes": "Yes",
