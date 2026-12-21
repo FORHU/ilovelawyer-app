@@ -177,6 +177,8 @@
     "error": "Couldn't load this document. Please try again.",
     "viewSource": "View source",
     "dateEnacted": "Date enacted",
+    "datePromulgated": "Date promulgated",
+    "dateEffective": "Effective date",
     "document": "Document",
     "fullText": "Full text",
     "detailUnavailable": "The full detail for this document couldn't be loaded right now. Showing what we have.",
