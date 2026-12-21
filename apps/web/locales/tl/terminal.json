@@ -188,6 +188,7 @@
   "resizePaneFitHint": "I-resize ang pane. Gamitin ang arrow keys. Mag-double-click o pindutin ang Enter para i-fit ang taas sa laman.",
   "resizeColumns": "I-resize ang mga column. Gamitin ang left/right arrow keys.",
   "resizeColumnStack": "I-resize ang nakasalansang panes. Gamitin ang up/down arrow keys.",
+  "focusPaneTabs": "Mga bukas na pane",
   "fatalBanner": "May bukas na fatal risks sa kasong ito.",
   "loading": "Niloload ang terminal…",
   "loadError": "Hindi ma-load ang terminal na ito.",
