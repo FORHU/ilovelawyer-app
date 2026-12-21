@@ -39,6 +39,8 @@ import { ThreadPicker } from "@/components/chat/thread-picker";
 import { SourcesPanel } from "@/components/case-workspace/sources-panel";
 import { HubRelatedCases } from "@/components/chat/case-hub-widget";
 import { ReasoningPanel } from "@/components/chat/reasoning-panel";
+import { ProposedEditCard } from "@/components/chat/proposed-edit-card";
+import type { ProposedEdit } from "@/lib/chat/proposed-edit";
 import { ConfidenceLegend, ConfidenceViewToggle } from "@/components/chat/confidence-view";
 import { confidenceSpansOf, type ConfidenceSpan } from "@/lib/chat/confidence";
 import { MessageAttachments, type MessageAttachment } from "@/components/chat/message-attachments";
@@ -141,6 +143,9 @@ interface DisplayMessage {
    * reasoning already have — absent on turns that made no tool calls, or ones sent before this
    * shipped, not an error either way. */
   researchSteps?: TraceStep[];
+  /** A Terminal edit this case chat reply offers on a confirm card, straight off the messages API —
+   * see ProposedEditCard. Absent on every other message. */
+  proposedEdit?: ProposedEdit;
   /** Set only when this reply is one topic of a split, multi-topic answer (see
    * ilovelawyer-api's MessageGroup) — `groupTitle` is that topic's heading, used as the
    * TopicNavigator label (see use-topic-navigator.ts). Not rendered inside the bubble itself:
@@ -730,6 +735,7 @@ export default function ConsultationChat({
               decisions: m.decisionRecords?.records,
               reasoning: m.reasoning ?? undefined,
               researchSteps: m.researchSteps?.steps,
+              proposedEdit: m.proposedEdit ?? undefined,
               groundingChecks: m.groundingChecks,
               citationRanking: m.citationRanking?.items,
               confidence: (() => {
@@ -3035,6 +3041,15 @@ export default function ConsultationChat({
                             confidenceTurnIndex={turnConfidence.get(i)?.turnIndex}
                           />
                           <ReasoningPanel reasoning={m.reasoning} />
+                          {!isStreamingThis && m.proposedEdit && m.id && consultationId && (
+                            <ProposedEditCard
+                              edit={m.proposedEdit}
+                              consultationId={consultationId}
+                              messageId={m.id}
+                              caseId={caseId}
+                              onOpenPane={isolateConsultation ? onJumpToPanel : undefined}
+                            />
+                          )}
                           {!isStreamingThis && m.content && isolateConsultation && onJumpToPanel && (() => {
                             const matchedPanelId = matchPanelId(m.groupTitle, panelTitles) ?? matchPanelId(m.groupTitle, panelLabels);
                             if (!matchedPanelId) return null;

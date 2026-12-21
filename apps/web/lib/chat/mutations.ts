@@ -7,6 +7,7 @@ import type { MindMapItem, TraceStep } from "@/lib/chat/mind-map-parser"
 import type { MindMapEditRequest } from "@/components/chat/mind-map/types"
 import type { DecisionRecordPayload } from "@/lib/terminal/types"
 import type { ConfidencePayload } from "@/lib/chat/confidence"
+import type { ProposedEdit } from "@/lib/chat/proposed-edit"
 
 export interface ChatSession {
   session_id: string
@@ -180,6 +181,9 @@ export interface ChatMessage {
    * absent otherwise and on assistant messages. */
   urgent?: boolean | null
   intent?: string | null
+  /** A Terminal edit this case chat reply offers on a confirm card (ilovelawyer-api
+   * ChatTerminalEditSvc), with where it stands. Absent on every other message. */
+  proposedEdit?: ProposedEdit | null
 }
 
 export type CitationRankTier = "HIGH" | "MEDIUM" | "LOW"

@@ -1466,5 +1466,58 @@
     "trace": "AI Reasoning"
   },
   "keepDocumentTooltip": "Keep this document and close without removing it",
-  "removeDocumentTooltip": "Permanently remove {{name}} from this case"
+  "removeDocumentTooltip": "Permanently remove {{name}} from this case",
+  "proposedEdit": {
+    "title": "Proposed change",
+    "action": {
+      "added": "Add “{{label}}”",
+      "edited": "Change “{{label}}”",
+      "removed": "Remove “{{label}}”"
+    },
+    "apply": "Apply",
+    "applying": "Applying…",
+    "dismiss": "Dismiss",
+    "undo": "Undo",
+    "undoing": "Undoing…",
+    "nothingYet": "Nothing changes until you apply it.",
+    "changesTo": "changes to",
+    "openPane": "Open {{pane}}",
+    "yes": "Yes",
+    "no": "No",
+    "status": {
+      "proposed": "Not applied yet",
+      "applying": "Applying…",
+      "applied": "Applied",
+      "undoing": "Undoing…",
+      "undone": "Undone",
+      "dismissed": "Dismissed"
+    },
+    "fields": {
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "calledBy": "Called by",
+      "statementDueOn": "Statement due",
+      "statementReceived": "Statement received",
+      "summary": "Summary",
+      "contact": "Contact",
+      "notes": "Notes",
+      "label": "Title",
+      "detail": "Detail",
+      "tag": "Tag",
+      "title": "Title",
+      "severity": "Severity",
+      "confidence": "Confidence",
+      "description": "Description",
+      "occurredOn": "Date",
+      "kind": "Type",
+      "amount": "Amount",
+      "dueDate": "Due date",
+      "done": "Done",
+      "stance": "Stance",
+      "citation": "Citation",
+      "subtitle": "Subtitle",
+      "rationale": "Rationale"
+    }
+  }
 }
