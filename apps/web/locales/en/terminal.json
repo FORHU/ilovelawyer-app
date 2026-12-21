@@ -1393,6 +1393,7 @@
   "editAction_recomputed": "Recomputed “{{label}}”",
   "editAction_expanded": "Expanded “{{label}}”",
   "editAction_reverted": "Reverted “{{label}}”",
+  "editAction_restored": "Restored “{{label}}”",
   "editField_label": "name",
   "editField_title": "title",
   "editField_name": "name",
@@ -1429,6 +1430,14 @@
   "editField_citedReference": "reference",
   "editField_quotedText": "quote",
   "editField_rationale": "rationale",
+  "editField_caseName": "case name",
+  "editField_actionType": "action type",
+  "editField_jurisdiction": "jurisdiction",
+  "editField_topic": "topic",
+  "editField_purpose": "purpose",
+  "editField_pinpoint": "pinpoint",
+  "editField_originalFile": "original file",
+  "editField_needsVerify": "needs verifying",
   "changeHeadlineFirst": "First analysis: here's what it found",
   "changeOutlookFirst": "Outlook: {{band}}",
   "changeDriversFirst_one": "1 factor",
@@ -1472,7 +1481,8 @@
     "action": {
       "added": "Add “{{label}}”",
       "edited": "Change “{{label}}”",
-      "removed": "Remove “{{label}}”"
+      "removed": "Remove “{{label}}”",
+      "addedTo": "Add “{{label}}” to “{{parent}}”"
     },
     "apply": "Apply",
     "applying": "Applying…",
@@ -1517,7 +1527,28 @@
       "stance": "Stance",
       "citation": "Citation",
       "subtitle": "Subtitle",
-      "rationale": "Rationale"
-    }
+      "rationale": "Rationale",
+      "thesis": "Thesis",
+      "statement": "Statement",
+      "question": "Question",
+      "resolutionNote": "Resolution note",
+      "privilegeStatus": "Privilege",
+      "hearsayCategory": "Hearsay",
+      "originalFile": "Original file",
+      "needsVerify": "Needs verifying",
+      "topic": "Topic",
+      "purpose": "Purpose",
+      "quotedText": "Quote",
+      "citedReference": "Reference",
+      "pinpoint": "Pinpoint",
+      "disputeNote": "Dispute note",
+      "narrative": "General narrative",
+      "narrativeCourt": "Court narrative",
+      "narrativeOpposing": "Opposing narrative",
+      "caseName": "Case name",
+      "actionType": "Action type",
+      "jurisdiction": "Jurisdiction"
+    },
+    "restoresAll": "Undo puts it back with everything attached to it."
   }
 }

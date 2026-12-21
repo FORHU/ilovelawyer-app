@@ -1339,6 +1339,7 @@
   "editAction_recomputed": "“{{label}}” 다시 계산",
   "editAction_expanded": "“{{label}}” 확장",
   "editAction_reverted": "“{{label}}” 되돌림",
+  "editAction_restored": "“{{label}}” 복원",
   "editField_label": "이름",
   "editField_title": "제목",
   "editField_name": "이름",
@@ -1375,6 +1376,14 @@
   "editField_citedReference": "인용 출처",
   "editField_quotedText": "인용문",
   "editField_rationale": "근거",
+  "editField_caseName": "사건명",
+  "editField_actionType": "소송 유형",
+  "editField_jurisdiction": "관할",
+  "editField_topic": "주제",
+  "editField_purpose": "목적",
+  "editField_pinpoint": "인용 위치",
+  "editField_originalFile": "원본 파일",
+  "editField_needsVerify": "확인 필요",
   "changeHeadlineFirst": "첫 분석: 찾은 내용은 다음과 같습니다",
   "changeOutlookFirst": "전망: {{band}}",
   "changeDriversFirst_other": "요인 {{count}}개",
@@ -1416,7 +1425,8 @@
     "action": {
       "added": "“{{label}}” 추가",
       "edited": "“{{label}}” 변경",
-      "removed": "“{{label}}” 삭제"
+      "removed": "“{{label}}” 삭제",
+      "addedTo": "“{{parent}}”에 “{{label}}” 추가"
     },
     "apply": "적용",
     "applying": "적용 중…",
@@ -1461,7 +1471,28 @@
       "stance": "입장",
       "citation": "인용",
       "subtitle": "부제",
-      "rationale": "근거"
-    }
+      "rationale": "근거",
+      "thesis": "논지",
+      "statement": "내용",
+      "question": "질문",
+      "resolutionNote": "해결 메모",
+      "privilegeStatus": "비닉특권",
+      "hearsayCategory": "전문증거",
+      "originalFile": "원본 파일",
+      "needsVerify": "확인 필요",
+      "topic": "주제",
+      "purpose": "목적",
+      "quotedText": "인용문",
+      "citedReference": "참조",
+      "pinpoint": "인용 위치",
+      "disputeNote": "이의 메모",
+      "narrative": "일반 서술",
+      "narrativeCourt": "법원용 서술",
+      "narrativeOpposing": "상대방 관점 서술",
+      "caseName": "사건명",
+      "actionType": "소송 유형",
+      "jurisdiction": "관할"
+    },
+    "restoresAll": "실행 취소하면 연결된 항목과 함께 복원됩니다."
   }
 }

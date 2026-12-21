@@ -26,6 +26,7 @@ export type ManualEditAction =
   | "recomputed"
   | "expanded"
   | "reverted"
+  | "restored"
 
 export type ManualEditValue = string | number | boolean | null
 

@@ -64,7 +64,12 @@ export function ProposedEditCard({
 
       <div className="px-3.5 py-3">
         <p className="text-foreground">
-          {t(`proposedEdit.action.${edit.action}`, { label: edit.label })}
+          {edit.action === "added" && edit.parentLabel
+            ? t("proposedEdit.action.addedTo", {
+                label: edit.label,
+                parent: edit.parentLabel,
+              })
+            : t(`proposedEdit.action.${edit.action}`, { label: edit.label })}
         </p>
         {edit.changes.length > 0 && (
           <ul className="mt-2 space-y-1">
@@ -78,16 +83,30 @@ export function ProposedEditCard({
                 </span>
                 {edit.action === "edited" && (
                   <>
-                    <span className="line-through decoration-muted-foreground/60">
+                    <span
+                      className="line-clamp-3 break-words line-through decoration-muted-foreground/60"
+                      title={value(c.from)}
+                    >
                       {value(c.from)}
                     </span>
                     <span aria-label={t("proposedEdit.changesTo")}>→</span>
                   </>
                 )}
-                <span className="text-foreground">{value(c.to)}</span>
+                <span
+                  className="line-clamp-3 break-words text-foreground"
+                  title={value(c.to)}
+                >
+                  {value(c.to)}
+                </span>
               </li>
             ))}
           </ul>
+        )}
+
+        {edit.action === "removed" && edit.status === "proposed" && (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {t("proposedEdit.restoresAll")}
+          </p>
         )}
 
         {step.error && (

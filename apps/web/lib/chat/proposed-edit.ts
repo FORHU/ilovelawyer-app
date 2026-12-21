@@ -29,6 +29,9 @@ export interface ProposedEdit {
   itemId: string | null
   label: string
   changes: { field: string; from: EditValue; to: EditValue }[]
+  /** An added item that goes in another (a theory's claim, a map point's branch). */
+  parentId?: string | null
+  parentLabel?: string | null
   appliedItemId?: string | null
   appliedAt?: string | null
   undoneAt?: string | null
