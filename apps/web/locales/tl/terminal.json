@@ -189,6 +189,8 @@
   "resizeColumns": "I-resize ang mga column. Gamitin ang left/right arrow keys.",
   "resizeColumnStack": "I-resize ang nakasalansang panes. Gamitin ang up/down arrow keys.",
   "focusPaneTabs": "Mga bukas na pane",
+  "focusPaneTabsScrollLeft": "I-scroll pakaliwa ang mga bukas na pane",
+  "focusPaneTabsScrollRight": "I-scroll pakanan ang mga bukas na pane",
   "fatalBanner": "May bukas na fatal risks sa kasong ito.",
   "loading": "Niloload ang terminal…",
   "loadError": "Hindi ma-load ang terminal na ito.",

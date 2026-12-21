@@ -30,6 +30,8 @@ import { TerminalPanelBody } from "@/components/terminal/terminal-panels"
 import { PaneActivityMark } from "@/components/terminal/pane-activity"
 import { Pane, PaneCode } from "@/components/terminal/panel-kit"
 import { PaneFeedbackButton } from "@/components/feedback/pane-feedback-button"
+import { StripScrollArrow } from "@/components/terminal/strip-scroll-arrow"
+import { useHorizontalOverflow } from "@/hooks/use-horizontal-overflow"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import type { ArrangementValue, CaseSnapshot, PanelId, PanelLayout } from "@/lib/terminal/types"
 import { onlyKnownPanels } from "@/lib/terminal/drop-unknown-panels"
@@ -916,8 +918,10 @@ function ColumnStack({
 
 // Chrome-style horizontal tab strip for Focus: every open pane (the focused one included, in its
 // usual order) as a tab. The focused tab is joined to the pane below it, like Chrome's active
-// tab sits on its toolbar; the rest stay muted. Tabs shrink to a minimum width, then the strip
-// scrolls sideways (scrollbar hidden, mouse wheel mapped to horizontal, as layout-tab-strip does).
+// tab sits on its toolbar; the rest stay muted. Tabs shrink only down to a width that still shows
+// most pane names (the tooltip has the full name); past that the strip scrolls sideways, with
+// ‹ › buttons at its ends while it overflows, the scrollbar hidden and the mouse wheel mapped to
+// horizontal, sharing layout-tab-strip's overflow logic.
 // Arrow keys/Home/End move between tabs; Enter/Space focuses one (manual activation, since
 // switching mounts that pane's body).
 function FocusTabStrip({
@@ -939,7 +943,8 @@ function FocusTabStrip({
   tabPanelId: string
   t: (key: string, opts?: Record<string, unknown>) => string
 }) {
-  const scrollerRef = useRef<HTMLDivElement>(null)
+  const overflow = useHorizontalOverflow<HTMLDivElement>(panels)
+  const scrollerRef = overflow.ref
 
   // Bring the focused tab into view when it changes (e.g. a pane focused from the Panel Library),
   // so it never sits hidden behind the overflow.
@@ -970,15 +975,17 @@ function FocusTabStrip({
   return (
     // -mb-[2px] + z-10 lays the strip over the pane's top border/ring, so the focused tab's fill
     // covers it and the tab reads as part of the pane below.
-    <div className="relative z-10 -mb-[2px] flex h-9 shrink-0 items-end px-4">
+    <div className="relative z-10 -mb-[2px] flex h-9 shrink-0 items-end gap-1 px-4">
+      {overflow.overflowing && (
+        <StripScrollArrow direction="left" onClick={() => overflow.scrollBy(-1)} disabled={overflow.atStart} label={t("focusPaneTabsScrollLeft")} />
+      )}
       <div
         ref={scrollerRef}
         role="tablist"
         aria-label={t("focusPaneTabs")}
         aria-orientation="horizontal"
-        onWheel={(e) => {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && scrollerRef.current) scrollerRef.current.scrollLeft += e.deltaY
-        }}
+        onScroll={overflow.onScroll}
+        onWheel={overflow.onWheel}
         className="relative flex h-full min-w-0 flex-1 items-end overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {panels.map((panel, index) => {
@@ -1004,7 +1011,7 @@ function FocusTabStrip({
                     if (!active) onFocus(panel.id)
                   }}
                   onKeyDown={(e) => onTabKeyDown(index, e)}
-                  className={`relative flex min-w-[7.5rem] max-w-[13.5rem] shrink grow basis-[13.5rem] items-center gap-1.5 rounded-t-xl border border-b-0 px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-gold/60 ${
+                  className={`relative flex min-w-[11rem] max-w-[13.5rem] shrink grow basis-[13.5rem] items-center gap-1.5 rounded-t-xl border border-b-0 px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-gold/60 ${
                     active
                       ? "h-full border-border bg-muted text-foreground before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-b-full before:bg-brand-gold"
                       : "h-[calc(100%-2px)] border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-overlay-hover"
@@ -1023,6 +1030,9 @@ function FocusTabStrip({
           )
         })}
       </div>
+      {overflow.overflowing && (
+        <StripScrollArrow direction="right" onClick={() => overflow.scrollBy(1)} disabled={overflow.atEnd} label={t("focusPaneTabsScrollRight")} />
+      )}
     </div>
   )
 }
