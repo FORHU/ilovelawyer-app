@@ -62,8 +62,10 @@ describe("case portfolio subtitle", () => {
     expect(await portfolioSubtitle(tenant)).toBe("portfolioView.portfolioSubtitleNoSharing")
   })
 
-  it("keeps the sharing wording on KR", async () => {
-    expect(await portfolioSubtitle("KR")).toBe("portfolioView.portfolioSubtitle")
+  // KR hides Share in its own config (#1187), so the switch has nothing left to say about it.
+  it.each(["true", "false"] as const)("doesn't mention sharing on KR with the switch %s", async (value) => {
+    vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", value)
+    expect(await portfolioSubtitle("KR")).toBe("portfolioView.portfolioSubtitleNoSharing")
   })
 
   it.each(["UK", "PH"] as const)("mentions sharing again on %s once the switch is off", async (tenant) => {
