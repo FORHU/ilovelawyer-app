@@ -14,6 +14,7 @@ import { useTerminalDisplayStore } from "@/lib/store/terminal-display.store"
 import { hidePanelInLayout, computeFocusStackSummaries, computePanelBadges } from "@/lib/terminal/multi-screen"
 import { damagesBadge } from "@/lib/terminal/damages-format"
 import { dropUnknownPanels } from "@/lib/terminal/drop-unknown-panels"
+import { setColumnCountInLayout } from "@/lib/terminal/column-rebalance"
 import { useCanvasWindowReaper, useIsExtendedScreen, usePopOutToNextScreen } from "@/lib/terminal/use-multi-screen-windows"
 import { announceWindowClosing, useLayoutSyncChannel } from "@/lib/terminal/layout-sync-channel"
 import { ArrangementSwitcher } from "@/components/terminal/arrangement-switcher"
@@ -236,7 +237,8 @@ function TerminalCanvasWindow({
   const setArrangement = (next: ArrangementValue) => {
     patchScreenSettings({ arrangement: next, columnCount: next === "columns" ? (screenSettings?.columnCount ?? 3) : screenSettings?.columnCount })
   }
-  const setColumnCount = (count: number) => patchScreenSettings({ columnCount: count })
+  // Same rebalance as the primary window's switcher (#1196): panes spread over the new count.
+  const setColumnCount = (count: number) => setLayout((prev) => (prev ? setColumnCountInLayout(prev, screenIndex, count) : prev))
 
   const patchPanel = (id: PanelId, patch: Partial<PanelLayout>) => {
     setLayout((prev) => (prev ? { ...prev, panels: prev.panels.map((p) => (p.id === id ? { ...p, ...patch } : p)) } : prev))

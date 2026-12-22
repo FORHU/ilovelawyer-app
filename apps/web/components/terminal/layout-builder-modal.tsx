@@ -13,6 +13,7 @@ import { ArrangementSwitcher } from "@/components/terminal/arrangement-switcher"
 import { PresetList } from "@/components/terminal/preset-list"
 import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
 import { createPanelPlacementActions, moveToScreen } from "@/lib/terminal/panel-placement"
+import { setColumnCountInLayout } from "@/lib/terminal/column-rebalance"
 import {
   arrangementForScreen,
   hidePanelInLayout,
@@ -170,7 +171,8 @@ export function LayoutBuilderModal({ open, onOpenChange, detectedCount, caseId, 
     const curColumnCount = activeScreenTab === 0 ? builderLayout?.columnCount : builderLayout?.screenLayouts?.[activeScreenTab]?.columnCount
     patchScreenArrangement({ arrangement: next, columnCount: next === "columns" ? (curColumnCount ?? 3) : curColumnCount })
   }
-  const setColumnCount = (count: number) => patchScreenArrangement({ columnCount: count })
+  // Same rebalance as the Terminal's own switcher (#1196): panes spread over the new count.
+  const setColumnCount = (count: number) => setBuilderLayout((prev) => (prev ? setColumnCountInLayout(prev, activeScreenTab, count) : prev))
   const setColumnWidths = (widths: number[]) => patchScreenArrangement({ columnWidths: widths })
 
   // Shared with legal-terminal.tsx — see lib/terminal/panel-placement.ts. Re-derived whenever the

@@ -1,6 +1,7 @@
 import type { Dispatch, DragEvent, RefObject, SetStateAction } from "react"
 import { cascadeRect, clamp, columnsOf, GRID_SNAP_STEP, snapValue, type PaneDragPreview } from "@/components/terminal/terminal-canvas"
 import { slotForGroup } from "@/lib/terminal/slot-for-group"
+import { setColumnCountInLayout } from "@/lib/terminal/column-rebalance"
 import { arrangementForScreen, autoTileLayout } from "@/lib/terminal/multi-screen"
 import type { ArrangementValue, PanelId, PanelLayout, WorkspaceLayout } from "@/lib/terminal/types"
 
@@ -132,7 +133,8 @@ export function createPanelPlacementActions(params: PanelPlacementParams): Panel
     setLayout((prev) => (prev ? { ...prev, panels: prev.panels.map((panel) => (panel.id === id ? { ...panel, ...patch } : panel)) } : prev))
   }
 
-  const setColumnCount = (count: number) => setLayout((prev) => (prev ? { ...prev, columnCount: count } : prev))
+  // Rebalances panes over the new count too (#1196), so going up doesn't leave the new column empty.
+  const setColumnCount = (count: number) => setLayout((prev) => (prev ? setColumnCountInLayout(prev, 0, count) : prev))
   const setColumnWidths = (widths: number[]) => setLayout((prev) => (prev ? { ...prev, columnWidths: widths } : prev))
 
   // Adding a pane goes through the ordinary cascade placement in every mode except Columns,
