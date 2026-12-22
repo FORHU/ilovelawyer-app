@@ -35,6 +35,7 @@ import { useHorizontalOverflow } from "@/hooks/use-horizontal-overflow"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import type { ArrangementValue, CaseSnapshot, PanelId, PanelLayout } from "@/lib/terminal/types"
 import { onlyKnownPanels } from "@/lib/terminal/drop-unknown-panels"
+import { PANEL_CATEGORY, PANE_CATEGORY_META, PANE_CATEGORY_ORDER, type PaneCategory } from "@/components/terminal/terminal-pane-categories"
 
 // "dates" is permanently folded into Evidence & Timeline (TerminalPanelBody renders it as
 // null) — redTeam is a real, addable panel now, not force-hidden the way it used to be.
@@ -687,11 +688,15 @@ function ColumnsArrangement({
   onDragPreview,
   screenCount,
   onMoveToScreen,
+  onRequestAddToColumn,
 }: ArrangementBodyProps & {
   columnCount: number
   columnWidths: number[]
   onSetColumnWidths: (widths: number[]) => void
   onPatchPanel: (id: PanelId, patch: Partial<PanelLayout>) => void
+  /** Shows the "Add a panel" slot in every empty column (#1196). Omitted when no pane is left to
+   * add, so an empty column then stays plain. */
+  onRequestAddToColumn?: (columnIndex: number) => void
 }) {
   const gridRef = useRef<HTMLDivElement>(null)
   const columnDragRef = useRef<{ index: number; startX: number; widths: number[] } | null>(null)
@@ -748,20 +753,24 @@ function ColumnsArrangement({
       {columns.map((columnPanels, columnIndex) => (
         <div key={columnIndex} className="relative flex min-h-0 min-w-0 flex-col" style={{ flex: `${widths[columnIndex]} 0 0%` }}>
           <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-1.5">
-            <ColumnStack
-              panels={columnPanels}
-              caseId={caseId}
-              snapshot={snapshot}
-              labelFor={labelFor}
-              onToggleMaximize={onToggleMaximize}
-              onHide={onHide}
-              onPopOut={onPopOut}
-              onJumpToPanel={onJumpToPanel}
-              onPatchPanel={onPatchPanel}
-              t={t}
-              screenCount={screenCount}
-              onMoveToScreen={onMoveToScreen}
-            />
+            {columnPanels.length === 0 && onRequestAddToColumn ? (
+              <AddPanelSlot onClick={() => onRequestAddToColumn(columnIndex)} t={t} />
+            ) : (
+              <ColumnStack
+                panels={columnPanels}
+                caseId={caseId}
+                snapshot={snapshot}
+                labelFor={labelFor}
+                onToggleMaximize={onToggleMaximize}
+                onHide={onHide}
+                onPopOut={onPopOut}
+                onJumpToPanel={onJumpToPanel}
+                onPatchPanel={onPatchPanel}
+                t={t}
+                screenCount={screenCount}
+                onMoveToScreen={onMoveToScreen}
+              />
+            )}
           </div>
           {columnIndex < columnCount - 1 && (
             <div
@@ -781,6 +790,26 @@ function ColumnsArrangement({
         </div>
       ))}
     </div>
+  )
+}
+
+// An empty Columns-mode column's placeholder (#1196): a dashed card the height of the column,
+// styled like the panes' own "+ Add …" rows. Opens TerminalCanvas's add-panel picker for this column.
+function AddPanelSlot({ onClick, t }: { onClick: () => void; t: (key: string, opts?: Record<string, unknown>) => string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border/80 bg-card/40 px-4 text-center transition-colors hover:border-brand-gold/50 hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60"
+    >
+      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gold/30 bg-brand-gold/10 text-brand-gold">
+        <Plus className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="text-[10px] font-semibold uppercase tracking-[1px] text-muted-foreground transition-colors group-hover:text-brand-gold">
+        {t("addPanelSlot")}
+      </span>
+      <span className="max-w-[14rem] text-[11px] leading-4 text-muted-foreground">{t("addPanelSlotHint")}</span>
+    </button>
   )
 }
 
@@ -1148,6 +1177,87 @@ function FocusArrangement({
   )
 }
 
+// The "Add a panel" slot's picker: only panes that aren't open yet, grouped like the Panel Library.
+// Rendered at the stage level (not inside the column) so its backdrop covers the whole canvas, the
+// same way legal-terminal.tsx's replace-pane picker does.
+function AddPanelPicker({
+  columnIndex,
+  panelIds,
+  labelFor,
+  t,
+  onPick,
+  onClose,
+}: {
+  columnIndex: number
+  panelIds: PanelId[]
+  labelFor: (panel: { id: PanelId }) => string
+  t: (key: string, opts?: Record<string, unknown>) => string
+  onPick: (id: PanelId) => void
+  onClose: () => void
+}) {
+  const titleId = useId()
+  const groups: { category?: PaneCategory; ids: PanelId[] }[] = [
+    ...PANE_CATEGORY_ORDER.map((category) => ({ category, ids: panelIds.filter((id) => PANEL_CATEGORY[id] === category) })),
+    { ids: panelIds.filter((id) => !PANEL_CATEGORY[id]) },
+  ]
+
+  return (
+    <ModalOverlay
+      onClose={onClose}
+      labelledBy={titleId}
+      backdropClassName="absolute inset-0 z-[95] flex items-center justify-center bg-background/50"
+      className="w-80 rounded-lg border border-border bg-card p-3 shadow-2xl focus:outline-none"
+    >
+      {(close) => (
+        <>
+          <p id={titleId} className="mb-2 text-xs font-semibold text-foreground">
+            {t("addPanelPickerTitle", { column: columnIndex + 1 })}
+          </p>
+          <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+            {groups
+              .filter((group) => group.ids.length > 0)
+              .map((group) => {
+                const meta = group.category ? PANE_CATEGORY_META[group.category] : undefined
+                const Icon = meta?.icon
+                return (
+                  <div key={group.category ?? "other"}>
+                    {meta && (
+                      <p className="mb-1 flex items-center gap-1.5 px-2 text-[10px] font-semibold uppercase tracking-[1px] text-muted-foreground">
+                        {Icon && <Icon className="h-3 w-3" aria-hidden="true" />}
+                        {t(meta.labelKey)}
+                      </p>
+                    )}
+                    <ul className="flex flex-col gap-0.5">
+                      {group.ids.map((id) => (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            onClick={() => onPick(id)}
+                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover"
+                          >
+                            <Plus className="h-3 w-3 shrink-0 text-brand-gold" aria-hidden="true" />
+                            <span className="min-w-0 flex-1 truncate">{labelFor({ id })}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              })}
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t("cancel")}
+          </button>
+        </>
+      )}
+    </ModalOverlay>
+  )
+}
+
 export interface TerminalCanvasProps {
   caseId: string
   stageRef: RefObject<HTMLDivElement | null>
@@ -1199,6 +1309,12 @@ export interface TerminalCanvasProps {
 
   emptyStateAction?: { label: string; onClick: () => void }
 
+  /** Columns mode's "Add a panel" slot (#1196): panes that aren't open yet (see panesNotOpen) and
+   * where a picked one goes. Each empty column shows the slot only while both are given and the
+   * list isn't empty — a window that can't add panes (a secondary canvas) just leaves them out. */
+  addablePanels?: PanelId[]
+  onAddPanelToColumn?: (id: PanelId, columnIndex: number) => void
+
   /** Extra content rendered inside the stage (e.g. legal-terminal.tsx's New Layout / Replace
    * Pane dialogs), positioned exactly where they sat before extraction. */
   children?: ReactNode
@@ -1241,11 +1357,16 @@ export function TerminalCanvas({
   onDropAtRect,
   onDragPreviewUpdate,
   emptyStateAction,
+  addablePanels,
+  onAddPanelToColumn,
   children,
 }: TerminalCanvasProps) {
   // Last line of defence: render only panes this version knows. Layouts are cleaned where they are loaded
   // (dropUnknownPanels), but an unknown id that arrives any other way must not reach PaneCode, which crashes on it.
   const visiblePanels = useMemo(() => onlyKnownPanels(requestedPanels), [requestedPanels])
+  // Which empty column the add-panel picker is filling, if it's open.
+  const [addToColumn, setAddToColumn] = useState<number | null>(null)
+  const canAddToColumn = !!onAddPanelToColumn && !!addablePanels && addablePanels.length > 0
   const resizeRef = useRef<ResizeDrag | null>(null)
   const moveRef = useRef<MoveDrag | null>(null)
   // Drag/resize used to call a full layout update on every raw pointermove — a measured cause
@@ -1585,6 +1706,20 @@ export function TerminalCanvas({
           onDragPreview={onDragPreviewUpdate}
           screenCount={screenCount}
           onMoveToScreen={onMoveToScreen}
+          onRequestAddToColumn={canAddToColumn ? setAddToColumn : undefined}
+        />
+      )}
+      {arrangement === "columns" && addToColumn !== null && canAddToColumn && (
+        <AddPanelPicker
+          columnIndex={addToColumn}
+          panelIds={addablePanels!}
+          labelFor={labelFor}
+          t={t}
+          onPick={(id) => {
+            onAddPanelToColumn!(id, addToColumn)
+            setAddToColumn(null)
+          }}
+          onClose={() => setAddToColumn(null)}
         />
       )}
 
