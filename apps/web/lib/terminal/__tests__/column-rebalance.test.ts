@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { columnsOf } from "@/components/terminal/terminal-canvas"
-import { setColumnCountInLayout } from "../column-rebalance"
+import { panesNotOpen, setColumnCountInLayout } from "../column-rebalance"
+import { createPanelPlacementActions } from "../panel-placement"
 import type { PanelId, PanelLayout, WorkspaceLayout } from "../types"
 
 const pane = (id: string, columnIndex: number, order: number, extra: Partial<PanelLayout> = {}): PanelLayout => ({
@@ -97,5 +98,46 @@ describe("setColumnCountInLayout", () => {
     const columns = idsByColumn(next, 4)
     expect(columns[2]).toContain("caseReconstruction")
     expect(columns.every((column) => column.length > 0)).toBe(true)
+  })
+})
+
+describe("Add a panel slot", () => {
+  const catalog = ["command", "evidence", "law", "dates", "chat", "decisions"].map((id) => ({ id: id as PanelId }))
+
+  it("offers only panes that aren't open on any screen, and never the hidden dates pane", () => {
+    const panels = [pane("command", 0, 0), pane("evidence", 1, 1, { screen: 1 }), pane("law", 0, 2, { visible: false })]
+    expect(panesNotOpen(catalog, panels)).toEqual(["law", "chat", "decisions"])
+  })
+
+  it("offers nothing once every pane is open, so the slot doesn't show", () => {
+    const panels = ["command", "evidence", "law", "chat", "decisions"].map((id, i) => pane(id, i % 3, i))
+    expect(panesNotOpen(catalog, panels)).toEqual([])
+  })
+
+  it("3 panes on 4 columns: the picked pane fills the empty column", () => {
+    const layout = columnsLayout([pane("defenseStrategy", 0, 0), pane("law", 1, 1), pane("decisions", 2, 2)], 4)
+    expect(idsByColumn(layout, 4)[3]).toEqual([])
+
+    let next: WorkspaceLayout | null = layout
+    const actions = createPanelPlacementActions({
+      layout,
+      setLayout: (update) => {
+        next = typeof update === "function" ? update(next) : update
+      },
+      arrangement: "columns",
+      visiblePanels: layout.panels,
+      stageRef: { current: null },
+      dragPreview: null,
+      setDragPreview: () => {},
+      setReplaceTarget: () => {},
+      resolveTargetScreen: () => 0,
+      onHide: () => {},
+    })
+    actions.addPanelToColumn("witnesses" as PanelId, 3)
+
+    const columns = idsByColumn(next!, 4)
+    expect(columns[3]).toEqual(["witnesses"])
+    expect(columns.every((column) => column.length > 0)).toBe(true)
+    expect(next!.panels.find((p) => p.id === "witnesses")!.columnIndex).toBe(3)
   })
 })

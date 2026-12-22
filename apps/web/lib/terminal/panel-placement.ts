@@ -45,6 +45,7 @@ export interface PanelPlacementActions {
   setColumnWidths: (widths: number[]) => void
   blockIfOverPaneLimit: (id: PanelId) => boolean
   requestAddPanel: (id: PanelId) => void
+  addPanelToColumn: (id: PanelId, columnIndex: number) => void
   beginPanelDrag: (id: PanelId) => void
   updateDragPreview: (event: DragEvent) => void
   replacePaneInColumns: (oldId: PanelId, newId: PanelId) => void
@@ -157,6 +158,13 @@ export function createPanelPlacementActions(params: PanelPlacementParams): Panel
     showPanelAt(id, { columnIndex: slotForGroup(columns, id, MAX_PANES_PER_COLUMN) })
   }
 
+  // Columns mode's "Add a panel" slot (#1196): the picked pane goes straight into the empty column
+  // it was asked from, filling it top to bottom. Same pane cap as every other add.
+  const addPanelToColumn = (id: PanelId, columnIndex: number) => {
+    if (blockIfOverPaneLimit(id)) return
+    showPanelAt(id, { columnIndex, height: 1 })
+  }
+
   const beginPanelDrag = (id: PanelId) => {
     setDragPreview({ panelId: id, x: 0.34, y: 0.28, width: 0.32, height: 0.32 })
   }
@@ -201,6 +209,7 @@ export function createPanelPlacementActions(params: PanelPlacementParams): Panel
     setColumnWidths,
     blockIfOverPaneLimit,
     requestAddPanel,
+    addPanelToColumn,
     beginPanelDrag,
     updateDragPreview,
     replacePaneInColumns,

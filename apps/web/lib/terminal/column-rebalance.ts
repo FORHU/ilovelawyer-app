@@ -88,3 +88,11 @@ export function setColumnCountInLayout(layout: WorkspaceLayout, screen: number, 
     }),
   }
 }
+
+/** Panes the Columns "Add a panel" slot can offer: catalog panes that are available and not open
+ * on any screen. Kept in `available`'s order. Empty means every pane is already open, and the
+ * slot doesn't show at all. */
+export function panesNotOpen(available: readonly { id: PanelId }[], panels: readonly PanelLayout[]): PanelId[] {
+  const open = new Set(panels.filter((panel) => panel.visible).map((panel) => panel.id))
+  return available.map((panel) => panel.id).filter((id) => !open.has(id) && !HIDDEN_PANELS.has(id))
+}
