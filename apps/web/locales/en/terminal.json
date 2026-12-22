@@ -1024,6 +1024,7 @@
   "traceType_retrieval": "Research",
   "traceType_control": "Check",
   "traceType_memory": "Note",
+  "traceType_model": "Model",
   "traceType_explanation": "Final reasoning",
   "traceLive": "Live",
   "traceLiveHint": "The AI is still writing this answer — new steps appear here as they happen.",
