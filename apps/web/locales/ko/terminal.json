@@ -1016,6 +1016,7 @@
   "traceType_retrieval": "조사",
   "traceType_control": "점검",
   "traceType_memory": "메모",
+  "traceType_model": "모델",
   "traceType_explanation": "최종 추론",
   "traceLive": "실시간",
   "traceLiveHint": "AI가 아직 이 답변을 작성하고 있습니다. 새 단계가 진행되는 대로 여기에 표시됩니다.",

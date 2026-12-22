@@ -173,7 +173,7 @@ export function TracePanel({ caseId }: { caseId: string }) {
  * brand gold as the rest of the Terminal's active states; "Live" shows while the newest run is
  * still being written. */
 function TurnHeader({ turn, live }: { turn: TraceTurn; live: boolean }) {
-  const { t } = useTranslation("terminal")
+  const { t, i18n } = useTranslation("terminal")
   const name = memberName(turn, t)
   return (
     <header className="flex items-start gap-2.5">
@@ -186,7 +186,8 @@ function TurnHeader({ turn, live }: { turn: TraceTurn; live: boolean }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {turn.title && <p className="leading-5 font-medium text-foreground">{turn.title}</p>}
         <p className={cn("text-xs text-muted-foreground", !turn.title && "pt-1")}>
-          {name} · {new Date(turn.startedAt).toLocaleString()}
+          {/* In the UI language, like the steps below it, not the browser's. */}
+          {name} · {new Date(turn.startedAt).toLocaleString(i18n.language)}
         </p>
       </div>
       {live && (
