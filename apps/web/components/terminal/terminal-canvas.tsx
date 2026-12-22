@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -913,7 +914,120 @@ function ColumnStack({
   )
 }
 
-// One large focused pane plus a clickable stack of the rest.
+// Chrome-style horizontal tab strip for Focus: every open pane (the focused one included, in its
+// usual order) as a tab. The focused tab is joined to the pane below it, like Chrome's active
+// tab sits on its toolbar; the rest stay muted. Tabs shrink to a minimum width, then the strip
+// scrolls sideways (scrollbar hidden, mouse wheel mapped to horizontal, as layout-tab-strip does).
+// Arrow keys/Home/End move between tabs; Enter/Space focuses one (manual activation, since
+// switching mounts that pane's body).
+function FocusTabStrip({
+  panels,
+  focusId,
+  labelFor,
+  summaries,
+  onFocus,
+  idPrefix,
+  tabPanelId,
+  t,
+}: {
+  panels: PanelLayout[]
+  focusId: PanelId | undefined
+  labelFor: (panel: PanelLayout | { id: PanelId }) => string
+  summaries: Partial<Record<PanelId, string>>
+  onFocus: (id: PanelId) => void
+  idPrefix: string
+  tabPanelId: string
+  t: (key: string, opts?: Record<string, unknown>) => string
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null)
+
+  // Bring the focused tab into view when it changes (e.g. a pane focused from the Panel Library),
+  // so it never sits hidden behind the overflow.
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    const tab = focusId ? scroller?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(focusId)}"]`) : null
+    if (!scroller || !tab) return
+    if (tab.offsetLeft < scroller.scrollLeft) {
+      scroller.scrollTo({ left: tab.offsetLeft - 8, behavior: "smooth" })
+    } else if (tab.offsetLeft + tab.offsetWidth > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollTo({ left: tab.offsetLeft + tab.offsetWidth - scroller.clientWidth + 8, behavior: "smooth" })
+    }
+  }, [focusId, panels.length])
+
+  const onTabKeyDown = (index: number, e: KeyboardEvent<HTMLButtonElement>) => {
+    const last = panels.length - 1
+    const next =
+      e.key === "ArrowRight" ? (index === last ? 0 : index + 1)
+      : e.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null
+    if (next === null) return
+    e.preventDefault()
+    scrollerRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+  }
+
+  return (
+    // -mb-[2px] + z-10 lays the strip over the pane's top border/ring, so the focused tab's fill
+    // covers it and the tab reads as part of the pane below.
+    <div className="relative z-10 -mb-[2px] flex h-9 shrink-0 items-end px-4">
+      <div
+        ref={scrollerRef}
+        role="tablist"
+        aria-label={t("focusPaneTabs")}
+        aria-orientation="horizontal"
+        onWheel={(e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && scrollerRef.current) scrollerRef.current.scrollLeft += e.deltaY
+        }}
+        className="relative flex h-full min-w-0 flex-1 items-end overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {panels.map((panel, index) => {
+          const active = panel.id === focusId
+          const label = labelFor(panel)
+          const summary = summaries[panel.id]
+          // Chrome draws a thin divider between two resting tabs, never beside the active one.
+          const divider = !active && index < panels.length - 1 && panels[index + 1]?.id !== focusId
+          return (
+            <Tooltip key={panel.id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  role="tab"
+                  id={`${idPrefix}-tab-${panel.id}`}
+                  data-tab-id={panel.id}
+                  aria-selected={active}
+                  aria-current={active ? "true" : undefined}
+                  aria-controls={active ? tabPanelId : undefined}
+                  tabIndex={active ? 0 : -1}
+                  // The focused tab is already showing; clicking it again changes nothing.
+                  onClick={() => {
+                    if (!active) onFocus(panel.id)
+                  }}
+                  onKeyDown={(e) => onTabKeyDown(index, e)}
+                  className={`relative flex min-w-[7.5rem] max-w-[13.5rem] shrink grow basis-[13.5rem] items-center gap-1.5 rounded-t-xl border border-b-0 px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-gold/60 ${
+                    active
+                      ? "h-full border-border bg-muted text-foreground before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-b-full before:bg-brand-gold"
+                      : "h-[calc(100%-2px)] border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-overlay-hover"
+                  } ${divider ? "after:absolute after:bottom-2 after:right-0 after:top-2 after:w-px after:bg-border" : ""}`}
+                >
+                  <PaneCode panelId={panel.id} />
+                  <span className="min-w-0 flex-1 truncate text-[10px] font-semibold uppercase tracking-[1.2px]">{label}</span>
+                  <PaneActivityMark panelId={panel.id} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <span className="block font-semibold">{label}</span>
+                {summary && <span className="block opacity-80">{summary}</span>}
+              </TooltipContent>
+            </Tooltip>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// One large focused pane, topped by a Chrome-style tab strip of every open pane.
 function FocusArrangement({
   panels,
   caseId,
@@ -938,63 +1052,65 @@ function FocusArrangement({
   focusedId: PanelId | null
   onFocus: (id: PanelId) => void
 }) {
+  const idPrefix = useId()
+  const tabPanelId = `${idPrefix}-tabpanel`
   const stackable = panels.filter((p) => p.id !== "chat")
   const focusId = focusedId && stackable.some((p) => p.id === focusedId) ? focusedId : stackable[0]?.id
   const focusPanel = stackable.find((p) => p.id === focusId)
-  const stackRest = stackable.filter((p) => p.id !== focusId)
+  const summaries: Partial<Record<PanelId, string>> = {}
+  for (const p of stackable) {
+    const summary = stackSummaries[p.id] ?? panelBadges[p.id]
+    if (summary) summaries[p.id] = summary
+  }
 
   return (
     <div
       className="grid h-full min-h-0 gap-3"
-      style={{ gridTemplateColumns: "minmax(280px,1.4fr) 260px minmax(260px,1fr)" }}
+      style={{ gridTemplateColumns: "minmax(320px,1.6fr) minmax(260px,1fr)" }}
       {...dropHandlers(onDrop, onDragPreview)}
     >
-      <Pane
-        flipId={focusPanel?.id}
-        className="relative min-h-0"
-        header={
-          focusPanel && (
-            <div className="terminal-pane-header flex h-9 shrink-0 items-center gap-2 border-b border-border bg-muted px-3">
-              <PaneCode panelId={focusPanel.id} />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-foreground">{labelFor(focusPanel)}</span>
-              <PaneActivityMark panelId={focusPanel.id} />
-              <PaneHeaderActions
-                t={t}
-                panelId={focusPanel.id}
-                isMaximized={false}
-                onToggleMaximize={() => onToggleMaximize(focusPanel.id)}
-                onHide={() => onHide(focusPanel.id)}
-                onPopOut={onPopOut ? () => onPopOut(focusPanel.id) : undefined}
-                screenCount={screenCount}
-                currentScreen={focusPanel.screen ?? 0}
-                onMoveToScreen={onMoveToScreen ? (screen) => onMoveToScreen(focusPanel.id, screen) : undefined}
-              />
-            </div>
-          )
-        }
-      >
-        <div className="min-h-0 flex-1 overflow-hidden bg-card">
-          {focusPanel && <AnimatedPanelBody panelId={focusPanel.id} caseId={caseId} snapshot={snapshot} onJumpToPanel={onJumpToPanel} />}
-        </div>
-      </Pane>
-      <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
-        {stackRest.map((panel) => {
-          const summary = stackSummaries[panel.id] ?? panelBadges[panel.id]
-          return (
-            <button
-              key={panel.id}
-              type="button"
-              onClick={() => onFocus(panel.id)}
-              className="flex flex-col gap-1 rounded-2xl border border-border bg-card px-3 py-2.5 text-left transition-colors hover:border-brand-gold/40"
-            >
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[1.2px] text-foreground">{labelFor(panel)}</span>
-                <PaneActivityMark panelId={panel.id} />
-              </span>
-              {summary && <span className="line-clamp-2 text-[11px] leading-4 text-muted-foreground">{summary}</span>}
-            </button>
-          )
-        })}
+      <div className="flex min-h-0 min-w-0 flex-col">
+        {stackable.length > 0 && (
+          <FocusTabStrip
+            panels={stackable}
+            focusId={focusId}
+            labelFor={labelFor}
+            summaries={summaries}
+            onFocus={onFocus}
+            idPrefix={idPrefix}
+            tabPanelId={tabPanelId}
+            t={t}
+          />
+        )}
+        <Pane
+          flipId={focusPanel?.id}
+          className="relative min-h-0 flex-1"
+          {...(focusPanel ? { role: "tabpanel", id: tabPanelId, "aria-labelledby": `${idPrefix}-tab-${focusPanel.id}` } : {})}
+          header={
+            focusPanel && (
+              <div className="terminal-pane-header flex h-9 shrink-0 items-center gap-2 border-b border-border bg-muted px-3">
+                <PaneCode panelId={focusPanel.id} />
+                <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-foreground">{labelFor(focusPanel)}</span>
+                <PaneActivityMark panelId={focusPanel.id} />
+                <PaneHeaderActions
+                  t={t}
+                  panelId={focusPanel.id}
+                  isMaximized={false}
+                  onToggleMaximize={() => onToggleMaximize(focusPanel.id)}
+                  onHide={() => onHide(focusPanel.id)}
+                  onPopOut={onPopOut ? () => onPopOut(focusPanel.id) : undefined}
+                  screenCount={screenCount}
+                  currentScreen={focusPanel.screen ?? 0}
+                  onMoveToScreen={onMoveToScreen ? (screen) => onMoveToScreen(focusPanel.id, screen) : undefined}
+                />
+              </div>
+            )
+          }
+        >
+          <div className="min-h-0 flex-1 overflow-hidden bg-card">
+            {focusPanel && <AnimatedPanelBody panelId={focusPanel.id} caseId={caseId} snapshot={snapshot} onJumpToPanel={onJumpToPanel} />}
+          </div>
+        </Pane>
       </div>
       <Pane
         pinned
