@@ -65,7 +65,6 @@
     "clientSideClaimant": "원고 / 검사 측",
     "clientSideRespondent": "피고 / 피고인 측",
     "clientSideHint": "약점과 강점은 이 쪽의 입장에서 작성됩니다.",
-    "clientSideSet": "대리하는 쪽 설정",
     "dueToday": "오늘",
     "dueIn": "{{count}}일 후",
     "overdueBy": "{{count}}일 지남",

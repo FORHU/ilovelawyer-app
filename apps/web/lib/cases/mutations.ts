@@ -157,8 +157,8 @@ export interface CreateCasePayload {
    * on the backend. Distinct from the free-text court/venue `jurisdiction` field, which this
    * payload doesn't send yet (see CaseRecord above). */
   ukJurisdiction?: string
-  /** Which side the lawyer acts for; omitted when not chosen yet (it can be set later). */
-  clientSide?: ClientSide
+  /** Which side the lawyer acts for — required, and fixed once the case exists. */
+  clientSide: ClientSide
   notes?: string
   /** An organization case hidden from the rest of the firm from the start; the creator manages
    * who else can see it. Not for a portfolio case, which is already private. */
@@ -186,8 +186,6 @@ export interface UpdateCasePayload {
   notes?: string
   /** England and Wales / Scotland / Northern Ireland — UK-tenant-only. */
   ukJurisdiction?: string
-  /** Changing it makes the API regenerate the case's findings on the next Terminal load. */
-  clientSide?: ClientSide | null
 }
 
 export function useUpdateCaseMutation() {

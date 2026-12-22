@@ -12,7 +12,6 @@ import { CaseWorkspace } from "@/components/case-workspace/case-workspace";
 import { ApprovedHandoffPanel } from "@/components/cases/approved-handoff-panel"
 import { DocumentLink, DocumentViewerProvider } from "@/components/shared/document-viewer";
 import { useIsSharedWorkspace } from "@/lib/cases/shared";
-import CustomSelect from "@/components/ui/custom-select";
 import { KeyIssuesList } from "@/components/cases/key-issues-list";
 import { useOverviewParties } from "@/components/cases/overview-parties";
 import { useOverviewNotes } from "@/components/cases/case-notes-card";
@@ -265,54 +264,22 @@ export default function CaseDetailPage() {
   );
 }
 
-/** Which side the lawyer acts for. The findings (Weaknesses, Strengths, …) are written from it, and
- * the API regenerates them when it changes. */
-function ClientSideSelect({ id, value }: { id: string; value: ClientSide | null }) {
+/** Which side the lawyer acts for. The findings (Weaknesses, Strengths, …) are written from it, so
+ * it is chosen once when the case is created (Create Case) and only shown here. */
+function ClientSideSelect({ value }: { value: ClientSide | null }) {
   const { t } = useTranslation("case-portfolio");
-  const { mutate: updateCase, isPending } = useUpdateCaseMutation();
-  const canEdit = useCanEditCase(id);
-  const [editing, setEditing] = useState(false);
-  const options = [
-    // Unset on an editable case doubles as the prompt: the findings have no side until it's set.
-    { value: "", label: canEdit ? t("overview.clientSideSet") : t("overview.clientSideUnset") },
-    { value: "CLAIMANT", label: t("overview.clientSideClaimant") },
-    { value: "RESPONDENT", label: t("overview.clientSideRespondent") },
-  ];
-  // A set value reads as a plain fact (like Jurisdiction); the dropdown only shows while it's
-  // unset or being changed.
-  const showSelect = canEdit && (value === null || editing);
+  const label =
+    value === "CLAIMANT" ? t("overview.clientSideClaimant")
+    : value === "RESPONDENT" ? t("overview.clientSideRespondent")
+    : t("overview.clientSideUnset");
   return (
     <div className="flex flex-col gap-1">
       <span className="text-[10px] font-semibold tracking-[1.2px] uppercase text-muted-foreground">
         {t("overview.clientSide")}
       </span>
-      {showSelect ? (
-        <CustomSelect
-          value={value ?? ""}
-          onChange={(v) => {
-            setEditing(false);
-            updateCase({ id, payload: { clientSide: (v || null) as ClientSide | null } });
-          }}
-          options={options}
-          triggerTooltip={t("overview.clientSideHint")}
-          className={`w-64 ${isPending ? "pointer-events-none opacity-60" : ""}`}
-        />
-      ) : (
-        <span className="flex min-h-[38px] items-center gap-1 text-[15px] font-medium text-foreground">
-          {options.find((o) => o.value === (value ?? ""))?.label}
-          {canEdit && (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              title={t("overview.clientSideHint")}
-              aria-label={t("overview.clientSide")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-            >
-              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </span>
-      )}
+      <span className="flex min-h-[38px] items-center text-[15px] font-medium text-foreground" title={t("overview.clientSideHint")}>
+        {label}
+      </span>
     </div>
   );
 }
@@ -553,7 +520,7 @@ function OverviewTab({
             </span>
             {court && <span className="text-[13px] text-muted-foreground">{court}</span>}
           </div>
-          {caseRecord && <ClientSideSelect id={id} value={caseRecord.clientSide ?? null} />}
+          {caseRecord && <ClientSideSelect value={caseRecord.clientSide ?? null} />}
         </div>
 
         <ApprovedHandoffPanel caseId={id} className="lg:col-span-3" />
