@@ -226,6 +226,8 @@
   "resizeColumns": "Resize columns. Use left/right arrow keys.",
   "resizeColumnStack": "Resize stacked panes. Use up/down arrow keys.",
   "focusPaneTabs": "Open panes",
+  "focusPaneTabsScrollLeft": "Scroll open panes left",
+  "focusPaneTabsScrollRight": "Scroll open panes right",
   "fatalBanner": "Fatal risks are open on this case.",
   "loading": "Loading terminal…",
   "loadError": "Couldn't load this terminal.",

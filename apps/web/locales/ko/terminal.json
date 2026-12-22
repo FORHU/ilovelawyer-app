@@ -221,6 +221,8 @@
   "resizeColumns": "열 크기 조절. 좌우 화살표 키를 사용하세요.",
   "resizeColumnStack": "쌓인 패널 크기 조절. 위아래 화살표 키를 사용하세요.",
   "focusPaneTabs": "열린 패널",
+  "focusPaneTabsScrollLeft": "열린 패널 왼쪽으로 스크롤",
+  "focusPaneTabsScrollRight": "열린 패널 오른쪽으로 스크롤",
   "fatalBanner": "이 사건에 미해결 치명적 위험이 있습니다.",
   "loading": "터미널을 불러오는 중…",
   "loadError": "터미널을 불러오지 못했습니다.",
