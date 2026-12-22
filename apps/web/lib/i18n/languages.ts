@@ -7,7 +7,7 @@ export const DEFAULT_LANGUAGE: SupportedLanguage = "en"
 export const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
   en: "English",
   ko: "한국어",
-  tl: "Tagalog",
+  tl: "Filipino",
 }
 
 export function isSupportedLanguage(value: string | null): value is SupportedLanguage {
