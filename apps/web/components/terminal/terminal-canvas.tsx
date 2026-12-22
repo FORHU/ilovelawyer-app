@@ -33,7 +33,7 @@ import { PaneFeedbackButton } from "@/components/feedback/pane-feedback-button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import type { ArrangementValue, CaseSnapshot, PanelId, PanelLayout } from "@/lib/terminal/types"
 import { onlyKnownPanels } from "@/lib/terminal/drop-unknown-panels"
-import { PANE_CATEGORY, PANE_CATEGORY_META, PANE_CATEGORY_ORDER, type PaneCategory } from "@/components/terminal/terminal-pane-categories"
+import { PANEL_CATEGORY, PANE_CATEGORY_META, PANE_CATEGORY_ORDER, type PaneCategory } from "@/components/terminal/terminal-pane-categories"
 
 // "dates" is permanently folded into Evidence & Timeline (TerminalPanelBody renders it as
 // null) — redTeam is a real, addable panel now, not force-hidden the way it used to be.
