@@ -14,12 +14,19 @@ export function isInternalLibraryHref(href: string | null | undefined): href is 
   return !!href && INTERNAL_LIBRARY_HREF_RE.test(href)
 }
 
-const LIBRARY_CATEGORIES: readonly LawCategoryParam[] = ["jurisprudence", "republic-acts", "uk-case-law", "uk-legislation"]
+const LIBRARY_CATEGORIES: readonly LawCategoryParam[] = [
+  "jurisprudence",
+  "republic-acts",
+  "uk-case-law",
+  "uk-legislation",
+  "kr-case-law",
+  "kr-legislation",
+]
 
 /**
  * Splits an internal Library href back into the `(category, id)` pair GET /api/law/preview and
  * /api/law/document take — the inverse of legal-citation-link-rewrite.ts's `libraryHref`. `id` is
- * the juris.ph id for PH and `Law.id` for UK, exactly as the API wrote it into the path. Null for
+ * the juris.ph id for PH and `Law.id` for UK and KR, exactly as the API wrote it into the path. Null for
  * anything that isn't a Library href or carries an unknown `?category=`; a missing category
  * defaults to "jurisprudence", matching the detail page's own fallback.
  */

@@ -32,6 +32,16 @@ describe("parseLibraryHref", () => {
     })
   })
 
+  it("splits a KR href (statute opened at an article, and a decision) into its category and Law.id", () => {
+    expect(
+      parseLibraryHref(`/homepage/library/laws/abc-123?category=kr-legislation&section=${encodeURIComponent("제23조")}`),
+    ).toEqual({ category: "kr-legislation", id: "abc-123" })
+    expect(parseLibraryHref("/homepage/library/laws/def-456?category=kr-case-law")).toEqual({
+      category: "kr-case-law",
+      id: "def-456",
+    })
+  })
+
   it("decodes a percent-encoded juris.ph id", () => {
     expect(parseLibraryHref("/homepage/library/laws/gr%2012345?category=jurisprudence")).toEqual({
       category: "jurisprudence",

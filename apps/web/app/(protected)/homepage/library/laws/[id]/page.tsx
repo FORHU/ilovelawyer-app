@@ -60,7 +60,8 @@ function LawDocumentPageContent() {
   // A chat citation's pinpoint ("s 49") — UK legislation opens on that section. Same strict
   // shape the API proxy accepts.
   const rawSection = searchParams.get("section")
-  const section = rawSection && /^[0-9]+[A-Z]*$/i.test(rawSection) ? rawSection : null
+  // KR statutes are cited by article ("제23조", "제23조의2"); the text opens at that article.
+  const section = rawSection && (/^[0-9]+[A-Z]*$/i.test(rawSection) || /^제\d+조(?:의\d+)?$/.test(rawSection)) ? rawSection : null
   const backHref = from ? `/homepage/library?${new URLSearchParams(from)}` : "/homepage/library"
 
   const { data, isLoading, isError } = useLawDocumentQuery({
@@ -124,7 +125,8 @@ function DocumentBody({
   // A cited section of a UK Act opens on just that section (the proxy's `?section=`), with a
   // toggle out to the whole Act.
   const isUkLegislation = isUk && isRa
-  const showSection = isUkLegislation && !!section && !wholeAct
+  const ukSection = isUkLegislation && section && /^[0-9]+[A-Z]*$/i.test(section) ? section : null
+  const showSection = !!ukSection && !wholeAct
   // Several upstreams (legislation.gov.uk, the TNA judgment site, and juris.ph itself for PH
   // jurisprudence/republic-acts) send X-Frame-Options/CSP headers that block framing outright —
   // a direct top-level link to the same URL opens fine, but as an <iframe src> it renders blank.
@@ -238,7 +240,7 @@ function DocumentBody({
               // text, not a PDF — don't call either a document.
               t(isUkLegislation || tenantCode === "KR" ? "lawDoc.fullText" : "lawDoc.document")}
         </h2>
-        {isUkLegislation && section && (
+        {ukSection && (
           <button
             type="button"
             onClick={() => setWholeAct((v) => !v)}
@@ -252,7 +254,7 @@ function DocumentBody({
         {hasPdf ? (
           <LawPdfViewer url={pdfSrc} />
         ) : (
-          <LawFullTextViewer text={item.full_text!} />
+          <LawFullTextViewer text={item.full_text!} article={tenantCode === "KR" && isRa ? section : null} />
         )}
       </div>
     </section>

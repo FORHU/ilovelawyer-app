@@ -251,6 +251,13 @@
       "sourced": "Konklusyon mula sa source",
       "unsourced": "Walang source"
     },
+    "why": {
+      "quoted": "Sinipi mula sa {{source}}",
+      "quotedGeneric": "Sinipi mula sa sanggunian na kinuha ng AI",
+      "sourced": "Batay sa {{source}}",
+      "sourcedGeneric": "Batay sa sanggunian na kinuha ng AI",
+      "unsourced": "Walang sanggunian na kinuha ng AI ang sumusuporta sa pangungusap na ito"
+    },
     "linkRing": "Link sa source na kinuha ng AI",
     "unsourcedList": "Walang source sa likod ng mga ito",
     "jumpHint": "Ipakita sa chat"
