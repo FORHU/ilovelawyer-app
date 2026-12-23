@@ -39,6 +39,8 @@ import { ThreadPicker } from "@/components/chat/thread-picker";
 import { SourcesPanel } from "@/components/case-workspace/sources-panel";
 import { HubRelatedCases } from "@/components/chat/case-hub-widget";
 import { ReasoningPanel } from "@/components/chat/reasoning-panel";
+import { ProposedEditCard } from "@/components/chat/proposed-edit-card";
+import type { ProposedEdit } from "@/lib/chat/proposed-edit";
 import { ConfidenceLegend, ConfidenceViewToggle } from "@/components/chat/confidence-view";
 import { confidenceSpansOf, type ConfidenceSpan } from "@/lib/chat/confidence";
 import { MessageAttachments, type MessageAttachment } from "@/components/chat/message-attachments";
@@ -86,6 +88,7 @@ import { clientRequestKeys } from "@/lib/query-keys";
 import { generateId } from "@/lib/id";
 import { useMediaQueueStore, type TranscriptionStatus } from "@/lib/store/media-queue.store";
 import { useConsultationDraft, useConsultationDraftsStore } from "@/lib/store/consultation-drafts.store";
+import { promptNumberOf, useChatFocusStore } from "@/lib/store/chat-focus.store";
 import { DRAFT_CONSULTATION_PARAM, consultationIdFromParam, isDraftConsultationParam, isForeignConsultation } from "@/lib/chat/consultation-param";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
@@ -140,6 +143,9 @@ interface DisplayMessage {
    * reasoning already have — absent on turns that made no tool calls, or ones sent before this
    * shipped, not an error either way. */
   researchSteps?: TraceStep[];
+  /** A Terminal edit this case chat reply offers on a confirm card, straight off the messages API —
+   * see ProposedEditCard. Absent on every other message. */
+  proposedEdit?: ProposedEdit;
   /** Set only when this reply is one topic of a split, multi-topic answer (see
    * ilovelawyer-api's MessageGroup) — `groupTitle` is that topic's heading, used as the
    * TopicNavigator label (see use-topic-navigator.ts). Not rendered inside the bubble itself:
@@ -731,6 +737,7 @@ export default function ConsultationChat({
               decisions: m.decisionRecords?.records,
               reasoning: m.reasoning ?? undefined,
               researchSteps: m.researchSteps?.steps,
+              proposedEdit: m.proposedEdit ?? undefined,
               groundingChecks: m.groundingChecks,
               citationRanking: m.citationRanking?.items,
               confidence: (() => {
@@ -1259,6 +1266,24 @@ export default function ConsultationChat({
     if (promptNumber !== undefined) setLocalPromptNumber(promptNumber);
     navigateToConsultation(param);
   };
+
+  // Terminal's Chat pane only: something outside it (the History modal's "via chat" link) asked to
+  // open one of this case's consultations at a prompt (chat-focus.store.ts). Open it, then land on
+  // the prompt once its history has loaded — or drop the request when the prompt isn't there.
+  const focusRequest = useChatFocusStore((s) => s.request);
+  const clearFocusRequest = useChatFocusStore((s) => s.clear);
+  const focusHere = isolateConsultation && !mindMapOnly && !!caseId && focusRequest?.caseId === caseId ? focusRequest : null;
+  useEffect(() => {
+    if (!focusHere || focusHere.consultationId === consultationId) return;
+    setActiveTab("chat");
+    navigateToConsultation(focusHere.consultationId);
+  }, [focusHere, consultationId, navigateToConsultation]);
+  useEffect(() => {
+    if (!focusHere || focusHere.consultationId !== consultationId || historyLoading || !history) return;
+    const promptNumber = promptNumberOf(visibleMessages, focusHere.messageId);
+    if (promptNumber !== null) setLocalPromptNumber(promptNumber);
+    clearFocusRequest();
+  }, [focusHere, consultationId, historyLoading, history, visibleMessages, clearFocusRequest]);
 
   const handleSelectConsultation = (id: string) => {
     if (id === consultationId) return;
@@ -3020,6 +3045,15 @@ export default function ConsultationChat({
                             confidenceTurnIndex={turnConfidence.get(i)?.turnIndex}
                           />
                           <ReasoningPanel reasoning={m.reasoning} />
+                          {!isStreamingThis && m.proposedEdit && m.id && consultationId && (
+                            <ProposedEditCard
+                              edit={m.proposedEdit}
+                              consultationId={consultationId}
+                              messageId={m.id}
+                              caseId={caseId}
+                              onOpenPane={isolateConsultation ? onJumpToPanel : undefined}
+                            />
+                          )}
                           {!isStreamingThis && m.content && isolateConsultation && onJumpToPanel && (() => {
                             const matchedPanelId = matchPanelId(m.groupTitle, panelTitles) ?? matchPanelId(m.groupTitle, panelLabels);
                             if (!matchedPanelId) return null;
