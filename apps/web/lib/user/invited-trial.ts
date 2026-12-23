@@ -16,6 +16,28 @@ export function startedInvitedTrial(user: Pick<CurrentUser, "invited"> | undefin
   return !!user?.invited && saved.verification.status === "VERIFIED"
 }
 
+/** From when the AI balance in the profile menu says the invite's unlimited AI is about to end. */
+export const UNLIMITED_AI_WARNING_MS = DAY_MS
+
+export type UnlimitedAiCountdown =
+  | { state: "running" }
+  | { state: "ending"; hours: number }
+  | { state: "ending"; minutes: number }
+  | { state: "ended" }
+
+/**
+ * Where an invited lawyer's unlimited AI stands (the API's unlimitedUntil, the trial's end): running
+ * with more than a day left; ending, in whole hours left (rounded down) or, under an hour, minutes
+ * (rounded up, so never "0 min"); or ended, until the allowance is fetched again.
+ */
+export function unlimitedAiCountdown(unlimitedUntil: string, now: Date = new Date()): UnlimitedAiCountdown {
+  const left = new Date(unlimitedUntil).getTime() - now.getTime()
+  if (left <= 0) return { state: "ended" }
+  if (left > UNLIMITED_AI_WARNING_MS) return { state: "running" }
+  const hours = Math.floor(left / (60 * 60 * 1000))
+  return hours >= 1 ? { state: "ending", hours } : { state: "ending", minutes: Math.ceil(left / (60 * 1000)) }
+}
+
 /** The trial's whole length in days, from when it ends: it started just now. */
 export function trialDaysLeft(trialEndsAt: string, now: Date = new Date()): number {
   return Math.max(1, Math.round((new Date(trialEndsAt).getTime() - now.getTime()) / DAY_MS))
