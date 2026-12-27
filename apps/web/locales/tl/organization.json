@@ -194,5 +194,19 @@
       "savedToast": "Na-save ang payment card.",
       "cancelledToast": "Kinansela ang pag-setup ng card. Walang nagbagong impormasyon."
     }
+  },
+  "aiSettings": {
+    "heading": "Mga setting ng AI",
+    "subheading": "Kung paano inaasikaso ang teksto ng mga kaso ng inyong firm bago ito ipadala sa AI.",
+    "maskPhIds": {
+      "title": "Itago ang mga PH ID number sa AI",
+      "description": "Pinapalitan ng placeholder ang mga numero ng PhilSys, TIN, SSS, PhilHealth at Pag-IBIG bago ipadala ng chat, drafting at pagsusuri ng kaso ang teksto sa AI. Nananatili ang tunay na numero sa inyong mga dokumento at tala.",
+      "turnedOn": "Itatago na sa AI ang mga PH ID number.",
+      "turnedOff": "Ipapadala na sa AI ang mga PH ID number nang buo."
+    },
+    "adminsOnly": "Ang mga owner at admin lamang ang makakapagbago nito.",
+    "loadError": "Hindi namin ma-load ang inyong mga setting ng AI.",
+    "saveError": "Hindi namin na-save ang setting. Subukang muli.",
+    "retry": "Subukang muli"
   }
 }
