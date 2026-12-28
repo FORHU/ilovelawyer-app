@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play, FilePen } from "lucide-react";
+import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play, FilePen, AlertTriangle } from "lucide-react";
 import { CaseBriefContent } from "@/components/case-brief/case-brief-content";
 import { DraftDocumentPanel } from "@/components/drafting/draft-document-panel";
 import { useAuthStore } from "@/lib/store/auth.store";
@@ -154,7 +154,7 @@ interface StudioPanelProps {
  * DocumentFolderBrowser this used to render in the (now Related-Cases-only) Sources panel,
  * reused as-is; only where it's surfaced moved, not how documents are stored or uploaded. */
 export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange, width, isResizing, onOpenMindMap, onOpenDataTable, onConsultationCreated, fullWidth = false, className = "flex" }: StudioPanelProps) {
-  const { t } = useTranslation("case-portfolio");
+  const { t, i18n } = useTranslation("case-portfolio");
   // The shared pane controls' wording (RegenerateButton, updating lines) lives in the Terminal's strings.
   const { t: tTerminal } = useTranslation("terminal");
   const [openTile, setOpenTile] = useState<StudioTileKind | null>(null);
@@ -254,6 +254,15 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // A run that ended FAILED (the API's time limit, or a restart mid-run) leaves the tiles on their
   // last results, so say so and offer to run the analysis again (api#947).
   const isAnalysisFailed = caseRefreshJob.data?.status === "FAILED";
+  // The job keeps one row per case, so a FAILED status is always the latest run: no run has
+  // finished since. Saying when it failed keeps an old failure from reading as something that
+  // just happened.
+  const analysisFailedAt = isAnalysisFailed && caseRefreshJob.data?.finishedAt ? new Date(caseRefreshJob.data.finishedAt) : null;
+  const analysisFailedText = analysisFailedAt && !Number.isNaN(analysisFailedAt.getTime())
+    ? t("workspace.analysisFailedAt", {
+      when: analysisFailedAt.toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }),
+    })
+    : t("workspace.analysisFailed");
   const refreshAnalysis = useRefreshAnalysisMutation(caseId);
   // POST /refresh takes edit access (CaseRefreshSvc.beginQueued), which is more than contributing.
   const canEditCase = useCanEditCase(caseId);
@@ -726,7 +735,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
           )}
           {expanded && isAnalysisFailed && (
             <div className="flex items-center justify-between gap-3 border border-border bg-accent/40 px-3 py-2" role="alert">
-              <p className="text-xs text-muted-foreground">{t("workspace.analysisFailed")}</p>
+              <p className="text-xs text-muted-foreground">{analysisFailedText}</p>
               {canEditCase && (
                 <button
                   type="button"
@@ -741,6 +750,25 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
                   {t("workspace.analysisRetry")}
                 </button>
               )}
+            </div>
+          )}
+          {/* The collapsed rail has no room for those lines, so it shows one icon for each: a
+           * spinner while the analysis runs, a warning when it didn't finish. Either opens Studio. */}
+          {!expanded && (isAnalysisRunning || isAnalysisFailed) && (
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => onExpandedChange(true)}
+                aria-label={isAnalysisRunning ? t("workspace.analysisRunning", { step: analysisStep, count: analysisMinutes }) : analysisFailedText}
+                title={isAnalysisRunning ? t("workspace.analysisRunning", { step: analysisStep, count: analysisMinutes }) : analysisFailedText}
+                className="flex w-9 items-center justify-center rounded-xl border border-border px-0 py-2.5 hover:bg-muted dark:hover:bg-overlay-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50"
+              >
+                {isAnalysisRunning ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                )}
+              </button>
             </div>
           )}
           {/* One column on phones (the mobile full-width Studio tab) — a 2-up grid there left

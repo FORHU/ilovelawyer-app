@@ -432,6 +432,7 @@
     "analysisRunning_one": "Case analysis running: step {{step}} of 3, {{count}} minute so far.",
     "analysisRunning_other": "Case analysis running: step {{step}} of 3, {{count}} minutes so far.",
     "analysisFailed": "The last case analysis didn't finish, so these show its earlier results.",
+    "analysisFailedAt": "The case analysis on {{when}} didn't finish, so these show its earlier results.",
     "analysisRetry": "Run it again",
     "analysisRetryFailed": "Couldn't start the case analysis. Try again in a moment.",
     "tileUpdating": "Updating…",
