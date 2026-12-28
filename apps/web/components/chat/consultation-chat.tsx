@@ -93,6 +93,10 @@ import { DRAFT_CONSULTATION_PARAM, consultationIdFromParam, isDraftConsultationP
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useCaseAiRedactionsQuery } from "@/lib/ai-redactions/queries";
 import { AiRedactionNote } from "@/components/chat/ai-redaction-note";
+import { useAuthStore } from "@/lib/store/auth.store";
+import { savedPromptsContext } from "@/lib/saved-prompts/queries";
+import { SavedPromptsButton } from "@/components/saved-prompts/saved-prompts-button";
+import { SaveAsPromptButton } from "@/components/saved-prompts/save-as-prompt-button";
 
 // Copy for the composer's transcribing indicator, keyed off the same media-queue
 // TranscriptionStatus values transcribeAndSend already writes via updateTranscript — no
@@ -595,6 +599,11 @@ export default function ConsultationChat({
   const NEW_CONSULTATION_KEY = "__new__";
 
   const [inputMessage, setInputMessage] = useState("");
+  const savedPrompts = savedPromptsContext({
+    user: useAuthStore((st) => st.user),
+    organization: useAuthStore((st) => st.organization),
+    workspace: useAuthStore((st) => st.workspace),
+  });
   const [isSending, setIsSending] = useState(false);
   // The Decision Record whose "Why?" detail is currently open, clicked from a highlighted
   // anchor in an AssistantMessage bubble below — see components/chat/decision-drawer.tsx.
@@ -2356,6 +2365,20 @@ export default function ConsultationChat({
                 </Tooltip>
               )}
 
+              {!trial && !transcribingId && savedPrompts.enabled && (
+                <SavedPromptsButton
+                  disabled={isBusy}
+                  onPick={(p) => {
+                    // Fills the box and leaves sending to the lawyer, who may want to edit it first.
+                    setInputMessage(p.body);
+                    requestAnimationFrame(() => textareaRef.current?.focus());
+                  }}
+                  className="order-3"
+                  canShare={savedPrompts.canShare}
+                  currentUserId={savedPrompts.userId}
+                />
+              )}
+
               {!trial && !transcribingId && (
                 <VoiceDictate
                   disabled={isBusy}
@@ -2451,6 +2474,20 @@ export default function ConsultationChat({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+              )}
+
+              {!trial && !transcribingId && savedPrompts.enabled && (
+                <SavedPromptsButton
+                  disabled={isBusy}
+                  onPick={(p) => {
+                    // Fills the box and leaves sending to the lawyer, who may want to edit it first.
+                    setInputMessage(p.body);
+                    requestAnimationFrame(() => textareaRef.current?.focus());
+                  }}
+                  className="order-3"
+                  canShare={savedPrompts.canShare}
+                  currentUserId={savedPrompts.userId}
+                />
               )}
 
               {!trial && !transcribingId && (
@@ -2959,6 +2996,9 @@ export default function ConsultationChat({
                             }`}>
                               {m.content}
                             </div>
+                          )}
+                          {m.content && !trial && savedPrompts.enabled && (
+                            <SaveAsPromptButton text={m.content} canShare={savedPrompts.canShare} currentUserId={savedPrompts.userId} />
                           )}
                         </div>
                         {/* Stopped before a single word streamed: no assistant message exists to
