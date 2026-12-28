@@ -8,16 +8,22 @@ import {
   citationConfidenceByHref,
   confidenceSpanElementId,
   confidenceSpansOf,
+  confidenceWhyText,
   countConfidence,
   type ConfidenceSpan,
 } from "../confidence"
 
 // Rendered through the same ReactMarkdown + remark-gfm pipeline assistant-message.tsx uses.
-function render(markdown: string, spans: ConfidenceSpan[], idFor?: (i: number) => string): string {
+function render(
+  markdown: string,
+  spans: ConfidenceSpan[],
+  idFor?: (i: number) => string,
+  titleFor?: (span: ConfidenceSpan) => string | undefined,
+): string {
   return renderToStaticMarkup(
     createElement(
       ReactMarkdown,
-      { remarkPlugins: [remarkGfm], rehypePlugins: [[rehypeConfidence, { spans, idFor }]] },
+      { remarkPlugins: [remarkGfm], rehypePlugins: [[rehypeConfidence, { spans, idFor, titleFor }]] },
       markdown,
     ),
   )
@@ -124,5 +130,55 @@ describe("confidence helpers", () => {
     ]
     expect(countConfidence(spans)).toEqual({ QUOTED: 2, SOURCED: 1, UNSOURCED: 1, total: 4 })
     expect(citationConfidenceByHref(spans).get("/library/act")?.tier).toBe("QUOTED")
+  })
+})
+
+describe("rehypeConfidence for Korean answers", () => {
+  const LAW = "/homepage/library/laws/abc-123?category=kr-legislation&section=%EC%A0%9C23%EC%A1%B0"
+
+  it("shades a Korean sentence that crosses bold", () => {
+    const md = "사용자는 **정당한 이유 없이** 해고하지 못합니다."
+    const html = render(md, [span("사용자는 정당한 이유 없이 해고하지 못합니다.", "QUOTED")])
+    expect((html.match(/data-tier="QUOTED"/g) ?? []).length).toBe(3)
+    expect(textOf(html)).toBe("사용자는 정당한 이유 없이 해고하지 못합니다.")
+  })
+
+  it("matches the prose around a KR Library link, the way the API strips it from the quote", () => {
+    // ilovelawyer-api links 「근로기준법」 제23조제1항 and removes it from the sentence's quote.
+    const md = `[「근로기준법」 제23조제1항](${LAW})은 정당한 이유 없는 해고를 금지합니다.`
+    const html = render(md, [
+      span("은 정당한 이유 없는 해고를 금지합니다.", "SOURCED"),
+      { quote: "「근로기준법」 제23조제1항", tier: "QUOTED", source: "citation", ref: LAW },
+    ])
+    expect(html).toMatch(/<\/a><mark[^>]*data-tier="SOURCED"[^>]*>은 정당한 이유 없는 해고를 금지합니다\.<\/mark>/)
+    expect(html).not.toMatch(/<a[^>]*>[^<]*<mark/)
+  })
+
+  it("matches decomposed (NFD) Hangul on either side", () => {
+    const sentence = "해고는 무효입니다."
+    expect(render(sentence.normalize("NFD"), [span(sentence)])).toContain('data-tier="SOURCED"')
+    expect(render(sentence, [span(sentence.normalize("NFD"))])).toContain('data-tier="SOURCED"')
+  })
+
+  it("uses the hover text it is given, per tier", () => {
+    const t = (key: string, o?: Record<string, unknown>) => `${key}${o?.source ? `|${o.source}` : ""}`
+    const spans: ConfidenceSpan[] = [
+      { quote: "첫째 문장입니다.", tier: "QUOTED", source: "provenance", why: "근로기준법 제23조", why_code: "quoted" },
+      { quote: "둘째 문장입니다.", tier: "SOURCED", source: "provenance", why: "", why_code: "sourced" },
+      { quote: "셋째 문장입니다.", tier: "UNSOURCED", source: "provenance", why: "no source", why_code: "unsourced" },
+    ]
+    const html = render("첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다.", spans, undefined, (s) => confidenceWhyText(s, t))
+    expect(html).toContain('title="confidenceView.why.quoted|근로기준법 제23조"')
+    expect(html).toContain('title="confidenceView.why.sourcedGeneric"')
+    expect(html).toContain('title="confidenceView.why.unsourced"')
+  })
+})
+
+describe("confidenceWhyText", () => {
+  const t = (key: string, o?: Record<string, unknown>) => `${key}${o?.source ? `|${o.source}` : ""}`
+
+  it("keeps a PH/UK span's own English reason when there is no why_code", () => {
+    expect(confidenceWhyText(span("x", "SOURCED", "64% of its terms appear"), t)).toBe("64% of its terms appear")
+    expect(confidenceWhyText({ ...span("x"), why: "" }, t)).toBeUndefined()
   })
 })

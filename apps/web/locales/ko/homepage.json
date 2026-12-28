@@ -277,6 +277,13 @@
       "sourced": "출처에 근거한 결론",
       "unsourced": "출처 없음"
     },
+    "why": {
+      "quoted": "{{source}}에서 인용",
+      "quotedGeneric": "AI가 조회한 출처에서 인용",
+      "sourced": "{{source}}에 근거",
+      "sourcedGeneric": "AI가 조회한 출처에 근거",
+      "unsourced": "AI가 조회한 출처 중 이 문장을 뒷받침하는 것이 없음"
+    },
     "linkRing": "AI가 실제로 조회한 출처로 연결되는 링크",
     "unsourcedList": "출처가 없는 문장",
     "jumpHint": "채팅에서 보기"

@@ -86,8 +86,8 @@ const CITATION_BADGE_BASE_CLASS =
 
 /** Law or Jurisprudence, from the Library category in the href. */
 export function citationKindOf(category: string | undefined): CitationKind | null {
-  if (category === "republic-acts" || category === "uk-legislation") return "law";
-  if (category === "jurisprudence" || category === "uk-case-law") return "jurisprudence";
+  if (category === "republic-acts" || category === "uk-legislation" || category === "kr-legislation") return "law";
+  if (category === "jurisprudence" || category === "uk-case-law" || category === "kr-case-law") return "jurisprudence";
   return null;
 }
 
