@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play, FilePen } from "lucide-react";
 import { CaseBriefContent } from "@/components/case-brief/case-brief-content";
@@ -35,6 +36,7 @@ import {
   useLatestAudioOverviewQuery,
   usePaneRegenerate,
   useRecordAudioOverviewMutation,
+  useRefreshAnalysisMutation,
 } from "@/lib/terminal/mutations";
 import { caseRefreshRewriting } from "@/lib/terminal/case-refresh-stage";
 import { PaneLoadingState, RegenerateButton } from "@/components/terminal/panel-kit";
@@ -249,6 +251,22 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // analysis run (the Terminal's panes and header use the run, not its waves). The waves only decide
   // when data reloads early — the timeline as wave 1 ends, the Data Table as waves 1 and 2 end.
   const isAnalysisRunning = caseRefreshJob.data?.status === "IN_PROGRESS";
+  // A run that ended FAILED (the API's time limit, or a restart mid-run) leaves the tiles on their
+  // last results, so say so and offer to run the analysis again (api#947).
+  const isAnalysisFailed = caseRefreshJob.data?.status === "FAILED";
+  const refreshAnalysis = useRefreshAnalysisMutation(caseId);
+  // While it runs: which of the three waves it's on and for how long, so a long run doesn't read
+  // as frozen. Re-rendered once a minute for the minutes.
+  const [analysisNow, setAnalysisNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isAnalysisRunning) return;
+    const timer = setInterval(() => setAnalysisNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [isAnalysisRunning]);
+  const analysisMinutes = isAnalysisRunning && caseRefreshJob.data
+    ? Math.max(0, Math.floor((analysisNow - new Date(caseRefreshJob.data.startedAt).getTime()) / 60_000))
+    : 0;
+  const analysisStep = caseRefreshJob.data?.stage === "wave3" ? 3 : caseRefreshJob.data?.stage === "wave2" ? 2 : 1;
   const isAnalysisRewritingTimeline = caseRefreshRewriting(caseRefreshJob.data, "timeline");
   const isRegeneratingTimeline = timelineRegen.running && !timelineRegen.busy;
   const isGeneratingTimeline = isRegeneratingTimeline || isAnalysisRunning;
@@ -699,6 +717,30 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
 
       {(!expanded || !openTile) && (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+          {expanded && isAnalysisRunning && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {t("workspace.analysisRunning", { step: analysisStep, count: analysisMinutes })}
+            </p>
+          )}
+          {expanded && isAnalysisFailed && (
+            <div className="flex items-center justify-between gap-3 border border-border bg-accent/40 px-3 py-2" role="alert">
+              <p className="text-xs text-muted-foreground">{t("workspace.analysisFailed")}</p>
+              {canContribute && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    refreshAnalysis.mutate(undefined, {
+                      onError: () => toast.error(t("workspace.analysisRetryFailed")),
+                    })
+                  }
+                  disabled={refreshAnalysis.isPending}
+                  className="shrink-0 text-xs font-medium text-foreground underline underline-offset-2 cursor-pointer bg-transparent border-0 disabled:opacity-50"
+                >
+                  {t("workspace.analysisRetry")}
+                </button>
+              )}
+            </div>
+          )}
           {/* One column on phones (the mobile full-width Studio tab) — a 2-up grid there left
            * every tile's icon/label/note cramped. Two columns from tablet width up. */}
           <div className={expanded ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col items-center gap-2"}>
