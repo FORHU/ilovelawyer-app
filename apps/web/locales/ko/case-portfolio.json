@@ -703,5 +703,17 @@
       "grounds": "근거",
       "relief_sought": "청구 취지"
     }
+  },
+  "aiRedactions": {
+    "hiddenLine": "AI로 보내기 전에 숨김: {{list}}",
+    "caseTotal": "지금까지 AI에서 숨긴 번호: {{list}}",
+    "types": {
+      "PHILSYS": "PhilSys {{count}}개",
+      "TIN": "TIN {{count}}개",
+      "SSS": "SSS {{count}}개",
+      "PHILHEALTH": "PhilHealth {{count}}개",
+      "PAGIBIG": "Pag-IBIG {{count}}개",
+      "KR_RESIDENT": "주민등록번호 {{count}}개"
+    }
   }
 }
