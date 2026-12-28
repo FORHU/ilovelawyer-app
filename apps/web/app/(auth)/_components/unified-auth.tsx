@@ -605,7 +605,9 @@ function UnifiedAuthContent() {
           <ThemeToggle />
         </div>
 
-        <div className="w-full max-w-md flex flex-col gap-8 my-auto">
+        {/* pt-20 clears the absolute back arrow, language menu and theme toggle above. It sits on
+            the column, not on each heading, so an invite banner above the heading clears them too. */}
+        <div className="w-full max-w-md flex flex-col gap-8 my-auto pt-20">
           {inviteBannerState.kind === "valid" && (
             <div className="border border-brand-gold bg-accent px-4 py-3">
               <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
@@ -651,7 +653,7 @@ function UnifiedAuthContent() {
 
           {otpStep ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
@@ -745,7 +747,7 @@ function UnifiedAuthContent() {
             </>
           ) : googleLinkEmail ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("googleLink.heading")}
                 </h1>
@@ -851,7 +853,7 @@ function UnifiedAuthContent() {
             </>
           ) : passwordUpdateRequired ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("forcedPasswordUpdate.heading")}
                 </h1>
@@ -993,7 +995,7 @@ function UnifiedAuthContent() {
             </>
           ) : (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
