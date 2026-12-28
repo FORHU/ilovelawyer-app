@@ -148,6 +148,8 @@
     "fullText": "Buong teksto",
     "detailUnavailable": "Hindi ma-load ngayon ang buong detalye ng dokumentong ito. Ipinapakita ang mayroon kami.",
     "documentTextUnavailable": "Hindi pa available ang buong teksto ng dokumentong ito — ipinapakita sa halip ang buod sa ibaba.",
+    "ntsHeldText": "Ang buong teksto ng desisyong ito ay inilalathala ng National Tax Service sa sarili nitong site. Wala ito sa law.go.kr, kaya hindi ito maipapakita rito.",
+    "openAtNts": "Buksan sa National Tax Service",
     "summary": "Buod",
     "purpose": "Layunin",
     "affectedLaws": "Mga batas na apektado at susog",
