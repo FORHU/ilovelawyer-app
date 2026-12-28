@@ -40,6 +40,7 @@ import {
 } from "@/lib/organizations/queries";
 import { UserAvatar } from "@/components/user-avatar";
 import { AuditLogSection } from "@/components/organization/audit-log-section";
+import { SavedPromptsSection } from "@/components/organization/saved-prompts-section";
 import { EMPTY_FIRM, FirmDetailsFields, firmDetailsPayload, hasFirmDetailsErrors, type FirmDetailsForm } from "@/components/organization/firm-details-fields";
 import { FirmDetailsSection } from "@/components/organization/firm-details-section";
 import { AiSettingsSection } from "@/components/organization/ai-settings-section";
@@ -968,6 +969,9 @@ export default function OrganizationPage() {
                 <p className="px-6 md:px-8 pb-6 text-[12px] text-emerald-600 dark:text-emerald-400">{t("invite.success")}</p>
               )}
             </section>}
+
+            {/* Saved prompts — every member uses the firm's; authors, Owners and Admins change them */}
+            <SavedPromptsSection currentUserId={currentUserId} />
 
             {/* Firm details — Owners and Admins, who can update the organization */}
             {canManageOrg && <FirmDetailsSection organizationId={organization.id} />}
