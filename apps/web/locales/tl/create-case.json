@@ -37,6 +37,8 @@
     "folderProgress": "{{done}} sa {{count}}",
     "folderFiles": "{{count}} file",
     "chooseFolder": "O pumili ng folder",
+    "alreadyAttached_one": "Naka-attach na ang {{count}} file, kaya hindi na ito idinagdag ulit.",
+    "alreadyAttached_other": "Naka-attach na ang {{count}} na file, kaya hindi na idinagdag ulit.",
     "folderFilesSkipped": "{{count}} file ang nilaktawan — hindi suportadong uri.",
     "heading": "III. Mga Ebidensyang Isusumite",
     "subheading": "Maglakip ng anumang dokumento na iindeks kasama ng filing na ito.",

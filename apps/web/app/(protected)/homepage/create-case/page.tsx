@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { withoutQueued } from "@/lib/uploads/queued-files";
 import { PageShell } from "@/components/page-shell";
 import { RequiredMark } from "@workspace/ui/components/input";
 import CustomSelect from "@/components/ui/custom-select";
@@ -381,15 +382,25 @@ function CreateCasePageContent() {
 
     if (accepted.length === 0) return;
 
-    const entries: UploadedFile[] = accepted.map((file) => ({
-      id: generateId(),
-      file,
-      status: "pending",
-    }));
-    setFormData((prev) => ({
-      ...prev,
-      uploadedFiles: [...prev.uploadedFiles, ...entries],
-    }));
+    queueNew(accepted.map((file) => ({ id: generateId(), file, status: "pending" })));
+  };
+
+  // A drop while the picker is open, then Open, hands over the same files twice as separate File
+  // objects (#1212). Each file is queued once: one already in the list (same name, size, last
+  // change and folder) is skipped, with a note saying how many were.
+  const queueNew = (entries: UploadedFile[]) => {
+    const fresh = withoutQueued(formData.uploadedFiles, entries);
+    const skipped = entries.length - fresh.length;
+    if (skipped > 0) {
+      toast.info(
+        t("sectionEvidence.alreadyAttached", {
+          defaultValue: `${skipped} file(s) were already attached, so they weren't added again.`,
+          count: skipped,
+        })
+      );
+    }
+    if (fresh.length === 0) return;
+    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...withoutQueued(prev.uploadedFiles, fresh)] }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -414,7 +425,7 @@ function CreateCasePageContent() {
     const entries: UploadedFile[] = collected.files
       .filter((f) => keep.has(f.file))
       .map(({ file, dir }) => ({ id: generateId(), file, dir: dir || undefined, status: "pending" }));
-    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...entries] }));
+    queueNew(entries);
   };
 
 
