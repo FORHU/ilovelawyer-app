@@ -186,7 +186,8 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // Same PENDING-polling query DocumentFolderBrowser's own indexing badge uses — reused here
   // rather than duplicated, so the Documents tile and the detail view it opens always agree.
   const caseDocumentsQuery = useCaseDocumentsQuery(caseId);
-  const sharedEvidence = useStudioEvidence(caseId);
+  // Only a case opened from a client's case can hold the client's shared files (FORHU/ilovelawyer-app#1211).
+  const sharedEvidence = useStudioEvidence(caseId, caseRecord?.id === caseId && !!caseRecord.copiedFromCaseId);
   const caseDocumentCount = caseDocumentsQuery.data?.length ?? 0;
   const documentCount = caseDocumentCount + sharedEvidence.rows.length;
   const readyDocumentCount = caseDocumentsQuery.data?.filter((doc) => doc.ragStatus === "READY").length ?? 0;
