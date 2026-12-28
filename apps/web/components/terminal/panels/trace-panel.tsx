@@ -157,7 +157,7 @@ export function TracePanel({ caseId }: { caseId: string }) {
           <TraceSteps
             // A new run starts with every step closed, rather than inheriting the last one's.
             key={turn.turnId}
-            events={eventsQuery.data}
+            events={eventsQuery.data?.events}
             isLoading={eventsQuery.isLoading}
             isError={eventsQuery.isError}
             stepType={stepType}
