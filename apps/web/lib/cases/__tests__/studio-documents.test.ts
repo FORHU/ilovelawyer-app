@@ -35,7 +35,7 @@ const page = (items: StudioEvidence[], nextCursor: string | null = null) => ({ i
 const denied = Object.assign(new Error("Unavailable"), { status: 404 })
 const list = vi.fn<(path: string) => Promise<ReturnType<typeof page>>>()
 let ordinary: typeof owned[]
-let caseDetail: { id: string; unsharedClientDocumentCount?: number | null } | null
+let caseDetail: { id: string; unsharedClientDocumentCount?: number | null; copiedFromCaseId?: string | null } | null
 let root: Root
 let client: QueryClient
 let container: HTMLElement
@@ -69,7 +69,8 @@ beforeEach(() => {
   useAuthStore.getState().setAuth({ accessToken: "synthetic", user: { id: "lawyer", email: "", username: "lawyer" } })
   useAuthStore.getState().setWorkspace("organization")
   ordinary = []
-  caseDetail = null
+  // A case opened from a client's case; only such a case asks for the client's files (#1211).
+  caseDetail = { id: matter, copiedFromCaseId: "client-case" }
   list.mockReset().mockResolvedValue(page([]))
   vi.mocked(apiFetchRaw).mockReset()
   vi.mocked(apiFetch).mockImplementation(async path => {
@@ -229,5 +230,33 @@ describe("Studio Documents", () => {
     await tick(5100)
     expect(container.textContent).not.toContain(receipt.filename)
     expect(list).toHaveBeenCalledTimes(reads)
+  })
+
+  it("does not ask for client files on a case the lawyer made (#1211)", async () => {
+    ordinary = [owned]
+    caseDetail = { id: matter, copiedFromCaseId: null }
+    await mount()
+    await tick(5100)
+    expect(list).not.toHaveBeenCalled()
+    await click("workspace.documentsTab")
+    expect(container.textContent).toContain(owned.name)
+  })
+
+  it.each([
+    ["the API says the case has no engaged client", () => list.mockResolvedValue({ ...page([]), engaged: false } as ReturnType<typeof page>)],
+    ["an older API answers 404", () => list.mockRejectedValue(denied)],
+  ])("stops polling when %s (#1211)", async (_label, answer) => {
+    answer()
+    await mount()
+    await tick(5100)
+    await tick(5100)
+    expect(list).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps polling a case with an engaged client (#1211)", async () => {
+    list.mockResolvedValue({ ...page([receipt]), engaged: true } as ReturnType<typeof page>)
+    await mount()
+    await tick(5100)
+    expect(list.mock.calls.length).toBeGreaterThan(1)
   })
 })
