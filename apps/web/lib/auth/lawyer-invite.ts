@@ -25,13 +25,21 @@ export function fetchLawyerInvite(token: string): Promise<LawyerInviteLookup> {
   return apiFetch<LawyerInviteLookup>(`/api/lawyer-invites/${encodeURIComponent(token)}`, { skipAuthRefresh: true })
 }
 
+/** One cache entry per token, shared by the sign-up banner and (auth)/layout.tsx's signed-in check,
+ * so opening an invite link on a signed-in browser looks the invite up once, not twice. */
+export function lawyerInviteQueryOptions(token: string) {
+  return {
+    queryKey: ["lawyer-invite", token] as const,
+    queryFn: () => fetchLawyerInvite(token),
+    retry: false,
+    staleTime: Infinity,
+  }
+}
+
 /** Looks up a `?lawyerInvite=` link for the sign-up banner. Never fires without a token. */
 export function useLawyerInviteLookupQuery(token: string | undefined) {
   return useQuery({
-    queryKey: ["lawyer-invite", token],
-    queryFn: () => fetchLawyerInvite(token as string),
+    ...lawyerInviteQueryOptions(token as string),
     enabled: !!token,
-    retry: false,
-    staleTime: Infinity,
   })
 }
