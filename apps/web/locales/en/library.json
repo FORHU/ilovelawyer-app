@@ -183,6 +183,8 @@
     "fullText": "Full text",
     "detailUnavailable": "The full detail for this document couldn't be loaded right now. Showing what we have.",
     "documentTextUnavailable": "The full text of this document isn't available yet — showing the summary below.",
+    "ntsHeldText": "The National Tax Service publishes this decision's full text on its own site. law.go.kr doesn't hold it, so it can't be shown here.",
+    "openAtNts": "Open at the National Tax Service",
     "summary": "Summary",
     "purpose": "Purpose",
     "affectedLaws": "Affected laws & amendments",

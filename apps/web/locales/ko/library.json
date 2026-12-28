@@ -183,6 +183,8 @@
     "fullText": "전문",
     "detailUnavailable": "이 문서의 전체 세부 정보를 지금 불러올 수 없습니다. 확보된 내용만 표시합니다.",
     "documentTextUnavailable": "이 문서의 전문은 아직 제공되지 않습니다 — 아래 요약을 대신 표시합니다.",
+    "ntsHeldText": "이 판결의 전문은 국세청 국세법령정보시스템에서 제공합니다. 국가법령정보센터에는 원문이 없어 여기에서는 볼 수 없습니다.",
+    "openAtNts": "국세법령정보시스템에서 보기",
     "summary": "요약",
     "purpose": "목적",
     "affectedLaws": "영향받는 법률 및 개정",

@@ -2,7 +2,7 @@
 import React, { Suspense } from "react"
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
-import { ArrowLeft, Loader2 } from "lucide-react"
+import { ArrowLeft, ExternalLink, Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { PageShell } from "@/components/page-shell"
 import { LawDocumentHeader } from "@/components/library/law-document-header"
@@ -138,6 +138,9 @@ function DocumentBody({
   // see LawSvc.ensureFullText. UK never populates full_text; it always has the /pdf proxy instead.
   const hasFullText = !hasPdf && !isUk && !!item.full_text
   const hasDocument = hasPdf || hasFullText
+  // KR: law.go.kr forwards this decision to the National Tax Service's 국세법령정보시스템 and holds
+  // no text for it, so the page says where to read it instead of "can't load".
+  const ntsHeld = detail.full_text_publisher === "nts"
 
   const sections = isRa ? (
     <>
@@ -262,7 +265,7 @@ function DocumentBody({
     <div className="flex flex-col gap-6">
       <LawDocumentHeader doc={doc} backHref={backHref} />
 
-      {!detail.fetched && (
+      {!detail.fetched && !ntsHeld && (
         <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
           {t("lawDoc.detailUnavailable")}
         </p>
@@ -285,10 +288,27 @@ function DocumentBody({
         )
       ) : (
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-          {!isUk && (
-            <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
-              {t("lawDoc.documentTextUnavailable")}
-            </p>
+          {ntsHeld ? (
+            <div className="flex flex-col items-start gap-3 rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
+              <p>{t("lawDoc.ntsHeldText")}</p>
+              {item.source_url && (
+                <a
+                  href={item.source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  {t("lawDoc.openAtNts")}
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          ) : (
+            !isUk && (
+              <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
+                {t("lawDoc.documentTextUnavailable")}
+              </p>
+            )
           )}
           {cards}
         </div>

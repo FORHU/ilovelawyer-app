@@ -243,6 +243,10 @@ export interface LawDocument {
     related_cases_cited: string[]
     cited_gr_numbers: string[]
     cited_ra_numbers: string[]
+    /** KR decisions: "nts" when law.go.kr forwards the decision to the National Tax Service's
+     * 국세법령정보시스템 and holds no text for it; source_url opens it there. Optional so an older
+     * API's answer still type-checks. */
+    full_text_publisher?: "nts" | null
   }
   source: "juris.ph" | "cache" | "uk-legal-mcp" | string
   notice: string
