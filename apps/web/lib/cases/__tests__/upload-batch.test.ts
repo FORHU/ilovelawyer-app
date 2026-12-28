@@ -126,7 +126,7 @@ describe("supported file types (#990)", () => {
 
   it("still refuses executables and says which formats are supported", () => {
     expect(isAllowedFileType(new File([], "setup.exe"))).toBe(false)
-    expect(UNSUPPORTED_FILE_TYPE_MESSAGE).toMatch(/^Unsupported file type. Supported formats: .*WEBP, HEIC.*M4A.*WAV.$/)
+    expect(UNSUPPORTED_FILE_TYPE_MESSAGE).toMatch(/^Unsupported file type. Supported formats: .*WEBP, HEIC.*M4A.*WAV.*WEBM.*\.$/)
   })
 
   it("names every accepted type in the message, so the list can't drift from the check", () => {
@@ -138,5 +138,6 @@ describe("supported file types (#990)", () => {
     expect(resolveContentType(new File([], "recording.wav"))).toBe("audio/wav")
     expect(resolveContentType(new File([], "phone-photo.heic"))).toBe("image/heic")
     expect(resolveContentType(new File([], "screenshot.webp"))).toBe("image/webp")
+    expect(resolveContentType(new File([], "screen-recording.webm"))).toBe("video/webm")
   })
 })
