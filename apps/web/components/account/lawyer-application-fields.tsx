@@ -22,6 +22,7 @@ import {
   type KrLocalBar,
   type LawyerPracticeArea,
 } from "@/lib/client-requests/profile";
+import { openLanguageSuggestions } from "@/lib/client-requests/suggested-languages";
 import { keepAmount, keepDigits, keepWords } from "@/lib/forms/field-rules";
 import {
   BIO_MAX_LENGTH,
@@ -257,9 +258,6 @@ function KrRegistrationFields({
 /** The fee field's label key and what it accepts: won are whole numbers. */
 const FEE_LABEL_KEY = { UK: "clientRequests.fields.feeUK", PH: "clientRequests.fields.feePH", KR: "clientRequests.fields.feeKR" } as const;
 
-/** The Languages hint, with examples from the form's own country. */
-const LANGUAGES_HELP_KEY = { UK: "clientRequests.fields.languagesHelpUK", PH: "clientRequests.fields.languagesHelpPH", KR: "clientRequests.fields.languagesHelpKR" } as const;
-
 /**
  * The Lawyer Application's fields, for the form's own country: the registration the admin checks
  * (UK: regulator, number, jurisdictions; PH: Roll number, IBP chapter and the optional IBP and MCLE
@@ -285,6 +283,9 @@ export function LawyerApplicationFields({
 }) {
   const { t } = useTranslation("profile");
   const country = form.country;
+  const suggestedLanguages = openLanguageSuggestions(country, form.languages, LANGUAGES_MAX, (language, lng) =>
+    t(`clientRequests.languageNames.${language}`, { lng }),
+  );
   const pairs = singleColumn ? "grid gap-5" : "grid gap-5 md:grid-cols-2";
 
   return (
@@ -395,7 +396,7 @@ export function LawyerApplicationFields({
         <div className={pairs}>
           <TagInput
             label={t("clientRequests.fields.languages")}
-            helperText={t(LANGUAGES_HELP_KEY[country])}
+            helperText={t(suggestedLanguages.length ? "clientRequests.fields.languagesHelp" : "clientRequests.fields.languagesHelpNoSuggestions")}
             placeholder={t("clientRequests.fields.languagesPlaceholder")}
             value={form.languages}
             onChange={(languages) => set({ languages })}
@@ -403,6 +404,8 @@ export function LawyerApplicationFields({
             maxTagLength={LANGUAGE_MAX_LENGTH}
             keep={keepWords}
             removeLabel={(language) => t("clientRequests.fields.removeLanguage", { language })}
+            suggestions={suggestedLanguages}
+            addLabel={(language) => t("clientRequests.fields.addLanguage", { language })}
           />
           <TextField
             label={t(FEE_LABEL_KEY[country])}

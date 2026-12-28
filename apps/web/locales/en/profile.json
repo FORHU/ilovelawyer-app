@@ -257,6 +257,15 @@
       "retired": "We no longer offer this area. You can keep it, but it won't bring you new requests. Once removed, it can't be added back.",
       "loadError": "Couldn't load the practice areas. Refresh to try again."
     },
+    "languageNames": {
+      "english": "English",
+      "welsh": "Welsh",
+      "scottishGaelic": "Scottish Gaelic",
+      "filipino": "Filipino",
+      "ilocano": "Ilocano",
+      "korean": "Korean",
+      "chinese": "Chinese"
+    },
     "fields": {
       "regulator": "Regulator",
       "registrationNumber": "Registration number",
@@ -266,11 +275,11 @@
       "bio": "About you",
       "bioHelp": "Shown to a client when you send them a quote.",
       "languages": "Languages",
-      "languagesHelpUK": "Please separate each language with a comma (e.g., English, Welsh, Scottish Gaelic).",
-      "languagesHelpPH": "Please separate each language with a comma (e.g., English, Filipino, Ilocano).",
-      "languagesHelpKR": "Please separate each language with a comma (e.g., Korean, English, Chinese).",
+      "languagesHelp": "Tap a suggestion to add it, or type a language and press Enter.",
+      "languagesHelpNoSuggestions": "Type a language and press Enter.",
       "languagesPlaceholder": "Type a language, then press Enter",
       "removeLanguage": "Remove {{language}}",
+      "addLanguage": "Add {{language}}",
       "feeHelp": "Leave empty if you don't offer one.",
       "pausedUntil": "Pause until",
       "pausedUntilHelp": "No new requests until this date. Leave empty to stay on.",

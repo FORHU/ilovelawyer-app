@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { flushSync } from "react-dom";
+import { Plus, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { addTags } from "@/lib/tag-list";
@@ -19,14 +20,22 @@ interface TagInputProps {
   placeholder?: string;
   /** Accessible name and tooltip for a tag's remove button, e.g. `Remove ${tag}`. */
   removeLabel: (tag: string) => string;
+  /** Tags to add with one press, shown above the box: only those the list doesn't have yet. */
+  suggestions?: readonly string[];
+  /** Accessible name and tooltip for a suggestion, e.g. `Add ${tag}`. */
+  addLabel?: (tag: string) => string;
 }
+
+/** An added tag and a suggested one look the same, but for the "x" or the "+". */
+const CHIP = "inline-flex h-7 items-center gap-1 rounded-full bg-muted pl-3 pr-1 dark:bg-white/10 text-[13px] text-foreground";
 
 /**
  * A list of short free-text values as removable chips, laid out like TextField (label above,
  * helper below it). Enter or a comma adds what's typed, as does leaving the field; Backspace in
- * an empty field removes the last chip; a pasted comma-separated list becomes several.
+ * an empty field removes the last chip; a pasted comma-separated list becomes several. Suggestions
+ * sit above the box as chips with a "+".
  */
-export function TagInput({ label, helperText, value, onChange, max, maxTagLength, placeholder, removeLabel, keep = (raw) => raw }: TagInputProps) {
+export function TagInput({ label, helperText, value, onChange, max, maxTagLength, placeholder, removeLabel, suggestions = [], addLabel, keep = (raw) => raw }: TagInputProps) {
   const inputId = useId();
   const helperId = `${inputId}-helper`;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -37,6 +46,16 @@ export function TagInput({ label, helperText, value, onChange, max, maxTagLength
     const next = addTags(value, raw, { max, maxLength: maxTagLength });
     if (next !== value) onChange(next);
     setDraft("");
+  };
+
+  const addSuggestion = (tag: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    const beside = (e.currentTarget.nextElementSibling ?? e.currentTarget.previousElementSibling) as HTMLElement | null;
+    const fromKeyboard = e.detail === 0;
+    // What's half typed goes in first, as on leaving the field. Flushed, so that a blur from the focus
+    // moving below sees the new list.
+    flushSync(() => commit(`${draft},${tag}`));
+    // The pressed chip is gone: the keyboard goes on from the one beside it, or from the input.
+    if (fromKeyboard) (beside ?? inputRef.current)?.focus();
   };
 
   const remove = (tag: string) => {
@@ -50,9 +69,33 @@ export function TagInput({ label, helperText, value, onChange, max, maxTagLength
         {label}
       </label>
       {helperText && (
-        <p id={helperId} className="text-xs text-muted-foreground">
+        <p id={helperId} className="text-xs break-keep text-muted-foreground">
           {helperText}
         </p>
+      )}
+      {suggestions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {suggestions.map((tag) => (
+            <Tooltip key={tag}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  // Keeps the focus where it is: a blur would add the draft and could move this chip mid-click.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => addSuggestion(tag, e)}
+                  aria-label={addLabel?.(tag)}
+                  className={cn(CHIP, "group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20")}
+                >
+                  {tag}
+                  <span className="rounded-full p-1 text-muted-foreground transition-colors group-hover:bg-foreground/10 group-hover:text-foreground">
+                    <Plus className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{addLabel?.(tag) ?? tag}</TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
       )}
       {/* Clicking the box's empty space focuses the input, as in a single text field. */}
       <div
@@ -63,7 +106,7 @@ export function TagInput({ label, helperText, value, onChange, max, maxTagLength
         )}
       >
         {value.map((tag) => (
-          <span key={tag} className="inline-flex h-7 items-center gap-1 rounded-full bg-muted pl-3 pr-1 dark:bg-white/10 text-[13px] text-foreground">
+          <span key={tag} className={CHIP}>
             {tag}
             <Tooltip>
               <TooltipTrigger asChild>
