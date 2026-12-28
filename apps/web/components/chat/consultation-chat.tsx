@@ -91,6 +91,8 @@ import { useConsultationDraft, useConsultationDraftsStore } from "@/lib/store/co
 import { promptNumberOf, useChatFocusStore } from "@/lib/store/chat-focus.store";
 import { DRAFT_CONSULTATION_PARAM, consultationIdFromParam, isDraftConsultationParam, isForeignConsultation } from "@/lib/chat/consultation-param";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { useCaseAiRedactionsQuery } from "@/lib/ai-redactions/queries";
+import { AiRedactionNote } from "@/components/chat/ai-redaction-note";
 
 // Copy for the composer's transcribing indicator, keyed off the same media-queue
 // TranscriptionStatus values transcribeAndSend already writes via updateTranscript — no
@@ -115,6 +117,9 @@ interface DisplayMessage {
   /** The saved message's id. Unset while a reply is still streaming and for any not yet saved, which
    * is why the feedback thumbs wait for it. */
   id?: string;
+  /** Assistant message only: the user message this replies to, which the API's hidden-ID counts
+   * are keyed by (AiRedactionNote). */
+  parentMessageId?: string | null;
   role: "user" | "assistant";
   content: string;
   /** Grounding verification rows for this reply, straight off the messages API — see
@@ -662,6 +667,17 @@ export default function ConsultationChat({
     isRefetching: isRefetchingHistory,
   } = useMessagesQuery(consultationId ?? undefined);
   const showHistorySkeleton = useDelayedLoading(historyLoading && !!consultationId);
+  // ID numbers the API hid from each turn before it reached the AI (counts only), shown under the reply.
+  const aiRedactionsQuery = useCaseAiRedactionsQuery(caseId);
+  const historyLength = history?.length ?? 0;
+  const refetchAiRedactions = aiRedactionsQuery.refetch;
+  useEffect(() => {
+    if (caseId && historyLength > 0) void refetchAiRedactions();
+  }, [caseId, historyLength, refetchAiRedactions]);
+  const redactionsByMessage = useMemo(
+    () => new Map((aiRedactionsQuery.data?.messages ?? []).map((row) => [row.messageId, row.counts])),
+    [aiRedactionsQuery.data],
+  );
   const { data: caseConsultations, isFetching: isFetchingCaseConsultations } = useConsultationsQuery(caseId);
   const snapshotQuery = useCaseSnapshotQuery(caseId ?? "");
   const mindMapJob = useAiJobStatus(caseId ?? "", "mindMap");
@@ -721,6 +737,7 @@ export default function ConsultationChat({
               id: m.id,
               role: m.role as "user" | "assistant",
               content: m.content,
+              parentMessageId: m.parentMessageId,
               // A stopped turn keeps the user message (replyStatus CANCELLED) and, if any text
               // had streamed, a partial assistant reply right after it - see the API's
               // ChatSvc.cancelChatGeneration.
@@ -3045,6 +3062,9 @@ export default function ConsultationChat({
                             confidenceTurnIndex={turnConfidence.get(i)?.turnIndex}
                           />
                           <ReasoningPanel reasoning={m.reasoning} />
+                          {!isStreamingThis && !isGroupContinuation && m.parentMessageId && (
+                            <AiRedactionNote counts={redactionsByMessage.get(m.parentMessageId)} />
+                          )}
                           {!isStreamingThis && m.proposedEdit && m.id && consultationId && (
                             <ProposedEditCard
                               edit={m.proposedEdit}
