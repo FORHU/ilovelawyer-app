@@ -84,7 +84,9 @@
     "viewOnlyShared": "Read-only: this case was shared with you to view.",
     "trialUsedUp": "You've used all your trial answers. Create an account to keep asking.",
     "trialCreateAccount": "Create account",
-    "freeCreditSpent": "You've used your free AI credit, so new questions can't be sent."
+    "freeCreditSpent": "You've used your free AI credit, so new questions can't be sent.",
+    "alreadyAttached_one": "{{count}} file was already attached, so it wasn't added again.",
+    "alreadyAttached_other": "{{count}} files were already attached, so they weren't added again."
   },
   "microphoneError": "Microphone access is required to record. Please allow microphone permissions and try again.",
   "sendError": "Something went wrong. Please try again.",

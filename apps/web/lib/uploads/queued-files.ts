@@ -24,3 +24,27 @@ export function withoutQueued<T extends QueuedFile>(queued: QueuedFile[], incomi
     return false
   })
 }
+
+/** For a page that uploads files the moment they arrive, with no queue to compare against (the
+ * case Documents page): remembers what it was handed for `windowMs`, and drops the second copy
+ * of a file it was just handed, as a drop while the picker is open, then Open, does. Matched one
+ * to one like withoutQueued. `scope` (the target folder) keeps the same file sent to two
+ * different folders apart. */
+export function createRecentFiles(windowMs = 10_000, now: () => number = () => Date.now()) {
+  let recent: { key: string; at: number }[] = []
+  return function fresh<T extends QueuedFile>(incoming: T[], scope = ""): T[] {
+    const at = now()
+    recent = recent.filter((r) => at - r.at < windowMs)
+    const taken = new Map<string, number>()
+    for (const r of recent) taken.set(r.key, (taken.get(r.key) ?? 0) + 1)
+    const result = incoming.filter((entry) => {
+      const key = `${scope}\u0001${queuedKey(entry)}`
+      const left = taken.get(key) ?? 0
+      if (left === 0) return true
+      taken.set(key, left - 1)
+      return false
+    })
+    for (const entry of result) recent.push({ key: `${scope}\u0001${queuedKey(entry)}`, at })
+    return result
+  }
+}

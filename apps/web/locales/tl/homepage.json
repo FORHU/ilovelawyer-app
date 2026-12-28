@@ -52,7 +52,9 @@
     "dropFilesHint": "I-drop ang mga file dito para ilakip",
     "indexing": "Ini-index para sa chat…",
     "indexingHint": "Pwede nang magpadala. Magagamit ng chat ang file kapag tapos na ang indexing.",
-    "indexingFailed": "Hindi na-index ang file na ito para sa chat."
+    "indexingFailed": "Hindi na-index ang file na ito para sa chat.",
+    "alreadyAttached_one": "{{count}} file ay nakalakip na, kaya hindi na ito idinagdag ulit.",
+    "alreadyAttached_other": "{{count}} file ay nakalakip na, kaya hindi na idinagdag ulit."
   },
   "attachment": {
     "viewFile": "Tingnan ang {{fileName}}",

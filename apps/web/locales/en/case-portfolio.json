@@ -295,7 +295,9 @@
     "ragReady": "Ready",
     "ragReadyHint": "Chat can search this document.",
     "ragFailed": "Indexing failed",
-    "ragFailedHint": "The file is saved, but chat cannot search it yet."
+    "ragFailedHint": "The file is saved, but chat cannot search it yet.",
+    "alreadyUploading_one": "{{count}} file was already being uploaded, so it wasn't added again.",
+    "alreadyUploading_other": "{{count}} files were already being uploaded, so they weren't added again."
   },
   "chat": {
     "emptyHeading": "Ask about {{caseName}}",

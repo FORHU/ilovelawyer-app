@@ -56,6 +56,7 @@ import {
 import { useUploadFolderMutation } from "@/lib/uploads/use-upload-folder"
 import { type CollectedUpload } from "@/lib/uploads/collect-entries"
 import { useFileDrop } from "@/hooks/use-file-drop"
+import { createRecentFiles } from "@/lib/uploads/queued-files"
 import { useCanEditCase, useCanContributeToCase } from "@/lib/cases/permissions"
 import { DocumentFolderCard } from "@/components/cases/document-folder-card"
 import { DocumentFileCard } from "@/components/cases/document-file-card"
@@ -190,15 +191,34 @@ export function DocumentFolderBrowser({ caseId, variant, sharedEvidence }: {
     )
   }
 
+  // A drop while the picker is open, then Open, hands over the same files twice (#1212). Each
+  // copy handed over again within a few seconds, for the same folder, is skipped with a note.
+  const recentFiles = useRef(createRecentFiles())
+  const skipJustSent = <T extends { file: File; dir?: string }>(entries: T[], folderKey: string): T[] => {
+    const fresh = recentFiles.current(entries, folderKey)
+    const skipped = entries.length - fresh.length
+    if (skipped > 0) {
+      toast.info(
+        t("detail.alreadyUploading", {
+          defaultValue: `${skipped} file(s) were already being uploaded, so they weren't added again.`,
+          count: skipped,
+        }),
+      )
+    }
+    return fresh
+  }
+
   /** Files into a folder (`targetFolderId`, or the open one; null = the top level, where the AI
    * sorts them into its category folders). */
   const upload = (files: File[], targetFolderId?: string) => {
-    const { accepted, unsupported } = checkUploadSelection(files)
+    const { accepted: supported, unsupported } = checkUploadSelection(files)
     toastUnsupported(unsupported)
+    const folderId = targetFolderId ?? currentFolderId
+    const accepted = skipJustSent(supported.map((file) => ({ file })), folderId ?? "").map((e) => e.file)
     if (accepted.length === 0) return
 
     uploadDocuments(
-      { files: accepted, caseId, folderId: targetFolderId ?? currentFolderId },
+      { files: accepted, caseId, folderId },
       {
         onSuccess: (result) => {
           result.failed.forEach(({ file, reason }) => {
@@ -222,9 +242,12 @@ export function DocumentFolderBrowser({ caseId, variant, sharedEvidence }: {
         }),
       )
     }
+    const parentId = targetFolderId ?? currentFolderId
     const keep = new Set(accepted)
+    const files = skipJustSent(collected.files.filter((f) => keep.has(f.file)), parentId ?? "")
+    if (files.length === 0) return
     uploadFolder(
-      { caseId, parentId: targetFolderId ?? currentFolderId, collected: { ...collected, files: collected.files.filter((f) => keep.has(f.file)) } },
+      { caseId, parentId, collected: { ...collected, files } },
       { onError: (err) => toast.error(err instanceof Error ? err.message : t("detail.uploadError")) },
     )
   }

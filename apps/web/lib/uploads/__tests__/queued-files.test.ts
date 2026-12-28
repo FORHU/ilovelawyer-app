@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { withoutQueued } from "../queued-files"
+import { createRecentFiles, withoutQueued } from "../queued-files"
 
 const file = (name: string, size = 10, lastModified = 1) => new File(["x".repeat(size)], name, { lastModified })
 
@@ -28,5 +28,29 @@ describe("withoutQueued (#1212)", () => {
 
   it("keeps everything when nothing is queued", () => {
     expect(withoutQueued([], [{ file: file("a.pdf") }, { file: file("b.pdf") }])).toHaveLength(2)
+  })
+})
+
+describe("createRecentFiles (#1212, the Documents page)", () => {
+  it("drops the second copy of a file handed over again within the window, for the same folder only", () => {
+    let now = 0
+    const fresh = createRecentFiles(10_000, () => now)
+    expect(fresh([{ file: file("a.pdf") }, { file: file("b.pdf") }], "f1")).toHaveLength(2)
+    now = 2_000
+    expect(fresh([{ file: file("a.pdf") }, { file: file("b.pdf") }], "f1")).toHaveLength(0)
+    expect(fresh([{ file: file("a.pdf") }], "f2")).toHaveLength(1)
+  })
+
+  it("takes the same file again once the window has passed", () => {
+    let now = 0
+    const fresh = createRecentFiles(10_000, () => now)
+    fresh([{ file: file("a.pdf") }])
+    now = 10_001
+    expect(fresh([{ file: file("a.pdf") }])).toHaveLength(1)
+  })
+
+  it("keeps both when one selection really holds the same file twice", () => {
+    const fresh = createRecentFiles()
+    expect(fresh([{ file: file("a.pdf") }, { file: file("a.pdf") }])).toHaveLength(2)
   })
 })

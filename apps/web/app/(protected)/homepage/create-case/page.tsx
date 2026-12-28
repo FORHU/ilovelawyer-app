@@ -385,11 +385,21 @@ function CreateCasePageContent() {
     queueNew(accepted.map((file) => ({ id: generateId(), file, status: "pending" })));
   };
 
+  // The queue as of the last change, kept in step by queueNew itself and by every other change
+  // (a remove, a clear) through the effect.
+  const queuedFilesRef = useRef(formData.uploadedFiles);
+  useEffect(() => {
+    queuedFilesRef.current = formData.uploadedFiles;
+  }, [formData.uploadedFiles]);
+
   // A drop while the picker is open, then Open, hands over the same files twice as separate File
   // objects (#1212). Each file is queued once: one already in the list (same name, size, last
   // change and folder) is skipped, with a note saying how many were.
   const queueNew = (entries: UploadedFile[]) => {
-    const fresh = withoutQueued(formData.uploadedFiles, entries);
+    // Against what's queued right now, not this render's formData: a folder drop that resolves
+    // late lands after files queued in between, and the note would miscount them.
+    const fresh = withoutQueued(queuedFilesRef.current, entries);
+    queuedFilesRef.current = [...queuedFilesRef.current, ...fresh];
     const skipped = entries.length - fresh.length;
     if (skipped > 0) {
       toast.info(
