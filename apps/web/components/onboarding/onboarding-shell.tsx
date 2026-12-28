@@ -31,7 +31,11 @@ export function OnboardingShell({
   const [progressSlot, setProgressSlot] = useState<HTMLElement | null>(null);
   return (
     <ProgressSlotContext.Provider value={progressSlot}>
-      <div className="flex h-screen w-full flex-col overflow-y-auto bg-background">
+      {/* `relative` keeps absolutely placed helpers inside this scroll box (cmdk's screen-reader
+          label under the practice-area chips, Radix's hidden native select): without it they are
+          placed against the page and stretch it past the screen, giving a blank area and a second
+          scrollbar below the form. */}
+      <div className="relative flex h-screen w-full flex-col overflow-y-auto bg-background">
         <header className="sticky top-0 z-20 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-4 bg-background px-6 py-5 md:px-10 md:py-6">
           <div className="justify-self-start">
             {/* Only when the step has somewhere to go back to. */}
