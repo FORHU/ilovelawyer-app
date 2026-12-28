@@ -223,7 +223,9 @@ export function CaseWorkspace({ caseId, messageLauncher }: CaseWorkspaceProps) {
   // that's the space this layout actually has to work with. Defaults to desktop before the
   // first measurement lands (containerWidth === 0) to match that same clamping's own fallback.
   const isDesktop = containerWidth === 0 || containerWidth >= 768;
-  const conversation = useCaseConversation(caseId, containerWidth >= 768 && !!messageLauncher);
+  // Only a case opened from a client's case can have a client thread (FORHU/ilovelawyer-app#1211).
+  const linkedToClient = caseRecord?.id === caseId && !!caseRecord.copiedFromCaseId;
+  const conversation = useCaseConversation(caseId, containerWidth >= 768 && !!messageLauncher, linkedToClient);
   const studioRenderWidth = studioExpanded
     ? containerWidth === 0
       ? studio.width

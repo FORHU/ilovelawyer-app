@@ -30,16 +30,16 @@ let closed: boolean
 let ended: boolean
 const base = "/api/client-requests/request/messages"
 
-function Workspace({ caseId, desktop }: { caseId: string; desktop: boolean }) {
-  const link = useCaseConversation(caseId, desktop)
+function Workspace({ caseId, desktop, linked }: { caseId: string; desktop: boolean; linked: boolean }) {
+  const link = useCaseConversation(caseId, desktop, linked)
   return link && createElement(EngagementMessages, {
     ...link, workspace: { scope: link.scope, launcher, caseName: `Matter ${caseId}` },
   })
 }
 const tick = () => act(() => vi.advanceTimersByTimeAsync(10))
-async function render(caseId = "A", desktop = true) {
+async function render(caseId = "A", desktop = true, linked = true) {
   await act(async () => root.render(createElement(QueryClientProvider, { client: cache },
-    createElement(Workspace, { caseId, desktop }))))
+    createElement(Workspace, { caseId, desktop, linked }))))
   await tick()
   await tick()
 }
@@ -65,6 +65,7 @@ beforeEach(() => {
     if (path.endsWith("/client-conversation")) {
       const id = path.split("/")[3]
       if (id === "unlinked") throw Object.assign(new Error(), { status: 404 })
+      if (id === "no-client") return null
       return { requestId: "request", claimId: `claim-${id}`, clientName: `Client ${id}`, closed, ended }
     }
     if (options?.method === "POST") return null
@@ -182,5 +183,14 @@ it("does not request a conversation on mobile, in a read-only share or a disable
   expect(apiFetch).not.toHaveBeenCalled()
   await act(async () => useAuthStore.getState().setOrganization(ownWorkspace("KR", "Solo")))
   await render("unlinked")
+  expect(launcher.childElementCount).toBe(0)
+})
+
+it("does not request a conversation for a case with no client, and hides the API's null answer (#1211)", async () => {
+  await render("A", true, false)
+  expect(apiFetch).not.toHaveBeenCalled()
+  expect(launcher.childElementCount).toBe(0)
+  await render("no-client")
+  expect(apiFetch).toHaveBeenCalledWith("/api/my-cases/no-client/client-conversation", expect.anything())
   expect(launcher.childElementCount).toBe(0)
 })

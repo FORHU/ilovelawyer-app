@@ -34,9 +34,11 @@ interface CaseConversation {
   ended: boolean
 }
 
-export function useCaseConversation(caseId: string, desktop: boolean) {
+/** `linked`: the case was opened from a client's case (`copiedFromCaseId` set). A case the
+ * lawyer made has no client, so there is nothing to ask for (FORHU/ilovelawyer-app#1211). */
+export function useCaseConversation(caseId: string, desktop: boolean, linked: boolean) {
   const session = useAuthStore(useShallow(conversationSession))
-  const enabled = desktop && !!session.userId && session.workspace !== "shared" && isFeatureEnabled(session.tenant, "clientRequests")
+  const enabled = desktop && linked && !!session.userId && session.workspace !== "shared" && isFeatureEnabled(session.tenant, "clientRequests")
   const query = useQuery({
     queryKey: [...clientRequestKeys.all, "case-conversation", caseId, session],
     enabled,
@@ -44,7 +46,8 @@ export function useCaseConversation(caseId: string, desktop: boolean) {
     gcTime: 0,
     queryFn: async ({ signal }) => {
       try {
-        return await apiFetch<CaseConversation>(`/api/my-cases/${encodeURIComponent(caseId)}/client-conversation`, { signal })
+        // The API answers null when the case has no client; older builds answer 404.
+        return await apiFetch<CaseConversation | null>(`/api/my-cases/${encodeURIComponent(caseId)}/client-conversation`, { signal })
       } catch (error) {
         if (isNotFoundError(error)) return null
         throw error
