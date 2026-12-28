@@ -637,5 +637,17 @@
     "topUpDone": "Done",
     "topUpFailed": "That payment didn't go through. Nothing was charged.",
     "topUpTryAgain": "Try again"
+  },
+  "aiRedactions": {
+    "hiddenLine": "Hidden before sending to AI: {{list}}",
+    "caseTotal": "{{list}} hidden from AI so far",
+    "types": {
+      "PHILSYS": "{{count}} PhilSys",
+      "TIN": "{{count}} TIN",
+      "SSS": "{{count}} SSS",
+      "PHILHEALTH": "{{count}} PhilHealth",
+      "PAGIBIG": "{{count}} Pag-IBIG",
+      "KR_RESIDENT": "{{count}} resident number"
+    }
   }
 }

@@ -45,6 +45,8 @@ import { caseMindMapStaleDetail } from "@/lib/case-workspace/case-mind-map-statu
 import { chatKeys } from "@/lib/query-keys";
 import { dateLocale } from "@/lib/i18n/date-locale";
 import { formatMoney } from "@/lib/terminal/damages-format";
+import { useCaseAiRedactionsQuery } from "@/lib/ai-redactions/queries";
+import { formatRedactionCounts } from "@/lib/ai-redactions/format";
 
 export type StudioTileKind = "documents" | "decisions" | "mindmap" | "timeline" | "dataTable" | "audioOverview" | "caseBrief";
 
@@ -209,6 +211,11 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     unsharedClientDocumentCount > 0
       ? t("workspace.unsharedClientDocuments", { count: unsharedClientDocumentCount })
       : undefined;
+  // How many ID numbers the API hid from this case's text before it reached the AI (counts only).
+  const aiRedactionsQuery = useCaseAiRedactionsQuery(caseId);
+  const aiRedactionList = formatRedactionCounts(aiRedactionsQuery.data?.total, (type, count) => t(`aiRedactions.types.${type}`, { count }));
+  const aiRedactionNote = aiRedactionList ? t("aiRedactions.caseTotal", { list: aiRedactionList }) : undefined;
+  const documentsTileDetail = [unsharedClientDocumentsNote, aiRedactionNote].filter(Boolean).join(" ") || undefined;
   const { data: session } = useChatSessionQuery();
   const queryClient = useQueryClient();
   // Lifted up from CaseTimelineView (same query key, so this doesn't add a second network
@@ -699,7 +706,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               iconSpinning={isIndexingDocuments}
               label={isIndexingDocuments ? t("workspace.documentsIndexing") : t("workspace.documentsTab")}
               note={documentsNote}
-              detail={unsharedClientDocumentsNote}
+              detail={documentsTileDetail}
               expanded={expanded}
               onClick={() => openStudioTile("documents")}
             />

@@ -365,5 +365,19 @@
       "heading": "Earnings",
       "body": "Clients on this site pay you directly for the work you quote. ilovelawyer doesn't collect, hold or pay out your fees and takes no platform fee, so there are no earnings or payouts here."
     }
+  },
+  "aiSettings": {
+    "heading": "AI settings",
+    "subheading": "How your firm's case text is handled before it goes to an AI model.",
+    "maskPhIds": {
+      "title": "Hide PH ID numbers from AI",
+      "description": "PhilSys, TIN, SSS, PhilHealth and Pag-IBIG numbers are replaced with a placeholder before chat, drafting and case analysis send text to an AI model. Your documents and notes keep the real numbers.",
+      "turnedOn": "PH ID numbers will be hidden from AI.",
+      "turnedOff": "PH ID numbers will now be sent to AI as written."
+    },
+    "adminsOnly": "Only owners and admins can change this.",
+    "loadError": "We couldn't load your AI settings.",
+    "saveError": "We couldn't save that setting. Try again.",
+    "retry": "Try again"
   }
 }
