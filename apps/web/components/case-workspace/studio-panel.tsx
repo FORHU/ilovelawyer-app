@@ -40,7 +40,7 @@ import {
 } from "@/lib/terminal/mutations";
 import { caseRefreshRewriting } from "@/lib/terminal/case-refresh-stage";
 import { PaneLoadingState, RegenerateButton } from "@/components/terminal/panel-kit";
-import { useCanContributeToCase } from "@/lib/cases/permissions";
+import { useCanContributeToCase, useCanEditCase } from "@/lib/cases/permissions";
 import { useGraphViewQuery } from "@/lib/graph-view/mutations";
 import { getActiveMindMap, getActiveMindMapRecord } from "@/lib/chat/mind-map-parser";
 import { useMindMapExpansion, type MindMapExpansionTarget } from "@/lib/chat/use-mind-map-expansion";
@@ -255,6 +255,8 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // last results, so say so and offer to run the analysis again (api#947).
   const isAnalysisFailed = caseRefreshJob.data?.status === "FAILED";
   const refreshAnalysis = useRefreshAnalysisMutation(caseId);
+  // POST /refresh takes edit access (CaseRefreshSvc.beginQueued), which is more than contributing.
+  const canEditCase = useCanEditCase(caseId);
   // While it runs: which of the three waves it's on and for how long, so a long run doesn't read
   // as frozen. Re-rendered once a minute for the minutes.
   const [analysisNow, setAnalysisNow] = useState(() => Date.now());
@@ -725,7 +727,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
           {expanded && isAnalysisFailed && (
             <div className="flex items-center justify-between gap-3 border border-border bg-accent/40 px-3 py-2" role="alert">
               <p className="text-xs text-muted-foreground">{t("workspace.analysisFailed")}</p>
-              {canContribute && (
+              {canEditCase && (
                 <button
                   type="button"
                   onClick={() =>
