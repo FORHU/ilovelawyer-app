@@ -6,6 +6,7 @@ import { apiFetch, refreshAccessToken } from "@/lib/fetch"
 import { normalizeEmail, sanitizeNextPath } from "@/lib/auth/mutations"
 import { useAuthStore } from "@/lib/store/auth.store"
 import { PageTransition } from "@/components/page-transition"
+import { fetchLawyerInvite, LAWYER_INVITE_PARAM } from "@/lib/auth/lawyer-invite"
 import { resolveSignedInAuthPageAction } from "./_components/signed-in-auth-page"
 
 // Pages a user shouldn't see once already signed in elsewhere (this tab, or
@@ -47,6 +48,22 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           const invitedEmail = params.get("email") as string
           const me = await apiFetch<{ email: string }>("/api/users/me")
           if (normalizeEmail(me.email) !== normalizeEmail(invitedEmail)) {
+            clearAuth()
+            setChecking(false)
+            return
+          }
+        }
+        // A lawyer-invite link (?lawyerInvite=) is for the invited address. Opened where another
+        // lawyer is signed in, it used to fall through to the redirect and the invite was lost
+        // (#1207): show the form unless the signed-in account is the invited one. A lookup that
+        // fails (expired, revoked, offline) shows the form too, which explains the invite.
+        if (action === "check-lawyer-invite") {
+          const token = params.get(LAWYER_INVITE_PARAM) as string
+          const [invite, me] = await Promise.all([
+            fetchLawyerInvite(token).catch(() => null),
+            apiFetch<{ email: string }>("/api/users/me").catch(() => null),
+          ])
+          if (!invite?.email || !me?.email || normalizeEmail(me.email) !== normalizeEmail(invite.email)) {
             clearAuth()
             setChecking(false)
             return

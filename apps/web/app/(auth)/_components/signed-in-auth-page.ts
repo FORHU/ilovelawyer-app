@@ -8,11 +8,15 @@
  *     again replaces the session (the same way the org-invite mismatch case does).
  *   - "check-invited-email": an org-invite sign-up link (?email=) is meant for that address —
  *     only carry on if it's who's signed in.
+ *   - "check-lawyer-invite": a lawyer-invite link (?lawyerInvite=) is for the invite's address,
+ *     which only the API's lookup knows. Carry on only if that's who's signed in; otherwise show
+ *     the form, so the invite banner and locked email appear and signing up replaces the session.
  *   - "redirect": nothing on this page for a signed-in user; continue to `next`. */
-export type SignedInAuthPageAction = "show-form" | "check-invited-email" | "redirect"
+export type SignedInAuthPageAction = "show-form" | "check-invited-email" | "check-lawyer-invite" | "redirect"
 
 export function resolveSignedInAuthPageAction(params: Pick<URLSearchParams, "get">): SignedInAuthPageAction {
   if (params.get("caseInviteToken")) return "show-form"
+  if (params.get("lawyerInvite")) return "check-lawyer-invite"
   if (params.get("email")) return "check-invited-email"
   return "redirect"
 }

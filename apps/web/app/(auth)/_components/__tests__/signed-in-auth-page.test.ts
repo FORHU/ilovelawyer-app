@@ -24,4 +24,17 @@ describe("resolveSignedInAuthPageAction", () => {
   it("ignores an empty caseInviteToken", () => {
     expect(action("caseInviteToken=")).toBe("redirect")
   })
+
+  it("checks a lawyer-invite link against the signed-in account instead of redirecting (#1207)", () => {
+    expect(action("lawyerInvite=tok-1&tab=signup")).toBe("check-lawyer-invite")
+    expect(action("lawyerInvite=tok-1&tab=signup&next=/homepage")).toBe("check-lawyer-invite")
+  })
+
+  it("still shows the form for a case invite that also carries a lawyer invite", () => {
+    expect(action("caseInviteToken=tok-1&lawyerInvite=tok-2")).toBe("show-form")
+  })
+
+  it("ignores an empty lawyerInvite", () => {
+    expect(action("lawyerInvite=")).toBe("redirect")
+  })
 })
