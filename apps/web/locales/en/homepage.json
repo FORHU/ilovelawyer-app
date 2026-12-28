@@ -292,6 +292,13 @@
       "sourced": "Conclusion from a source",
       "unsourced": "No source"
     },
+    "why": {
+      "quoted": "Quoted from {{source}}",
+      "quotedGeneric": "Quoted from a source the AI retrieved",
+      "sourced": "Based on {{source}}",
+      "sourcedGeneric": "Based on a source the AI retrieved",
+      "unsourced": "No source the AI retrieved supports this sentence"
+    },
     "linkRing": "Link to a source the AI retrieved",
     "unsourcedList": "No source behind these",
     "jumpHint": "Show in chat"

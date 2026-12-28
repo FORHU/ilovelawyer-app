@@ -1,6 +1,6 @@
 // Confidence view: where each sentence of a legal answer came from.
 //
-// chat-wonder-v2-api's confidence.py classifies every sentence of a legal/legal_uk answer against
+// chat-wonder-v2-api's confidence.py classifies every sentence of a legal, legal_uk or legal_kr answer against
 // the sources actually retrieved that turn (deterministic IDF-weighted overlap, no LLM judge) and
 // sends one `{"type":"confidence"}` envelope after `__END__`. ilovelawyer-api persists it per turn
 // (MessageConfidence, on the turn's LAST assistant message, like reasoning/decisions) and returns it
@@ -19,8 +19,12 @@ export interface ConfidenceSpan {
   tier: ConfidenceTier
   /** "citation" spans style a link (matched by `ref`); "provenance" spans shade text. */
   source: "provenance" | "citation" | string
-  /** Human-readable reason, shown on hover. */
+  /** Human-readable reason, shown on hover. With `why_code` it is only the source's title (or ""),
+   * and the hover line is worded from the code instead (confidenceWhyText). */
   why?: string
+  /** "quoted" | "sourced" | "unsourced" | "citation" — sent for KR answers, so the hover text can be
+   * shown in the reader's language. */
+  why_code?: string
   /** For `source: "citation"`: the link's href (the API remaps it to the Library href it rewrote
    * the link to). Null otherwise. */
   ref?: string | null
@@ -51,6 +55,21 @@ export function confidenceSpansOf(payload: unknown): ConfidenceSpan[] {
       (s as ConfidenceSpan).quote.trim().length > 0 &&
       CONFIDENCE_TIERS.includes((s as ConfidenceSpan).tier),
   )
+}
+
+/** Localized hover line for a span: from `why_code` (with the source's title when there is one),
+ * else the span's own English `why`. `t` is the homepage namespace's translate function. */
+export function confidenceWhyText(
+  span: ConfidenceSpan,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | undefined {
+  const code = span.why_code
+  if (code === "quoted" || code === "sourced") {
+    const source = span.why?.trim()
+    return source ? t(`confidenceView.why.${code}`, { source }) : t(`confidenceView.why.${code}Generic`)
+  }
+  if (code === "unsourced") return t("confidenceView.why.unsourced")
+  return span.why || undefined
 }
 
 /** Citation spans keyed by link href — looked up by the markdown `a` renderer, the same way

@@ -22,6 +22,7 @@ import {
   CONFIDENCE_TIERS,
   citationConfidenceByHref,
   confidenceSpanElementId,
+  confidenceWhyText,
   type ConfidenceSpan,
   type ConfidenceTier,
 } from "@/lib/chat/confidence";
@@ -390,6 +391,12 @@ const AssistantMessage = React.memo(function AssistantMessage({
   const ranks = React.useMemo(() => new Map((citationRanking ?? []).map((r) => [r.href, r])), [citationRanking]);
   const confidenceOn = useConfidenceViewStore((s) => s.on);
   const showConfidence = confidenceOn && (confidenceSpans?.length ?? 0) > 0;
+  // Hover text in the reader's language where the span carries a why_code (KR answers).
+  const { t: tHomepage } = useTranslation("homepage");
+  const confidenceTitle = React.useCallback(
+    (span: ConfidenceSpan) => confidenceWhyText(span, (key, options) => tHomepage(key, options) as string),
+    [tHomepage],
+  );
   const citationConfidence = React.useMemo(
     () => (showConfidence ? citationConfidenceByHref(confidenceSpans!) : null),
     [showConfidence, confidenceSpans],
@@ -404,11 +411,12 @@ const AssistantMessage = React.memo(function AssistantMessage({
                 spans: confidenceSpans!,
                 idFor:
                   confidenceTurnIndex !== undefined ? (i: number) => confidenceSpanElementId(confidenceTurnIndex, i) : undefined,
+                titleFor: confidenceTitle,
               },
             ] as [typeof rehypeConfidence, Parameters<typeof rehypeConfidence>[0]],
           ]
         : [],
-    [showConfidence, confidenceSpans, confidenceTurnIndex],
+    [showConfidence, confidenceSpans, confidenceTurnIndex, confidenceTitle],
   );
   // Subscribed directly (not a prop) so a click anywhere that calls setActiveHighlight —
   // currently only SourcesPanel — re-renders every bubble to move the highlight, without
