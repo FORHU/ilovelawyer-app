@@ -569,6 +569,11 @@ function UnifiedAuthContent() {
       </OnboardingShell>
     );
 
+  // Whether a case-invite or lawyer-invite banner shows at the top of the form (see the banners below).
+  const hasInviteBanner =
+    inviteBannerState.kind === "valid" || inviteBannerState.kind === "unavailable" ||
+    (!otpStep && (lawyerInviteBanner.kind === "valid" || lawyerInviteBanner.kind === "unavailable"));
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
       {googleOAuthClientId && (
@@ -606,52 +611,59 @@ function UnifiedAuthContent() {
         </div>
 
         <div className="w-full max-w-md flex flex-col gap-8 my-auto">
-          {inviteBannerState.kind === "valid" && (
-            <div className="border border-brand-gold bg-accent px-4 py-3">
-              <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                {/* One interpolated sentence (not prefix + name + suffix) so each locale can put
-                    the name and case wherever its word order needs them. */}
-                <Trans
-                  t={t}
-                  i18nKey="caseInvite.valid"
-                  values={{ name: inviteBannerState.clientFirstName, caseName: inviteBannerState.caseName }}
-                  components={{ bold: <span className="font-semibold" /> }}
-                />
-              </p>
-            </div>
-          )}
-          {lawyerInviteBanner.kind === "valid" && !otpStep && (
-            <div className="border border-brand-gold bg-accent px-4 py-3">
-              <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                <Trans
-                  t={t}
-                  i18nKey="lawyerInvite.valid"
-                  values={{ count: lawyerInviteBanner.trialDays, siteName: lawyerInviteBanner.siteName, email: lawyerInviteBanner.email }}
-                  components={{ bold: <span className="font-semibold" /> }}
-                />
-              </p>
-            </div>
-          )}
-          {lawyerInviteBanner.kind === "unavailable" && !otpStep && (
-            <div className="border border-border bg-accent/40 px-4 py-3">
-              <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                {tenantCodeHint === "UK"
-                  ? "This invitation link no longer works. Contact the person who invited you to check your access."
-                  : t("lawyerInvite.unavailable")}
-              </p>
-            </div>
-          )}
-          {inviteBannerState.kind === "unavailable" && (
-            <div className="border border-border bg-accent/40 px-4 py-3">
-              <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                {t("caseInvite.unavailable")}
-              </p>
+          {/* The language menu, theme toggle and back arrow above are absolute, so they take no space.
+              The headings clear them with pt-20; a banner, when there is one, is what sits at the top,
+              so it gets that room instead and the heading under it doesn't add it again (#1208). */}
+          {hasInviteBanner && (
+            <div className="flex flex-col gap-8 pt-12 md:pt-14">
+            {inviteBannerState.kind === "valid" && (
+              <div className="border border-brand-gold bg-accent px-4 py-3">
+                <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                  {/* One interpolated sentence (not prefix + name + suffix) so each locale can put
+                      the name and case wherever its word order needs them. */}
+                  <Trans
+                    t={t}
+                    i18nKey="caseInvite.valid"
+                    values={{ name: inviteBannerState.clientFirstName, caseName: inviteBannerState.caseName }}
+                    components={{ bold: <span className="font-semibold" /> }}
+                  />
+                </p>
+              </div>
+            )}
+            {lawyerInviteBanner.kind === "valid" && !otpStep && (
+              <div className="border border-brand-gold bg-accent px-4 py-3">
+                <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                  <Trans
+                    t={t}
+                    i18nKey="lawyerInvite.valid"
+                    values={{ count: lawyerInviteBanner.trialDays, siteName: lawyerInviteBanner.siteName, email: lawyerInviteBanner.email }}
+                    components={{ bold: <span className="font-semibold" /> }}
+                  />
+                </p>
+              </div>
+            )}
+            {lawyerInviteBanner.kind === "unavailable" && !otpStep && (
+              <div className="border border-border bg-accent/40 px-4 py-3">
+                <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                  {tenantCodeHint === "UK"
+                    ? "This invitation link no longer works. Contact the person who invited you to check your access."
+                    : t("lawyerInvite.unavailable")}
+                </p>
+              </div>
+            )}
+            {inviteBannerState.kind === "unavailable" && (
+              <div className="border border-border bg-accent/40 px-4 py-3">
+                <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                  {t("caseInvite.unavailable")}
+                </p>
+              </div>
+            )}
             </div>
           )}
 
           {otpStep ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className={`flex flex-col gap-1 ${hasInviteBanner ? "" : "pt-20"}`}>
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
@@ -745,7 +757,7 @@ function UnifiedAuthContent() {
             </>
           ) : googleLinkEmail ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className={`flex flex-col gap-1 ${hasInviteBanner ? "" : "pt-20"}`}>
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("googleLink.heading")}
                 </h1>
@@ -851,7 +863,7 @@ function UnifiedAuthContent() {
             </>
           ) : passwordUpdateRequired ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className={`flex flex-col gap-1 ${hasInviteBanner ? "" : "pt-20"}`}>
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("forcedPasswordUpdate.heading")}
                 </h1>
@@ -993,7 +1005,7 @@ function UnifiedAuthContent() {
             </>
           ) : (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className={`flex flex-col gap-1 ${hasInviteBanner ? "" : "pt-20"}`}>
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
