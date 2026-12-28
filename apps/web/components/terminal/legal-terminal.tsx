@@ -46,6 +46,7 @@ import { useLayoutSyncChannel } from "@/lib/terminal/layout-sync-channel"
 import { ScreenPresetsModal } from "@/components/terminal/screen-presets-modal"
 import { LayoutBuilderModal } from "@/components/terminal/layout-builder-modal"
 import { createPanelPlacementActions } from "@/lib/terminal/panel-placement"
+import { panesNotOpen } from "@/lib/terminal/column-rebalance"
 import { DocumentViewerProvider } from "@/components/shared/document-viewer"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog"
 import {
@@ -451,6 +452,8 @@ export default function LegalTerminal({
     () => catalog.panels.filter((panel) => panel.available && !HIDDEN_PANELS.has(panel.id)),
     [catalog],
   )
+  // What an empty Columns column's "Add a panel" slot offers (#1196): panes not open on any screen.
+  const addablePanels = useMemo(() => panesNotOpen(availablePanels, layout?.panels ?? []), [availablePanels, layout])
 
   // Damages & Remedies fills in from a background job (DamagesExtractSvc) that runs after an
   // upload, alongside caseRefresh. Tracked here, at the root, so the pane's name shows it
@@ -532,6 +535,7 @@ export default function LegalTerminal({
     setColumnCount,
     setColumnWidths,
     requestAddPanel,
+    addPanelToColumn,
     beginPanelDrag,
     updateDragPreview,
     replacePaneInColumns,
@@ -1119,6 +1123,8 @@ export default function LegalTerminal({
           onDropAtRect={dropPanelAtRect}
           onDragPreviewUpdate={updateDragPreview}
           emptyStateAction={{ label: t("addNewLayout"), onClick: openLayoutBuilder }}
+          addablePanels={addablePanels}
+          onAddPanelToColumn={addPanelToColumn}
         >
           {layoutPendingDelete && (
             <ModalOverlay

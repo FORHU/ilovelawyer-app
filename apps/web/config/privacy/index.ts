@@ -4,6 +4,8 @@ import { phLawyerNotice } from "./ph"
 import { ukLawyerNotice } from "./uk"
 
 export interface PrivacySection {
+  /** Anchor for links into the notice, e.g. /privacy#cookies from the cookie banner. */
+  id?: string
   title: string
   paragraphs: string[]
 }

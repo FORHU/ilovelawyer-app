@@ -22,7 +22,10 @@ const TITLE =
 const SOURCE = "https://example.test/src"
 const BACK = "/homepage/library?q=illegal+dismissal&page=2"
 
-function makeDoc(overrides: Partial<LawDocument["item"]> = {}): LawDocument {
+function makeDoc(
+  overrides: Partial<LawDocument["item"]> = {},
+  detailOverrides: Partial<LawDocument["detail"]> = {},
+): LawDocument {
   return {
     item: {
       id: "1",
@@ -65,6 +68,7 @@ function makeDoc(overrides: Partial<LawDocument["item"]> = {}): LawDocument {
       related_cases_cited: [],
       cited_gr_numbers: [],
       cited_ra_numbers: [],
+      ...detailOverrides,
     },
     source: "juris.ph",
     notice: "",
@@ -94,6 +98,44 @@ describe("LawDocumentHeader", () => {
     container.remove()
     vi.unstubAllGlobals()
     useAuthStore.setState({ organization: null as never })
+  })
+
+  describe("dates", () => {
+    const text = () => header().textContent ?? ""
+
+    it("labels a KR statute's 공포일 and 시행일 separately, with no 제정일", () => {
+      render(makeDoc({}, { date_promulgated: "2026.06.23", date_effective: "2026.07.01" }))
+      expect(text()).toContain("lawDoc.datePromulgated: 2026.06.23")
+      expect(text()).toContain("lawDoc.dateEffective: 2026.07.01")
+      expect(text()).not.toContain("lawDoc.dateEnacted")
+    })
+
+    it("keeps the single enacted line for a document that only has date_enacted", () => {
+      render(makeDoc({}, { date_enacted: "1984.03.31" }))
+      expect(text()).toContain("lawDoc.dateEnacted: 1984.03.31")
+      expect(text()).not.toContain("lawDoc.datePromulgated")
+      expect(text()).not.toContain("lawDoc.dateEffective")
+    })
+
+    it("shows only the date it has", () => {
+      render(makeDoc({}, { date_effective: "2026.07.01", date_promulgated: null }))
+      expect(text()).toContain("lawDoc.dateEffective: 2026.07.01")
+      expect(text()).not.toContain("lawDoc.datePromulgated")
+    })
+
+    it("orders enacted, promulgated, effective when all three are sent", () => {
+      render(makeDoc({}, { date_enacted: "1984.03.31", date_promulgated: "2026.06.23", date_effective: "2026.07.01" }))
+      const at = (key: string) => text().indexOf(key)
+      expect(at("lawDoc.dateEnacted")).toBeGreaterThan(-1)
+      expect(at("lawDoc.dateEnacted")).toBeLessThan(at("lawDoc.datePromulgated"))
+      expect(at("lawDoc.datePromulgated")).toBeLessThan(at("lawDoc.dateEffective"))
+    })
+
+    it("renders no new lines, and does not crash, when an older API omits the fields", () => {
+      render()
+      expect(text()).not.toContain("lawDoc.datePromulgated")
+      expect(text()).not.toContain("lawDoc.dateEffective")
+    })
   })
 
   it("renders the full header as today", () => {

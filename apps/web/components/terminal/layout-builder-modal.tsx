@@ -13,6 +13,7 @@ import { ArrangementSwitcher } from "@/components/terminal/arrangement-switcher"
 import { PresetList } from "@/components/terminal/preset-list"
 import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
 import { createPanelPlacementActions, moveToScreen } from "@/lib/terminal/panel-placement"
+import { panesNotOpen, setColumnCountInLayout } from "@/lib/terminal/column-rebalance"
 import {
   arrangementForScreen,
   hidePanelInLayout,
@@ -143,6 +144,9 @@ export function LayoutBuilderModal({ open, onOpenChange, detectedCount, caseId, 
   const columnCount = activeScreenTab === 0 ? (builderLayout?.columnCount ?? 3) : (builderLayout?.screenLayouts?.[activeScreenTab]?.columnCount ?? 3)
   const columnWidths = activeScreenTab === 0 ? (builderLayout?.columnWidths ?? []) : (builderLayout?.screenLayouts?.[activeScreenTab]?.columnWidths ?? [])
   const availablePanels = useMemo(() => catalog.data?.panels.filter((p) => p.available && !HIDDEN_PANELS.has(p.id)) ?? [], [catalog.data])
+  // The preview gets the same "Add a panel" slot in empty columns as the Terminal (#1196), since
+  // this is where a layout is set up: panes not open on any of the layout's screens.
+  const addablePanels = useMemo(() => panesNotOpen(availablePanels, builderLayout?.panels ?? []), [availablePanels, builderLayout])
   const hasAudioOverview = useHasAudioOverview(caseId)
   const panelBadges = snapshot.data ? computePanelBadges(snapshot.data, t, { hasAudioOverview }) : {}
   const focusStackSummaries = snapshot.data ? computeFocusStackSummaries(snapshot.data, t) : {}
@@ -170,13 +174,14 @@ export function LayoutBuilderModal({ open, onOpenChange, detectedCount, caseId, 
     const curColumnCount = activeScreenTab === 0 ? builderLayout?.columnCount : builderLayout?.screenLayouts?.[activeScreenTab]?.columnCount
     patchScreenArrangement({ arrangement: next, columnCount: next === "columns" ? (curColumnCount ?? 3) : curColumnCount })
   }
-  const setColumnCount = (count: number) => patchScreenArrangement({ columnCount: count })
+  // Same rebalance as the Terminal's own switcher (#1196): panes spread over the new count.
+  const setColumnCount = (count: number) => setBuilderLayout((prev) => (prev ? setColumnCountInLayout(prev, activeScreenTab, count) : prev))
   const setColumnWidths = (widths: number[]) => patchScreenArrangement({ columnWidths: widths })
 
   // Shared with legal-terminal.tsx — see lib/terminal/panel-placement.ts. Re-derived whenever the
   // active tab or the layout changes (each tab's placement math is scoped to that tab's own
   // panels/arrangement).
-  const { dropPanelAtRect, patchPanel, requestAddPanel, beginPanelDrag, updateDragPreview, replacePaneInColumns, bringToFront } =
+  const { dropPanelAtRect, patchPanel, requestAddPanel, addPanelToColumn, beginPanelDrag, updateDragPreview, replacePaneInColumns, bringToFront } =
     useMemo(
       () =>
         createPanelPlacementActions({
@@ -405,6 +410,8 @@ export function LayoutBuilderModal({ open, onOpenChange, detectedCount, caseId, 
                   onDropNew={requestAddPanel}
                   onDropAtRect={dropPanelAtRect}
                   onDragPreviewUpdate={updateDragPreview}
+                  addablePanels={addablePanels}
+                  onAddPanelToColumn={addPanelToColumn}
                 >
                   {uiState.replaceTarget && (
                     <ModalOverlay

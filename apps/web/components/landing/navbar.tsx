@@ -22,6 +22,8 @@ const NAV_LINKS = [
   // The footer is `position: fixed` (see footer-reveal-portal.tsx) — "#footer" scrolls to the
   // page's end, where the footer is fully revealed (see smoothScrollToHash).
   { key: "resources", href: FOOTER_HASH, tooltip: "Help centre, support and legal resources" },
+  // A page of its own, not a landing section.
+  { key: "contact", href: "/contact", tooltip: "Send the ilovelawyer team a message" },
 ] as const;
 
 // Fully transparent over the hero while at the top, frosted once scrolled. Hover deliberately
@@ -113,9 +115,10 @@ export function LandingNavbar({
   // scrolls to the hash on load, see scroll-smoother-provider.tsx). A target this page does have
   // (the footer, for "Resources") still scrolls in place.
   const onLanding = pathname === "/";
-  const sectionHref = (hash: string) => (onLanding ? hash : `/${hash}`);
+  const sectionHref = (href: string) => (!href.startsWith("#") || onLanding ? href : `/${href}`);
   const onSectionClick = (event: MouseEvent<HTMLAnchorElement>, hash: string) => {
-    if (!document.querySelector(hash)) return;
+    // Route links (Contact) navigate normally.
+    if (!hash.startsWith("#") || !document.querySelector(hash)) return;
     event.preventDefault();
     smoothScrollToHash(hash);
   };

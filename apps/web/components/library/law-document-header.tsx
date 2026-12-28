@@ -71,10 +71,17 @@ export function LawDocumentHeader({ doc, backHref }: { doc: LawDocument; backHre
             {t(cfg.leadActorLabelKey)}: {item.ponente}
           </p>
         )}
-        {detail.date_enacted && (
-          <p className="text-xs text-muted-foreground">
-            {t("lawDoc.dateEnacted")}: {detail.date_enacted}
-          </p>
+        {[
+          { key: "lawDoc.dateEnacted", value: detail.date_enacted },
+          { key: "lawDoc.datePromulgated", value: detail.date_promulgated },
+          { key: "lawDoc.dateEffective", value: detail.date_effective },
+        ].map(
+          ({ key, value }) =>
+            value && (
+              <p key={key} className="text-xs text-muted-foreground">
+                {t(key)}: {value}
+              </p>
+            ),
         )}
 
         {item.tags.length > 0 && (

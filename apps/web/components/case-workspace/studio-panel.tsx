@@ -2,8 +2,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play } from "lucide-react";
+import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play, FilePen } from "lucide-react";
 import { CaseBriefContent } from "@/components/case-brief/case-brief-content";
+import { DraftDocumentPanel } from "@/components/drafting/draft-document-panel";
+import { useAuthStore } from "@/lib/store/auth.store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { MindMap } from "@/components/chat/mind-map";
 import { CaseTimelineView } from "@/components/cases/case-timeline";
@@ -45,8 +47,10 @@ import { caseMindMapStaleDetail } from "@/lib/case-workspace/case-mind-map-statu
 import { chatKeys } from "@/lib/query-keys";
 import { dateLocale } from "@/lib/i18n/date-locale";
 import { formatMoney } from "@/lib/terminal/damages-format";
+import { useCaseAiRedactionsQuery } from "@/lib/ai-redactions/queries";
+import { formatRedactionCounts } from "@/lib/ai-redactions/format";
 
-export type StudioTileKind = "documents" | "decisions" | "mindmap" | "timeline" | "dataTable" | "audioOverview" | "caseBrief";
+export type StudioTileKind = "documents" | "decisions" | "mindmap" | "timeline" | "dataTable" | "audioOverview" | "caseBrief" | "drafting";
 
 interface DataTableRow {
   type: string;
@@ -152,6 +156,8 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // The shared pane controls' wording (RegenerateButton, updating lines) lives in the Terminal's strings.
   const { t: tTerminal } = useTranslation("terminal");
   const [openTile, setOpenTile] = useState<StudioTileKind | null>(null);
+  // Drafting templates exist for PH only for now (ilovelawyer-api constants/drafting-templates.ts).
+  const draftingAvailable = useAuthStore((s) => s.organization?.tenantCode) === "PH";
   const [isGeneratingLocal, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState(false);
   const [audioOverviewView, setAudioOverviewView] = useState<AudioOverviewView>("current");
@@ -209,6 +215,11 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     unsharedClientDocumentCount > 0
       ? t("workspace.unsharedClientDocuments", { count: unsharedClientDocumentCount })
       : undefined;
+  // How many ID numbers the API hid from this case's text before it reached the AI (counts only).
+  const aiRedactionsQuery = useCaseAiRedactionsQuery(caseId);
+  const aiRedactionList = formatRedactionCounts(aiRedactionsQuery.data?.total, (type, count) => t(`aiRedactions.types.${type}`, { count }));
+  const aiRedactionNote = aiRedactionList ? t("aiRedactions.caseTotal", { list: aiRedactionList }) : undefined;
+  const documentsTileDetail = [unsharedClientDocumentsNote, aiRedactionNote].filter(Boolean).join(" ") || undefined;
   const { data: session } = useChatSessionQuery();
   const queryClient = useQueryClient();
   // Lifted up from CaseTimelineView (same query key, so this doesn't add a second network
@@ -585,7 +596,9 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               ? t("workspace.audioOverviewTile")
               : openTile === "caseBrief"
                 ? t("workspace.downloadCaseBrief")
-                : null;
+                : openTile === "drafting"
+                  ? t("drafting.tile")
+                  : null;
 
   return (
     <aside
@@ -699,7 +712,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               iconSpinning={isIndexingDocuments}
               label={isIndexingDocuments ? t("workspace.documentsIndexing") : t("workspace.documentsTab")}
               note={documentsNote}
-              detail={unsharedClientDocumentsNote}
+              detail={documentsTileDetail}
               expanded={expanded}
               onClick={() => openStudioTile("documents")}
             />
@@ -814,6 +827,17 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               expanded={expanded}
               onClick={() => openStudioTile("caseBrief")}
             />
+            {/* PH lawyer features plan, feature 11: drafting templates, opened inline like the
+             * tiles above. The draft itself is written in the case chat. PH cases only for now. */}
+            {draftingAvailable && (
+              <StudioTile
+                icon={FilePen}
+                label={t("drafting.tile")}
+                note={t("drafting.tileNote")}
+                expanded={expanded}
+                onClick={() => openStudioTile("drafting")}
+              />
+            )}
           </div>
         </div>
       )}
@@ -912,6 +936,14 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
             )
           ) : openTile === "caseBrief" ? (
             <CaseBriefContent caseId={caseId} />
+          ) : openTile === "drafting" ? (
+            <DraftDocumentPanel
+              caseId={caseId}
+              onDrafted={(newConsultationId) => {
+                setOpenTile(null);
+                onConsultationCreated?.(newConsultationId);
+              }}
+            />
           ) : openTile === "mindmap" ? (
             mindMapLoadingLabel ? (
               <PaneLoadingState fill>{mindMapLoadingLabel}</PaneLoadingState>

@@ -226,6 +226,10 @@ export interface LawDocument {
     sections: LawSection[] | null
     key_provisions: string[]
     date_enacted: string | null
+    /** KR statutes: this version's 공포일 / 시행일, as the API formats them ("2026.07.01").
+     * Optional so a response from an API that predates them still type-checks. */
+    date_promulgated?: string | null
+    date_effective?: string | null
     legislative_agenda_purpose: string | null
     affected_laws_amendments: string | null
     principal_authors: string | null

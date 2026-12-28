@@ -59,7 +59,9 @@
     "clientSideUnset": "Not set",
     "clientSideClaimant": "Claimant / prosecution",
     "clientSideRespondent": "Respondent / defence",
-    "clientSideHint": "Weaknesses and strengths are written from this side. You can change it later."
+    "clientSideHint": "Weaknesses and strengths are written from this side. It can't be changed after the case is created.",
+    "clientSidePlaceholder": "Select a side",
+    "clientSideRequired": "Choose which side you act for."
   },
   "sectionEvidence": {
     "folderProgress": "{{done}} of {{count}}",

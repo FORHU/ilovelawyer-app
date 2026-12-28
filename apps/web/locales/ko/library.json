@@ -177,6 +177,8 @@
     "error": "이 문서를 불러올 수 없습니다. 다시 시도해 주세요.",
     "viewSource": "출처 보기",
     "dateEnacted": "제정일",
+    "datePromulgated": "공포일",
+    "dateEffective": "시행일",
     "document": "문서",
     "fullText": "전문",
     "detailUnavailable": "이 문서의 전체 세부 정보를 지금 불러올 수 없습니다. 확보된 내용만 표시합니다.",

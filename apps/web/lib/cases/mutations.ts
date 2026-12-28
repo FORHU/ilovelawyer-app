@@ -157,8 +157,8 @@ export interface CreateCasePayload {
    * on the backend. Distinct from the free-text court/venue `jurisdiction` field, which this
    * payload doesn't send yet (see CaseRecord above). */
   ukJurisdiction?: string
-  /** Which side the lawyer acts for; omitted when not chosen yet (it can be set later). */
-  clientSide?: ClientSide
+  /** Which side the lawyer acts for — required, and fixed once the case exists. */
+  clientSide: ClientSide
   notes?: string
   /** An organization case hidden from the rest of the firm from the start; the creator manages
    * who else can see it. Not for a portfolio case, which is already private. */
@@ -186,8 +186,6 @@ export interface UpdateCasePayload {
   notes?: string
   /** England and Wales / Scotland / Northern Ireland — UK-tenant-only. */
   ukJurisdiction?: string
-  /** Changing it makes the API regenerate the case's findings on the next Terminal load. */
-  clientSide?: ClientSide | null
 }
 
 export function useUpdateCaseMutation() {
@@ -329,9 +327,11 @@ export interface UserDocument {
 
 export interface BulkUploadResult {
   /** Documents the backend confirmed, in the same order as the input `files` minus any that
-   * failed the presign/S3-PUT step (those never reach the confirm call at all). */
+   * failed the presign/S3-PUT step (those never reach the confirm call at all) or that confirm
+   * refused. */
   confirmed: UserDocument[]
-  /** Files whose presign, S3 PUT, or confirm call failed, with why. */
+  /** Files whose presign, S3 PUT, or confirm failed, with why: each file's own reason when
+   * confirm refused just that file (e.g. a .pdf that isn't really a PDF). */
   failed: { file: File; reason: string }[]
   /** Parallel to `confirmed` — which input File each confirmed document came from. */
   succeededFiles: File[]
@@ -391,6 +391,13 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
     method: "POST",
     body: JSON.stringify({ key: item.key, uploadId, parts: settled.map((r) => (r as PromiseFulfilledResult<{ partNumber: number; etag: string }>).value) }),
   })
+}
+
+/** POST /api/lawyer/uploads/confirm's answer: the documents made, in the order of the items that
+ * passed, and each refused item with its own reason (ilovelawyer-api#888). */
+export interface ConfirmUploadsResponse {
+  documents: UserDocument[]
+  failed: { key: string; name: string; error: string }[]
 }
 
 /** Frees the space reserved for files that won't be confirmed (failed or cancelled), and drops
@@ -487,7 +494,7 @@ export async function uploadFilesInChunks({
       })
     } else if (succeeded.length > 0) {
       try {
-        const docs = await apiFetch<UserDocument[]>("/api/lawyer/uploads/confirm", {
+        const { documents, failed: refused } = await apiFetch<ConfirmUploadsResponse>("/api/lawyer/uploads/confirm", {
           method: "POST",
           body: JSON.stringify({
             items: succeeded.map(({ file, item, contentType, placement }) => ({
@@ -502,9 +509,19 @@ export async function uploadFilesInChunks({
             consultationId,
           }),
         })
-        confirmed.push(...docs)
-        succeededFiles.push(...succeeded.map(({ file }) => file))
-        succeeded.forEach(({ file }) => onFileSettled?.(file, "done"))
+        // Only the refused files fail, each with its own reason; the rest are confirmed, and
+        // `documents` lines up with them in order.
+        const refusedByKey = new Map(refused.map((r) => [r.key, r.error]))
+        const accepted = succeeded.filter(({ item }) => !refusedByKey.has(item.key))
+        confirmed.push(...documents)
+        succeededFiles.push(...accepted.map(({ file }) => file))
+        accepted.forEach(({ file }) => onFileSettled?.(file, "done"))
+        succeeded.forEach(({ file, item }) => {
+          const reason = refusedByKey.get(item.key)
+          if (reason === undefined) return
+          unconfirmed.push(item)
+          fail(file, reason)
+        })
       } catch (err) {
         const reason = err instanceof Error ? err.message : "Confirm request failed"
         succeeded.forEach(({ file, item }) => {

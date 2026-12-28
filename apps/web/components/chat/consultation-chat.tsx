@@ -32,13 +32,15 @@ import { useTopicNavigator, evidenceQuoteElementId } from "@/lib/chat/use-topic-
 import { useSendingConsultationsStore } from "@/lib/store/sending-consultations.store";
 import { useConsultationPanelsStore } from "@/lib/store/consultation-panels.store";
 import { appendOptimisticUserMessage, resolveOptimisticMessageId, isOptimisticMessageId } from "@/lib/chat/optimistic-messages";
-import { isSuggestableTitle } from "@/lib/chat/suggestable-title";
+import { isSuggestableTitle, isTitleInLanguage } from "@/lib/chat/suggestable-title";
 import { composerAction, shouldHoldAnswer, ANSWER_HOLD_CAP_MS } from "@/lib/chat/composer-action";
 import { shouldScrollTranscriptToBottom } from "@/lib/chat/transcript-scroll";
 import { ThreadPicker } from "@/components/chat/thread-picker";
 import { SourcesPanel } from "@/components/case-workspace/sources-panel";
 import { HubRelatedCases } from "@/components/chat/case-hub-widget";
 import { ReasoningPanel } from "@/components/chat/reasoning-panel";
+import { ProposedEditCard } from "@/components/chat/proposed-edit-card";
+import type { ProposedEdit } from "@/lib/chat/proposed-edit";
 import { ConfidenceLegend, ConfidenceViewToggle } from "@/components/chat/confidence-view";
 import { confidenceSpansOf, type ConfidenceSpan } from "@/lib/chat/confidence";
 import { MessageAttachments, type MessageAttachment } from "@/components/chat/message-attachments";
@@ -86,8 +88,15 @@ import { clientRequestKeys } from "@/lib/query-keys";
 import { generateId } from "@/lib/id";
 import { useMediaQueueStore, type TranscriptionStatus } from "@/lib/store/media-queue.store";
 import { useConsultationDraft, useConsultationDraftsStore } from "@/lib/store/consultation-drafts.store";
+import { promptNumberOf, useChatFocusStore } from "@/lib/store/chat-focus.store";
 import { DRAFT_CONSULTATION_PARAM, consultationIdFromParam, isDraftConsultationParam, isForeignConsultation } from "@/lib/chat/consultation-param";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { useAuthStore } from "@/lib/store/auth.store";
+import { savedPromptsContext } from "@/lib/saved-prompts/queries";
+import { SavedPromptsButton } from "@/components/saved-prompts/saved-prompts-button";
+import { SaveAsPromptButton } from "@/components/saved-prompts/save-as-prompt-button";
+import { useCaseAiRedactionsQuery } from "@/lib/ai-redactions/queries";
+import { AiRedactionNote } from "@/components/chat/ai-redaction-note";
 
 // Copy for the composer's transcribing indicator, keyed off the same media-queue
 // TranscriptionStatus values transcribeAndSend already writes via updateTranscript — no
@@ -112,6 +121,9 @@ interface DisplayMessage {
   /** The saved message's id. Unset while a reply is still streaming and for any not yet saved, which
    * is why the feedback thumbs wait for it. */
   id?: string;
+  /** Assistant message only: the user message this replies to, which the API's hidden-ID counts
+   * are keyed by (AiRedactionNote). */
+  parentMessageId?: string | null;
   role: "user" | "assistant";
   content: string;
   /** Grounding verification rows for this reply, straight off the messages API — see
@@ -140,6 +152,9 @@ interface DisplayMessage {
    * reasoning already have — absent on turns that made no tool calls, or ones sent before this
    * shipped, not an error either way. */
   researchSteps?: TraceStep[];
+  /** A Terminal edit this case chat reply offers on a confirm card, straight off the messages API —
+   * see ProposedEditCard. Absent on every other message. */
+  proposedEdit?: ProposedEdit;
   /** Set only when this reply is one topic of a split, multi-topic answer (see
    * ilovelawyer-api's MessageGroup) — `groupTitle` is that topic's heading, used as the
    * TopicNavigator label (see use-topic-navigator.ts). Not rendered inside the bubble itself:
@@ -427,7 +442,9 @@ export default function ConsultationChat({
   scrollToPromptNumber: scrollToPromptNumberProp,
   onScrolledToPrompt: onScrolledToPromptProp,
 }: ConsultationChatProps) {
-  const { t } = useTranslation("homepage");
+  const { t, i18n } = useTranslation("homepage");
+  // Which language the chips must be in: the switcher's, not the site's (#1185).
+  const language = i18n.language;
   const router = useRouter();
   // Lifted out of ConsultationSidebar so the workspace below can reserve room for the
   // expanded rail (pushing content over) instead of letting it overlay whatever's at the
@@ -582,6 +599,11 @@ export default function ConsultationChat({
   const NEW_CONSULTATION_KEY = "__new__";
 
   const [inputMessage, setInputMessage] = useState("");
+  const savedPrompts = savedPromptsContext({
+    user: useAuthStore((st) => st.user),
+    organization: useAuthStore((st) => st.organization),
+    workspace: useAuthStore((st) => st.workspace),
+  });
   const [isSending, setIsSending] = useState(false);
   // The Decision Record whose "Why?" detail is currently open, clicked from a highlighted
   // anchor in an AssistantMessage bubble below — see components/chat/decision-drawer.tsx.
@@ -654,6 +676,17 @@ export default function ConsultationChat({
     isRefetching: isRefetchingHistory,
   } = useMessagesQuery(consultationId ?? undefined);
   const showHistorySkeleton = useDelayedLoading(historyLoading && !!consultationId);
+  // ID numbers the API hid from each turn before it reached the AI (counts only), shown under the reply.
+  const aiRedactionsQuery = useCaseAiRedactionsQuery(caseId);
+  const historyLength = history?.length ?? 0;
+  const refetchAiRedactions = aiRedactionsQuery.refetch;
+  useEffect(() => {
+    if (caseId && historyLength > 0) void refetchAiRedactions();
+  }, [caseId, historyLength, refetchAiRedactions]);
+  const redactionsByMessage = useMemo(
+    () => new Map((aiRedactionsQuery.data?.messages ?? []).map((row) => [row.messageId, row.counts])),
+    [aiRedactionsQuery.data],
+  );
   const { data: caseConsultations, isFetching: isFetchingCaseConsultations } = useConsultationsQuery(caseId);
   const snapshotQuery = useCaseSnapshotQuery(caseId ?? "");
   const mindMapJob = useAiJobStatus(caseId ?? "", "mindMap");
@@ -713,6 +746,7 @@ export default function ConsultationChat({
               id: m.id,
               role: m.role as "user" | "assistant",
               content: m.content,
+              parentMessageId: m.parentMessageId,
               // A stopped turn keeps the user message (replyStatus CANCELLED) and, if any text
               // had streamed, a partial assistant reply right after it - see the API's
               // ChatSvc.cancelChatGeneration.
@@ -729,6 +763,7 @@ export default function ConsultationChat({
               decisions: m.decisionRecords?.records,
               reasoning: m.reasoning ?? undefined,
               researchSteps: m.researchSteps?.steps,
+              proposedEdit: m.proposedEdit ?? undefined,
               groundingChecks: m.groundingChecks,
               citationRanking: m.citationRanking?.items,
               confidence: (() => {
@@ -1023,11 +1058,13 @@ export default function ConsultationChat({
           .map((d) => t("emptyState.summarizeDocumentPrompt", { defaultValue: `Summarize "${d.name}"`, fileName: d.name })),
       ),
     );
+    // A title is saved in the language it was written in and never translated, so one in the
+    // other language is passed over and the pool fills its slot instead (#1185).
     const historyTitles = Array.from(
       new Set(
         (caseConsultations ?? [])
           .map((c) => c.title?.trim())
-          .filter((title): title is string => !!title && isSuggestableTitle(title)),
+          .filter((title): title is string => !!title && isSuggestableTitle(title) && isTitleInLanguage(title, language)),
       ),
     );
 
@@ -1038,7 +1075,7 @@ export default function ConsultationChat({
     const taken = new Set([...documentPicks, ...historyPicks]);
     const poolPicks = shuffle(pool.filter((p) => !taken.has(p))).slice(0, poolSlots);
     return shuffle([...documentPicks, ...historyPicks, ...poolPicks]);
-  }, [caseDocuments, caseConsultations, emptyStatePrompts, t]);
+  }, [caseDocuments, caseConsultations, emptyStatePrompts, language, t]);
 
   // For a case's chat, arriving with no `?c=` param (e.g. leaving and coming back to the
   // case, rather than clicking "New Chat" from within it) shouldn't dump you on the blank
@@ -1255,6 +1292,24 @@ export default function ConsultationChat({
     if (promptNumber !== undefined) setLocalPromptNumber(promptNumber);
     navigateToConsultation(param);
   };
+
+  // Terminal's Chat pane only: something outside it (the History modal's "via chat" link) asked to
+  // open one of this case's consultations at a prompt (chat-focus.store.ts). Open it, then land on
+  // the prompt once its history has loaded — or drop the request when the prompt isn't there.
+  const focusRequest = useChatFocusStore((s) => s.request);
+  const clearFocusRequest = useChatFocusStore((s) => s.clear);
+  const focusHere = isolateConsultation && !mindMapOnly && !!caseId && focusRequest?.caseId === caseId ? focusRequest : null;
+  useEffect(() => {
+    if (!focusHere || focusHere.consultationId === consultationId) return;
+    setActiveTab("chat");
+    navigateToConsultation(focusHere.consultationId);
+  }, [focusHere, consultationId, navigateToConsultation]);
+  useEffect(() => {
+    if (!focusHere || focusHere.consultationId !== consultationId || historyLoading || !history) return;
+    const promptNumber = promptNumberOf(visibleMessages, focusHere.messageId);
+    if (promptNumber !== null) setLocalPromptNumber(promptNumber);
+    clearFocusRequest();
+  }, [focusHere, consultationId, historyLoading, history, visibleMessages, clearFocusRequest]);
 
   const handleSelectConsultation = (id: string) => {
     if (id === consultationId) return;
@@ -2310,6 +2365,20 @@ export default function ConsultationChat({
                 </Tooltip>
               )}
 
+              {!trial && !transcribingId && savedPrompts.enabled && (
+                <SavedPromptsButton
+                  disabled={isBusy}
+                  onPick={(p) => {
+                    // Fills the box and leaves sending to the lawyer, who may want to edit it first.
+                    setInputMessage(p.body);
+                    requestAnimationFrame(() => textareaRef.current?.focus());
+                  }}
+                  className="order-3"
+                  canShare={savedPrompts.canShare}
+                  currentUserId={savedPrompts.userId}
+                />
+              )}
+
               {!trial && !transcribingId && (
                 <VoiceDictate
                   disabled={isBusy}
@@ -2405,6 +2474,20 @@ export default function ConsultationChat({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+              )}
+
+              {!trial && !transcribingId && savedPrompts.enabled && (
+                <SavedPromptsButton
+                  disabled={isBusy}
+                  onPick={(p) => {
+                    // Fills the box and leaves sending to the lawyer, who may want to edit it first.
+                    setInputMessage(p.body);
+                    requestAnimationFrame(() => textareaRef.current?.focus());
+                  }}
+                  className="order-3"
+                  canShare={savedPrompts.canShare}
+                  currentUserId={savedPrompts.userId}
+                />
               )}
 
               {!trial && !transcribingId && (
@@ -2914,6 +2997,9 @@ export default function ConsultationChat({
                               {m.content}
                             </div>
                           )}
+                          {m.content && !trial && savedPrompts.enabled && (
+                            <SaveAsPromptButton text={m.content} canShare={savedPrompts.canShare} currentUserId={savedPrompts.userId} />
+                          )}
                         </div>
                         {/* Stopped before a single word streamed: no assistant message exists to
                             carry the notice, so it sits right under the prompt instead. */}
@@ -3016,6 +3102,18 @@ export default function ConsultationChat({
                             confidenceTurnIndex={turnConfidence.get(i)?.turnIndex}
                           />
                           <ReasoningPanel reasoning={m.reasoning} />
+                          {!isStreamingThis && !isGroupContinuation && m.parentMessageId && (
+                            <AiRedactionNote counts={redactionsByMessage.get(m.parentMessageId)} />
+                          )}
+                          {!isStreamingThis && m.proposedEdit && m.id && consultationId && (
+                            <ProposedEditCard
+                              edit={m.proposedEdit}
+                              consultationId={consultationId}
+                              messageId={m.id}
+                              caseId={caseId}
+                              onOpenPane={isolateConsultation ? onJumpToPanel : undefined}
+                            />
+                          )}
                           {!isStreamingThis && m.content && isolateConsultation && onJumpToPanel && (() => {
                             const matchedPanelId = matchPanelId(m.groupTitle, panelTitles) ?? matchPanelId(m.groupTitle, panelLabels);
                             if (!matchedPanelId) return null;

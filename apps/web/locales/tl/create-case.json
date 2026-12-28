@@ -29,7 +29,9 @@
     "clientSideUnset": "Hindi pa nakatakda",
     "clientSideClaimant": "Nagsasakdal / prosekusyon",
     "clientSideRespondent": "Sinasakdal / depensa",
-    "clientSideHint": "Isinusulat ang mga kahinaan at kalakasan mula sa panig na ito. Mababago mo ito mamaya."
+    "clientSideHint": "Isinusulat ang mga kahinaan at kalakasan mula sa panig na ito. Hindi na ito mababago kapag nalikha na ang kaso.",
+    "clientSidePlaceholder": "Pumili ng panig",
+    "clientSideRequired": "Piliin kung aling panig ang kinakatawan mo."
   },
   "sectionEvidence": {
     "folderProgress": "{{done}} sa {{count}}",

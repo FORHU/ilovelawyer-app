@@ -153,6 +153,7 @@ function CreateCasePageContent() {
     uploadedFiles: [] as UploadedFile[],
   });
   const [caseTitleError, setCaseTitleError] = useState(false);
+  const [clientSideError, setClientSideError] = useState(false);
   const [showAllParties, setShowAllParties] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -491,6 +492,10 @@ function CreateCasePageContent() {
       focusCaseTitle();
       return;
     }
+    if (step === 2 && !formData.clientSide) {
+      setClientSideError(true);
+      return;
+    }
     const next = Math.min(3, step + 1);
     setStep(next);
     setMaxStepReached((m) => Math.max(m, next));
@@ -522,6 +527,11 @@ function CreateCasePageContent() {
       focusCaseTitle();
       return;
     }
+    if (!formData.clientSide) {
+      setStep(2);
+      setClientSideError(true);
+      return;
+    }
     if (hasFilesUploading) return;
 
     try {
@@ -540,7 +550,7 @@ function CreateCasePageContent() {
           caseName: formData.caseTitle.trim(),
           parties: parties.length > 0 ? parties : undefined,
           ukJurisdiction: formData.ukJurisdiction || undefined,
-          clientSide: formData.clientSide || undefined,
+          clientSide: formData.clientSide,
           confidential: !inPortfolio && confidential ? true : undefined,
         });
         caseId = newCase.id;
@@ -875,10 +885,20 @@ function CreateCasePageContent() {
                     <CustomSelect
                       id="clientSide"
                       value={formData.clientSide}
-                      onChange={(v) => handleInputChange("clientSide", v)}
-                      options={CLIENT_SIDE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+                      onChange={(v) => {
+                        setClientSideError(false);
+                        handleInputChange("clientSide", v);
+                      }}
+                      options={CLIENT_SIDE_OPTIONS.filter((o) => o.value).map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+                      placeholder={t("sectionParties.clientSidePlaceholder")}
                       triggerTooltip="Which side of the case you represent"
                     />
+                    {clientSideError && (
+                      <p role="alert" className="flex items-center gap-1.5 text-xs text-red-600">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        {t("sectionParties.clientSideRequired")}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">{t("sectionParties.clientSideHint")}</p>
                   </div>
                 </section>

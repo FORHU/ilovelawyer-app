@@ -40,8 +40,10 @@ import {
 } from "@/lib/organizations/queries";
 import { UserAvatar } from "@/components/user-avatar";
 import { AuditLogSection } from "@/components/organization/audit-log-section";
+import { SavedPromptsSection } from "@/components/organization/saved-prompts-section";
 import { EMPTY_FIRM, FirmDetailsFields, firmDetailsPayload, hasFirmDetailsErrors, type FirmDetailsForm } from "@/components/organization/firm-details-fields";
 import { FirmDetailsSection } from "@/components/organization/firm-details-section";
+import { AiSettingsSection } from "@/components/organization/ai-settings-section";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { FeeHistorySection } from "@/components/organization/fee-history-section";
 import { PaymentCardSection } from "@/components/organization/payment-card-section";
@@ -968,8 +970,16 @@ export default function OrganizationPage() {
               )}
             </section>}
 
+            {/* Saved prompts — every member uses the firm's; authors, Owners and Admins change them */}
+            <SavedPromptsSection currentUserId={currentUserId} />
+
             {/* Firm details — Owners and Admins, who can update the organization */}
             {canManageOrg && <FirmDetailsSection organizationId={organization.id} />}
+
+            {/* AI settings (PH firms): every member sees them, Owners and Admins change them */}
+            {organization.tenantCode === "PH" && !organization.isPersonal && (
+              <AiSettingsSection organizationId={organization.id} canManage={canManageOrg} />
+            )}
 
             {/* Earnings, payment card, fee history and audit log — Owners and Admins only, same as the API's requireOrgRole(ADMIN) */}
             {canManageOrg && <WalletSection organizationId={organization.id} />}

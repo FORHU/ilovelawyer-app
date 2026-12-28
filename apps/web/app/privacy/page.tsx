@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           </div>
 
           {sections.map((section) => (
-            <section key={section.title} className="border-t border-border px-6 py-10 sm:px-14">
+            <section key={section.title} id={section.id} className="scroll-mt-24 border-t border-border px-6 py-10 sm:px-14">
               <h2 className="font-['Libre_Caslon_Text'] text-xl font-normal text-primary">{section.title}</h2>
               <div className="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
                 {section.paragraphs.map((p, i) => (

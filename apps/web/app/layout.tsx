@@ -3,6 +3,8 @@ import { Geist_Mono, Inter, Libre_Caslon_Text, Source_Serif_4 } from "next/font/
 
 import "@workspace/ui/globals.css"
 import { Providers } from "@/components/providers"
+import { CookieConsentBanner } from "@/components/cookie-consent-banner"
+import { GoogleTag } from "@/components/google-tag"
 import { cn } from "@workspace/ui/lib/utils";
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { getRequestOrigin } from "@/lib/tenant-code/get-request-origin"
@@ -144,7 +146,11 @@ export default async function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, libreCaslonText.variable, readingSerif.variable)}
     >
       <body suppressHydrationWarning>
-        <Providers tenantCodeHint={tenantCodeHint}>{children}</Providers>
+        <Providers tenantCodeHint={tenantCodeHint}>
+          {children}
+          <GoogleTag />
+          <CookieConsentBanner />
+        </Providers>
       </body>
     </html>
   )

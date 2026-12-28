@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, History, Pencil, X } from "lucide-react"
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, History, MessageSquare, Pencil, X } from "lucide-react"
 import {
   canViewChangeSummary,
   changeSummaryDays,
@@ -35,6 +35,7 @@ import {
   type ManualEditValue,
 } from "@/lib/terminal/manual-edits"
 import { useAuthStore } from "@/lib/store/auth.store"
+import { useChatFocusStore } from "@/lib/store/chat-focus.store"
 import {
   readDismissedChangeSummary,
   subscribeDismissedChangeSummaries,
@@ -320,6 +321,7 @@ export function ChangeSummaryModal({
 }) {
   const { t } = useTranslation("terminal")
   const viewerId = useAuthStore((state) => state.user?.id)
+  const focusChat = useChatFocusStore((state) => state.focus)
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", [])
   const [selectedDay, setSelectedDay] = useState(() => dayKeyOf(summary.createdAt, timeZone))
   // null = the newest entry of the selected day.
@@ -437,6 +439,38 @@ export function ChangeSummaryModal({
       {t("changeOpenPane")}
     </button>
   )
+
+  // An edit applied from the case chat: a link that opens the Chat pane at the prompt behind it, or
+  // just a label when that prompt is in a chat this case can't see.
+  const viaChat = (edit: ManualEdit, close: () => void) => {
+    if (!edit.sourceMessageId) return null
+    const prompt = edit.sourcePrompt
+    const className = "inline-flex items-center gap-0.5 align-baseline text-[10px] text-muted-foreground"
+    if (!prompt) {
+      return (
+        <span className={className}>
+          <MessageSquare className="h-3 w-3" aria-hidden="true" />
+          {t("editViaChat")}
+        </span>
+      )
+    }
+    return (
+      <button
+        type="button"
+        title={prompt.content}
+        aria-label={t("editViaChatLabel", { prompt: prompt.content })}
+        onClick={() => {
+          focusChat({ caseId, consultationId: prompt.consultationId, messageId: prompt.messageId })
+          close()
+          onOpenPane("chat")
+        }}
+        className={`${className} text-brand-gold hover:underline`}
+      >
+        <MessageSquare className="h-3 w-3" aria-hidden="true" />
+        {t("editViaChat")}
+      </button>
+    )
+  }
 
   const filters: { value: HistoryFilter; label: string }[] = [
     { value: "all", label: t("historyFilterAll") },
@@ -572,7 +606,13 @@ export function ChangeSummaryModal({
                     <li key={line.pane} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                       <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{panelTitle(t, line.pane)}</span>
                       <span className="min-w-0 flex-1 text-foreground">
-                        {line.edits.map(editText).join("; ")}
+                        {line.edits.map((edit, i) => (
+                          <Fragment key={edit.id}>
+                            {i > 0 && "; "}
+                            {editText(edit)}
+                            {edit.sourceMessageId && <> {viaChat(edit, close)}</>}
+                          </Fragment>
+                        ))}
                         {line.more > 0 ? `; ${t("editMore", { count: line.more })}` : ""}
                       </span>
                       {PANEL_TITLES[line.pane] && openPaneButton(line.pane, close)}
