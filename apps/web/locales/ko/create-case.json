@@ -53,7 +53,7 @@
     "caseTitleError": "제출을 시작하기 전에 사건명을 입력해 주세요.",
     "ukJurisdictionLabel": "관할",
     "selectUkJurisdiction": "관할 선택",
-    "jurisdictionLabel": "법원 / 관할 지부",
+    "jurisdictionLabel": "법원 / 관할 지원",
     "jurisdictionPlaceholder": "예: {{example}}",
     "persistenceNotice": "법원 / 관할 지원 정보는 아직 저장되지 않습니다. 지원 작업이 진행 중입니다."
   },
@@ -67,13 +67,13 @@
     "fullNamePlaceholder": "정확한 법적 명칭을 입력하세요",
     "designationLabel": "당사자 지위",
     "addParty": "당사자 추가",
-    "clientSideLabel": "대리하는 측",
+    "clientSideLabel": "대리하는 쪽",
     "clientSideUnset": "미설정",
-    "clientSideClaimant": "원고 / 검찰",
-    "clientSideRespondent": "피고 / 변호",
-    "clientSideHint": "약점과 강점은 이 측의 입장에서 작성됩니다. 사건을 만든 후에는 변경할 수 없습니다.",
-    "clientSidePlaceholder": "측 선택",
-    "clientSideRequired": "대리하는 측을 선택해 주세요."
+    "clientSideClaimant": "원고 / 청구인 측",
+    "clientSideRespondent": "피고 / 피고인 측",
+    "clientSideHint": "약점과 강점은 이 쪽의 입장에서 작성됩니다. 사건을 만든 후에는 변경할 수 없습니다.",
+    "clientSidePlaceholder": "쪽 선택",
+    "clientSideRequired": "대리하는 쪽을 선택해 주세요."
   },
   "sectionEvidence": {
     "folderProgress": "{{count}}개 중 {{done}}개",

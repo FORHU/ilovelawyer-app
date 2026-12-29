@@ -62,7 +62,7 @@
     "notesCancel": "취소",
     "clientSide": "대리하는 쪽",
     "clientSideUnset": "설정 안 함",
-    "clientSideClaimant": "원고 / 검사 측",
+    "clientSideClaimant": "원고 / 청구인 측",
     "clientSideRespondent": "피고 / 피고인 측",
     "clientSideHint": "약점과 강점은 이 쪽의 입장에서 작성됩니다.",
     "dueToday": "오늘",

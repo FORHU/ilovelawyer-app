@@ -34,6 +34,7 @@ import { useMobileNavStore } from "@/lib/store/mobile-nav.store";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { useCanContributeToCase, useCanEditCase } from "@/lib/cases/permissions";
 import { getTenantCodeConfig } from "@/config/tenant-codes";
+import { tenantCountryName } from "@/lib/i18n/country-name";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { SampleTourAutoStart } from "@/components/sample-case/sample-tour-autostart";
 import { dateLocale } from "@/lib/i18n/date-locale";
@@ -438,7 +439,7 @@ function OverviewTab({
   /** A case shared with this user to view: documents are read there, not managed. */
   sharedWithMe: boolean;
 }) {
-  const { t } = useTranslation("case-portfolio");
+  const { t, i18n } = useTranslation("case-portfolio");
   const { data: caseRecord } = useCaseQuery(id);
   const { data: snapshot, isLoading: isSnapshotLoading } = useCaseSnapshotQuery(id);
   const { data: documents, isLoading: isDocsLoading } = useCaseDocumentsQuery(id);
@@ -451,7 +452,7 @@ function OverviewTab({
   const [docPageRaw, setDocPage] = useState(0);
   const [consultationPageRaw, setConsultationPage] = useState(0);
 
-  const countryName = getTenantCodeConfig(useAuthStore((s) => s.organization?.tenantCode)).countryName;
+  const countryName = tenantCountryName(useAuthStore((s) => s.organization?.tenantCode), i18n.language);
   // UK cases store a sub-jurisdiction (England and Wales / Scotland / Northern Ireland); PH cases
   // have none, so the tenant's country stands in. The court/venue line only shows once the
   // snapshot actually carries one.
