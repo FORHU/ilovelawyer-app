@@ -1557,5 +1557,11 @@
       "jurisdiction": "Jurisdiction"
     },
     "restoresAll": "Undo puts it back with everything attached to it."
+  },
+  "claimCategory": {
+    "grounded": "Grounded in case data",
+    "inference": "AI inference",
+    "unsupported": "Unsupported",
+    "unlabeled": "Unlabeled"
   }
 }
