@@ -3,6 +3,7 @@ import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tansta
 import { apiFetch } from "@/lib/fetch"
 import { notificationKeys, chatKeys, caseKeys, clientRequestKeys } from "@/lib/query-keys"
 import { registerDocumentSocketHandlers } from "@/lib/cases/document-socket"
+import { registerVideoAnalysisSocketHandler } from "@/lib/cases/video-analysis"
 import { registerShareSocketHandlers } from "@/lib/cases/shared"
 import { registerClientRequestSocketHandlers } from "@/lib/client-requests/socket"
 import { registerWalletSocketHandlers } from "@/lib/organizations/wallet-socket"
@@ -154,6 +155,7 @@ export function useNotificationSocket() {
     socket.on("chat:title-updated", handleTitleUpdated)
     socket.on("chat:citation-ranking", handleCitationRanking)
     const unregisterDocumentHandlers = registerDocumentSocketHandlers(socket, queryClient)
+    const unregisterVideoHandler = registerVideoAnalysisSocketHandler(socket, queryClient)
     const unregisterShareHandlers = registerShareSocketHandlers(socket, queryClient)
     const unregisterClientRequestHandlers = registerClientRequestSocketHandlers(socket, queryClient)
     const unregisterWalletHandlers = registerWalletSocketHandlers(socket, queryClient)
@@ -165,6 +167,7 @@ export function useNotificationSocket() {
       socket.off("chat:title-updated", handleTitleUpdated)
       socket.off("chat:citation-ranking", handleCitationRanking)
       unregisterDocumentHandlers()
+      unregisterVideoHandler()
       unregisterShareHandlers()
       unregisterClientRequestHandlers()
       unregisterWalletHandlers()
