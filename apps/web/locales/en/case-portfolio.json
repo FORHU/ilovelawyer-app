@@ -762,5 +762,37 @@
       "PAGIBIG": "{{count}} Pag-IBIG",
       "KR_RESIDENT": "{{count}} resident number"
     }
+  },
+  "mindMapControls": {
+    "defaultRootTitle": "Case Analysis",
+    "regenerating": "Regenerating…",
+    "edgeLabel": "Link from {{from}} to {{to}}",
+    "view2d": "2D",
+    "view3d": "3D",
+    "structure": "Structure",
+    "layoutModels": "Layout Models",
+    "layoutHorizontal": "Strategic Flow",
+    "layoutVertical": "Legal Hierarchy",
+    "layoutDual": "Dual Perspective",
+    "layoutRadial": "Radial Layout",
+    "layoutCompact": "Dense Analysis",
+    "regenerate": "Regenerate mind map",
+    "staleDefault": "Case has new activity since this map was generated",
+    "staleTitle": "{{detail}} · Regenerate",
+    "staleAria": "Stale mind map: {{detail}}. Regenerate",
+    "full": "Full",
+    "exitFull": "Exit",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "recenter": "Recenter",
+    "snapshots": "Snapshots",
+    "savedStructures": "Saved Structures",
+    "save": "SAVE",
+    "load": "LOAD",
+    "deleteSnapshot": "Delete snapshot {{index}}",
+    "reset": "Reset Map",
+    "keyEvidence": "Key Evidence",
+    "previewUnavailable": "Preview not available",
+    "nowPlaying": "Now Playing"
   }
 }
