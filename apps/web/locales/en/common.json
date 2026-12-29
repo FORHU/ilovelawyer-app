@@ -58,7 +58,8 @@
     "retry": "Retry"
   },
   "languageSwitcher": {
-    "label": "Change display language"
+    "label": "Change display language",
+    "groupLabel": "Display language"
   },
   "footer": {
     "links": {
@@ -149,5 +150,13 @@
     },
     "hintComment": "Add a few words to send.",
     "limitReached": "You've reached the {{max}}-character limit."
+  },
+  "theme": {
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
+  },
+  "meta": {
+    "title": "ilovelawyer — Legal Intelligence Platform",
+    "description": "AI-native case management, legal research, and drafting built for practicing lawyers."
   }
 }

@@ -1022,7 +1022,9 @@
         "title": "AI Legal Assistant",
         "subtitle": "질문하면 사건에 근거한 답변을 받습니다"
       }
-    }
+    },
+    "rewind": "뒤로 넘기기",
+    "fastForward": "앞으로 넘기기"
   },
   "trial": {
     "heading": "가입 전에 상담을 체험해 보세요",

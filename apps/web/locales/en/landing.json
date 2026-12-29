@@ -708,7 +708,9 @@
           { "title": "Transfer of property", "note": "s 2(1)(c) · not sought at present", "status": "OPEN" }
         ]
       }
-    }
+    },
+    "rewind": "Rewind",
+    "fastForward": "Fast-forward"
   },
   "trial": {
     "heading": "Try a consultation before you sign up",
