@@ -1502,5 +1502,11 @@
     },
     "restoresAll": "실행 취소하면 연결된 항목과 함께 복원됩니다."
   },
-  "attachmentUnsupportedType": "{{fileNames}}: 지원하지 않는 파일 형식이라 추가하지 않았습니다. 지원 형식: {{formats}}."
+  "attachmentUnsupportedType": "{{fileNames}}: 지원하지 않는 파일 형식이라 추가하지 않았습니다. 지원 형식: {{formats}}.",
+  "claimCategory": {
+    "grounded": "사건 데이터에 근거함",
+    "inference": "AI 추론",
+    "unsupported": "근거 없음",
+    "unlabeled": "분류 없음"
+  }
 }
