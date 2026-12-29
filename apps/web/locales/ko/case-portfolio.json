@@ -737,5 +737,37 @@
       "PAGIBIG": "Pag-IBIG {{count}}개",
       "KR_RESIDENT": "주민등록번호 {{count}}개"
     }
+  },
+  "mindMapControls": {
+    "defaultRootTitle": "사건 분석",
+    "regenerating": "다시 생성하는 중…",
+    "edgeLabel": "{{from}}에서 {{to}}(으)로 연결",
+    "view2d": "2D",
+    "view3d": "3D",
+    "structure": "구조",
+    "layoutModels": "배치 방식",
+    "layoutHorizontal": "전략 흐름",
+    "layoutVertical": "법적 계층",
+    "layoutDual": "양측 관점",
+    "layoutRadial": "방사형 배치",
+    "layoutCompact": "밀집 분석",
+    "regenerate": "마인드맵 다시 생성",
+    "staleDefault": "이 마인드맵을 만든 뒤 사건에 새 활동이 있습니다",
+    "staleTitle": "{{detail}} · 다시 생성",
+    "staleAria": "오래된 마인드맵: {{detail}}. 다시 생성",
+    "full": "전체 화면",
+    "exitFull": "나가기",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "recenter": "가운데로",
+    "snapshots": "스냅샷",
+    "savedStructures": "저장된 구조",
+    "save": "저장",
+    "load": "불러오기",
+    "deleteSnapshot": "스냅샷 {{index}} 삭제",
+    "reset": "맵 초기화",
+    "keyEvidence": "핵심 증거",
+    "previewUnavailable": "미리 보기를 사용할 수 없습니다",
+    "nowPlaying": "재생 중"
   }
 }
