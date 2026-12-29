@@ -1557,5 +1557,6 @@
       "jurisdiction": "Jurisdiction"
     },
     "restoresAll": "Undo puts it back with everything attached to it."
-  }
+  },
+  "deadlinesComingSoon": "Deadline calculation isn't available on this site yet."
 }

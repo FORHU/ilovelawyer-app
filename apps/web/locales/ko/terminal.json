@@ -1501,5 +1501,6 @@
       "jurisdiction": "관할"
     },
     "restoresAll": "실행 취소하면 연결된 항목과 함께 복원됩니다."
-  }
+  },
+  "deadlinesComingSoon": "이 사이트에서는 아직 기한 계산을 제공하지 않습니다."
 }
