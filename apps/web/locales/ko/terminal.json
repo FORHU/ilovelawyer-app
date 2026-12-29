@@ -612,7 +612,7 @@
   "witnessSummary": "증언할 수 있는 내용 (선택)",
   "witnessesIntro": "소장에 기재된 관련자의 진술서 상태입니다.",
   "witnessReady": "준비됨",
-  "witnessAdverse": "적대적",
+  "witnessAdverse": "신빙성 우려",
   "witnessOutstanding": "미완료",
   "witnessCredibility": "신빙성",
   "witnessCycleStatus": "상태 변경",
