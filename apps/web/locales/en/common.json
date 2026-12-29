@@ -108,7 +108,11 @@
     "hideFailures": "Hide failed files",
     "secondsLeft": "{{count}} sec left",
     "minutesLeft": "{{count}} min left",
-    "hoursLeft": "{{count}} hr left"
+    "hoursLeft": "{{count}} hr left",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "folderCount_one": "{{count}} folder",
+    "folderCount_other": "{{count}} folders"
   },
   "feedback": {
     "button": "Feedback",

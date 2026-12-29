@@ -762,5 +762,10 @@
       "PAGIBIG": "{{count}} Pag-IBIG",
       "KR_RESIDENT": "{{count}} resident number"
     }
+  },
+  "closeDialog": "Close",
+  "row": {
+    "openInWorkspace": "Open {{caseName}}’s Workspace",
+    "openInTerminal": "Open {{caseName}} in the Legal Terminal"
   }
 }

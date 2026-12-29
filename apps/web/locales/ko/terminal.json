@@ -1501,5 +1501,10 @@
       "jurisdiction": "관할"
     },
     "restoresAll": "실행 취소하면 연결된 항목과 함께 복원됩니다."
-  }
+  },
+  "theoryStatus_DRAFT": "초안",
+  "theoryStatus_ACTIVE": "채택",
+  "theoryStatus_RETIRED": "폐기",
+  "traceSource_missingEvidence": "부족한 증거",
+  "traceSource_crossExamination": "반대신문"
 }

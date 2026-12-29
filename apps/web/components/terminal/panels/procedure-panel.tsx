@@ -115,7 +115,7 @@ function RiskMeter({
           {label}
         </span>
         <Badge tone={badgeTone}>
-          {level} · {score}
+          {t(`tier_${level}`)} · {score}
         </Badge>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">

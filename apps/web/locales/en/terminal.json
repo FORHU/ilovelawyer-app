@@ -1557,5 +1557,10 @@
       "jurisdiction": "Jurisdiction"
     },
     "restoresAll": "Undo puts it back with everything attached to it."
-  }
+  },
+  "theoryStatus_DRAFT": "Draft",
+  "theoryStatus_ACTIVE": "Active",
+  "theoryStatus_RETIRED": "Retired",
+  "traceSource_missingEvidence": "Missing evidence",
+  "traceSource_crossExamination": "Cross-examination"
 }
