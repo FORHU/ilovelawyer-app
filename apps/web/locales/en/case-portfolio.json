@@ -116,7 +116,8 @@
     "saveParty": "Save",
     "remove": "Remove",
     "cancel": "Cancel",
-    "partySaveError": "Couldn't save the parties. Try again."
+    "partySaveError": "Couldn't save the parties. Try again.",
+    "partyNameRequired": "Enter the party's name."
   },
   "tools": {
     "mindMap": "Mind Map",
@@ -314,7 +315,8 @@
     "videoHeldBig": "This video is over about an hour, so it waits until an admin allows long videos.",
     "videoHeldLimit": "This month's video analysis limit is reached. It continues next month.",
     "videoFailed": "Video analysis failed",
-    "videoFailedHint": "Chat can still search the transcript. An admin can run the analysis again."
+    "videoFailedHint": "Chat can still search the transcript. An admin can run the analysis again.",
+    "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}."
   },
   "chat": {
     "emptyHeading": "Ask about {{caseName}}",
@@ -633,7 +635,8 @@
     "nobodyYet": "Not shared with anyone yet.",
     "viewOnly": "View only",
     "stopSharing": "Stop sharing with {{name}}",
-    "sharedOn": "Shared {{date}}"
+    "sharedOn": "Shared {{date}}",
+    "emailRequired": "Enter the email address of the person to share with."
   },
   "confidentialBadge": "Confidential",
   "confidentialTooltip": "Only the organization owner and people given access can see this case",

@@ -88,7 +88,8 @@
     "attachedDossiers": "첨부된 자료 ({{count}}개):",
     "retryUpload": "{{fileName}} 업로드 재시도",
     "removeFile": "{{fileName}} 삭제",
-    "uploadFailed": "업로드에 실패했습니다."
+    "uploadFailed": "업로드에 실패했습니다.",
+    "unsupportedFileType": "{{fileNames}}: 지원하지 않는 파일 형식이라 추가하지 않았습니다. 지원 형식: {{formats}}."
   },
   "submitting": "제출 중…",
   "initiateFiling": "접수 시작",

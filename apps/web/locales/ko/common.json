@@ -53,7 +53,9 @@
     "empty": "새로운 알림이 없습니다",
     "emptyDescription": "현재 새 알림이 없습니다.",
     "justNow": "방금 전",
-    "reconnecting": "재연결 중…"
+    "reconnecting": "재연결 중…",
+    "loadError": "알림을 불러오지 못했습니다.",
+    "retry": "다시 시도"
   },
   "languageSwitcher": {
     "label": "표시 언어 변경"

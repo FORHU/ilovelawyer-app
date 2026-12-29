@@ -53,7 +53,9 @@
     "empty": "You're all caught up",
     "emptyDescription": "No new notifications right now.",
     "justNow": "Just now",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "loadError": "Couldn't load notifications.",
+    "retry": "Retry"
   },
   "languageSwitcher": {
     "label": "Change display language"

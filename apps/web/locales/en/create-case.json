@@ -76,7 +76,8 @@
     "attachedDossiers": "Attached Documents ({{count}}):",
     "retryUpload": "Retry uploading {{fileName}}",
     "removeFile": "Remove {{fileName}}",
-    "uploadFailed": "Upload failed."
+    "uploadFailed": "Upload failed.",
+    "unsupportedFileType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}."
   },
   "submitting": "Submitting…",
   "initiateFiling": "Initiate Filing",
