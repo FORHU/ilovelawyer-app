@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { FloatingDelayGroup } from "@floating-ui/react";
 import { isInternalLibraryHref } from "@/lib/law/internal-library-link";
 import { convertHtmlAnchors } from "@/lib/law/html-anchors";
+import { rehypeStrongMarkers } from "@/lib/chat/strong-rehype";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
 import { useTranslation } from "react-i18next";
@@ -405,6 +406,7 @@ const AssistantMessage = React.memo(function AssistantMessage({
     () =>
       showConfidence
         ? [
+            rehypeStrongMarkers,
             [
               rehypeConfidence,
               {
@@ -415,7 +417,7 @@ const AssistantMessage = React.memo(function AssistantMessage({
               },
             ] as [typeof rehypeConfidence, Parameters<typeof rehypeConfidence>[0]],
           ]
-        : [],
+        : [rehypeStrongMarkers],
     [showConfidence, confidenceSpans, confidenceTurnIndex, confidenceTitle],
   );
   // Subscribed directly (not a prop) so a click anywhere that calls setActiveHighlight —

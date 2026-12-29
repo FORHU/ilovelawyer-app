@@ -5,6 +5,7 @@ import type { Components } from "react-markdown";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { convertHtmlAnchors } from "@/lib/law/html-anchors";
+import { rehypeStrongMarkers } from "@/lib/chat/strong-rehype";
 import { findClaimMatches, type Claim, type ClaimCategory } from "./attributed-text-match";
 
 export type { Claim, ClaimCategory } from "./attributed-text-match";
@@ -137,7 +138,7 @@ export default function AttributedMarkdown({
   return (
     // Reading face (--font-reading, loaded in app/layout.tsx, same as chat answers) at a book-like measure.
     <div className={`${className} font-[family-name:var(--font-reading)] text-[15px] leading-7 text-pretty text-foreground selection:bg-brand-gold/20`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeStrongMarkers]} components={components}>
         {markdown}
       </ReactMarkdown>
     </div>
