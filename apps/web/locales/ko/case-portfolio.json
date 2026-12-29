@@ -408,6 +408,11 @@
     "mindMapNoConsultation": "채팅을 시작하면 마인드맵을 생성할 수 있습니다.",
     "consultationsSectionTitle": "상담",
     "topicsLoading": "주제를 불러오는 중…",
+    "analysisRunning_other": "사건 분석 진행 중: 3단계 중 {{step}}단계, {{count}}분 경과.",
+    "analysisFailed": "마지막 사건 분석이 완료되지 않아 이전 결과가 표시됩니다.",
+    "analysisFailedAt": "{{when}}의 사건 분석이 완료되지 않아 이전 결과가 표시됩니다.",
+    "analysisRetry": "다시 실행",
+    "analysisRetryFailed": "사건 분석을 시작하지 못했습니다. 잠시 후 다시 시도하세요.",
     "tileUpdating": "업데이트 중…",
     "confidenceTitle": "이 답변의 출처",
     "confidenceOnly": "신뢰도 보기"

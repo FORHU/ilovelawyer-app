@@ -259,6 +259,12 @@
     "mindMapNoConsultation": "Magsimula ng chat para makabuo ng mind map.",
     "consultationsSectionTitle": "Mga konsultasyon",
     "topicsLoading": "Nilo-load ang mga paksa…",
+    "analysisRunning_one": "Tumatakbo ang pagsusuri ng kaso: hakbang {{step}} sa 3, {{count}} minuto na.",
+    "analysisRunning_other": "Tumatakbo ang pagsusuri ng kaso: hakbang {{step}} sa 3, {{count}} minuto na.",
+    "analysisFailed": "Hindi natapos ang huling pagsusuri ng kaso, kaya ang naunang resulta ang ipinapakita.",
+    "analysisFailedAt": "Hindi natapos ang pagsusuri ng kaso noong {{when}}, kaya ang naunang resulta ang ipinapakita.",
+    "analysisRetry": "Patakbuhin ulit",
+    "analysisRetryFailed": "Hindi masimulan ang pagsusuri ng kaso. Subukan ulit mamaya.",
     "tileUpdating": "Ina-update…",
     "confidenceTitle": "Saan galing ang sagot na ito",
     "confidenceOnly": "Confidence view"
