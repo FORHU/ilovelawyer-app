@@ -797,5 +797,10 @@
     "keyEvidence": "Key Evidence",
     "previewUnavailable": "Preview not available",
     "nowPlaying": "Now Playing"
+  },
+  "closeDialog": "Close",
+  "row": {
+    "openInWorkspace": "Open {{caseName}}’s Workspace",
+    "openInTerminal": "Open {{caseName}} in the Legal Terminal"
   }
 }

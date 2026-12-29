@@ -1564,5 +1564,10 @@
     "inference": "AI inference",
     "unsupported": "Unsupported",
     "unlabeled": "Unlabeled"
-  }
+  },
+  "theoryStatus_DRAFT": "Draft",
+  "theoryStatus_ACTIVE": "Active",
+  "theoryStatus_RETIRED": "Retired",
+  "traceSource_missingEvidence": "Missing evidence",
+  "traceSource_crossExamination": "Cross-examination"
 }

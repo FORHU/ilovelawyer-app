@@ -879,7 +879,7 @@ export default function CaseManagerDashboard() {
                               {t("overview.tabWorkspace")}
                             </Link>
                           </TooltipTrigger>
-                          <TooltipContent>Open {c.caseName}&rsquo;s Workspace</TooltipContent>
+                          <TooltipContent>{t("row.openInWorkspace", { caseName: c.caseName })}</TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -888,10 +888,10 @@ export default function CaseManagerDashboard() {
                               data-tour-id="case-row-terminal"
                               className="flex h-11 md:h-8 items-center px-4 rounded-full border border-border text-[10px] font-semibold tracking-[1.2px] uppercase text-foreground hover:border-brand-gold hover:text-brand-gold transition-colors"
                             >
-                              {t("Terminal")}
+                              {t("openTerminalShort")}
                             </Link>
                           </TooltipTrigger>
-                          <TooltipContent>Open {c.caseName} in the Legal Terminal</TooltipContent>
+                          <TooltipContent>{t("row.openInTerminal", { caseName: c.caseName })}</TooltipContent>
                         </Tooltip>
                       </div>
 

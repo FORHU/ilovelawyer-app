@@ -111,7 +111,9 @@
     "hideFailures": "실패한 파일 숨기기",
     "secondsLeft": "{{count}}초 남음",
     "minutesLeft": "{{count}}분 남음",
-    "hoursLeft": "{{count}}시간 남음"
+    "hoursLeft": "{{count}}시간 남음",
+    "fileCount_other": "파일 {{count}}개",
+    "folderCount_other": "폴더 {{count}}개"
   },
   "feedback": {
     "button": "의견 보내기",

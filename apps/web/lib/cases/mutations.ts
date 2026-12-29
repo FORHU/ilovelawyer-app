@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import i18next from "i18next"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
@@ -572,7 +573,7 @@ export async function runTrackedUpload({
 
 /** "3 files" or the one file's name, for an upload panel row. */
 function filesLabel(files: File[]): string {
-  return files.length === 1 ? files[0]!.name : `${files.length} files`
+  return files.length === 1 ? files[0]!.name : i18next.t("uploads.fileCount", { ns: "common", count: files.length })
 }
 
 /** Uploads any number of files to a case, through uploadFilesInChunks (the lawyer upload
