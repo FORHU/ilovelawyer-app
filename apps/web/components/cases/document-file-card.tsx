@@ -4,6 +4,7 @@ import { Archive, ArchiveRestore, FileText, FolderInput, Loader2, Trash2 } from 
 import { useTranslation } from "react-i18next"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { RagStatusBadge } from "@/components/cases/rag-status-badge"
+import { VideoAnalysisBadge } from "@/components/cases/video-analysis-badge"
 import type { UserDocument } from "@/lib/cases/mutations"
 import { formatBytes } from "@/lib/cases/upload-batch"
 
@@ -169,7 +170,10 @@ export function DocumentFileCard({
       )}
       {doc.fileSize != null && <span className="-mt-1.5 text-[11px] tabular-nums text-muted-foreground">{formatBytes(doc.fileSize)}</span>}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <RagStatusBadge status={doc.ragStatus} documentId={doc.id} />
+        <div className="flex flex-wrap items-center gap-1">
+          <RagStatusBadge status={doc.ragStatus} documentId={doc.id} />
+          <VideoAnalysisBadge doc={doc} />
+        </div>
         {!selectable && (
           <Tooltip>
             <TooltipTrigger asChild>

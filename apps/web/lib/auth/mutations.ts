@@ -474,7 +474,13 @@ export function useStartTrialMutation() {
   })
 }
 
-export function useLogoutMutation() {
+/** For a page that should stay put once the session is gone (the sign-up form for a lawyer
+ * invitation, which would otherwise lose its link): `onSignedOut` replaces the move to /login, and
+ * `keepQuery` spares the page's own account-free queries from the cache clear. */
+export function useLogoutMutation({
+  onSignedOut,
+  keepQuery,
+}: { onSignedOut?: () => void; keepQuery?: (queryKey: readonly unknown[]) => boolean } = {}) {
   const router = useRouter()
   const clearAuth = useAuthStore((s) => s.clearAuth)
   const queryClient = useQueryClient()
@@ -493,10 +499,12 @@ export function useLogoutMutation() {
       // Without this, every query keyed independently of the user (e.g. userKeys.me())
       // keeps serving the just-logged-out account's cached data/error to whichever
       // account logs in next in the same tab, instead of refetching for the new session.
-      queryClient.clear()
+      if (keepQuery) queryClient.removeQueries({ predicate: (query) => !keepQuery(query.queryKey) })
+      else queryClient.clear()
       // The guide's conversation and any open tour belong to the account that just left.
       useTourStore.getState().reset()
-      router.push("/login")
+      if (onSignedOut) onSignedOut()
+      else router.push("/login")
     },
   })
 }

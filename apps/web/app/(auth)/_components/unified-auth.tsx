@@ -21,6 +21,7 @@ import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { useCaseLawyerInviteLookupQuery } from "@/lib/auth/case-lawyer-invite";
 import { LAWYER_INVITE_PARAM, useLawyerInviteLookupQuery } from "@/lib/auth/lawyer-invite";
 import { resolveInviteBannerState, resolveLawyerInviteBanner, resolvePostAuthDestination, resolveRedeemableInviteToken } from "./post-auth-invite";
+import { useReplacedSession } from "./replaced-session";
 
 import {
   sanitizeNextPath,
@@ -33,6 +34,7 @@ import {
   useLoginMutation,
   useSendOtpMutation,
   useSignupMutation,
+  useLogoutMutation,
   useUpdateRequiredPasswordMutation,
   useVerifyOtpMutation,
 } from "@/lib/auth/mutations";
@@ -118,6 +120,13 @@ function UnifiedAuthContent() {
     site: tenantCodeHint,
   });
   const lawyerInviteEmail = lawyerInviteBanner.kind === "valid" ? lawyerInviteBanner.email : null;
+  // Someone else was signed in when this invite link opened (see replaced-session.tsx): say who,
+  // and offer to sign them out here, keeping the invite link and its lookup.
+  const replacedSession = useReplacedSession();
+  const signOutReplaced = useLogoutMutation({
+    onSignedOut: replacedSession.dismiss,
+    keepQuery: (queryKey) => queryKey[0] === "lawyer-invite",
+  });
   // Firm invitations use the existing email-bound organization flow.
   const firmInviteEmail = searchParams.get("invite") === "1" ? searchParams.get("email") : null;
   const canSignUp = tenantCodeHint !== "UK" || !!lawyerInviteEmail || inviteBannerState.kind === "valid" || !!firmInviteEmail;
@@ -605,7 +614,9 @@ function UnifiedAuthContent() {
           <ThemeToggle />
         </div>
 
-        <div className="w-full max-w-md flex flex-col gap-8 my-auto">
+        {/* pt-20 clears the absolute back arrow, language menu and theme toggle above. It sits on
+            the column, not on each heading, so an invite banner above the heading clears them too. */}
+        <div className="w-full max-w-md flex flex-col gap-8 my-auto pt-20">
           {inviteBannerState.kind === "valid" && (
             <div className="border border-brand-gold bg-accent px-4 py-3">
               <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
@@ -632,6 +643,27 @@ function UnifiedAuthContent() {
               </p>
             </div>
           )}
+          {lawyerInviteBanner.kind === "valid" && replacedSession.email && !otpStep && (
+            <div className="border border-border bg-accent/40 px-4 py-3 flex items-center justify-between gap-4">
+              <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                <Trans
+                  t={t}
+                  i18nKey="lawyerInvite.signedInAs"
+                  values={{ email: replacedSession.email }}
+                  components={{ bold: <span className="font-semibold text-foreground" /> }}
+                />
+              </p>
+              <button
+                type="button"
+                onClick={() => signOutReplaced.mutate()}
+                disabled={signOutReplaced.isPending}
+                className="shrink-0 text-sm font-semibold text-foreground underline underline-offset-4 hover:text-brand-gold disabled:opacity-50 transition-colors"
+                style={{ fontFamily: "Inter, sans-serif" }}
+              >
+                {t("lawyerInvite.signOut")}
+              </button>
+            </div>
+          )}
           {lawyerInviteBanner.kind === "unavailable" && !otpStep && (
             <div className="border border-border bg-accent/40 px-4 py-3">
               <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
@@ -651,7 +683,7 @@ function UnifiedAuthContent() {
 
           {otpStep ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
@@ -745,7 +777,7 @@ function UnifiedAuthContent() {
             </>
           ) : googleLinkEmail ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("googleLink.heading")}
                 </h1>
@@ -851,7 +883,7 @@ function UnifiedAuthContent() {
             </>
           ) : passwordUpdateRequired ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("forcedPasswordUpdate.heading")}
                 </h1>
@@ -993,7 +1025,7 @@ function UnifiedAuthContent() {
             </>
           ) : (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >

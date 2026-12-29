@@ -24,4 +24,17 @@ describe("resolveSignedInAuthPageAction", () => {
   it("ignores an empty caseInviteToken", () => {
     expect(action("caseInviteToken=")).toBe("redirect")
   })
+
+  it("checks the signed-in address against an admin's ?lawyerInvite= link, so the invite isn't dropped", () => {
+    expect(action("lawyerInvite=tok-1")).toBe("check-lawyer-invite")
+    expect(action("lawyerInvite=tok-1&tab=signup&next=/homepage")).toBe("check-lawyer-invite")
+  })
+
+  it("checks the lawyer invite's own email, not a ?email= alongside it", () => {
+    expect(action("lawyerInvite=tok-1&email=a%40b.com")).toBe("check-lawyer-invite")
+  })
+
+  it("ignores an empty lawyerInvite", () => {
+    expect(action("lawyerInvite=")).toBe("redirect")
+  })
 })
