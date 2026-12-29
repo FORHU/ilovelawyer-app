@@ -277,7 +277,8 @@
     "ragReady": "준비됨",
     "ragReadyHint": "채팅에서 이 문서를 검색할 수 있습니다.",
     "ragFailed": "색인 실패",
-    "ragFailedHint": "파일은 저장되었지만 아직 채팅에서 검색할 수 없습니다."
+    "ragFailedHint": "파일은 저장되었지만 아직 채팅에서 검색할 수 없습니다.",
+    "alreadyUploading_other": "{{count}}개 파일은 이미 업로드 중이라 다시 추가하지 않았습니다."
   },
   "chat": {
     "emptyHeading": "{{caseName}}에 대해 질문하기",

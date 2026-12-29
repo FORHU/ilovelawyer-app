@@ -44,6 +44,7 @@ import type { ProposedEdit } from "@/lib/chat/proposed-edit";
 import { ConfidenceLegend, ConfidenceViewToggle } from "@/components/chat/confidence-view";
 import { confidenceSpansOf, type ConfidenceSpan } from "@/lib/chat/confidence";
 import { MessageAttachments, type MessageAttachment } from "@/components/chat/message-attachments";
+import { withoutQueued } from "@/lib/uploads/queued-files";
 import FilePreviewModal from "@/components/chat/file-preview-modal";
 import { MindMap } from "@/components/chat/mind-map";
 import { DocumentViewerProvider } from "@/components/shared/document-viewer";
@@ -504,6 +505,26 @@ export default function ConsultationChat({
       doc?: { id: string; name: string; aiSummary: string | null; ragStatus?: "PENDING" | "READY" | "FAILED" };
     }>
   >([]);
+  // The queue as of the last change, for telling a second copy of a queued file apart before
+  // this render's queuedFiles catches up (a drop while the picker is open, then Open; #1212).
+  const queuedFilesRef = useRef(queuedFiles);
+  useEffect(() => {
+    queuedFilesRef.current = queuedFiles;
+  }, [queuedFiles]);
+  /** `entries` minus the files already queued, with a note saying how many were skipped. */
+  const notQueuedYet = <T extends { file: File; dir?: string }>(entries: T[]): T[] => {
+    const fresh = withoutQueued(queuedFilesRef.current, entries);
+    const skipped = entries.length - fresh.length;
+    if (skipped > 0) {
+      toast.info(
+        t("input.alreadyAttached", {
+          defaultValue: `${skipped} file(s) were already attached, so they weren't added again.`,
+          count: skipped,
+        })
+      );
+    }
+    return fresh;
+  };
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
@@ -1380,18 +1401,18 @@ export default function ConsultationChat({
     }
 
 
+    const notQueued = notQueuedYet(withinBatchLimit.map((file) => ({ file }))).map((e) => e.file);
     const remaining = Math.max(0, MAX_ATTACHED_FILES - attachmentCount);
-    const accepted = withinBatchLimit.slice(0, remaining);
-    if (accepted.length < withinBatchLimit.length) {
+    const accepted = notQueued.slice(0, remaining);
+    if (accepted.length < notQueued.length) {
       toast.warning(
         t("input.attachmentLimitHit", { defaultValue: `Only ${MAX_ATTACHED_FILES} files can be attached at once — the rest weren't added.`, max: MAX_ATTACHED_FILES })
       );
     }
     if (accepted.length === 0) return;
-    setQueuedFiles((prev) => [
-      ...prev,
-      ...accepted.map((file) => ({ id: generateId(), file, status: "pending" as const })),
-    ]);
+    const entries = accepted.map((file) => ({ id: generateId(), file, status: "pending" as const }));
+    queuedFilesRef.current = [...queuedFilesRef.current, ...entries];
+    setQueuedFiles((prev) => [...prev, ...withoutQueued(prev, entries)]);
   };
 
   // Attaches a whole folder (picked or dropped) as one chip. Its files keep their folder paths
@@ -1420,12 +1441,14 @@ export default function ConsultationChat({
     }
     if (accepted.length === 0) return;
     const keep = new Set(accepted);
-    setQueuedFiles((prev) => [
-      ...prev,
-      ...collected.files
+    const entries = notQueuedYet(
+      collected.files
         .filter((f) => keep.has(f.file))
         .map(({ file, dir }) => ({ id: generateId(), file, dir: dir || undefined, status: "pending" as const })),
-    ]);
+    );
+    if (entries.length === 0) return;
+    queuedFilesRef.current = [...queuedFilesRef.current, ...entries];
+    setQueuedFiles((prev) => [...prev, ...withoutQueued(prev, entries)]);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

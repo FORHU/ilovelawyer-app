@@ -135,7 +135,9 @@
     "ragReadyHint": "Maaaring hanapin ng chat ang dokumentong ito.",
     "ragFailed": "Hindi na-index",
     "ragFailedHint": "Naka-save ang file, pero hindi pa ito mahahanap ng chat.",
-    "backToDocuments": "Bumalik sa mga dokumento"
+    "backToDocuments": "Bumalik sa mga dokumento",
+    "alreadyUploading_one": "{{count}} file ay ina-upload na, kaya hindi na ito idinagdag ulit.",
+    "alreadyUploading_other": "{{count}} file ay ina-upload na, kaya hindi na idinagdag ulit."
   },
   "chat": {
     "emptyHeading": "Magtanong tungkol sa {{caseName}}",

@@ -67,6 +67,8 @@
     "folderProgress": "{{done}} of {{count}}",
     "folderFiles": "{{count}} files",
     "chooseFolder": "Or choose a folder",
+    "alreadyAttached_one": "{{count}} file was already attached, so it wasn't added again.",
+    "alreadyAttached_other": "{{count}} files were already attached, so they weren't added again.",
     "folderFilesSkipped": "{{count}} file(s) skipped — unsupported type.",
     "heading": "III. Evidentiary Submissions",
     "subheading": "Attach any documents to be indexed with this filing.",
