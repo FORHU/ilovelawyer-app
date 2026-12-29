@@ -192,9 +192,12 @@ export default function OrganizationPage() {
     return currentRole === "OWNER" ? ["OWNER", ...GRANTABLE_ROLES] : GRANTABLE_ROLES;
   }
 
+  // Mirrors the backend's changeMemberRole authorization: an ADMIN may change a MANAGER's or a
+  // MEMBER's role, but only an OWNER may change an ADMIN's or another OWNER's.
   function canEditMemberRole(member: { userId: string; role: OrganizationRole; status: string }): boolean {
     if (!canManageOrg || member.userId === currentUserId || member.status !== "ACCEPTED") return false;
     if (member.role === "OWNER" && (!isOwner || acceptedOwnerCount <= 1)) return false;
+    if (member.role === "ADMIN" && !isOwner) return false;
     return true;
   }
 
