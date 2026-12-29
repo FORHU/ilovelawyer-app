@@ -410,7 +410,12 @@
     "topicsLoading": "주제를 불러오는 중…",
     "tileUpdating": "업데이트 중…",
     "confidenceTitle": "이 답변의 출처",
-    "confidenceOnly": "신뢰도 보기"
+    "confidenceOnly": "신뢰도 보기",
+    "dataTableFinding_LEGAL_ISSUE": "법적 쟁점",
+    "dataTableFinding_WEAKNESS": "약점",
+    "dataTableFinding_STRENGTH": "강점",
+    "dataTableFinding_ATTACK_STRATEGY": "공격 전략",
+    "dataTableFinding_DEFENSE_STRATEGY": "방어 전략"
   },
   "mindMapExpand": {
     "button": "확장",

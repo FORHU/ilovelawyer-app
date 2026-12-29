@@ -294,7 +294,8 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     });
     snap.damages.forEach((d) => {
       rows.push({
-        type: `${t("workspace.dataTableTypeDamage")} · ${formatCategory(d.kind)}`,
+        // The kind alone: "Damage · Damage" said the same word twice.
+        type: d.kind === "REMEDY" ? tTerminal("damageKindRemedy") : tTerminal("damageKindDamage"),
         label: d.title,
         detail: d.amount != null ? formatMoney(d.amount, snap.damagesSummary.currency) : "—",
       });
@@ -314,7 +315,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     );
     findingsByCategory.forEach((f) => {
       rows.push({
-        type: formatCategory(f.category),
+        type: t(`workspace.dataTableFinding_${f.category}`, { defaultValue: formatCategory(f.category) }),
         label: f.label,
         // The finding's own sub-line (burden, the work that would close it, the document
         // reference) and the document it's drawn from — "AI-generated" on every row said nothing.
@@ -324,7 +325,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
       });
     });
     return rows;
-  }, [snapshotQuery.data, t]);
+  }, [snapshotQuery.data, t, tTerminal]);
   // Unconditional (not gated on the tile being open) so a map can start generating in the
   // background the moment a consultation exists — see the auto-generate effect below — and the
   // collapsed tile itself can show a "Generating…" spinner before the user ever opens it.

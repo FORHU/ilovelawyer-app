@@ -450,7 +450,12 @@
     "topicsLoading": "Loading topics…",
     "tileUpdating": "Updating…",
     "confidenceTitle": "Where this answer came from",
-    "confidenceOnly": "Confidence view"
+    "confidenceOnly": "Confidence view",
+    "dataTableFinding_LEGAL_ISSUE": "Legal Issue",
+    "dataTableFinding_WEAKNESS": "Weakness",
+    "dataTableFinding_STRENGTH": "Strength",
+    "dataTableFinding_ATTACK_STRATEGY": "Attack Strategy",
+    "dataTableFinding_DEFENSE_STRATEGY": "Defense Strategy"
   },
   "mindMapExpand": {
     "button": "Expand",
