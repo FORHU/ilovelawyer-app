@@ -164,5 +164,9 @@
   "uiLabels": {
     "required": "필수",
     "close": "닫기"
-  }
+  },
+  "pagination": {
+    "label": "페이지 이동"
+  },
+  "loading": "불러오는 중"
 }

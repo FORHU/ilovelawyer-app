@@ -807,5 +807,14 @@
   "row": {
     "openInWorkspace": "Open {{caseName}}’s Workspace",
     "openInTerminal": "Open {{caseName}} in the Legal Terminal"
-  }
+  },
+  "audioPlayer": {
+    "close": "Close player",
+    "seek": "Seek audio",
+    "speed": "Playback speed {{rate}}×, change speed",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "download": "Download audio"
+  },
+  "clearSearch": "Clear search"
 }

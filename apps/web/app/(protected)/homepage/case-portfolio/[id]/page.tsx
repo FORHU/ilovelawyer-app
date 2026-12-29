@@ -801,7 +801,7 @@ function IssuesFooter({
     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
       <span>{t("overview.showingRange", { first, last, total })}</span>
       {totalPages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center gap-0.5">
+        <nav aria-label={t("pagination.label", { ns: "common" })} className="flex items-center gap-0.5">
           <button type="button" disabled={page === 1} onClick={() => onPageChange(page - 1)} aria-label={t("pagination.previous")} className={`${pageBtn} hover:text-foreground`}>
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
