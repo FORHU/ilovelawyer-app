@@ -4,6 +4,7 @@ import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme, type ThemeProviderProps } from "next-themes"
 import { Sun, Moon } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
+import { useTranslation } from "react-i18next"
 
 // ThemeProviderProps extends React.PropsWithChildren in next-themes's own .d.ts, but under
 // this project's installed @types/react, JSX children-checking against that type still
@@ -27,6 +28,7 @@ function ThemeProvider({ children, ...props }: ThemeProviderProps & { children?:
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
+  const { t } = useTranslation("common")
   const [mounted, setMounted] = React.useState(false)
 
   // Forces a client-only re-render after mount so resolvedTheme matches the client,
@@ -36,7 +38,7 @@ function ThemeToggle() {
 
   if (!mounted) return <div className="w-8 h-8" />
 
-  const label = resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+  const label = resolvedTheme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")
 
   return (
     <Tooltip>

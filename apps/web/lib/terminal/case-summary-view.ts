@@ -67,6 +67,10 @@ function nextDeadline(snapshot: CaseSnapshot, now: Date): SummaryView["deadline"
   const raw = next ? ("dateTime" in next ? next.dateTime : next.occurredOn) : null
   const due = raw ? new Date(raw) : null
   if (!due || Number.isNaN(due.getTime())) return null
+  // With no upcoming date the API falls back to the case's earliest dated event, a fact that has
+  // already happened (a lease signed two years ago), which isn't a deadline: the tile showed it
+  // as "1069 days overdue". Only a date still ahead counts as the next deadline here.
+  if (startOfDay(due) < startOfDay(now)) return null
   return {
     days: Math.round((startOfDay(due) - startOfDay(now)) / DAY),
     dueISO: due.toISOString(),

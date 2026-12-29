@@ -24,6 +24,21 @@ export function formatMinutes(minutes: number): string {
   return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
+/** How a time reads in the list and on the trigger, in the display language: "2:30 PM" in
+ * English, "오후 2:30" in Korean (오전/오후 come first in Korean). */
+export function formatMinutesForLanguage(minutes: number, language: string | undefined): string {
+  if (!language?.startsWith("ko")) return formatMinutes(minutes);
+  const hour = Math.floor(minutes / 60);
+  const minute = minutes % 60;
+  return `${hour < 12 ? "오전" : "오후"} ${hour % 12 || 12}:${String(minute).padStart(2, "0")}`;
+}
+
+/** What the type-a-time field holds for a time. Korean has no AM/PM letters to type, so the
+ * field takes 24-hour "14:30" there, which parseTypedTime already reads. */
+export function formatTypedMinutes(minutes: number, language: string | undefined): string {
+  return language?.startsWith("ko") ? toValue(minutes) : formatMinutes(minutes);
+}
+
 /** Every quarter hour of the day, plus `extra` when it falls between steps — an
  * appointment saved at e.g. 10:07 still needs a selectable row to show as selected. */
 export function buildSlots(extra: number | null): number[] {

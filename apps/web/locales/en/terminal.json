@@ -1557,5 +1557,19 @@
       "jurisdiction": "Jurisdiction"
     },
     "restoresAll": "Undo puts it back with everything attached to it."
-  }
+  },
+  "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}.",
+  "claimCategory": {
+    "grounded": "Grounded in case data",
+    "inference": "AI inference",
+    "unsupported": "Unsupported",
+    "unlabeled": "Unlabeled"
+  },
+  "theoryStatus_DRAFT": "Draft",
+  "theoryStatus_ACTIVE": "Active",
+  "theoryStatus_RETIRED": "Retired",
+  "traceSource_missingEvidence": "Missing evidence",
+  "traceSource_crossExamination": "Cross-examination",
+  "untitledLayoutNumbered": "Untitled {{n}}",
+  "deadlinesComingSoon": "Deadline calculation isn't available on this site yet."
 }

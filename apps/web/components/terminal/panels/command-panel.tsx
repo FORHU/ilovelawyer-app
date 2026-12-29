@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { partyDesignationLabelKey } from "@/lib/cases/party-designations"
 import { ArrowDown, ArrowUp, Plus } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
@@ -328,7 +329,13 @@ export function CommandPanel({
           <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
             {view.parties.map((party) => (
               <div key={party.id} className="rounded-2xl border border-border p-3">
-                {party.designation ? <p className={labelTextClass}>{party.designation}</p> : null}
+                {party.designation ? (
+                  <p className={labelTextClass}>
+                    {partyDesignationLabelKey(party.designation)
+                      ? t(partyDesignationLabelKey(party.designation) as string, { ns: "create-case" })
+                      : party.designation}
+                  </p>
+                ) : null}
                 <p className="mt-1 text-[13px] leading-snug font-semibold text-foreground">{party.name}</p>
                 {party.descriptor ? <p className={cn("mt-0.5", secondaryTextClass)}>{party.descriptor}</p> : null}
               </div>

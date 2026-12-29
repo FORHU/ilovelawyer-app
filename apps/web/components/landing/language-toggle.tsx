@@ -3,19 +3,21 @@
 import { LANGUAGE_LABELS } from "@/lib/i18n/languages";
 import { useTenantLanguages } from "@/lib/i18n/use-tenant-languages";
 import { useLanguageStore } from "@/lib/store/language.store";
+import { useTranslation } from "react-i18next";
 
 // A flat, always-visible switch between the site's display languages for the landing navbar. The
 // dropdown LanguageSwitcher is built for the app's light headers; this one takes its colour from
 // the surrounding text (`currentColor`), so it reads the same over the hero and on the frosted bar.
 export function LandingLanguageToggle({ className = "" }: { className?: string }) {
   const languages = useTenantLanguages();
+  const { t } = useTranslation("common");
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
 
   if (languages.length <= 1) return null;
 
   return (
-    <div role="group" aria-label="Display language" className={`flex items-center gap-1 text-xs ${className}`}>
+    <div role="group" aria-label={t("languageSwitcher.groupLabel")} className={`flex items-center gap-1 text-xs ${className}`}>
       {languages.map((lang, i) => (
         <span key={lang} className="flex items-center gap-1">
           {i > 0 && <span aria-hidden className="opacity-40">/</span>}

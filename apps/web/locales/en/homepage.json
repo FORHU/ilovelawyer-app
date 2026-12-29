@@ -86,7 +86,15 @@
     "trialCreateAccount": "Create account",
     "freeCreditSpent": "You've used your free AI credit, so new questions can't be sent.",
     "alreadyAttached_one": "{{count}} file was already attached, so it wasn't added again.",
-    "alreadyAttached_other": "{{count}} files were already attached, so they weren't added again."
+    "alreadyAttached_other": "{{count}} files were already attached, so they weren't added again.",
+    "attachmentBusy": "Wait for the current response to finish before attaching files.",
+    "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}.",
+    "attachmentLimitHit": "Only {{max}} files can be attached at once — the rest weren't added.",
+    "voiceMessageTitle": "Voice message",
+    "transcriptionFailed": "Couldn't transcribe that recording. It's still saved on the Transcription page.",
+    "voiceLabel": "Voice",
+    "cancelRecording": "Cancel recording",
+    "sendLabel": "Send"
   },
   "microphoneError": "Microphone access is required to record. Please allow microphone permissions and try again.",
   "sendError": "Something went wrong. Please try again.",
@@ -155,7 +163,8 @@
     "scheduleDateLabel": "Date",
     "scheduleTimeLabel": "Time",
     "scheduleSubmit": "Schedule",
-    "scheduling": "Scheduling…"
+    "scheduling": "Scheduling…",
+    "authoritiesCited": "authorities cited"
   },
   "mindMap": {
     "chatTab": "Chat",
@@ -182,7 +191,21 @@
     "time": "Time",
     "generate": "Generate timeline",
     "generating": "Generating…",
-    "generateError": "Last generation failed."
+    "generateError": "Last generation failed.",
+    "optional": "optional",
+    "sourceDoc": "Source document",
+    "noDoc": "No source document",
+    "page": "Page",
+    "cancel": "Cancel",
+    "save": "Save",
+    "editDate": "Edit date",
+    "errTitle": "Enter a title for the event.",
+    "errDate": "Choose the date it happened.",
+    "errPage": "Enter a page inside the document.",
+    "addHint": "Record a dated fact for this case. Link it to the document that proves it.",
+    "addTitleLabel": "Event title",
+    "addTitlePh": "e.g. Termination letter issued",
+    "addFailed": "Could not add the event. Try again."
   },
   "email": {
     "action": "Email",
@@ -259,7 +282,8 @@
     "restore": "Restore",
     "restoreCancelDeletion": "Restore and cancel deletion",
     "loadingPreview": "Loading preview…",
-    "previewEmpty": "This consultation has no messages."
+    "previewEmpty": "This consultation has no messages.",
+    "organization": "Organization"
   },
   "grounding": {
     "summary": "{{checked}} claims checked against the bundle · {{problems}} need attention",

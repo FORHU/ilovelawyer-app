@@ -177,13 +177,13 @@ function ResetPasswordContent() {
                       <button
                         type="button"
                         onClick={() => setShowNew(!showNew)}
-                        aria-label={showNew ? "Hide password" : "Show password"}
+                        aria-label={showNew ? t("hidePassword") : t("showPassword")}
                         className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>{showNew ? "Hide password" : "Show password"}</TooltipContent>
+                    <TooltipContent>{showNew ? t("hidePassword") : t("showPassword")}</TooltipContent>
                   </Tooltip>
                 </div>
                 {newPassword && (
@@ -219,13 +219,13 @@ function ResetPasswordContent() {
                       <button
                         type="button"
                         onClick={() => setShowConfirm(!showConfirm)}
-                        aria-label={showConfirm ? "Hide password" : "Show password"}
+                        aria-label={showConfirm ? t("hidePassword") : t("showPassword")}
                         className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>{showConfirm ? "Hide password" : "Show password"}</TooltipContent>
+                    <TooltipContent>{showConfirm ? t("hidePassword") : t("showPassword")}</TooltipContent>
                   </Tooltip>
                 </div>
                 {confirmPassword && !passwordsMatch && (

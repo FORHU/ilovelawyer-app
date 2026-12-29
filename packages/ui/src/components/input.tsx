@@ -1,7 +1,10 @@
+"use client"
+
 import * as React from "react"
 import { AlertCircle } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
+import { useUiLabels } from "@workspace/ui/components/ui-labels"
 
 /**
  * The bare styled input, extracted from edit-case-modal.tsx's field recipe — the most-used
@@ -32,11 +35,12 @@ Input.displayName = "Input"
 
 /** The one required-field marker: a red asterisk for sighted users, "(required)" for screen
  * readers. Drop it inside any label; `srLabel` is only for non-English call sites. */
-function RequiredMark({ srLabel = "required" }: { srLabel?: string }) {
+function RequiredMark({ srLabel }: { srLabel?: string }) {
+  const labels = useUiLabels()
   return (
     <>
       <span aria-hidden="true" className="ml-0.5 normal-case text-danger">*</span>
-      <span className="sr-only"> ({srLabel})</span>
+      <span className="sr-only"> ({srLabel ?? labels.required})</span>
     </>
   )
 }

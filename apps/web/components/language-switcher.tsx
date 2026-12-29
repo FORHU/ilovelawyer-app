@@ -6,6 +6,7 @@ import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from "@/lib/i18n/languages"
 import { useLanguageStore } from "@/lib/store/language.store"
 import { useTenantLanguages } from "@/lib/i18n/use-tenant-languages"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
+import { useTranslation } from "react-i18next"
 
 /**
  * Display Language switcher. Styling is intentionally minimal (inherits
@@ -33,6 +34,7 @@ export function LanguageSwitcher({
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const languages = useTenantLanguages()
+  const { t } = useTranslation("common")
 
   useEffect(() => {
     if (!isOpen) return
@@ -72,7 +74,7 @@ export function LanguageSwitcher({
           } opacity-60 hover:opacity-100 transition-opacity cursor-pointer`}
           aria-haspopup="menu"
           aria-expanded={isOpen}
-          aria-label="Change display language"
+          aria-label={t("languageSwitcher.label")}
         >
           <Globe className="w-4 h-4" aria-hidden="true" />
           <span className={collapseLabel ? "hidden xl:inline" : undefined}>{LANGUAGE_LABELS[language]}</span>
@@ -82,7 +84,7 @@ export function LanguageSwitcher({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent>Change display language</TooltipContent>
+      <TooltipContent>{t("languageSwitcher.label")}</TooltipContent>
     </Tooltip>
   )
 

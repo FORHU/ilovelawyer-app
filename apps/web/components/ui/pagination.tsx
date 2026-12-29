@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, ChevronsRight, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { useTranslation } from "react-i18next";
 
 // Shared by CursorPagination's consumers: to keep the window below actually centered
 // (rather than trailing behind, current pinned to the right edge) a cursor-paginated list
@@ -63,6 +64,7 @@ const numberButtonActive =
   "inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-foreground text-[12px] font-semibold text-background cursor-default";
 
 export function Pagination({ page, totalPages, onPageChange, labels, className }: PaginationProps) {
+  const { t } = useTranslation("common");
   if (totalPages <= 1) return null;
 
   const range = buildPageWindow(page, totalPages, true);
@@ -71,7 +73,7 @@ export function Pagination({ page, totalPages, onPageChange, labels, className }
   const mobileRange = new Set(buildPageWindow(page, totalPages, true, 3));
 
   return (
-    <nav aria-label="Pagination" className={`flex items-center gap-1 sm:gap-2 sm:flex-wrap ${className ?? ""}`}>
+    <nav aria-label={t("pagination.label")} className={`flex items-center gap-1 sm:gap-2 sm:flex-wrap ${className ?? ""}`}>
       <Tooltip>
         <TooltipTrigger asChild>
           <button
@@ -178,13 +180,14 @@ export function CursorPagination({
   labels,
   className,
 }: CursorPaginationProps) {
+  const { t } = useTranslation("common");
   if (pageCount <= 1 && !hasMore && pageIndex === 0) return null;
 
   const range = buildCursorWindow(pageIndex + 1, pageCount, hasMore);
   const mobileRange = new Set(buildCursorWindow(pageIndex + 1, pageCount, hasMore, 3));
 
   return (
-    <nav aria-label="Pagination" className={`flex items-center gap-1 sm:gap-2 sm:flex-wrap ${className ?? ""}`}>
+    <nav aria-label={t("pagination.label")} className={`flex items-center gap-1 sm:gap-2 sm:flex-wrap ${className ?? ""}`}>
       <Tooltip>
         <TooltipTrigger asChild>
           <button
