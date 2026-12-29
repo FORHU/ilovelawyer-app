@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/popover"
 import CustomSelect from "@/components/ui/custom-select"
 import { useDateLocale, useWeekStartsOn } from "@/lib/i18n/date-locale"
+import { useDayPickerLocale } from "@/lib/i18n/day-picker-locale"
 
 /** Action groups the log can be narrowed to — prefixes of the API's SECURITY_AUDIT_ACTIONS. */
 const CATEGORIES = [
@@ -68,6 +69,7 @@ export function AuditLogFilters({
   const { t } = useTranslation("organization")
   const locale = useDateLocale()
   const weekStartsOn = useWeekStartsOn()
+  const dayPickerLocale = useDayPickerLocale()
   const [dateOpen, setDateOpen] = useState(false)
 
   const formatDay = (date: Date) =>
@@ -156,6 +158,7 @@ export function AuditLogFilters({
                 </button>
               </div>
               <Calendar
+                locale={dayPickerLocale}
                 mode="range"
                 selected={range}
                 defaultMonth={range?.from}

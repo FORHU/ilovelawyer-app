@@ -8,7 +8,8 @@ import { cn } from "@workspace/ui/lib/utils";
 import {
   TYPED_TIME_MAX_LENGTH,
   buildSlots,
-  formatMinutes,
+  formatMinutesForLanguage,
+  formatTypedMinutes,
   maskTypedTime,
   nextQuarterHour,
   parseTypedTime,
@@ -38,7 +39,7 @@ type TimePickerProps = {
 export function TimePicker({
   value,
   onChange,
-  placeholder = "Select time",
+  placeholder,
   "aria-label": ariaLabel,
   className,
   invalid,
@@ -47,7 +48,9 @@ export function TimePicker({
   dateLabel,
   align = "start",
 }: TimePickerProps) {
-  const { t } = useTranslation("calendar");
+  const { t, i18n } = useTranslation("calendar");
+  const language = i18n.language;
+  const display = (minutes: number) => formatMinutesForLanguage(minutes, language);
   const [open, setOpen] = React.useState(false);
   // What's highlighted in the list / typed in the footer; only written back on Set.
   const [pending, setPending] = React.useState<number | null>(null);
@@ -96,7 +99,7 @@ export function TimePicker({
   const min = minTime ? toMinutes(minTime) : null;
   const slots = React.useMemo(() => buildSlots(current), [current]);
   const isDisabled = (minutes: number) => min !== null && minutes <= min;
-  const fieldLabel = ariaLabel ?? placeholder;
+  const fieldLabel = ariaLabel ?? placeholder ?? t("timePicker.selectTime");
   const typedId = React.useId();
   const dateId = React.useId();
 
@@ -111,7 +114,7 @@ export function TimePicker({
     setOpen(next);
     if (!next) return;
     setPending(current);
-    setTyped(current !== null ? formatMinutes(current) : "");
+    setTyped(current !== null ? formatTypedMinutes(current, language) : "");
     setError(null);
     const anchor = current ?? (min !== null ? min + 60 : nextQuarterHour(new Date()));
     let index = slots.findIndex((s) => s >= anchor && !isDisabled(s));
@@ -142,7 +145,7 @@ export function TimePicker({
     const minutes = slots[index]!;
     setActiveIndex(index);
     setPending(minutes);
-    setTyped(formatMinutes(minutes));
+    setTyped(formatTypedMinutes(minutes, language));
     setError(null);
   }
 
@@ -182,7 +185,7 @@ export function TimePicker({
     if (typed.trim()) {
       const minutes = parseTypedTime(typed);
       if (minutes === null) return setError(problemMessage(typed) ?? t("timePicker.errors.invalid"));
-      if (min !== null && minutes <= min) return setError(t("timePicker.errors.after", { time: formatMinutes(min) }));
+      if (min !== null && minutes <= min) return setError(t("timePicker.errors.after", { time: display(min) }));
       return commit(minutes);
     }
     if (pending !== null) return commit(pending);
@@ -203,7 +206,7 @@ export function TimePicker({
             className
           )}
         >
-          {current !== null ? formatMinutes(current) : placeholder}
+          {current !== null ? display(current) : (placeholder ?? t("timePicker.selectTime"))}
           <Clock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
       </PopoverTrigger>
@@ -273,7 +276,7 @@ export function TimePicker({
                         )
                 )}
               >
-                {formatMinutes(minutes)}
+                {display(minutes)}
                 {showDuration && min !== null && minutes > min && (
                   <span
                     className={cn(
@@ -328,7 +331,7 @@ export function TimePicker({
                 }}
                 onBlur={() => {
                   const minutes = parseTypedTime(typed);
-                  if (minutes !== null && !typedTimeProblem(typed)) setTyped(formatMinutes(minutes));
+                  if (minutes !== null && !typedTimeProblem(typed)) setTyped(formatTypedMinutes(minutes, language));
                 }}
                 className="w-full min-w-0 rounded-md border border-transparent bg-muted px-2 py-1.5 text-[13px] text-foreground tabular-nums outline-none placeholder:text-muted-foreground focus:border-ring focus:bg-transparent aria-invalid:border-destructive dark:bg-overlay-hover"
               />
