@@ -565,12 +565,12 @@ export default function CaseManagerDashboard() {
                     type="button"
                     onClick={() => setSearchQuery("")}
                     className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label="Clear search"
+                    aria-label={t("clearSearch")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Clear search</TooltipContent>
+                <TooltipContent>{t("clearSearch")}</TooltipContent>
               </Tooltip>
             )}
           </div>

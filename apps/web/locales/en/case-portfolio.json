@@ -762,5 +762,14 @@
       "PAGIBIG": "{{count}} Pag-IBIG",
       "KR_RESIDENT": "{{count}} resident number"
     }
-  }
+  },
+  "audioPlayer": {
+    "close": "Close player",
+    "seek": "Seek audio",
+    "speed": "Playback speed {{rate}}×, change speed",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "download": "Download audio"
+  },
+  "clearSearch": "Clear search"
 }

@@ -232,7 +232,7 @@ function ErrorBanner({ message, onDismiss }: { message: string; onDismiss: () =>
       <p className="text-xs">{message}</p>
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" onClick={onDismiss} className="ml-auto cursor-pointer text-red-700 hover:text-red-900 dark:text-red-300 dark:hover:text-red-100" aria-label="Dismiss error">
+          <button type="button" onClick={onDismiss} className="ml-auto cursor-pointer text-red-700 hover:text-red-900 dark:text-red-300 dark:hover:text-red-100" aria-label={t("dismissError")}>
             <X className="size-3.5" />
           </button>
         </TooltipTrigger>

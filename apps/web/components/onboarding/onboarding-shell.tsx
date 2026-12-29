@@ -74,9 +74,10 @@ export function OnboardingShell({
 /** Setup's loading state: the same layout with a small spinner where the step will be, so moving
  * between steps (and the checks before them) never flashes the full-screen loader. */
 export function OnboardingLoading() {
+  const { t } = useTranslation("common");
   return (
     <OnboardingShell>
-      <div className="flex justify-center py-16 text-muted-foreground" role="status" aria-label="Loading">
+      <div className="flex justify-center py-16 text-muted-foreground" role="status" aria-label={t("loading")}>
         <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
       </div>
     </OnboardingShell>

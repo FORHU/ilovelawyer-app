@@ -715,5 +715,14 @@
       "PAGIBIG": "Pag-IBIG {{count}}개",
       "KR_RESIDENT": "주민등록번호 {{count}}개"
     }
-  }
+  },
+  "audioPlayer": {
+    "close": "플레이어 닫기",
+    "seek": "재생 위치 이동",
+    "speed": "재생 속도 {{rate}}배, 속도 변경",
+    "back10": "10초 뒤로",
+    "forward10": "10초 앞으로",
+    "download": "오디오 다운로드"
+  },
+  "clearSearch": "검색어 지우기"
 }

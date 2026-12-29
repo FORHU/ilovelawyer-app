@@ -147,5 +147,9 @@
     },
     "hintComment": "Add a few words to send.",
     "limitReached": "You've reached the {{max}}-character limit."
-  }
+  },
+  "pagination": {
+    "label": "Pagination"
+  },
+  "loading": "Loading"
 }
