@@ -811,13 +811,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowLinkPw(!showLinkPw)}
-                          aria-label={showLinkPw ? "Hide password" : "Show password"}
+                          aria-label={showLinkPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showLinkPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showLinkPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showLinkPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                 </div>
@@ -916,13 +916,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowRequiredNewPw(!showRequiredNewPw)}
-                          aria-label={showRequiredNewPw ? "Hide password" : "Show password"}
+                          aria-label={showRequiredNewPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showRequiredNewPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showRequiredNewPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showRequiredNewPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                   {requiredNewPassword && (
@@ -961,13 +961,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowRequiredConfirmPw(!showRequiredConfirmPw)}
-                          aria-label={showRequiredConfirmPw ? "Hide password" : "Show password"}
+                          aria-label={showRequiredConfirmPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showRequiredConfirmPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showRequiredConfirmPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showRequiredConfirmPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                   {requiredConfirmPassword && requiredNewPassword !== requiredConfirmPassword && (
@@ -1112,13 +1112,13 @@ function UnifiedAuthContent() {
                           <button
                             type="button"
                             onClick={() => setShowSigninPw(!showSigninPw)}
-                            aria-label={showSigninPw ? "Hide password" : "Show password"}
+                            aria-label={showSigninPw ? t("hidePassword") : t("showPassword")}
                             className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                           >
                             {showSigninPw ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>{showSigninPw ? "Hide password" : "Show password"}</TooltipContent>
+                        <TooltipContent>{showSigninPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
@@ -1324,13 +1324,13 @@ function UnifiedAuthContent() {
                             <button
                               type="button"
                               onClick={() => setShowSignupPw(!showSignupPw)}
-                              aria-label={showSignupPw ? "Hide password" : "Show password"}
+                              aria-label={showSignupPw ? t("hidePassword") : t("showPassword")}
                               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                             >
                               {showSignupPw ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>{showSignupPw ? "Hide password" : "Show password"}</TooltipContent>
+                          <TooltipContent>{showSignupPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                         </Tooltip>
                         )}
                       </div>
@@ -1374,13 +1374,13 @@ function UnifiedAuthContent() {
                             <button
                               type="button"
                               onClick={() => setShowConfirmSignupPw(!showConfirmSignupPw)}
-                              aria-label={showConfirmSignupPw ? "Hide password" : "Show password"}
+                              aria-label={showConfirmSignupPw ? t("hidePassword") : t("showPassword")}
                               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                             >
                               {showConfirmSignupPw ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>{showConfirmSignupPw ? "Hide password" : "Show password"}</TooltipContent>
+                          <TooltipContent>{showConfirmSignupPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                         </Tooltip>
                         )}
                       </div>
