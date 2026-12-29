@@ -115,7 +115,8 @@
     "saveParty": "저장",
     "remove": "삭제",
     "cancel": "취소",
-    "partySaveError": "당사자를 저장하지 못했습니다. 다시 시도하세요."
+    "partySaveError": "당사자를 저장하지 못했습니다. 다시 시도하세요.",
+    "partyNameRequired": "당사자 이름을 입력하세요."
   },
   "tools": {
     "mindMap": "마인드맵",
@@ -277,7 +278,27 @@
     "ragReady": "준비됨",
     "ragReadyHint": "채팅에서 이 문서를 검색할 수 있습니다.",
     "ragFailed": "색인 실패",
-    "ragFailedHint": "파일은 저장되었지만 아직 채팅에서 검색할 수 없습니다."
+    "ragFailedHint": "파일은 저장되었지만 아직 채팅에서 검색할 수 없습니다.",
+    "videoAnalyzed": "영상 분석 완료",
+    "videoAnalyzedHint": "채팅에서 이 영상의 내용에 대해 답할 수 있습니다. 분석을 열어 보세요.",
+    "videoAnalysisTitle": "영상 분석: {{name}}",
+    "videoAnalysisNote": "AI가 영상의 화면과 소리를 바탕으로 작성했습니다. 정확하지 않을 수 있으니 각 장면을 영상과 대조해 확인하세요.",
+    "videoAnalysisLoading": "분석을 불러오는 중…",
+    "videoQueued": "영상 분석 대기 중",
+    "videoQueuedHint": "채팅에서 이미 녹취록을 검색할 수 있습니다. 영상 분석은 곧 시작됩니다.",
+    "videoRunning": "영상 분석 중 {{done}}/{{total}}",
+    "videoRunningHint": "각 부분은 분석이 끝나는 대로 채팅에 추가됩니다. 전체 영상 분석은 마지막에 진행됩니다.",
+    "videoFinal": "영상 분석 작성 중",
+    "videoFinalHint": "모든 부분을 읽었습니다. 전체 영상에 대한 분석을 작성하고 있습니다.",
+    "videoWaiting": "영상 분석 다시 시도 중",
+    "videoWaitingHint": "분석 일부가 완료되지 않았습니다. 잠시 후 다시 시도합니다.",
+    "videoHeld": "영상 분석 보류 중",
+    "videoHeldConsent": "계정 설정에서 AI 처리가 꺼져 있습니다. 이 영상을 분석하려면 AI 처리를 켜세요.",
+    "videoHeldBig": "이 영상은 약 1시간을 넘어, 관리자가 긴 영상을 허용할 때까지 대기합니다.",
+    "videoHeldLimit": "이번 달 영상 분석 한도에 도달했습니다. 다음 달에 이어서 진행됩니다.",
+    "videoFailed": "영상 분석 실패",
+    "videoFailedHint": "채팅에서 녹취록은 계속 검색할 수 있습니다. 관리자가 분석을 다시 실행할 수 있습니다.",
+    "attachmentUnsupportedType": "{{fileNames}}: 지원하지 않는 파일 형식이라 추가하지 않았습니다. 지원 형식: {{formats}}."
   },
   "chat": {
     "emptyHeading": "{{caseName}}에 대해 질문하기",
@@ -586,7 +607,8 @@
     "nobodyYet": "아직 아무와도 공유하지 않았습니다.",
     "viewOnly": "보기 전용",
     "stopSharing": "{{name}}과(와) 공유 중지",
-    "sharedOn": "{{date}} 공유"
+    "sharedOn": "{{date}} 공유",
+    "emailRequired": "공유할 사람의 이메일 주소를 입력하세요."
   },
   "confidentialBadge": "비공개",
   "confidentialTooltip": "조직 소유자와 접근 권한을 받은 사람만 이 사건을 볼 수 있습니다",

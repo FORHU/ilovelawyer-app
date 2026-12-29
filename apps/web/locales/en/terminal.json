@@ -1557,5 +1557,6 @@
       "jurisdiction": "Jurisdiction"
     },
     "restoresAll": "Undo puts it back with everything attached to it."
-  }
+  },
+  "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}."
 }
