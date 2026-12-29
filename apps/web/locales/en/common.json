@@ -158,5 +158,9 @@
   "meta": {
     "title": "ilovelawyer — Legal Intelligence Platform",
     "description": "AI-native case management, legal research, and drafting built for practicing lawyers."
+  },
+  "uiLabels": {
+    "required": "required",
+    "close": "Close"
   }
 }

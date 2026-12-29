@@ -158,5 +158,9 @@
   "meta": {
     "title": "ilovelawyer — 법률 인텔리전스 플랫폼",
     "description": "현업 변호사를 위한 AI 기반 사건 관리, 법률 리서치, 문서 작성 플랫폼입니다."
+  },
+  "uiLabels": {
+    "required": "필수",
+    "close": "닫기"
   }
 }
