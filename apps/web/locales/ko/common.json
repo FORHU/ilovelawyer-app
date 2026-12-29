@@ -147,5 +147,9 @@
     },
     "hintComment": "보내려면 몇 마디 입력하세요.",
     "limitReached": "최대 {{max}}자까지 입력할 수 있습니다."
+  },
+  "uiLabels": {
+    "required": "필수",
+    "close": "닫기"
   }
 }
