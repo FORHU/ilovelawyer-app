@@ -41,7 +41,7 @@ const TENANT_SEO: Record<TenantCode, { title: string; description: string }> = {
   },
   KR: {
     title: "변호사를 위한 AI 법률 리서치와 사건 관리 | ilovelawyer 코리아",
-    description: "변호사를 위한 AI 법률 리서치와 리걸 터미널. 임대차 사건 예시로 사건 일지를 정리하고, 대법원 판결문 원문에서 가압류와 주택 양도의 순서를 대조해 보세요.",
+    description: "변호사를 위한 AI 법률 리서치와 법률 터미널. 임대차 사건 예시로 사건 일지를 정리하고, 대법원 판결문 원문에서 가압류와 주택 양도의 순서를 대조해 보세요.",
   },
 };
 
