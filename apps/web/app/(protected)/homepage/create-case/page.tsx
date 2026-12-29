@@ -549,6 +549,9 @@ function CreateCasePageContent() {
         const newCase = await createCase({
           caseName: formData.caseTitle.trim(),
           parties: parties.length > 0 ? parties : undefined,
+          // The court / venue the lawyer typed in step 1. It used to be dropped here, so the
+          // overview, Red Team and the case brief all said no court was set.
+          jurisdiction: formData.jurisdiction.trim() || undefined,
           ukJurisdiction: formData.ukJurisdiction || undefined,
           clientSide: formData.clientSide,
           confidential: !inPortfolio && confidential ? true : undefined,
@@ -785,10 +788,6 @@ function CreateCasePageContent() {
                         value={formData.jurisdiction}
                         onChange={(e) => handleInputChange("jurisdiction", e.target.value)}
                       />
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        {t("sectionIdentity.persistenceNotice")}
-                      </p>
                     </div>
                   )}
                 </section>
