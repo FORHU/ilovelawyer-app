@@ -1513,5 +1513,6 @@
   "theoryStatus_ACTIVE": "채택",
   "theoryStatus_RETIRED": "폐기",
   "traceSource_missingEvidence": "부족한 증거",
-  "traceSource_crossExamination": "반대신문"
+  "traceSource_crossExamination": "반대신문",
+  "untitledLayoutNumbered": "제목 없음 {{n}}"
 }
