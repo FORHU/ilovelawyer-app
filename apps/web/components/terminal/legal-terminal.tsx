@@ -156,11 +156,11 @@ export default function LegalTerminal({
   )
   // Every layout made without a name is "Untitled", so two such tabs looked identical. Number the
   // second and later ones on screen ("Untitled 2"); the stored names stay as they are.
-  let untitledSeen = 0
+  const untitledIds = workspaces.filter((w) => untitledNames.has(w.name.trim())).map((w) => w.id)
   const layoutTabs = workspaces.map((w) => {
-    if (!untitledNames.has(w.name.trim())) return { id: w.id, name: w.name }
-    untitledSeen += 1
-    return { id: w.id, name: untitledSeen === 1 ? t("untitledLayout") : t("untitledLayoutNumbered", { n: untitledSeen }) }
+    const n = untitledIds.indexOf(w.id) + 1
+    if (n === 0) return { id: w.id, name: w.name }
+    return { id: w.id, name: n === 1 ? t("untitledLayout") : t("untitledLayoutNumbered", { n }) }
   })
   // Joined once here, at the Terminal's root — every useAiJobStatus(caseId, kind) call below
   // (and any panel that adds one later) shares this single case:<caseId> room membership rather

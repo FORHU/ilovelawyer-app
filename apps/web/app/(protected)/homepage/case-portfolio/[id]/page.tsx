@@ -33,7 +33,6 @@ import { DRAFT_CONSULTATION_PARAM } from "@/lib/chat/consultation-param";
 import { useMobileNavStore } from "@/lib/store/mobile-nav.store";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { useCanContributeToCase, useCanEditCase } from "@/lib/cases/permissions";
-import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { tenantCountryName } from "@/lib/i18n/country-name";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { SampleTourAutoStart } from "@/components/sample-case/sample-tour-autostart";
