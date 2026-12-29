@@ -37,6 +37,7 @@ import {
 import type { Appointment } from "@/lib/calendar/mutations";
 import { useCasesQuery } from "@/lib/cases/mutations";
 import { dateLocale, useWeekStartsOn } from "@/lib/i18n/date-locale";
+import { useDayPickerLocale } from "@/lib/i18n/day-picker-locale";
 
 // Day cells have a fixed height (see CalendarDayCell) — 1 visible item plus an overflow
 // label is what reliably fits without the cell growing or clipping mid-line.
@@ -316,6 +317,7 @@ function PlannerPanel({
   const [isCheckingOverlap, setIsCheckingOverlap] = React.useState(false);
   const { t } = useTranslation("calendar");
   const weekStartsOn = useWeekStartsOn();
+  const dayPickerLocale = useDayPickerLocale();
 
   const createAppointment = useCreateAppointmentMutation();
   const updateAppointment = useUpdateAppointmentMutation();
@@ -597,6 +599,7 @@ function PlannerPanel({
     <Card className="w-full shrink-0 backdrop-blur-sm lg:w-[340px]" size="sm">
       <CardContent className="flex flex-col gap-4">
         <Calendar
+          locale={dayPickerLocale}
           mode="single"
           selected={selectedDate}
           onSelect={(date) => date && onSelectDay(date)}
@@ -920,6 +923,7 @@ function PlannerPanel({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-auto p-2">
                     <Calendar
+                      locale={dayPickerLocale}
                       mode="single"
                       selected={editDate}
                       defaultMonth={editDate}
@@ -1168,6 +1172,7 @@ export default function CalendarPage() {
   }
   const [currentMonth, setCurrentMonth] = React.useState<Date>(() => startOfMonth(initialDateFromParam()));
   const weekStartsOn = useWeekStartsOn();
+  const dayPickerLocale = useDayPickerLocale();
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(initialDateFromParam);
 
   const from = toDateKey(startOfMonth(currentMonth));
@@ -1339,6 +1344,7 @@ export default function CalendarPage() {
               ) : (
               <CalendarItemsContext.Provider value={{ itemsByDate, selectedDate, onSelectDay: handleSelectDay }}>
                 <Calendar
+                  locale={dayPickerLocale}
                   mode="single"
                   selected={selectedDate}
                   onSelect={(date) => date && handleSelectDay(date)}
