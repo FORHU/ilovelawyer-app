@@ -1514,5 +1514,6 @@
   "theoryStatus_RETIRED": "폐기",
   "traceSource_missingEvidence": "부족한 증거",
   "traceSource_crossExamination": "반대신문",
-  "untitledLayoutNumbered": "제목 없음 {{n}}"
+  "untitledLayoutNumbered": "제목 없음 {{n}}",
+  "deadlinesComingSoon": "이 사이트에서는 아직 기한 계산을 제공하지 않습니다."
 }
