@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
-import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
 import { panelTitle } from "@/lib/terminal/panel-titles"
 import { panelShortCode, type ScreenPresetDef } from "@/lib/terminal/screen-presets"
 

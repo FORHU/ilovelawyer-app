@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
 import { panelTitle } from "@/lib/terminal/panel-titles"
 import { panelShortCode, presetDescription, presetLabel, type ScreenPresetDef } from "@/lib/terminal/screen-presets"
 import type { ArrangementValue } from "@/lib/terminal/types"

@@ -3,12 +3,7 @@
 import { useTranslation } from "react-i18next"
 import dynamic from "next/dynamic"
 import { AlertTriangle, Loader2 } from "lucide-react"
-// PANEL_TITLES lives on legal-terminal.tsx, which imports TerminalPanelBody from this file —
-// a real circular import, but a safe one: PANEL_TITLES is only read inside ChatPanel's render
-// (never at module-eval time), by which point both modules have finished initializing. The
-// same cycle already exists today via terminal-settings-sidebar.tsx importing PANEL_TITLES.
-import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
-import { panelTitle } from "@/lib/terminal/panel-titles"
+import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import type { CaseSnapshot, PanelId, SnapshotRisk } from "@/lib/terminal/types"
 
 // Each pane loads its code only when it is first shown (Legal Terminal plan, change 13): a lawyer

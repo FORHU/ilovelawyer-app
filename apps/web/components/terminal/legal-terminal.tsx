@@ -84,7 +84,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover"
 import { TerminalLoading, type TerminalData } from "@/components/terminal/terminal-data-boundary"
 
-export { PANEL_TITLES }
 
 // Local z-index scale for this file's own stacking context (the terminal-grid stage and its
 // overlays) — deliberately ordered, not arbitrary. Below `z-10`: nothing, panes sit in normal
