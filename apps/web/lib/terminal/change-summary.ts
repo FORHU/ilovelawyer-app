@@ -120,6 +120,13 @@ export interface AudioOverviewDelta {
   overviewId: string | null
 }
 
+/** Law & Precedent's AI-suggested authorities, each by its citation (a case with its name). */
+export interface LawPrecedentDelta {
+  status: PaneStatus
+  added: string[]
+  removed: string[]
+}
+
 export interface CaseChangeDeltas {
   contradictions?: ContradictionsDelta | PaneNotRun
   findings?: FindingsDelta | PaneNotRun
@@ -132,6 +139,7 @@ export interface CaseChangeDeltas {
   theory?: TheoryDelta | PaneNotRun
   mindMap?: MindMapDelta | PaneNotRun
   audioOverview?: AudioOverviewDelta | PaneNotRun
+  lawPrecedent?: LawPrecedentDelta | PaneNotRun
 }
 
 export interface CaseChangeSummary {
@@ -189,13 +197,14 @@ const nameOrCount = (namedKey: string, countKey: string, items: string[], value 
 /**
  * The modal's lines, in Terminal order: the outlook (Case Summary), Evidence & Timeline
  * (contradictions, then key dates), Case Strategy, Witnesses, Damages & Remedies, the five findings
- * panes, Red Team, Theories, Case Reconstruction, the Visual Strategy Map, the Audio Overview. A pane
+ * panes, Red Team, Law & Precedent, Theories, Case Reconstruction, the Visual Strategy Map, the Audio Overview. A pane
  * with nothing to say is left out; one whose step failed says it wasn't updated, and a narrative or
  * map left alone because a lawyer changed it says so.
  */
 export function describeChangeLines(deltas: CaseChangeDeltas): ChangeLine[] {
   const lines: ChangeLine[] = []
-  const { outlook, contradictions, findings, redTeam, reconstruction, strategy, witnesses, damages, theory, mindMap, audioOverview } = deltas
+  const { outlook, contradictions, findings, redTeam, reconstruction, strategy, witnesses, damages, theory, mindMap, audioOverview, lawPrecedent } =
+    deltas
   const notUpdated = (pane: PanelId, delta: { status: PaneStatus } | undefined) => {
     if (delta?.status === "failed") lines.push({ pane, parts: [{ key: "changeNotUpdated" }], notUpdated: true })
   }
@@ -293,6 +302,14 @@ export function describeChangeLines(deltas: CaseChangeDeltas): ChangeLine[] {
     )
     if (parts.length) lines.push({ pane: "redTeam", parts })
   } else notUpdated("redTeam", redTeam)
+
+  if (ran(lawPrecedent)) {
+    const parts = [
+      ...nameOrCount("changeAuthorityAddedNamed", "changeAuthoritiesAdded", lawPrecedent.added),
+      ...count("changeAuthoritiesRemoved", lawPrecedent.removed.length),
+    ]
+    if (parts.length) lines.push({ pane: "law", parts })
+  } else notUpdated("law", lawPrecedent)
 
   if (ran(theory) && theory.first) {
     // A first AI draft: what it argues.

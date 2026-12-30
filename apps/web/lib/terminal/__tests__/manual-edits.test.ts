@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { describeEditLines, mergeHistory, pickHistoryItem, sessionAuthor, type EditSession, type ManualEdit } from "../manual-edits"
+import { describeEditLines, mergeHistory, pickHistoryItem, sessionAuthor, shownHistoryFilter, type EditSession, type ManualEdit } from "../manual-edits"
 import type { CaseChangeSummary } from "../change-summary"
 
 const run = (id: string, createdAt: string): CaseChangeSummary => ({
@@ -45,6 +45,13 @@ describe("mergeHistory", () => {
   it("narrows to Analysis or Edits", () => {
     expect(mergeHistory(runs, sessions, "analysis").map((i) => i.key)).toEqual(["run:r1", "run:r2"])
     expect(mergeHistory(runs, sessions, "edits").map((i) => i.key)).toEqual(["edits:s1"])
+  })
+
+  it("shows All when the saved filter would hide every entry of the day", () => {
+    expect(shownHistoryFilter(runs, [], "edits")).toBe("all")
+    expect(shownHistoryFilter([], sessions, "analysis")).toBe("all")
+    expect(shownHistoryFilter(runs, sessions, "edits")).toBe("edits")
+    expect(shownHistoryFilter([], [], "edits")).toBe("edits")
   })
 
   it("selects the newest entry unless another is asked for and still listed", () => {
