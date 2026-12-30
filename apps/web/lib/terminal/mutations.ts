@@ -450,8 +450,10 @@ export function useTerminalWorkspacesQuery(caseId: string) {
 // (the whole caseRefresh cycle can complete before the lawyer ever lands on the Terminal, so
 // there's nothing to transition FROM). Long interval — this is the full case snapshot, not a
 // cheap status ping — just enough to bound "how stale can this get while idle" instead of
-// leaving it stale indefinitely.
-const SNAPSHOT_IDLE_POLL_MS = 30_000
+// leaving it stale indefinitely. Two minutes: the snapshot is refetched anyway after the lawyer's
+// own edits, on every AI job and document socket event, and on window focus, so this only covers
+// a collaborator's edit or a missed socket event (Legal Terminal plan, change 12).
+const SNAPSHOT_IDLE_POLL_MS = 120_000
 
 /** staleTime 0 for the same reason as useAiJobStatus above, and for a second one specific to
  * this query: a corpus change made from the Workspace (upload/delete) can trigger an automatic
