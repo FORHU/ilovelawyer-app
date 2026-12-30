@@ -27,6 +27,7 @@ import {
   describeEditLines,
   mergeHistory,
   pickHistoryItem,
+  shownHistoryFilter,
   sessionAuthor,
   sessionKey,
   type EditSession,
@@ -327,13 +328,15 @@ export function ChangeSummaryModal({
   const [selectedDay, setSelectedDay] = useState(() => dayKeyOf(summary.createdAt, timeZone))
   // null = the newest entry of the selected day.
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [filter, setFilterState] = useState<HistoryFilter>(readHistoryFilter)
+  const [savedFilter, setFilterState] = useState<HistoryFilter>(readHistoryFilter)
 
   const daysQuery = useChangeSummaryDaysQuery(caseId, summary.id, timeZone)
   const days = changeSummaryDays(summary, daysQuery.data, timeZone)
   const runsQuery = useChangeSummaryHistoryQuery(caseId, summary.id, selectedDay, timeZone)
   const sessionsQuery = useManualEditSessionsQuery(caseId, summary.id, selectedDay, timeZone)
   const runs = changeSummaryHistory(summary, runsQuery.data, selectedDay, timeZone)
+  // A saved filter that would hide every entry of the day gives way to All, for this view only.
+  const filter = shownHistoryFilter(runs, sessionsQuery.data ?? [], savedFilter)
   const items = mergeHistory(runs, sessionsQuery.data ?? [], filter)
   const selected = pickHistoryItem(items, selectedKey)
   const selectedRun = selected?.type === "run" ? selected.run : undefined
