@@ -72,7 +72,7 @@ const FINDING_CATEGORY_ORDER: FindingCategory[] = [
 
 // Findings/Damages categories are SCREAMING_SNAKE_CASE enum values (LEGAL_ISSUE,
 // ATTORNEYS_FEES, ...) with no existing display-label translation anywhere in the app —
-// PANEL_TITLES in legal-terminal.tsx is the same kind of hardcoded-English precedent for
+// PANEL_TITLES in lib/terminal/panel-titles.ts is the same kind of hardcoded-English precedent for
 // category-ish labels, so this matches rather than introducing a new one-off i18n key per enum
 // value across three languages for what's a data-density convenience view.
 function formatCategory(value: string | null | undefined): string {
