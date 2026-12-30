@@ -314,9 +314,11 @@ function DecisionSummaryRow({ decision }: { decision: DecisionRecordPayload }) {
 
 // The backend appends a `[RELATED_QUERIES][...][/RELATED_QUERIES]` suffix intended
 // to drive a future "suggested follow-up" UI. That feature doesn't exist yet, so
-// strip it rather than let it leak into the visible response.
-function stripRelatedQueries(content: string): string {
-  return content.replace(/\[RELATED_QUERIES\][\s\S]*?\[\/RELATED_QUERIES\]/gi, "").trimEnd();
+// strip it rather than let it leak into the visible response. The model sometimes leaves
+// off the closing tag (seen on PH dev, Dec 2026), so an unclosed block is stripped to the
+// end of the reply too: the block is always the reply's last part.
+export function stripRelatedQueries(content: string): string {
+  return content.replace(/\[RELATED_QUERIES\][\s\S]*?(?:\[\/RELATED_QUERIES\]|$)/gi, "").trimEnd();
 }
 
 // Defense-in-depth for messages persisted before ilovelawyer-api's response-parser.ts
