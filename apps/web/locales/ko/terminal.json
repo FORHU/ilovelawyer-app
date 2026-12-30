@@ -1468,6 +1468,7 @@
       "tag": "태그",
       "title": "제목",
       "severity": "심각도",
+      "priority": "우선순위",
       "confidence": "신뢰도",
       "description": "설명",
       "occurredOn": "날짜",
