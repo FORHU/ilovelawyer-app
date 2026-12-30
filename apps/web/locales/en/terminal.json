@@ -1013,6 +1013,7 @@
     "DEFENSE_STRATEGY": "Defense strategy"
   },
   "traceLoading": "Loading the reasoning trace…",
+  "paneLoading": "Loading this pane…",
   "traceError": "The reasoning trace could not be loaded. It will retry automatically.",
   "noTrace": "No reasoning recorded yet — each answer the AI gives on this case will show here, step by step, as it is written.",
   "traceNoSteps": "The AI answered this one without running any research steps.",
