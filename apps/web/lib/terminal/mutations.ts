@@ -1,6 +1,7 @@
 import { useMutation, useQueries, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef } from "react"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
+import { fetchAiJobStatus } from "@/lib/terminal/ai-job-batch"
 import { retryTerminalRead } from "@/lib/terminal/read-state"
 import { accountAiAllowanceKey } from "@/lib/account/ai-allowance"
 import { clientRequestKeys } from "@/lib/query-keys"
@@ -178,7 +179,7 @@ export function useAiJobStatus(caseId: string, kind: AiGenerationKind) {
   const pushLive = useIsCaseRoomSubscribed(caseId)
   const query = useQuery({
     queryKey: terminalKeys.aiJob(caseId, kind),
-    queryFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/ai-jobs/${kind}`),
+    queryFn: () => fetchAiJobStatus(caseId, kind),
     enabled: !!caseId,
     staleTime: 0,
     refetchInterval: (q) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
@@ -325,7 +326,7 @@ export function useRunningPaneRegenerate(caseId: string): PanelId | null {
   const results = useQueries({
     queries: PANE_JOB_KINDS.map((kind) => ({
       queryKey: terminalKeys.aiJob(caseId, kind),
-      queryFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/ai-jobs/${kind}`),
+      queryFn: () => fetchAiJobStatus(caseId, kind),
       enabled: !!caseId,
       staleTime: 0,
       refetchInterval: (q: { state: { data?: AiJobStatus | null } }) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
@@ -358,7 +359,7 @@ export function useLoadingPanes(caseId: string): ReadonlySet<PanelId> {
   const results = useQueries({
     queries: LOADING_JOB_KINDS.map((kind) => ({
       queryKey: terminalKeys.aiJob(caseId, kind),
-      queryFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/ai-jobs/${kind}`),
+      queryFn: () => fetchAiJobStatus(caseId, kind),
       enabled: !!caseId,
       staleTime: 0,
       refetchInterval: (q: { state: { data?: AiJobStatus | null } }) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
