@@ -115,7 +115,7 @@ function RiskMeter({
           {label}
         </span>
         <Badge tone={badgeTone}>
-          {level} · {score}
+          {t(`tier_${level}`)} · {score}
         </Badge>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -141,6 +141,9 @@ export function ProcedurePanel({
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode)
   const deadlinesProvisional =
     getStatus(tenantCode, "deadlines") === "available-provisional"
+  // No deadline engine for this site yet (KR): the API has no rules to offer, so the calculator
+  // would only be an empty dropdown. Say it's coming instead.
+  const deadlinesComingSoon = getStatus(tenantCode, "deadlines") === "coming-soon"
   const rules = useProcedureRulesQuery()
   const createDeadline = useCreateDeadlineMutation(caseId)
   const confirmDeadline = useConfirmDeadlineMutation(caseId)
@@ -410,7 +413,7 @@ export function ProcedurePanel({
             {t("recomputeSome", { count: recomputeFailures })}
           </p>
         )}
-        <PanelRowList empty={<EmptyNote>{t("computeDeadline")}</EmptyNote>}>
+        <PanelRowList empty={<EmptyNote>{deadlinesComingSoon ? t("deadlinesComingSoon") : t("computeDeadline")}</EmptyNote>}>
           {snapshot.procedure.deadlines.map((deadline) => {
               const confirms = (deadline.confirmations ?? []).filter(
                 (c) => c.confirmed
@@ -463,7 +466,7 @@ export function ProcedurePanel({
               )
           })}
         </PanelRowList>
-        {!viewOnly && (
+        {!viewOnly && !deadlinesComingSoon && (
           <form
             className="mt-3 flex flex-col gap-2"
             onSubmit={(e) => {

@@ -5,6 +5,12 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
+import { useUiLabels } from "@workspace/ui/components/ui-labels"
+
+/** The X button's screen-reader text, in the display language the app passes in. */
+function CloseLabel() {
+  return <>{useUiLabels().close}</>
+}
 
 function Sheet({
   ...props
@@ -79,7 +85,7 @@ function SheetContent({
         {showCloseButton && (
           <DialogPrimitive.Close className="absolute top-4 right-4 rounded-md text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only"><CloseLabel /></span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

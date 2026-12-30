@@ -116,7 +116,8 @@
     "saveParty": "Save",
     "remove": "Remove",
     "cancel": "Cancel",
-    "partySaveError": "Couldn't save the parties. Try again."
+    "partySaveError": "Couldn't save the parties. Try again.",
+    "partyNameRequired": "Enter the party's name."
   },
   "tools": {
     "mindMap": "Mind Map",
@@ -314,7 +315,10 @@
     "videoHeldBig": "This video is over about an hour, so it waits until an admin allows long videos.",
     "videoHeldLimit": "This month's video analysis limit is reached. It continues next month.",
     "videoFailed": "Video analysis failed",
-    "videoFailedHint": "Chat can still search the transcript. An admin can run the analysis again."
+    "videoFailedHint": "Chat can still search the transcript. An admin can run the analysis again.",
+    "alreadyUploading_one": "{{count}} file was already being uploaded, so it wasn't added again.",
+    "alreadyUploading_other": "{{count}} files were already being uploaded, so they weren't added again.",
+    "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}."
   },
   "chat": {
     "emptyHeading": "Ask about {{caseName}}",
@@ -448,9 +452,20 @@
     "mindMapNoConsultation": "Start a chat to generate a mind map.",
     "consultationsSectionTitle": "Consultations",
     "topicsLoading": "Loading topics…",
+    "analysisRunning_one": "Case analysis running: step {{step}} of 3, {{count}} minute so far.",
+    "analysisRunning_other": "Case analysis running: step {{step}} of 3, {{count}} minutes so far.",
+    "analysisFailed": "The last case analysis didn't finish, so these show its earlier results.",
+    "analysisFailedAt": "The case analysis on {{when}} didn't finish, so these show its earlier results.",
+    "analysisRetry": "Run it again",
+    "analysisRetryFailed": "Couldn't start the case analysis. Try again in a moment.",
     "tileUpdating": "Updating…",
     "confidenceTitle": "Where this answer came from",
-    "confidenceOnly": "Confidence view"
+    "confidenceOnly": "Confidence view",
+    "dataTableFinding_LEGAL_ISSUE": "Legal Issue",
+    "dataTableFinding_WEAKNESS": "Weakness",
+    "dataTableFinding_STRENGTH": "Strength",
+    "dataTableFinding_ATTACK_STRATEGY": "Attack Strategy",
+    "dataTableFinding_DEFENSE_STRATEGY": "Defense Strategy"
   },
   "mindMapExpand": {
     "button": "Expand",
@@ -633,7 +648,8 @@
     "nobodyYet": "Not shared with anyone yet.",
     "viewOnly": "View only",
     "stopSharing": "Stop sharing with {{name}}",
-    "sharedOn": "Shared {{date}}"
+    "sharedOn": "Shared {{date}}",
+    "emailRequired": "Enter the email address of the person to share with."
   },
   "confidentialBadge": "Confidential",
   "confidentialTooltip": "Only the organization owner and people given access can see this case",
@@ -762,5 +778,51 @@
       "PAGIBIG": "{{count}} Pag-IBIG",
       "KR_RESIDENT": "{{count}} resident number"
     }
-  }
+  },
+  "mindMapControls": {
+    "defaultRootTitle": "Case Analysis",
+    "regenerating": "Regenerating…",
+    "edgeLabel": "Link from {{from}} to {{to}}",
+    "view2d": "2D",
+    "view3d": "3D",
+    "structure": "Structure",
+    "layoutModels": "Layout Models",
+    "layoutHorizontal": "Strategic Flow",
+    "layoutVertical": "Legal Hierarchy",
+    "layoutDual": "Dual Perspective",
+    "layoutRadial": "Radial Layout",
+    "layoutCompact": "Dense Analysis",
+    "regenerate": "Regenerate mind map",
+    "staleDefault": "Case has new activity since this map was generated",
+    "staleTitle": "{{detail}} · Regenerate",
+    "staleAria": "Stale mind map: {{detail}}. Regenerate",
+    "full": "Full",
+    "exitFull": "Exit",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "recenter": "Recenter",
+    "snapshots": "Snapshots",
+    "savedStructures": "Saved Structures",
+    "save": "SAVE",
+    "load": "LOAD",
+    "deleteSnapshot": "Delete snapshot {{index}}",
+    "reset": "Reset Map",
+    "keyEvidence": "Key Evidence",
+    "previewUnavailable": "Preview not available",
+    "nowPlaying": "Now Playing"
+  },
+  "closeDialog": "Close",
+  "row": {
+    "openInWorkspace": "Open {{caseName}}’s Workspace",
+    "openInTerminal": "Open {{caseName}} in the Legal Terminal"
+  },
+  "audioPlayer": {
+    "close": "Close player",
+    "seek": "Seek audio",
+    "speed": "Playback speed {{rate}}×, change speed",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "download": "Download audio"
+  },
+  "clearSearch": "Clear search"
 }

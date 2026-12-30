@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest"
 import {
   buildSlots,
   formatMinutes,
+  formatMinutesForLanguage,
+  formatTypedMinutes,
   maskTypedTime,
   nextQuarterHour,
   parseTypedTime,
@@ -124,5 +126,29 @@ describe("typedTimeProblem", () => {
     expect(typedTimeProblem("23:45")).toBeNull()
     expect(typedTimeProblem("10:3")).toBeNull()
     expect(typedTimeProblem("1")).toBeNull()
+  })
+})
+
+describe("formatMinutesForLanguage", () => {
+  it("puts 오전/오후 first in Korean", () => {
+    expect(formatMinutesForLanguage(0, "ko")).toBe("오전 12:00")
+    expect(formatMinutesForLanguage(9 * 60 + 30, "ko")).toBe("오전 9:30")
+    expect(formatMinutesForLanguage(14 * 60 + 5, "ko")).toBe("오후 2:05")
+  })
+
+  it("keeps AM/PM in English", () => {
+    expect(formatMinutesForLanguage(14 * 60 + 5, "en")).toBe("2:05 PM")
+    expect(formatMinutesForLanguage(14 * 60 + 5, undefined)).toBe("2:05 PM")
+  })
+})
+
+describe("formatTypedMinutes", () => {
+  it("types 24-hour time in Korean, which parseTypedTime reads back", () => {
+    expect(formatTypedMinutes(14 * 60 + 30, "ko")).toBe("14:30")
+    expect(parseTypedTime(formatTypedMinutes(14 * 60 + 30, "ko"))).toBe(14 * 60 + 30)
+  })
+
+  it("types h:mm AM in English", () => {
+    expect(formatTypedMinutes(14 * 60 + 30, "en")).toBe("2:30 PM")
   })
 })

@@ -1,3 +1,4 @@
+import i18next from "i18next"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
 import { runTrackedUpload, uploadFilesInChunks, type BulkUploadResult } from "@/lib/cases/mutations"
@@ -9,7 +10,9 @@ import { topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entr
 export function folderUploadLabel(collected: CollectedUpload): string {
   const tops = new Set(collected.directories.map((d) => d.split("/")[0]))
   if (tops.size === 1) return [...tops][0]!
-  return tops.size ? `${tops.size} folders` : `${collected.files.length} files`
+  return tops.size
+    ? i18next.t("uploads.folderCount", { ns: "common", count: tops.size })
+    : i18next.t("uploads.fileCount", { ns: "common", count: collected.files.length })
 }
 
 /**

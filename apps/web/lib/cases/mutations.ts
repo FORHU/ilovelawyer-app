@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import i18next from "i18next"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
 import { caseKeys, chatKeys } from "@/lib/query-keys"
@@ -153,9 +154,10 @@ export interface CreateCasePayload {
   /** Legacy single-string form ("Name (Designation); …"); prefer `parties`. */
   partyInvolved?: string
   parties?: { name: string; designation: string }[]
+  /** The free-text court / venue from step 1 ("서울중앙지방법원"). */
+  jurisdiction?: string
   /** England and Wales / Scotland / Northern Ireland — UK-tenant-only, see Case.ukJurisdiction
-   * on the backend. Distinct from the free-text court/venue `jurisdiction` field, which this
-   * payload doesn't send yet (see CaseRecord above). */
+   * on the backend. Distinct from the free-text court/venue `jurisdiction` above. */
   ukJurisdiction?: string
   /** Which side the lawyer acts for — required, and fixed once the case exists. */
   clientSide: ClientSide
@@ -572,7 +574,7 @@ export async function runTrackedUpload({
 
 /** "3 files" or the one file's name, for an upload panel row. */
 function filesLabel(files: File[]): string {
-  return files.length === 1 ? files[0]!.name : `${files.length} files`
+  return files.length === 1 ? files[0]!.name : i18next.t("uploads.fileCount", { ns: "common", count: files.length })
 }
 
 /** Uploads any number of files to a case, through uploadFilesInChunks (the lawyer upload

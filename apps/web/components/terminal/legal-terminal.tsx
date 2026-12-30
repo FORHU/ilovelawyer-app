@@ -154,8 +154,14 @@ export default function LegalTerminal({
   const untitledNames = new Set(
     SUPPORTED_LANGUAGES.map((lng) => i18n.getResource(lng, "terminal", "untitledLayout")).filter((v): v is string => typeof v === "string"),
   )
-  const layoutDisplayName = (name: string) => (untitledNames.has(name.trim()) ? t("untitledLayout") : name)
-  const layoutTabs = workspaces.map((w) => ({ id: w.id, name: layoutDisplayName(w.name) }))
+  // Every layout made without a name is "Untitled", so two such tabs looked identical. Number the
+  // second and later ones on screen ("Untitled 2"); the stored names stay as they are.
+  const untitledIds = workspaces.filter((w) => untitledNames.has(w.name.trim())).map((w) => w.id)
+  const layoutTabs = workspaces.map((w) => {
+    const n = untitledIds.indexOf(w.id) + 1
+    if (n === 0) return { id: w.id, name: w.name }
+    return { id: w.id, name: n === 1 ? t("untitledLayout") : t("untitledLayoutNumbered", { n }) }
+  })
   // Joined once here, at the Terminal's root — every useAiJobStatus(caseId, kind) call below
   // (and any panel that adds one later) shares this single case:<caseId> room membership rather
   // than each subscribing independently. See useCaseRoom's doc comment for why AI generation
@@ -928,8 +934,8 @@ export default function LegalTerminal({
             activeId={selectedWorkspaceId}
             onSelect={selectWorkspace}
             onClose={(id) => {
-              const tab = workspaces.find((w) => w.id === id)
-              if (tab) setLayoutPendingDelete({ id: tab.id, name: layoutDisplayName(tab.name) })
+              const tab = layoutTabs.find((w) => w.id === id)
+              if (tab) setLayoutPendingDelete({ id: tab.id, name: tab.name })
             }}
             onNew={openLayoutBuilder}
             onRename={(id, name) => renameWorkspace.mutate({ id, name })}

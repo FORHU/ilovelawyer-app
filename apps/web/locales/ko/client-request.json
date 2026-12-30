@@ -43,7 +43,8 @@
     "passError": "이 요청을 넘기지 못했습니다. 다시 시도하세요.",
     "closed": "곧 마감",
     "expired": "마감됨",
-    "view": "이 요청 열기"
+    "view": "이 요청 열기",
+    "acceptGone": "이 요청은 더 이상 이용할 수 없습니다. 의뢰인이 삭제했을 수 있습니다."
   },
   "confirmAccept": {
     "title": "이 요청을 수락하시겠습니까?",
@@ -320,7 +321,8 @@
         "notAdded": "아직 추가 안 됨",
         "dismissed": "의뢰인에게 없음",
         "noteByClient": "의뢰인 메모",
-        "noteByAi": "AI 초안 (의뢰인이 수정하지 않음)"
+        "noteByAi": "AI 초안 (의뢰인이 수정하지 않음)",
+        "view": "{{name}} 미리 보기"
       }
     },
     "lockedFile": "의뢰인이 견적을 수락하고 결제하면 문서와 전체 상담 내용을 볼 수 있습니다.",
@@ -346,7 +348,8 @@
         "upcoming": "예정"
       }
     },
-    "lockedConfirmed": "의뢰인이 결제하면 문서와 전체 상담 내용을 볼 수 있습니다."
+    "lockedConfirmed": "의뢰인이 결제하면 문서와 전체 상담 내용을 볼 수 있습니다.",
+    "deletedToast": "의뢰인이 이 사건을 삭제하여 요청을 더 이상 이용할 수 없습니다."
   },
   "messages": {
     "caseLauncher": "의뢰인 메시지",

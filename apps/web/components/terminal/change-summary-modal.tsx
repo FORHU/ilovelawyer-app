@@ -43,6 +43,7 @@ import {
 } from "@/lib/terminal/change-summary-dismissal"
 import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import type { PanelId } from "@/lib/terminal/types"
+import { dateLocale } from "@/lib/i18n/date-locale"
 import { ModalOverlay } from "@/components/terminal/terminal-canvas"
 
 // Most new documents named under the headline before the rest are counted.
@@ -103,7 +104,7 @@ export function ChangeSummaryButton({ unseen, onClick }: { unseen: boolean; onCl
 /** A calendar day key (YYYY-MM-DD) formatted for reading. The key is already the viewer's day, so
  * it's formatted as UTC to keep the browser from shifting it. */
 function formatDay(day: string, options: Intl.DateTimeFormatOptions): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: "UTC" })
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { ...options, timeZone: "UTC" })
 }
 
 /**
@@ -380,8 +381,8 @@ export function ChangeSummaryModal({
     const date = new Date(iso)
     if (Number.isNaN(date.getTime())) return ""
     return style === "time"
-      ? date.toLocaleTimeString(undefined, { timeStyle: "short" })
-      : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+      ? date.toLocaleTimeString(dateLocale(), { timeStyle: "short" })
+      : date.toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" })
   }
   const span = (session: EditSession) => {
     const from = when(session.startedAt, "time")

@@ -30,7 +30,8 @@
       "minutes": "Minutes go up to 59.",
       "hours12": "With AM/PM, use hours 1 to 12.",
       "hours24": "Hours go up to 23."
-    }
+    },
+    "selectTime": "Select time"
   },
   "dateLabel": "Date",
   "reminderPassed": "Already passed",

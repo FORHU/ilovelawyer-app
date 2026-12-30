@@ -196,7 +196,7 @@ function PanelCarousel({ panels, tenantCode }: { panels: LandingPanel[]; tenantC
         <>
           <button
             type="button"
-            aria-label="Rewind"
+            aria-label={t("terminal.rewind")}
             tabIndex={-1}
             className={`${arrowClass} -left-2 lg:flex`}
             onMouseEnter={() => (dirRef.current = -FAST_FORWARD)}
@@ -206,7 +206,7 @@ function PanelCarousel({ panels, tenantCode }: { panels: LandingPanel[]; tenantC
           </button>
           <button
             type="button"
-            aria-label="Fast-forward"
+            aria-label={t("terminal.fastForward")}
             tabIndex={-1}
             className={`${arrowClass} -right-2 lg:flex`}
             onMouseEnter={() => (dirRef.current = FAST_FORWARD)}
