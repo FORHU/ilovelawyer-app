@@ -3,6 +3,8 @@ import { QueryClient } from "@tanstack/react-query"
 import {
   formatEditValue,
   humanize,
+  paneFieldKey,
+  paneValueKey,
   refreshTerminalForCase,
   withProposedEdit,
   type ProposedEdit,
@@ -85,5 +87,32 @@ describe("how the card reads values", () => {
     expect(formatEditValue(true, "Yes", "No")).toBe("Yes")
     expect(formatEditValue("2026-04-01", "Yes", "No")).toBe("2026-04-01")
     expect(formatEditValue("x".repeat(200), "Yes", "No")).toHaveLength(140)
+  })
+})
+
+describe("the card's words for a value", () => {
+  it("uses the pane's own word where it differs from the stored value", () => {
+    expect(paneValueKey("witness", "status", "OUTSTANDING")).toBe(
+      "witnessOutstanding"
+    )
+    expect(paneValueKey("risk", "severity", "MAJOR")).toBe("tier_HIGH")
+    expect(paneValueKey("risk", "severity", "UNVERIFIED")).toBe("tier_MEDIUM")
+    expect(paneValueKey("finding.WEAKNESS", "tag", "MINOR")).toBe(
+      "weaknessMinor"
+    )
+    expect(paneValueKey("missingEvidence", "status", "RESOLVED")).toBe(
+      "missingEvidenceResolved"
+    )
+  })
+
+  it("leaves other values to the plain wording", () => {
+    expect(paneValueKey("witness", "name", "M. Reyes")).toBe(null)
+    expect(paneValueKey("decision", "status", "ACTIVE")).toBe(null)
+    expect(paneValueKey("risk", "severity", null)).toBe(null)
+  })
+
+  it("calls a key issue's severity its priority", () => {
+    expect(paneFieldKey("risk", "severity")).toBe("priority")
+    expect(paneFieldKey("witness", "status")).toBe("status")
   })
 })

@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next"
 import {
   formatEditValue,
   humanize,
+  paneFieldKey,
+  paneValueKey,
   useProposedEditStep,
   type ProposedEdit,
   type ProposedEditStep,
@@ -37,10 +39,17 @@ export function ProposedEditCard({
   const run = (next: ProposedEditStep) => {
     if (!busy) step.mutate(next)
   }
-  const fieldName = (field: string) =>
-    t(`proposedEdit.fields.${field}`, { defaultValue: humanize(field) })
-  const value = (v: ProposedEdit["changes"][number]["to"]) =>
-    formatEditValue(v, t("proposedEdit.yes"), t("proposedEdit.no"))
+  const fieldName = (field: string) => {
+    const key = paneFieldKey(edit.target, field)
+    return t(`proposedEdit.fields.${key}`, { defaultValue: humanize(key) })
+  }
+  // In the pane's own words where it has them ("Incomplete", "High"), else the value humanized.
+  const value = (field: string, v: ProposedEdit["changes"][number]["to"]) => {
+    const key = paneValueKey(edit.target, field, v)
+    return key
+      ? t(key)
+      : formatEditValue(v, t("proposedEdit.yes"), t("proposedEdit.no"))
+  }
   const settled =
     edit.status === "applied" ||
     edit.status === "undone" ||
@@ -85,18 +94,18 @@ export function ProposedEditCard({
                   <>
                     <span
                       className="line-clamp-3 break-words line-through decoration-muted-foreground/60"
-                      title={value(c.from)}
+                      title={value(c.field, c.from)}
                     >
-                      {value(c.from)}
+                      {value(c.field, c.from)}
                     </span>
                     <span aria-label={t("proposedEdit.changesTo")}>→</span>
                   </>
                 )}
                 <span
                   className="line-clamp-3 break-words text-foreground"
-                  title={value(c.to)}
+                  title={value(c.field, c.to)}
                 >
-                  {value(c.to)}
+                  {value(c.field, c.to)}
                 </span>
               </li>
             ))}
