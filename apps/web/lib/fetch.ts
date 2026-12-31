@@ -1,4 +1,5 @@
 import { activeWorkspaceId, useAuthStore } from "@/lib/store/auth.store"
+import { useLanguageStore } from "@/lib/store/language.store"
 import { isCookieProxiedPath, versioned } from "@/lib/api-version"
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "")
@@ -114,6 +115,9 @@ function buildHeaders(path: string, extra?: HeadersInit, isFormData?: boolean): 
     // events, bookmarks, transcriptions, documents) — see
     // docs/organization-feature-frontend-handoff.md §2. The portfolio, while it's being viewed.
     ...(workspaceId ? { "X-Organization-Id": workspaceId } : {}),
+    // The language the app is showing. On a KR case the API writes new AI runs in it and returns the
+    // panes' saved text in it (ilovelawyer-api#963); every other site ignores it.
+    "X-App-Language": useLanguageStore.getState().language,
     ...(extra as Record<string, string>),
   }
 }

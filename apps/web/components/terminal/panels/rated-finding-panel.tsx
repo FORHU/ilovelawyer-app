@@ -51,6 +51,7 @@ import {
 } from "@/components/terminal/panel-kit"
 import { cn } from "@workspace/ui/lib/utils"
 import { FolderPickerInput } from "@/components/uploads/folder-picker-input"
+import { savedText } from "@/lib/terminal/saved-text"
 
 /** What makes one rated-finding panel (Legal Issues, Weaknesses, …) different from another. */
 export interface RatedFindingConfig {
@@ -179,7 +180,7 @@ export function RatedFindingPanel({
 
   const toggle = (f: CaseFinding) => {
     setOpen(open === f.id ? null : f.id)
-    setDetail(f.detail ?? "")
+    setDetail(savedText(f, "detail") ?? "")
     jevCheck.reset()
   }
   const jevError = jevCheck.error as (Error & { status?: number }) | null
@@ -328,16 +329,16 @@ export function RatedFindingPanel({
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => setDetail(f.detail ?? "")}
-                            disabled={update.isPending || detail === (f.detail ?? "")}
+                            onClick={() => setDetail(savedText(f, "detail") ?? "")}
+                            disabled={update.isPending || detail === (savedText(f, "detail") ?? "")}
                             className={ghostBtnClass}
                           >
                             {t("cancel")}
                           </button>
                           <button
                             type="submit"
-                            disabled={update.isPending || detail.trim() === (f.detail ?? "")}
-                            className={update.isPending || detail.trim() === (f.detail ?? "") ? ghostBtnClass : primaryBtnClass}
+                            disabled={update.isPending || detail.trim() === (savedText(f, "detail") ?? "")}
+                            className={update.isPending || detail.trim() === (savedText(f, "detail") ?? "") ? ghostBtnClass : primaryBtnClass}
                           >
                             {t("save")}
                           </button>

@@ -12,6 +12,13 @@ describe("dateLocaleFor", () => {
     expect(dateLocaleFor("en", "PH")).toBe("en-PH")
   })
 
+  it("writes English dates in English on the KR site", () => {
+    expect(dateLocaleFor("en", "KR")).toBe("en-US")
+    const date = new Date(Date.UTC(2026, 7, 21))
+    expect(date.toLocaleDateString(dateLocaleFor("en", "KR"), { month: "short", day: "numeric", timeZone: "UTC" })).toBe("Aug 21")
+    expect(dateLocaleFor("ko", "KR")).toBe("ko")
+  })
+
   it("keeps Korean and Tagalog in their own locale", () => {
     expect(dateLocaleFor("ko", "UK")).toBe("ko")
     expect(dateLocaleFor("tl", "PH")).toBe("tl")

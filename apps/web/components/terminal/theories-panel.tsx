@@ -29,6 +29,7 @@ import { useCanContributeToCase } from "@/lib/cases/permissions"
 import type { CaseSnapshot, CaseTheory, TheoryStance } from "@/lib/terminal/types"
 import { useAuthStore } from "@/lib/store/auth.store"
 import { dangerIconBtnClass, editIconBtnClass, fieldClass, ghostBtnClass, primaryBtnClass, MutationError, PanelBody, SectionLabel, EmptyNote, RegenerateButton, PaneLoadingState, usePaneLoadingLabel } from "@/components/terminal/panel-kit"
+import { savedText } from "@/lib/terminal/saved-text"
 
 // Rows a section shows before collapsing behind "Show all N" (only when that hides 2+ rows).
 const COLLAPSED_ITEM_LIMIT = 4
@@ -284,6 +285,7 @@ function TheoryCard({
               kind="claims"
               id={c.id}
               text={c.statement}
+              savedText={savedText(c, "statement")}
               stance={c.stance}
               editable={canEdit}
               lead={
@@ -312,6 +314,7 @@ function TheoryCard({
               kind="assumptions"
               id={a.id}
               text={a.statement}
+              savedText={savedText(a, "statement")}
               editable={canEdit}
               lead={bullet}
             />
@@ -335,6 +338,7 @@ function TheoryCard({
               kind="open-questions"
               id={q.id}
               text={q.question}
+              savedText={savedText(q, "question")}
               editable={canEdit}
               lead={bullet}
             />
@@ -692,6 +696,7 @@ function TheoryItemRow({
   kind,
   id,
   text,
+  savedText: saved = text,
   stance,
   lead,
   editable,
@@ -701,6 +706,8 @@ function TheoryItemRow({
   kind: TheoryItemKind
   id: string
   text: string
+  /** The item as saved, which editing opens on; `text` may be its translation into the app's language. */
+  savedText?: string
   stance?: TheoryStance
   lead: ReactNode
   editable: boolean
@@ -709,7 +716,7 @@ function TheoryItemRow({
   const update = useUpdateTheoryItemMutation(caseId, kind)
   const del = useDeleteTheoryItemMutation(caseId, kind)
   const [mode, setMode] = useState<"view" | "edit" | "confirmDelete">("view")
-  const [draft, setDraft] = useState(text)
+  const [draft, setDraft] = useState(saved)
   const [draftStance, setDraftStance] = useState<TheoryStance>(stance ?? "ASSERTS")
 
   if (mode === "edit") {
@@ -746,7 +753,7 @@ function TheoryItemRow({
             <button
               type="button"
               onClick={() => {
-                setDraft(text)
+                setDraft(saved)
                 setDraftStance(stance ?? "ASSERTS")
                 update.reset()
                 setMode("edit")

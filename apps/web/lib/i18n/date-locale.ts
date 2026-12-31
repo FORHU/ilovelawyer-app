@@ -5,12 +5,15 @@ import { getTenantCodeConfig } from "@/config/tenant-codes"
 
 /** The BCP 47 locale to format dates with. English follows the tenant's convention — en-GB on
  * the UK site ("2 Oct 2026", 02/10/2026), en-PH on the PH site — instead of the browser's
- * locale or i18next's bare "en", which both default to US month/day order. Korean and Tagalog
- * keep their own locale. */
+ * locale or i18next's bare "en", which both default to US month/day order. A site whose own
+ * locale isn't English (KR) writes English dates in English ("Aug 21", not 8월 21일,
+ * ilovelawyer-api#962). Korean and Tagalog keep their own locale. */
 export function dateLocaleFor(language: string | undefined, tenantCode: TenantCode | null | undefined): string | undefined {
   const lang = language || "en"
   if (!lang.startsWith("en")) return lang
-  return tenantCode ? getTenantCodeConfig(tenantCode).locale : undefined
+  if (!tenantCode) return undefined
+  const locale = getTenantCodeConfig(tenantCode).locale
+  return locale.startsWith("en") ? locale : "en-US"
 }
 
 /** The signed-in organization's tenant wins; the hostname stands in before it loads (and on
