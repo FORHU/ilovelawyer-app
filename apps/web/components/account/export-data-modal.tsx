@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Download, Eye, EyeOff, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 
 const inputClass =
@@ -114,7 +115,7 @@ export default function ExportDataModal({ isPending, error, requiresPassword, on
                   {t("yourData.download.cancel")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Close this dialog without downloading</TooltipContent>
+              <TooltipContent><TooltipText id="closeWithoutDownloading" /></TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -127,7 +128,7 @@ export default function ExportDataModal({ isPending, error, requiresPassword, on
                   {isPending ? t("yourData.download.preparing") : t("yourData.download.confirmButton")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Prepare and download your data</TooltipContent>
+              <TooltipContent><TooltipText id="prepareDownloadData" /></TooltipContent>
             </Tooltip>
           </div>
         </form>

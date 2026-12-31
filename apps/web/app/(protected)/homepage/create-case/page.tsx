@@ -24,6 +24,7 @@ import { createFolderTree } from "@/lib/folders/queries";
 import { FolderPickerInput } from "@/components/uploads/folder-picker-input";
 import { collectFromEntries, dropHasDirectory, takeDropEntries, topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { generateId } from "@/lib/id";
 import { CASE_NAME_MAX_LENGTH, PARTY_NAME_MAX_LENGTH } from "@/lib/cases/limits";
 import { CharCount } from "@/components/ui/char-count";
@@ -632,7 +633,7 @@ function CreateCasePageContent() {
                 {t("backToCases")}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>Return to your case portfolio list</TooltipContent>
+            <TooltipContent><TooltipText id="casePortfolioList" /></TooltipContent>
           </Tooltip>
 
           <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-5 md:gap-12 items-start md:items-stretch md:flex-1 md:min-h-0">
@@ -895,7 +896,7 @@ function CreateCasePageContent() {
                         {t("sectionParties.addParty")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Add another party to this case</TooltipContent>
+                    <TooltipContent><TooltipText id="addParty" /></TooltipContent>
                   </Tooltip>
 
                   <div className="flex flex-col gap-2 pt-5 border-t border-border">
@@ -1184,7 +1185,7 @@ function CreateCasePageContent() {
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Continue to the next step</TooltipContent>
+                    <TooltipContent><TooltipText id="continueNextStep" /></TooltipContent>
                   </Tooltip>
                 ) : (
                   <Tooltip>
@@ -1198,7 +1199,7 @@ function CreateCasePageContent() {
                         {!isSubmitting && <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Create the case with the details entered above</TooltipContent>
+                    <TooltipContent><TooltipText id="createCaseWithDetails" /></TooltipContent>
                   </Tooltip>
                 )}
               </div>

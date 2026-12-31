@@ -9,6 +9,7 @@ import { useLegalDocumentQuery } from "@/lib/legal-rag/mutations";
 import { useTenantCodeFeatureGuard } from "@/components/tenant-code-feature-guard";
 import { usePhStatutoryContentGuard } from "@/components/ph-statutory-content-guard";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 
 export default function LegalDocumentDetailPage() {
   const guard = useTenantCodeFeatureGuard("legalSearch", {
@@ -41,7 +42,7 @@ export default function LegalDocumentDetailPage() {
                   {t("documents.detail.backLink")}
                 </Link>
               </TooltipTrigger>
-              <TooltipContent>Return to the indexed documents list</TooltipContent>
+              <TooltipContent><TooltipText id="indexedDocumentsList" /></TooltipContent>
             </Tooltip>
 
             {data && (

@@ -29,6 +29,7 @@ import { NotificationBellTrigger } from "@/components/notifications/notification
 import { useNotificationBellState } from "@/components/notifications/use-notification-bell-state";
 import { ThemeToggle } from "@/components/theme-provider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 
 export const ACTIVE_TABS = [
   "consultation",
@@ -288,7 +289,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 {activeTab === "consultation" && <span aria-hidden="true" className="absolute left-1/2 -bottom-2.5 -translate-x-1/2 h-1 w-1 rounded-full bg-brand-gold" />}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>AI-powered legal consultation chat</TooltipContent>
+            <TooltipContent><TooltipText id="aiConsultationChat" /></TooltipContent>
           </Tooltip>
 
           {/* Flattened per the redesign — Create Case now lives inside the Cases page
@@ -301,7 +302,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 {isCaseTabActive && <span aria-hidden="true" className="absolute left-1/2 -bottom-2.5 -translate-x-1/2 h-1 w-1 rounded-full bg-brand-gold" />}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>View and manage your case portfolio</TooltipContent>
+            <TooltipContent><TooltipText id="casePortfolio" /></TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -318,7 +319,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 {activeTab === "client-request" && <span aria-hidden="true" className="absolute left-1/2 -bottom-2.5 -translate-x-1/2 h-1 w-1 rounded-full bg-brand-gold" />}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>Review and manage client requests</TooltipContent>
+            <TooltipContent><TooltipText id="clientRequests" /></TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -328,7 +329,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 {activeTab === "library" && <span aria-hidden="true" className="absolute left-1/2 -bottom-2.5 -translate-x-1/2 h-1 w-1 rounded-full bg-brand-gold" />}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>Browse the legal research library</TooltipContent>
+            <TooltipContent><TooltipText id="browseLibrary" /></TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -337,7 +338,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 {activeTab === "calendar" && <span aria-hidden="true" className="absolute left-1/2 -bottom-2.5 -translate-x-1/2 h-1 w-1 rounded-full bg-brand-gold" />}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>View and schedule appointments</TooltipContent>
+            <TooltipContent><TooltipText id="appointments" /></TooltipContent>
           </Tooltip>
 
         </nav>
@@ -543,7 +544,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                       {logout.isPending ? t("userMenu.loggingOut") : t("userMenu.logout")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="left">Sign out of your account</TooltipContent>
+                  <TooltipContent side="left"><TooltipText id="signOutAccount" /></TooltipContent>
                 </Tooltip>
               </div>
             )}
@@ -722,7 +723,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 {logout.isPending ? t("userMenu.loggingOut") : t("userMenu.logout")}
               </button>
             </TooltipTrigger>
-            <TooltipContent side="left">Sign out of your account</TooltipContent>
+            <TooltipContent side="left"><TooltipText id="signOutAccount" /></TooltipContent>
           </Tooltip>
         </div>
       </MobileDrawer>

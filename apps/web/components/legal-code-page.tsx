@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, type LucideIcon } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { usePhStatutoryContentGuard } from "@/components/ph-statutory-content-guard";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 
 interface LegalCodePageProps {
   eyebrow: string;
@@ -45,7 +46,7 @@ export function LegalCodePage({ eyebrow, title, subtitle, aiCta, children }: Leg
               Back to Library
             </Link>
           </TooltipTrigger>
-          <TooltipContent>Return to the Library home</TooltipContent>
+          <TooltipContent><TooltipText id="libraryHome" /></TooltipContent>
         </Tooltip>
 
         <div className="w-full flex flex-col gap-2">

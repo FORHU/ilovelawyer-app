@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PageShell } from "@/components/page-shell";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 import { ErrorState } from "@/components/error-state";
@@ -962,7 +963,7 @@ export default function OrganizationPage() {
                         {inviteMutation.isPending ? t("invite.sending") : t("invite.submit")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Send an invitation email to this address</TooltipContent>
+                    <TooltipContent><TooltipText id="sendInvitation" /></TooltipContent>
                   </Tooltip>
                 </form>
               )}
@@ -1050,7 +1051,7 @@ export default function OrganizationPage() {
                     {t("members.roleDowngradeCancel")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Keep the current role and close this dialog</TooltipContent>
+                <TooltipContent><TooltipText id="keepRole" /></TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1062,7 +1063,7 @@ export default function OrganizationPage() {
                     {t("members.roleDowngradeContinue")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Apply the role change</TooltipContent>
+                <TooltipContent><TooltipText id="applyRoleChange" /></TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -1194,7 +1195,7 @@ export default function OrganizationPage() {
                     {t("overview.leaveCancel")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Stay in this organization and close this dialog</TooltipContent>
+                <TooltipContent><TooltipText id="stayInOrganization" /></TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>

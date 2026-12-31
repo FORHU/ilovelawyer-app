@@ -8,6 +8,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Calendar } from "@workspace/ui/components/calendar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog";
@@ -237,7 +238,7 @@ function ErrorBanner({ message, onDismiss }: { message: string; onDismiss: () =>
             <X className="size-3.5" />
           </button>
         </TooltipTrigger>
-        <TooltipContent>Dismiss error</TooltipContent>
+        <TooltipContent><TooltipText id="dismissError" /></TooltipContent>
       </Tooltip>
     </div>
   );
@@ -1332,7 +1333,7 @@ export default function CalendarPage() {
                         {t("retry")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Retry loading this month&rsquo;s schedule</TooltipContent>
+                    <TooltipContent><TooltipText id="retryMonthSchedule" /></TooltipContent>
                   </Tooltip>
                 </div>
               )}

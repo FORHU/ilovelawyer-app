@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { tenantI18nContext } from "@/config/tenant-codes";
 import { siteVariantKey } from "@/lib/i18n/site-variant-key";
@@ -142,7 +143,7 @@ export function TermsReviewDialog({
                   {tAuth("signup.readAndAgree")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Confirm you've read and agree to this document</TooltipContent>
+              <TooltipContent><TooltipText id="confirmReadAgree" /></TooltipContent>
             </Tooltip>
           ) : (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

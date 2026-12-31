@@ -2,6 +2,7 @@
 import { Archive, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 
 interface BulkArchiveCasesModalProps {
@@ -63,7 +64,7 @@ export default function BulkArchiveCasesModal({ count, isArchiving, onConfirm, o
                 {t("editModal.cancel")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Keep these cases active and close without archiving</TooltipContent>
+            <TooltipContent><TooltipText id="keepCasesActive" /></TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>

@@ -11,6 +11,7 @@ import { getTenantCodeConfig } from "@/config/tenant-codes";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-provider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { FOOTER_HASH, smoothScrollToHash } from "@/lib/landing/smooth-scroll-to";
 import { hasSessionHint } from "@/lib/fetch";
 import { LandingLanguageToggle } from "@/components/landing/language-toggle";
@@ -198,7 +199,7 @@ export function LandingNavbar({
                 {t("navbar.goToDashboard")}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>Return to your homepage dashboard</TooltipContent>
+            <TooltipContent><TooltipText id="homeDashboard" /></TooltipContent>
           </Tooltip>
         ) : (
           <>
@@ -211,7 +212,7 @@ export function LandingNavbar({
                   {t("navbar.signIn")}
                 </Link>
               </TooltipTrigger>
-              <TooltipContent>Log in to your existing account</TooltipContent>
+              <TooltipContent><TooltipText id="loginExisting" /></TooltipContent>
             </Tooltip>
             {!onTrialPage && (
               <Tooltip>

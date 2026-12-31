@@ -9,6 +9,7 @@ import { useLegalDocumentsQuery } from "@/lib/legal-rag/mutations";
 import { useTenantCodeFeatureGuard } from "@/components/tenant-code-feature-guard";
 import { usePhStatutoryContentGuard } from "@/components/ph-statutory-content-guard";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Pagination } from "@/components/ui/pagination";
 
 const PAGE_SIZE = 20;
@@ -80,7 +81,7 @@ function LegalDocumentsPageContent() {
                   {t("documents.backToLibrary")}
                 </Link>
               </TooltipTrigger>
-              <TooltipContent>Return to the Library home</TooltipContent>
+              <TooltipContent><TooltipText id="libraryHome" /></TooltipContent>
             </Tooltip>
 
             <h1 className="font-['Libre_Caslon_Text',serif] text-3xl md:text-4xl text-foreground">
@@ -113,7 +114,7 @@ function LegalDocumentsPageContent() {
                     {t("documents.searchButton")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Search indexed legal documents by keyword</TooltipContent>
+                <TooltipContent><TooltipText id="searchIndexedDocuments" /></TooltipContent>
               </Tooltip>
             </form>
           </div>
