@@ -1,4 +1,4 @@
-import { useQuery, type QueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import type { Socket } from "socket.io-client"
 import { apiFetch } from "@/lib/fetch"
 import { caseKeys } from "@/lib/query-keys"
@@ -69,6 +69,18 @@ export function useVideoAnalysis(caseId: string | null | undefined, doc: Pick<Us
         ? 60_000
         : false
     },
+  })
+}
+
+/** "Try again" on a failed analysis: POST .../video-analysis/retry puts the job back on the queue
+ * (only a DEAD_LETTER job; it resumes from its first unfinished part). The answer is the new
+ * status, so the card shows "queued" at once and the poll and socket take it from there. */
+export function useRetryVideoAnalysis(caseId: string | null | undefined, documentId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<VideoAnalysisStatus>(`/api/my-cases/${caseId}/documents/${documentId}/video-analysis/retry`, { method: "POST" }),
+    onSuccess: (status) => queryClient.setQueryData(videoAnalysisKey(caseId ?? "", documentId), status),
   })
 }
 
