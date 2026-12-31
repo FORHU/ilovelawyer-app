@@ -44,6 +44,7 @@ import {
   type UpdateCasePayload,
 } from "@/lib/cases/mutations";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Pagination } from "@/components/ui/pagination";
 import { dateLocale } from "@/lib/i18n/date-locale";
 import { CaseOrigin, useInPortfolio } from "@/components/cases/case-origin";
@@ -565,12 +566,12 @@ export default function CaseManagerDashboard() {
                     type="button"
                     onClick={() => setSearchQuery("")}
                     className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label="Clear search"
+                    aria-label={t("clearSearch")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Clear search</TooltipContent>
+                <TooltipContent>{t("clearSearch")}</TooltipContent>
               </Tooltip>
             )}
           </div>
@@ -587,7 +588,7 @@ export default function CaseManagerDashboard() {
                   {t("statusToggle.active")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Show active cases</TooltipContent>
+              <TooltipContent><TooltipText id="showActiveCases" /></TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -600,7 +601,7 @@ export default function CaseManagerDashboard() {
                   {t("statusToggle.archived")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Show archived cases</TooltipContent>
+              <TooltipContent><TooltipText id="showArchivedCases" /></TooltipContent>
             </Tooltip>
           </div>
 
@@ -879,7 +880,7 @@ export default function CaseManagerDashboard() {
                               {t("overview.tabWorkspace")}
                             </Link>
                           </TooltipTrigger>
-                          <TooltipContent>Open {c.caseName}&rsquo;s Workspace</TooltipContent>
+                          <TooltipContent>{t("row.openInWorkspace", { caseName: c.caseName })}</TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -888,10 +889,10 @@ export default function CaseManagerDashboard() {
                               data-tour-id="case-row-terminal"
                               className="flex h-11 md:h-8 items-center px-4 rounded-full border border-border text-[10px] font-semibold tracking-[1.2px] uppercase text-foreground hover:border-brand-gold hover:text-brand-gold transition-colors"
                             >
-                              {t("Terminal")}
+                              {t("openTerminalShort")}
                             </Link>
                           </TooltipTrigger>
-                          <TooltipContent>Open {c.caseName} in the Legal Terminal</TooltipContent>
+                          <TooltipContent>{t("row.openInTerminal", { caseName: c.caseName })}</TooltipContent>
                         </Tooltip>
                       </div>
 
@@ -1048,7 +1049,7 @@ export default function CaseManagerDashboard() {
                       <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Start a new case intake form</TooltipContent>
+                  <TooltipContent><TooltipText id="newCaseIntake" /></TooltipContent>
                 </Tooltip>
               </div>
 

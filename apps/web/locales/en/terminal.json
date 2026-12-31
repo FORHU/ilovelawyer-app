@@ -64,6 +64,8 @@
   "refresh": "Refresh analysis",
   "refreshAnalysisTitle": "Refresh the case analysis?",
   "refreshAnalysisBody": "This runs the AI analysis again over every document in this case: findings, strategy, witnesses, damages, Red Team, the theory draft, the reconstruction and the map. It takes several minutes, and the panes update as it goes. Rows you wrote or edited, and an edited reconstruction narrative, are kept.",
+  "refreshAnalysisFull": "Rerun every step",
+  "refreshAnalysisFullHint": "Normally a refresh skips the steps whose documents and edits haven't changed. Tick this to run them all again, for example after the AI has been improved. It takes longer and uses more of your AI allowance.",
   "refreshAnalysisWaitPane": "{{pane}} is regenerating. Refresh analysis is available when it finishes.",
   "refreshAnalysisBusy": "The analysis is already updating. Wait for it to finish.",
   "refreshAnalysisNoAccess": "You need edit access to this case to refresh its analysis.",
@@ -210,6 +212,7 @@
   "badgeRuns_other": "{{count}} runs",
   "paneUpdating": "Updating — new content is on its way",
   "paneFresh": "Updated since you last looked",
+  "paneUpdatedAt": "Updated {{when}}",
   "badgeDecisions": "{{count}} decisions across the case",
   "badgeTheories": "{{count}} theories",
   "focusNext": "Next {{date}}",
@@ -1013,6 +1016,7 @@
     "DEFENSE_STRATEGY": "Defense strategy"
   },
   "traceLoading": "Loading the reasoning trace…",
+  "paneLoading": "Loading this pane…",
   "traceError": "The reasoning trace could not be loaded. It will retry automatically.",
   "noTrace": "No reasoning recorded yet — each answer the AI gives on this case will show here, step by step, as it is written.",
   "traceNoSteps": "The AI answered this one without running any research steps.",
@@ -1303,6 +1307,11 @@
   "changeContradictionsDropped_other": "{{count}} no longer found",
   "changeContradictionsDroppedTriaged_one": "1 you had triaged is gone",
   "changeContradictionsDroppedTriaged_other": "{{count}} you had triaged are gone",
+  "changeAuthorityAddedNamed": "New authority: “{{label}}”",
+  "changeAuthoritiesAdded_one": "1 new authority",
+  "changeAuthoritiesAdded_other": "{{count}} new authorities",
+  "changeAuthoritiesRemoved_one": "1 authority removed",
+  "changeAuthoritiesRemoved_other": "{{count}} authorities removed",
   "changeFindingAddedNamed": "New: “{{label}}”",
   "changeFindingsAdded_one": "1 new",
   "changeFindingsAdded_other": "{{count}} new",
@@ -1524,6 +1533,7 @@
       "tag": "Tag",
       "title": "Title",
       "severity": "Severity",
+      "priority": "Priority",
       "confidence": "Confidence",
       "description": "Description",
       "occurredOn": "Date",
@@ -1557,5 +1567,19 @@
       "jurisdiction": "Jurisdiction"
     },
     "restoresAll": "Undo puts it back with everything attached to it."
-  }
+  },
+  "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}.",
+  "claimCategory": {
+    "grounded": "Grounded in case data",
+    "inference": "AI inference",
+    "unsupported": "Unsupported",
+    "unlabeled": "Unlabeled"
+  },
+  "theoryStatus_DRAFT": "Draft",
+  "theoryStatus_ACTIVE": "Active",
+  "theoryStatus_RETIRED": "Retired",
+  "traceSource_missingEvidence": "Missing evidence",
+  "traceSource_crossExamination": "Cross-examination",
+  "untitledLayoutNumbered": "Untitled {{n}}",
+  "deadlinesComingSoon": "Deadline calculation isn't available on this site yet."
 }

@@ -108,7 +108,7 @@ export function SharedCasesList() {
                       onClick={() => open(sharedCase, "terminal")}
                       className="flex h-11 md:h-8 items-center px-4 rounded-full border border-border text-[10px] font-semibold tracking-[1.2px] uppercase text-foreground hover:border-brand-gold hover:text-brand-gold transition-colors cursor-pointer"
                     >
-                      {t("Terminal")}
+                      {t("openTerminalShort")}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>{t("portfolioView.openInTerminal", { caseName: sharedCase.caseName })}</TooltipContent>

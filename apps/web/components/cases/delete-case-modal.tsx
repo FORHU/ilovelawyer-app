@@ -3,6 +3,7 @@ import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CaseRecord } from "@/lib/cases/mutations";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 
 interface DeleteCaseModalProps {
@@ -30,12 +31,12 @@ export default function DeleteCaseModal({ caseRecord, isDeleting, onConfirm, onC
                 type="button"
                 onClick={onClose}
                 className="rounded-full p-1.5 -m-1 text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-overlay-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                aria-label={t("Close")}
+                aria-label={t("closeDialog")}
               >
                 <X className="w-4 h-4" />
               </button>
             </TooltipTrigger>
-            <TooltipContent>{t("Close")}</TooltipContent>
+            <TooltipContent>{t("closeDialog")}</TooltipContent>
           </Tooltip>
         </div>
 
@@ -62,7 +63,7 @@ export default function DeleteCaseModal({ caseRecord, isDeleting, onConfirm, onC
                 {t("Cancel")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Keep this case and close without deleting</TooltipContent>
+            <TooltipContent><TooltipText id="keepCase" /></TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>

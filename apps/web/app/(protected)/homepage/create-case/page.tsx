@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { withoutQueued } from "@/lib/uploads/queued-files";
 import { PageShell } from "@/components/page-shell";
 import { RequiredMark } from "@workspace/ui/components/input";
 import CustomSelect from "@/components/ui/custom-select";
@@ -23,6 +24,7 @@ import { createFolderTree } from "@/lib/folders/queries";
 import { FolderPickerInput } from "@/components/uploads/folder-picker-input";
 import { collectFromEntries, dropHasDirectory, takeDropEntries, topLevelFolder, type CollectedUpload } from "@/lib/uploads/collect-entries";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { generateId } from "@/lib/id";
 import { CASE_NAME_MAX_LENGTH, PARTY_NAME_MAX_LENGTH } from "@/lib/cases/limits";
 import { CharCount } from "@/components/ui/char-count";
@@ -381,15 +383,35 @@ function CreateCasePageContent() {
 
     if (accepted.length === 0) return;
 
-    const entries: UploadedFile[] = accepted.map((file) => ({
-      id: generateId(),
-      file,
-      status: "pending",
-    }));
-    setFormData((prev) => ({
-      ...prev,
-      uploadedFiles: [...prev.uploadedFiles, ...entries],
-    }));
+    queueNew(accepted.map((file) => ({ id: generateId(), file, status: "pending" })));
+  };
+
+  // The queue as of the last change, kept in step by queueNew itself and by every other change
+  // (a remove, a clear) through the effect.
+  const queuedFilesRef = useRef(formData.uploadedFiles);
+  useEffect(() => {
+    queuedFilesRef.current = formData.uploadedFiles;
+  }, [formData.uploadedFiles]);
+
+  // A drop while the picker is open, then Open, hands over the same files twice as separate File
+  // objects (#1212). Each file is queued once: one already in the list (same name, size, last
+  // change and folder) is skipped, with a note saying how many were.
+  const queueNew = (entries: UploadedFile[]) => {
+    // Against what's queued right now, not this render's formData: a folder drop that resolves
+    // late lands after files queued in between, and the note would miscount them.
+    const fresh = withoutQueued(queuedFilesRef.current, entries);
+    queuedFilesRef.current = [...queuedFilesRef.current, ...fresh];
+    const skipped = entries.length - fresh.length;
+    if (skipped > 0) {
+      toast.info(
+        t("sectionEvidence.alreadyAttached", {
+          defaultValue: `${skipped} file(s) were already attached, so they weren't added again.`,
+          count: skipped,
+        })
+      );
+    }
+    if (fresh.length === 0) return;
+    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...withoutQueued(prev.uploadedFiles, fresh)] }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -414,7 +436,7 @@ function CreateCasePageContent() {
     const entries: UploadedFile[] = collected.files
       .filter((f) => keep.has(f.file))
       .map(({ file, dir }) => ({ id: generateId(), file, dir: dir || undefined, status: "pending" }));
-    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...entries] }));
+    queueNew(entries);
   };
 
 
@@ -549,6 +571,9 @@ function CreateCasePageContent() {
         const newCase = await createCase({
           caseName: formData.caseTitle.trim(),
           parties: parties.length > 0 ? parties : undefined,
+          // The court / venue the lawyer typed in step 1. It used to be dropped here, so the
+          // overview, Red Team and the case brief all said no court was set.
+          jurisdiction: formData.jurisdiction.trim() || undefined,
           ukJurisdiction: formData.ukJurisdiction || undefined,
           clientSide: formData.clientSide,
           confidential: !inPortfolio && confidential ? true : undefined,
@@ -608,7 +633,7 @@ function CreateCasePageContent() {
                 {t("backToCases")}
               </Link>
             </TooltipTrigger>
-            <TooltipContent>Return to your case portfolio list</TooltipContent>
+            <TooltipContent><TooltipText id="casePortfolioList" /></TooltipContent>
           </Tooltip>
 
           <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] gap-5 md:gap-12 items-start md:items-stretch md:flex-1 md:min-h-0">
@@ -785,10 +810,6 @@ function CreateCasePageContent() {
                         value={formData.jurisdiction}
                         onChange={(e) => handleInputChange("jurisdiction", e.target.value)}
                       />
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        {t("sectionIdentity.persistenceNotice")}
-                      </p>
                     </div>
                   )}
                 </section>
@@ -875,7 +896,7 @@ function CreateCasePageContent() {
                         {t("sectionParties.addParty")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Add another party to this case</TooltipContent>
+                    <TooltipContent><TooltipText id="addParty" /></TooltipContent>
                   </Tooltip>
 
                   <div className="flex flex-col gap-2 pt-5 border-t border-border">
@@ -1164,7 +1185,7 @@ function CreateCasePageContent() {
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Continue to the next step</TooltipContent>
+                    <TooltipContent><TooltipText id="continueNextStep" /></TooltipContent>
                   </Tooltip>
                 ) : (
                   <Tooltip>
@@ -1178,7 +1199,7 @@ function CreateCasePageContent() {
                         {!isSubmitting && <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Create the case with the details entered above</TooltipContent>
+                    <TooltipContent><TooltipText id="createCaseWithDetails" /></TooltipContent>
                   </Tooltip>
                 )}
               </div>

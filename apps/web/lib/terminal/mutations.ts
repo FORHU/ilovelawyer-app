@@ -1,6 +1,8 @@
 import { useMutation, useQueries, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef } from "react"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
+import { fetchAiJobStatus } from "@/lib/terminal/ai-job-batch"
+import { paneUpdatedAt } from "@/lib/terminal/pane-updated"
 import { retryTerminalRead } from "@/lib/terminal/read-state"
 import { accountAiAllowanceKey } from "@/lib/account/ai-allowance"
 import { clientRequestKeys } from "@/lib/query-keys"
@@ -123,6 +125,9 @@ export interface AiJobStatus {
    * reports one, and always null for kinds that don't report stages. Chat-backed generations
    * (Audio Overview's script, Mind Map) go null → "answering" → "extras"; see AiJobStage. */
   stage?: AiJobStage | null
+  /** The case analysis ("caseRefresh") only: when each of its steps last made its pane's content
+   * (ISO times by step name) — see pane-updated.ts. */
+  stepRanAt?: Record<string, string>
 }
 
 /** Chat Wonder's progress through a locked chat turn: null while it reads the case,
@@ -178,7 +183,7 @@ export function useAiJobStatus(caseId: string, kind: AiGenerationKind) {
   const pushLive = useIsCaseRoomSubscribed(caseId)
   const query = useQuery({
     queryKey: terminalKeys.aiJob(caseId, kind),
-    queryFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/ai-jobs/${kind}`),
+    queryFn: () => fetchAiJobStatus(caseId, kind),
     enabled: !!caseId,
     staleTime: 0,
     refetchInterval: (q) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
@@ -206,13 +211,19 @@ export function useAiJobStatus(caseId: string, kind: AiGenerationKind) {
 
     const onEvent = (payload: AiJobSocketPayload) => {
       if (payload.caseId !== caseId || payload.kind !== kind) return
-      queryClient.setQueryData<AiJobStatus>(terminalKeys.aiJob(caseId, kind), {
+      queryClient.setQueryData<AiJobStatus>(terminalKeys.aiJob(caseId, kind), (prev) => ({
         status: payload.status,
         startedAt: payload.startedAt,
         finishedAt: payload.finishedAt,
         error: payload.error,
         stage: payload.stage ?? null,
-      })
+        // The push doesn't carry the analysis's step times: keep the last ones read, and read the
+        // new ones once the run ends.
+        ...(prev?.stepRanAt ? { stepRanAt: prev.stepRanAt } : {}),
+      }))
+      if (kind === "caseRefresh" && payload.status !== "IN_PROGRESS") {
+        void queryClient.invalidateQueries({ queryKey: terminalKeys.aiJob(caseId, kind) })
+      }
     }
 
     AI_JOB_SOCKET_EVENTS.forEach((event) => socket.on(event, onEvent))
@@ -325,7 +336,7 @@ export function useRunningPaneRegenerate(caseId: string): PanelId | null {
   const results = useQueries({
     queries: PANE_JOB_KINDS.map((kind) => ({
       queryKey: terminalKeys.aiJob(caseId, kind),
-      queryFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/ai-jobs/${kind}`),
+      queryFn: () => fetchAiJobStatus(caseId, kind),
       enabled: !!caseId,
       staleTime: 0,
       refetchInterval: (q: { state: { data?: AiJobStatus | null } }) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
@@ -358,7 +369,7 @@ export function useLoadingPanes(caseId: string): ReadonlySet<PanelId> {
   const results = useQueries({
     queries: LOADING_JOB_KINDS.map((kind) => ({
       queryKey: terminalKeys.aiJob(caseId, kind),
-      queryFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/ai-jobs/${kind}`),
+      queryFn: () => fetchAiJobStatus(caseId, kind),
       enabled: !!caseId,
       staleTime: 0,
       refetchInterval: (q: { state: { data?: AiJobStatus | null } }) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
@@ -379,6 +390,36 @@ export function useLoadingPanes(caseId: string): ReadonlySet<PanelId> {
   }, [key])
 }
 
+/** When each pane's content was last made — by the case analysis or the pane's own Regenerate —
+ * for the "Updated 2 hr. ago" line in its header. Reads the same job-status cache entries the
+ * panes and useRunningPaneRegenerate use, so it adds no requests. */
+export function usePaneUpdatedAt(caseId: string): Partial<Record<PanelId, string>> {
+  const results = useQueries({
+    queries: UPDATED_JOB_KINDS.map((kind) => ({
+      queryKey: terminalKeys.aiJob(caseId, kind),
+      queryFn: () => fetchAiJobStatus(caseId, kind),
+      enabled: !!caseId,
+      staleTime: 0,
+      refetchInterval: (q: { state: { data?: AiJobStatus | null } }) => (q.state.data?.status === "IN_PROGRESS" ? AI_JOB_RUNNING_POLL_MS : false),
+    })),
+  })
+  const key = JSON.stringify(results.map((r) => [r.data?.status ?? null, r.data?.finishedAt ?? null, r.data?.stepRanAt ?? null]))
+  return useMemo(() => {
+    const [refresh, ...runs] = JSON.parse(key) as [AiJobStatus["status"] | null, string | null, Record<string, string> | null][]
+    return paneUpdatedAt(
+      refresh?.[2],
+      runs.flatMap(([status, finishedAt], i) => {
+        if (status !== "DONE") return []
+        const kind = PANE_JOB_KINDS[i]!
+        const pane = PANE_JOB_PANEL[kind]!
+        // Law & Precedent follows Legal Issues, whose findings are its grounds.
+        return [{ panes: kind === "legalIssueRegenerate" ? [pane, "law" as PanelId] : [pane], finishedAt }]
+      }),
+    )
+  }, [key])
+}
+const UPDATED_JOB_KINDS = ["caseRefresh", ...PANE_JOB_KINDS] as AiGenerationKind[]
+
 /** A job kind from a 409 PANE_REGENERATING (the API's details.kind), as the pane it belongs to. */
 export function paneForJobKind(kind: unknown): PanelId | null {
   return typeof kind === "string" ? (PANE_JOB_PANEL[kind as AiGenerationKind] ?? null) : null
@@ -392,7 +433,13 @@ export function paneForJobKind(kind: unknown): PanelId | null {
 export function useRefreshAnalysisMutation(caseId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/refresh`, { method: "POST" }),
+    // `full` reruns every step, the ones whose inputs haven't changed included (they're skipped
+    // otherwise), and re-reads every document's damages.
+    mutationFn: (opts?: { full?: boolean }) =>
+      apiFetch<AiJobStatus | null>(`/api/my-cases/${caseId}/refresh`, {
+        method: "POST",
+        ...(opts?.full ? { body: JSON.stringify({ full: true }) } : {}),
+      }),
     onSuccess: (status) => {
       if (status) queryClient.setQueryData(terminalKeys.aiJob(caseId, "caseRefresh"), status)
       else queryClient.invalidateQueries({ queryKey: terminalKeys.aiJob(caseId, "caseRefresh") })
@@ -449,8 +496,10 @@ export function useTerminalWorkspacesQuery(caseId: string) {
 // (the whole caseRefresh cycle can complete before the lawyer ever lands on the Terminal, so
 // there's nothing to transition FROM). Long interval — this is the full case snapshot, not a
 // cheap status ping — just enough to bound "how stale can this get while idle" instead of
-// leaving it stale indefinitely.
-const SNAPSHOT_IDLE_POLL_MS = 30_000
+// leaving it stale indefinitely. Two minutes: the snapshot is refetched anyway after the lawyer's
+// own edits, on every AI job and document socket event, and on window focus, so this only covers
+// a collaborator's edit or a missed socket event (Legal Terminal plan, change 12).
+const SNAPSHOT_IDLE_POLL_MS = 120_000
 
 /** staleTime 0 for the same reason as useAiJobStatus above, and for a second one specific to
  * this query: a corpus change made from the Workspace (upload/delete) can trigger an automatic

@@ -1,25 +1,27 @@
+import i18next from "i18next"
 import { dateLocale } from "@/lib/i18n/date-locale"
 
-/** Compact relative time ("5m ago", "2h ago", "3d ago") — date-fns's formatDistanceToNow
- * produces "5 minutes ago", too long for a dense notification list. Falls back to a short
- * date once it's more than a week old, since "12d ago" stops being useful at that point. */
-export function formatRelativeTime(isoDate: string): string {
+/** Compact relative time ("5m ago", "2h ago", "3d ago" in English; "5분 전" in Korean) in the reader's
+ * language — date-fns's formatDistanceToNow produces "5 minutes ago", too long for a dense list.
+ * Falls back to a short date once it's more than a week old, since "12d ago" stops being useful. */
+export function formatRelativeTime(isoDate: string, now: number = Date.now()): string {
   const date = new Date(isoDate)
-  const diffMs = Date.now() - date.getTime()
-  const diffSec = Math.round(diffMs / 1000)
+  const diffSec = Math.round((now - date.getTime()) / 1000)
+  const locale = dateLocale()
 
-  if (diffSec < 60) return "Just now"
+  if (diffSec < 60) return i18next.t("notifications.justNow", { ns: "common" })
 
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "narrow" })
   const diffMin = Math.round(diffSec / 60)
-  if (diffMin < 60) return `${diffMin}m ago`
+  if (diffMin < 60) return rtf.format(-diffMin, "minute")
 
   const diffHour = Math.round(diffMin / 60)
-  if (diffHour < 24) return `${diffHour}h ago`
+  if (diffHour < 24) return rtf.format(-diffHour, "hour")
 
   const diffDay = Math.round(diffHour / 24)
-  if (diffDay < 7) return `${diffDay}d ago`
+  if (diffDay < 7) return rtf.format(-diffDay, "day")
 
-  return date.toLocaleDateString(dateLocale(), { month: "short", day: "numeric" })
+  return date.toLocaleDateString(locale, { month: "short", day: "numeric" })
 }
 
 /** Event notifications are written server-side as "<title> — <date/time>", but the API formats

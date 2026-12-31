@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PageShell } from "@/components/page-shell";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 import { ErrorState } from "@/components/error-state";
@@ -192,9 +193,12 @@ export default function OrganizationPage() {
     return currentRole === "OWNER" ? ["OWNER", ...GRANTABLE_ROLES] : GRANTABLE_ROLES;
   }
 
+  // Mirrors the backend's changeMemberRole authorization: an ADMIN may change a MANAGER's or a
+  // MEMBER's role, but only an OWNER may change an ADMIN's or another OWNER's.
   function canEditMemberRole(member: { userId: string; role: OrganizationRole; status: string }): boolean {
     if (!canManageOrg || member.userId === currentUserId || member.status !== "ACCEPTED") return false;
     if (member.role === "OWNER" && (!isOwner || acceptedOwnerCount <= 1)) return false;
+    if (member.role === "ADMIN" && !isOwner) return false;
     return true;
   }
 
@@ -959,7 +963,7 @@ export default function OrganizationPage() {
                         {inviteMutation.isPending ? t("invite.sending") : t("invite.submit")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Send an invitation email to this address</TooltipContent>
+                    <TooltipContent><TooltipText id="sendInvitation" /></TooltipContent>
                   </Tooltip>
                 </form>
               )}
@@ -1047,7 +1051,7 @@ export default function OrganizationPage() {
                     {t("members.roleDowngradeCancel")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Keep the current role and close this dialog</TooltipContent>
+                <TooltipContent><TooltipText id="keepRole" /></TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1059,7 +1063,7 @@ export default function OrganizationPage() {
                     {t("members.roleDowngradeContinue")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Apply the role change</TooltipContent>
+                <TooltipContent><TooltipText id="applyRoleChange" /></TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -1191,7 +1195,7 @@ export default function OrganizationPage() {
                     {t("overview.leaveCancel")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Stay in this organization and close this dialog</TooltipContent>
+                <TooltipContent><TooltipText id="stayInOrganization" /></TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>

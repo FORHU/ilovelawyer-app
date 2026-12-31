@@ -16,10 +16,11 @@ import { useAuthStore, type ActiveOrganization } from "@/lib/store/auth.store";
  * given, offers going back to Solo or Law firm, which removes the firm (the page confirms first).
  */
 export function FirmStep({ organization, onDone, onBackToChoice }: { organization: ActiveOrganization; onDone: () => void; onBackToChoice?: () => void }) {
+  const { t } = useTranslation("common");
   const query = useOrganizationQuery(organization.id);
   if (!query.data)
     return (
-      <div className="flex justify-center py-16 text-muted-foreground" role="status" aria-label="Loading">
+      <div className="flex justify-center py-16 text-muted-foreground" role="status" aria-label={t("loading")}>
         <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
       </div>
     );

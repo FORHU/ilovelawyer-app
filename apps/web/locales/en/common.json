@@ -53,10 +53,13 @@
     "empty": "You're all caught up",
     "emptyDescription": "No new notifications right now.",
     "justNow": "Just now",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "loadError": "Couldn't load notifications.",
+    "retry": "Retry"
   },
   "languageSwitcher": {
-    "label": "Change display language"
+    "label": "Change display language",
+    "groupLabel": "Display language"
   },
   "footer": {
     "links": {
@@ -108,7 +111,12 @@
     "hideFailures": "Hide failed files",
     "secondsLeft": "{{count}} sec left",
     "minutesLeft": "{{count}} min left",
-    "hoursLeft": "{{count}} hr left"
+    "hoursLeft": "{{count}} hr left",
+    "couldNotFinish": "Upload couldn't be finished. Please try again or contact support.",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "folderCount_one": "{{count}} folder",
+    "folderCount_other": "{{count}} folders"
   },
   "feedback": {
     "button": "Feedback",
@@ -147,5 +155,93 @@
     },
     "hintComment": "Add a few words to send.",
     "limitReached": "You've reached the {{max}}-character limit."
+  },
+  "theme": {
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
+  },
+  "meta": {
+    "title": "ilovelawyer — Legal Intelligence Platform",
+    "description": "AI-native case management, legal research, and drafting built for practicing lawyers."
+  },
+  "uiLabels": {
+    "required": "required",
+    "close": "Close"
+  },
+  "pagination": {
+    "label": "Pagination"
+  },
+  "loading": "Loading",
+  "tooltips": {
+    "addParty": "Add another party to this case",
+    "aiConsultationChat": "AI-powered legal consultation chat",
+    "applyRoleChange": "Apply the role change",
+    "appointments": "View and schedule appointments",
+    "browseLibrary": "Browse the legal research library",
+    "cancelScheduledDeletion": "Keep your account and cancel the scheduled deletion",
+    "casePortfolio": "View and manage your case portfolio",
+    "casePortfolioList": "Return to your case portfolio list",
+    "clientRequests": "Review and manage client requests",
+    "closeWithoutDownloading": "Close this dialog without downloading",
+    "complianceStatement": "View our regulatory compliance statement",
+    "confirmEmailCode": "Confirm the 6-digit code sent to your email",
+    "confirmPasswordForGoogle": "Confirm your password to connect Google sign-in to this account",
+    "confirmReadAgree": "Confirm you've read and agree to this document",
+    "contactSupport": "Contact ilovelawyer support",
+    "continueNextStep": "Continue to the next step",
+    "correctEmail": "Go back and correct your email address",
+    "createAccountGoogle": "Create your account instantly using Google",
+    "createCaseWithDetails": "Create the case with the details entered above",
+    "deleteAccountPermanently": "Permanently delete your account and all data",
+    "discardAndClose": "Discard changes and close without saving",
+    "discardNameChanges": "Discard changes to your name",
+    "discardUsernameChanges": "Discard changes to your username",
+    "dismissError": "Dismiss error",
+    "downloadDataCopy": "Download a copy of your data",
+    "emailResetLink": "Email a password-reset link to this address",
+    "finishSignOut": "Finish signing out. Sign back in within 30 days to keep your account",
+    "getInTouch": "Get in touch with our team",
+    "homeDashboard": "Return to your homepage dashboard",
+    "indexedDocumentsList": "Return to the indexed documents list",
+    "keepAccount": "Keep your account and close this dialog",
+    "keepCase": "Keep this case and close without deleting",
+    "keepCaseActive": "Keep this case active and close without archiving",
+    "keepCasesActive": "Keep these cases active and close without archiving",
+    "keepCasesArchived": "Keep these cases archived and close without restoring them",
+    "keepDocument": "Keep this document and close without removing it",
+    "keepDocumentActive": "Keep this document active and close without archiving",
+    "keepDocumentArchived": "Keep this document archived and close without restoring it",
+    "keepRole": "Keep the current role and close this dialog",
+    "libraryHome": "Return to the Library home",
+    "loginEmailPassword": "Log in with your email and password",
+    "loginExisting": "Log in to your existing account",
+    "loginGoogle": "Skip the password and log in with your Google account",
+    "loginScreen": "Return to the login screen",
+    "loginWithNewPassword": "Go to the login page with your new password",
+    "newCaseIntake": "Start a new case intake form",
+    "openDeleteAccount": "Open the account-deletion confirmation dialog",
+    "prepareDownloadData": "Prepare and download your data",
+    "printTerms": "Print or save these terms as a PDF",
+    "privacyPolicy": "View the Privacy Policy",
+    "recoverAccess": "Recover access to your account",
+    "registerAccount": "Register your account with the details above",
+    "requestResetEmail": "Request a fresh password-reset email",
+    "retryMonthSchedule": "Retry loading this month’s schedule",
+    "saveCaseDetails": "Save the updated case details",
+    "saveDisplayName": "Save your updated display name",
+    "saveNewPasswordContinue": "Save your new password and continue signing in",
+    "saveNewPasswordSecure": "Save your new password and secure your account",
+    "saveUsername": "Save your new username",
+    "searchIndexedDocuments": "Search indexed legal documents by keyword",
+    "sendInvitation": "Send an invitation email to this address",
+    "sendNewCode": "Send a new verification code",
+    "showActiveCases": "Show active cases",
+    "showArchivedCases": "Show archived cases",
+    "signInForm": "Return to the sign-in form",
+    "signOutAccount": "Sign out of your account",
+    "signOutDevice": "Sign out of this device",
+    "stayInOrganization": "Stay in this organization and close this dialog",
+    "staySignedIn": "Stay signed in on this device",
+    "termsOfService": "View the Terms of Service"
   }
 }

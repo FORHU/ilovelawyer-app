@@ -9,6 +9,7 @@ import { CharCount } from "@/components/ui/char-count";
 import { CASE_NAME_MAX_LENGTH, CASE_NOTES_MAX_LENGTH, PARTY_NAME_MAX_LENGTH } from "@/lib/cases/limits";
 import type { CaseRecord, UpdateCasePayload } from "@/lib/cases/mutations";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogTitle } from "@workspace/ui/components/dialog";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { getTenantCodeConfig, UK_JURISDICTION_LABEL_KEYS } from "@/config/tenant-codes";
@@ -113,12 +114,12 @@ export default function EditCaseModal({ caseRecord, isSubmitting, onSubmit, onCl
                 type="button"
                 onClick={onClose}
                 className="rounded-full p-1.5 -m-1 text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-overlay-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                aria-label={t("Close")}
+                aria-label={t("closeDialog")}
               >
                 <X className="w-4 h-4" />
               </button>
             </TooltipTrigger>
-            <TooltipContent>{t("Close")}</TooltipContent>
+            <TooltipContent>{t("closeDialog")}</TooltipContent>
           </Tooltip>
         </div>
 
@@ -273,7 +274,7 @@ export default function EditCaseModal({ caseRecord, isSubmitting, onSubmit, onCl
                 {t("Cancel")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Discard changes and close without saving</TooltipContent>
+            <TooltipContent><TooltipText id="discardAndClose" /></TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -285,7 +286,7 @@ export default function EditCaseModal({ caseRecord, isSubmitting, onSubmit, onCl
                 {isSubmitting ? t("editModal.saving") : t("Save Changes")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Save the updated case details</TooltipContent>
+            <TooltipContent><TooltipText id="saveCaseDetails" /></TooltipContent>
           </Tooltip>
         </div>
       </form>

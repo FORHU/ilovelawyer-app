@@ -72,6 +72,14 @@ function formatDay(at: Date, withYear: boolean) {
   return parts
 }
 
+// Korean dates are longer than "MAR 10" ("2026년 3월 10일"), and the old fixed column clipped
+// their last character, so the date column is sized per language.
+function dateColumnClass(withYear: boolean) {
+  const korean = dateLocale()?.startsWith("ko")
+  if (withYear) return korean ? "grid-cols-[6.5rem_0.75rem_minmax(0,1fr)]" : "grid-cols-[4.75rem_0.75rem_minmax(0,1fr)]"
+  return korean ? "grid-cols-[4rem_0.75rem_minmax(0,1fr)]" : "grid-cols-[3.25rem_0.75rem_minmax(0,1fr)]"
+}
+
 function formatTime(at: Date) {
   if (isDateOnly(at)) return null
   return at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })
@@ -328,7 +336,7 @@ export function CaseTimelineView({
                   const sourceDoc = item.documentId ? documentsById.get(item.documentId) : undefined
 
                   return (
-                    <li key={item.id} className={`grid ${multiYear ? "grid-cols-[4.75rem_0.75rem_minmax(0,1fr)]" : "grid-cols-[3.25rem_0.75rem_minmax(0,1fr)]"} gap-x-3`}>
+                    <li key={item.id} className={`grid ${dateColumnClass(multiYear)} gap-x-3`}>
                       <div className="pt-px text-right">
                         <p className="whitespace-nowrap font-mono text-[10px] font-semibold tracking-[1px] text-muted-foreground uppercase tabular-nums">
                           {formatDay(at, multiYear)}

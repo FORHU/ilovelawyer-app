@@ -117,6 +117,125 @@ export function humanize(value: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
+const TIERS = {
+  FATAL: "tier_HIGH",
+  MAJOR: "tier_HIGH",
+  UNVERIFIED: "tier_MEDIUM",
+  DEADLINE: "tier_MEDIUM",
+  MISSING_EVIDENCE: "tier_LOW",
+}
+
+/**
+ * The terminal-namespace key each pane shows a value under, by the proposal's target and field,
+ * where the pane's word isn't the value's own name: a witness's OUTSTANDING reads "Incomplete", a
+ * key issue's MAJOR severity reads as High priority. The card uses these so it says what the pane
+ * says. Same words as the panes (witness-panel, command-panel, the finding panels' tags).
+ */
+const PANE_VALUE_KEYS: Record<
+  string,
+  Record<string, Record<string, string>>
+> = {
+  witness: {
+    status: {
+      READY: "witnessReady",
+      ADVERSE: "witnessAdverse",
+      OUTSTANDING: "witnessOutstanding",
+    },
+  },
+  risk: {
+    severity: TIERS,
+    confidence: {
+      LOW: "confidence_LOW",
+      MEDIUM: "confidence_MEDIUM",
+      HIGH: "confidence_HIGH",
+    },
+  },
+  "finding.LEGAL_ISSUE": {
+    tag: {
+      CONTESTED: "issueContested",
+      BRIEFING: "issueBriefing",
+      OPEN: "issueOpen",
+      RESOLVED: "issueResolved",
+    },
+  },
+  "finding.WEAKNESS": {
+    tag: {
+      MATERIAL: "weaknessMaterial",
+      MINOR: "weaknessMinor",
+      CLOSED: "weaknessClosed",
+    },
+  },
+  "finding.STRENGTH": {
+    tag: { STRONG: "strengthStrong", MODERATE: "strengthModerate" },
+  },
+  "finding.ATTACK_STRATEGY": {
+    tag: {
+      READY: "attackStrategyReady",
+      DRAFTING: "attackStrategyDrafting",
+      BLOCKED: "attackStrategyBlocked",
+    },
+  },
+  "finding.DEFENSE_STRATEGY": {
+    tag: {
+      ANSWERED: "defenseStrategyAnswered",
+      PARTIAL: "defenseStrategyPartial",
+      UNANSWERED: "defenseStrategyUnanswered",
+    },
+  },
+  authority: {
+    stance: {
+      STATUTE: "authorityStance.STATUTE",
+      ON_POINT: "authorityStance.ON_POINT",
+      ADVERSE: "authorityStance.ADVERSE",
+    },
+  },
+  damage: { kind: { DAMAGE: "damageKindDamage", REMEDY: "damageKindRemedy" } },
+  contradiction: {
+    status: {
+      RESOLVED: "contradictionResolved",
+      DISMISSED: "contradictionDismissed",
+    },
+  },
+  missingEvidence: {
+    status: {
+      RESOLVED: "missingEvidenceResolved",
+      DISMISSED: "missingEvidenceDismissed",
+    },
+  },
+  evidenceRating: {
+    privilegeStatus: {
+      NONE: "privilegeNone",
+      ATTORNEY_CLIENT: "privilegeAttorneyClient",
+      WORK_PRODUCT: "privilegeWorkProduct",
+    },
+    hearsayCategory: {
+      DIRECT_EVIDENCE: "hearsayDirectEvidence",
+      BUSINESS_RECORD: "hearsayBusinessRecord",
+      PRESENT_SENSE_IMPRESSION: "hearsayPresentSenseImpression",
+      EXCITED_UTTERANCE: "hearsayExcitedUtterance",
+      OTHER_EXCEPTION: "hearsayOtherException",
+      NOT_APPLICABLE: "hearsayNotApplicable",
+    },
+  },
+  theoryClaim: { stance: { ASSERTS: "asserts", DENIES: "denies" } },
+  decision: { status: { DISPUTED: "decisionStatusDisputed" } },
+}
+
+/** The pane's own key for a value, or null where the card's plain wording already matches. */
+export function paneValueKey(
+  target: string,
+  field: string,
+  value: EditValue
+): string | null {
+  if (typeof value !== "string") return null
+  return PANE_VALUE_KEYS[target]?.[field]?.[value] ?? null
+}
+
+/** A field the pane names differently: a key issue's severity is its priority. */
+export function paneFieldKey(target: string, field: string): string {
+  return target === "risk" && field === "severity" ? "priority" : field
+}
+
 /** A proposed value as the card shows it. Long text is cut; empty reads as a dash. */
 export function formatEditValue(
   value: EditValue,

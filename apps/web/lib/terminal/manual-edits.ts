@@ -93,6 +93,16 @@ export function mergeHistory(runs: CaseChangeSummary[], sessions: EditSession[],
   return items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
 }
 
+/**
+ * The filter a day's History is shown with. The one this browser saved, unless it would leave a day
+ * that has entries showing none: then All, without saving it. A saved "Edits" otherwise hid the run
+ * the modal had just opened for, and the header read "No pane changed" (UK dev, Dec 30).
+ */
+export function shownHistoryFilter(runs: CaseChangeSummary[], sessions: EditSession[], filter: HistoryFilter): HistoryFilter {
+  if (filter === "all" || mergeHistory(runs, sessions, filter).length > 0) return filter
+  return mergeHistory(runs, sessions, "all").length > 0 ? "all" : filter
+}
+
 /** The Terminal's pane order, so a session's lines read the way the panes are laid out. */
 const PANE_ORDER: PanelId[] = [
   "command",

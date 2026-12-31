@@ -190,6 +190,31 @@ describe("describeChangeLines — the six panes added later", () => {
   })
 })
 
+describe("describeChangeLines — Law & Precedent", () => {
+  it("names one new authority, counts more, and counts the removed", () => {
+    expect(describeChangeLines({ lawPrecedent: { status: "changed", added: ["Superstrike Ltd v Rodrigues [2013] EWCA Civ 669"], removed: [] } })).toEqual([
+      { pane: "law", parts: [{ key: "changeAuthorityAddedNamed", values: { label: "Superstrike Ltd v Rodrigues [2013] EWCA Civ 669" } }] },
+    ])
+    expect(describeChangeLines({ lawPrecedent: { status: "changed", added: ["A", "B"], removed: ["C"] } })).toEqual([
+      { pane: "law", parts: [{ key: "changeAuthoritiesAdded", values: { count: 2 } }, { key: "changeAuthoritiesRemoved", values: { count: 1 } }] },
+    ])
+    expect(describeChangeLines({ lawPrecedent: { status: "unchanged", added: [], removed: [] } })).toEqual([])
+  })
+
+  it("lists it beside Legal Issues on that pane's Regenerate, which stays the pane named", () => {
+    const run = summary({
+      reason: "regenerate",
+      totalChanges: 2,
+      perPaneDeltas: {
+        findings: { status: "changed", byCategory: { LEGAL_ISSUE: { added: ["X"], removed: [], rerated: [] } }, category: "LEGAL_ISSUE" },
+        lawPrecedent: { status: "changed", added: ["Housing Act 2004, s 213"], removed: [] },
+      },
+    })
+    expect(describeChangeLines(run.perPaneDeltas).map((l) => l.pane)).toEqual(["legalIssues", "law"])
+    expect(regeneratedPane(run)).toBe("legalIssues")
+  })
+})
+
 describe("describeChangeHeadline", () => {
   it("credits new documents when there were any", () => {
     const docs = [{ id: "d1", name: "Payroll.pdf" }, { id: "d2", name: "Incident.pdf" }]

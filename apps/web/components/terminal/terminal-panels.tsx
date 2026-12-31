@@ -1,33 +1,44 @@
 "use client"
 
 import { useTranslation } from "react-i18next"
-import { AlertTriangle } from "lucide-react"
-import ConsultationChat from "@/components/chat/consultation-chat"
-// PANEL_TITLES lives on legal-terminal.tsx, which imports TerminalPanelBody from this file —
-// a real circular import, but a safe one: PANEL_TITLES is only read inside ChatPanel's render
-// (never at module-eval time), by which point both modules have finished initializing. The
-// same cycle already exists today via terminal-settings-sidebar.tsx importing PANEL_TITLES.
-import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
-import { panelTitle } from "@/lib/terminal/panel-titles"
-import { TheoriesPanel } from "@/components/terminal/theories-panel"
+import dynamic from "next/dynamic"
+import { AlertTriangle, Loader2 } from "lucide-react"
+import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import type { CaseSnapshot, PanelId, SnapshotRisk } from "@/lib/terminal/types"
-import { CommandPanel } from "@/components/terminal/panels/command-panel"
-import { EvidencePanel } from "@/components/terminal/panels/evidence-panel"
-import { LawPanel } from "@/components/terminal/panels/law-panel"
-import { RedTeamPanel } from "@/components/terminal/panels/red-team-panel"
-import { ProcedurePanel } from "@/components/terminal/panels/procedure-panel"
-import { LegalIssuesPanel } from "@/components/terminal/panels/legal-issues-panel"
-import { WeaknessesPanel } from "@/components/terminal/panels/weaknesses-panel"
-import { StrengthsPanel } from "@/components/terminal/panels/strengths-panel"
-import { AttackStrategyPanel } from "@/components/terminal/panels/attack-strategy-panel"
-import { DefenseStrategyPanel } from "@/components/terminal/panels/defense-strategy-panel"
-import { WitnessPanel } from "@/components/terminal/panels/witness-panel"
-import { DamagePanel } from "@/components/terminal/panels/damage-panel"
-import { CaseReconstructionPanel } from "@/components/terminal/panels/case-reconstruction-panel"
-import { AudioOverviewPanel } from "@/components/terminal/panels/audio-overview-panel"
-import { DecisionsPanel } from "@/components/terminal/panels/decisions-panel"
-import { TracePanel } from "@/components/terminal/panels/trace-panel"
-import { CaseMindMapPanel } from "@/components/terminal/panels/case-mind-map-panel"
+
+// Each pane loads its code only when it is first shown (Legal Terminal plan, change 13): a lawyer
+// opens about 10 of the 19 panes, and the mind map, the chat and the reconstruction pull in large
+// libraries (reactflow, framer-motion, react-markdown) that the other panes never need.
+function PaneLoading() {
+  const { t } = useTranslation("terminal")
+  return (
+    <div role="status" className="flex items-center gap-2 p-4 text-xs text-muted-foreground">
+      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      {t("paneLoading")}
+    </div>
+  )
+}
+
+const loading = () => <PaneLoading />
+const ConsultationChat = dynamic(() => import("@/components/chat/consultation-chat"), { loading })
+const TheoriesPanel = dynamic(() => import("@/components/terminal/theories-panel").then((m) => m.TheoriesPanel), { loading })
+const CommandPanel = dynamic(() => import("@/components/terminal/panels/command-panel").then((m) => m.CommandPanel), { loading })
+const EvidencePanel = dynamic(() => import("@/components/terminal/panels/evidence-panel").then((m) => m.EvidencePanel), { loading })
+const LawPanel = dynamic(() => import("@/components/terminal/panels/law-panel").then((m) => m.LawPanel), { loading })
+const RedTeamPanel = dynamic(() => import("@/components/terminal/panels/red-team-panel").then((m) => m.RedTeamPanel), { loading })
+const ProcedurePanel = dynamic(() => import("@/components/terminal/panels/procedure-panel").then((m) => m.ProcedurePanel), { loading })
+const LegalIssuesPanel = dynamic(() => import("@/components/terminal/panels/legal-issues-panel").then((m) => m.LegalIssuesPanel), { loading })
+const WeaknessesPanel = dynamic(() => import("@/components/terminal/panels/weaknesses-panel").then((m) => m.WeaknessesPanel), { loading })
+const StrengthsPanel = dynamic(() => import("@/components/terminal/panels/strengths-panel").then((m) => m.StrengthsPanel), { loading })
+const AttackStrategyPanel = dynamic(() => import("@/components/terminal/panels/attack-strategy-panel").then((m) => m.AttackStrategyPanel), { loading })
+const DefenseStrategyPanel = dynamic(() => import("@/components/terminal/panels/defense-strategy-panel").then((m) => m.DefenseStrategyPanel), { loading })
+const WitnessPanel = dynamic(() => import("@/components/terminal/panels/witness-panel").then((m) => m.WitnessPanel), { loading })
+const DamagePanel = dynamic(() => import("@/components/terminal/panels/damage-panel").then((m) => m.DamagePanel), { loading })
+const CaseReconstructionPanel = dynamic(() => import("@/components/terminal/panels/case-reconstruction-panel").then((m) => m.CaseReconstructionPanel), { loading })
+const AudioOverviewPanel = dynamic(() => import("@/components/terminal/panels/audio-overview-panel").then((m) => m.AudioOverviewPanel), { loading })
+const DecisionsPanel = dynamic(() => import("@/components/terminal/panels/decisions-panel").then((m) => m.DecisionsPanel), { loading })
+const TracePanel = dynamic(() => import("@/components/terminal/panels/trace-panel").then((m) => m.TracePanel), { loading })
+const CaseMindMapPanel = dynamic(() => import("@/components/terminal/panels/case-mind-map-panel").then((m) => m.CaseMindMapPanel), { loading })
 
 export function FatalRiskBanner({ risks }: { risks: SnapshotRisk[] }) {
   const { t } = useTranslation("terminal")

@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react"
 import { TerminalPanelBody } from "@/components/terminal/terminal-panels"
-import { PaneActivityMark } from "@/components/terminal/pane-activity"
+import { PaneActivityMark, PaneUpdatedMark } from "@/components/terminal/pane-activity"
 import { Pane, PaneCode } from "@/components/terminal/panel-kit"
 import { PaneFeedbackButton } from "@/components/feedback/pane-feedback-button"
 import { StripScrollArrow } from "@/components/terminal/strip-scroll-arrow"
@@ -904,6 +904,7 @@ function ColumnStack({
                   {labelFor(panel)}
                 </span>
                 <PaneActivityMark panelId={panel.id} />
+                <PaneUpdatedMark panelId={panel.id} />
                 <PaneHeaderActions
                   t={t}
                   panelId={panel.id}
@@ -1131,6 +1132,7 @@ function FocusArrangement({
                 <PaneCode panelId={focusPanel.id} />
                 <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-foreground">{labelFor(focusPanel)}</span>
                 <PaneActivityMark panelId={focusPanel.id} />
+                <PaneUpdatedMark panelId={focusPanel.id} />
                 <PaneHeaderActions
                   t={t}
                   panelId={focusPanel.id}
@@ -1637,6 +1639,7 @@ export function TerminalCanvas({
                       {label}
                     </span>
                     <PaneActivityMark panelId={panel.id} />
+                    <PaneUpdatedMark panelId={panel.id} />
                     <PaneHeaderActions
                       t={t}
                       panelId={panel.id}
@@ -1763,6 +1766,7 @@ export function TerminalCanvas({
                   {labelFor(maximizedPanel)}
                 </span>
                 <PaneActivityMark panelId={maximizedPanel.id} />
+                <PaneUpdatedMark panelId={maximizedPanel.id} />
                 <PaneHeaderActions
                   t={t}
                   panelId={maximizedPanel.id}

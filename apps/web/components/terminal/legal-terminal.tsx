@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import { FatalRiskBanner } from "@/components/terminal/terminal-panels"
 import { ChangeSummaryButton, ChangeSummaryModal, useChangeSummaryModal } from "@/components/terminal/change-summary-modal"
-import { PaneActivityContext, useDamagesActivity } from "@/components/terminal/pane-activity"
+import { PaneActivityContext, PaneUpdatedContext, useDamagesActivity } from "@/components/terminal/pane-activity"
 import {
   HIDDEN_PANELS,
   ModalOverlay,
@@ -43,6 +43,7 @@ import {
 } from "@/lib/terminal/multi-screen"
 import { useCanvasWindowReaper, useCloseCanvasWindowsOnUnload, useIsExtendedScreen, usePopOutToNextScreen } from "@/lib/terminal/use-multi-screen-windows"
 import { useLayoutSyncChannel } from "@/lib/terminal/layout-sync-channel"
+import { useLayoutAutosave } from "@/lib/terminal/use-layout-autosave"
 import { ScreenPresetsModal } from "@/components/terminal/screen-presets-modal"
 import { LayoutBuilderModal } from "@/components/terminal/layout-builder-modal"
 import { createPanelPlacementActions } from "@/lib/terminal/panel-placement"
@@ -52,6 +53,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspac
 import {
   useAiJobStatus,
   useRefreshAnalysisMutation,
+  usePaneUpdatedAt,
   useRunningPaneRegenerate,
   paneForJobKind,
   useApplyWorkspaceMutation,
@@ -72,7 +74,6 @@ import type {
 import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import { dropUnknownPanels } from "@/lib/terminal/drop-unknown-panels"
 import { damagesBadge } from "@/lib/terminal/damages-format"
-import { apiFetch } from "@/lib/fetch"
 import { shouldShowUpdatingAnalysis } from "@/lib/terminal/refresh-status"
 import { useCaseRoom } from "@/lib/cases/case-room"
 import { useTerminalPaneAnimations } from "@/lib/terminal/use-terminal-pane-animations"
@@ -84,7 +85,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover"
 import { TerminalLoading, type TerminalData } from "@/components/terminal/terminal-data-boundary"
 
-export { PANEL_TITLES }
 
 // Local z-index scale for this file's own stacking context (the terminal-grid stage and its
 // overlays) — deliberately ordered, not arbitrary. Below `z-10`: nothing, panes sit in normal
@@ -154,8 +154,14 @@ export default function LegalTerminal({
   const untitledNames = new Set(
     SUPPORTED_LANGUAGES.map((lng) => i18n.getResource(lng, "terminal", "untitledLayout")).filter((v): v is string => typeof v === "string"),
   )
-  const layoutDisplayName = (name: string) => (untitledNames.has(name.trim()) ? t("untitledLayout") : name)
-  const layoutTabs = workspaces.map((w) => ({ id: w.id, name: layoutDisplayName(w.name) }))
+  // Every layout made without a name is "Untitled", so two such tabs looked identical. Number the
+  // second and later ones on screen ("Untitled 2"); the stored names stay as they are.
+  const untitledIds = workspaces.filter((w) => untitledNames.has(w.name.trim())).map((w) => w.id)
+  const layoutTabs = workspaces.map((w) => {
+    const n = untitledIds.indexOf(w.id) + 1
+    if (n === 0) return { id: w.id, name: w.name }
+    return { id: w.id, name: n === 1 ? t("untitledLayout") : t("untitledLayoutNumbered", { n }) }
+  })
   // Joined once here, at the Terminal's root — every useAiJobStatus(caseId, kind) call below
   // (and any panel that adds one later) shares this single case:<caseId> room membership rather
   // than each subscribing independently. See useCaseRoom's doc comment for why AI generation
@@ -208,6 +214,9 @@ export default function LegalTerminal({
   const [replaceTarget, setReplaceTarget] = useState<PanelId | null>(null)
   // "Refresh analysis" asks first: a run is a dozen AI calls over every document of the case.
   const [confirmRefreshOpen, setConfirmRefreshOpen] = useState(false)
+  // The dialog's "rerun every step" box: off by default, so a refresh only reruns what changed.
+  const [refreshFull, setRefreshFull] = useState(false)
+  const paneUpdatedAt = usePaneUpdatedAt(caseId)
   // Toolbar "Workflows" button — rearranges the current tab via ScreenPresetsModal.
   const [presetsModalOpen, setPresetsModalOpen] = useState(false)
   // "+ New Layout" — opens the drag-and-drop layout builder instead (LayoutBuilderModal).
@@ -240,9 +249,6 @@ export default function LegalTerminal({
   // Drag/resize (rAF-throttled DOM writes, grid-snapping) now lives inside TerminalCanvas — see
   // components/terminal/terminal-canvas.tsx.
   const lastSavedLayoutRef = useRef("")
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pendingSaveRef = useRef<{ workspaceId: string; layoutJson: WorkspaceLayout } | null>(null)
-  const inFlightSaveRef = useRef<Promise<unknown> | null>(null)
   // Tracks the chrome-less canvas windows this tab opened via pop-out/the reopen banner, keyed by
   // secondary screen index (1-5). A ref, not state — nothing here needs to re-render. See
   // app/(protected)/homepage/terminal/[caseId]/canvas/[screenIndex]/page.tsx.
@@ -315,78 +321,15 @@ export default function LegalTerminal({
     setLayout(fallback)
   }, [catalog, workspaces, layout, applyWorkspace])
 
-  useEffect(() => {
-    if (!layout || !selectedWorkspaceId) return
-    const serialized = JSON.stringify(layout)
-    if (serialized === lastSavedLayoutRef.current) {
-      // Equal to what's saved (or just adopted from another window): nothing is pending, and an
-      // older pending copy must not be flushed on pagehide over the newer state.
-      pendingSaveRef.current = null
-      return
-    }
-
-    // Broadcast the optimistic local state immediately — every other open window (a canvas window
-    // that just got a panel sent to it, say) should reflect this right away, not wait out the
-    // debounce below, which exists only to reduce backend PATCH traffic. Guarded by the same
-    // lastSavedLayoutRef comparison above, so adopting a REMOTE broadcast (which sets
-    // lastSavedLayoutRef before setLayout) never bounces straight back out as a new one.
-    broadcastLayout(layout)
-    // A view-only person on a confidential case can still arrange panes for themselves, but the
-    // layout is shared with the case and the API refuses their changes.
-    if (viewOnly) return
-
-    pendingSaveRef.current = { workspaceId: selectedWorkspaceId, layoutJson: layout }
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-    saveTimerRef.current = setTimeout(() => {
-      saveTimerRef.current = null
-      const pending = pendingSaveRef.current
-      if (!pending) return
-      // NOT cleared here — a normal (non-keepalive) fetch is cancelled if the tab closes while
-      // it's still in flight, which used to silently drop the save (e.g. a just-made screen
-      // assignment never reaching the backend, so reopening found nothing to restore). Leaving
-      // `pending` in place until the save actually confirms means flushOnHide below can still
-      // catch and resend it with keepalive if that happens.
-      const save = updateWorkspace.mutateAsync({
-        id: pending.workspaceId,
-        preset: pending.layoutJson.preset,
-        layoutJson: pending.layoutJson,
-      })
-      inFlightSaveRef.current = save
-      save.then(() => {
-        lastSavedLayoutRef.current = JSON.stringify(pending.layoutJson)
-        // Only clear if nothing newer has been queued since this save started — a later edit
-        // already replaced `pending` with fresher content that still needs its own save.
-        if (pendingSaveRef.current === pending) pendingSaveRef.current = null
-      }).finally(() => {
-        if (inFlightSaveRef.current === save) inFlightSaveRef.current = null
-      })
-    }, 1200)
-
-    return () => {
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current)
-        saveTimerRef.current = null
-      }
-    }
-  }, [layout, selectedWorkspaceId, updateWorkspace, broadcastLayout, viewOnly])
-
-  // The autosave above waits 1.2s after the last edit, so a refresh/close inside that window used
-  // to drop the change. On page hide, send whatever is still pending with `keepalive` so the
-  // request outlives the page (a normal fetch is cancelled by the unload).
-  useEffect(() => {
-    const flushOnHide = () => {
-      const pending = pendingSaveRef.current
-      if (!pending) return
-      pendingSaveRef.current = null
-      apiFetch(`/api/terminal/workspaces/${pending.workspaceId}`, {
-        method: "PATCH",
-        keepalive: true,
-        body: JSON.stringify({ preset: pending.layoutJson.preset, layoutJson: pending.layoutJson }),
-      }).catch(() => {})
-    }
-    window.addEventListener("pagehide", flushOnHide)
-    return () => window.removeEventListener("pagehide", flushOnHide)
-  }, [])
+  // Debounced autosave of the open tab, plus the keepalive flush on page hide.
+  const { flushPendingSave, dropPendingSave } = useLayoutAutosave({
+    layout,
+    selectedWorkspaceId,
+    viewOnly,
+    broadcastLayout,
+    lastSavedLayoutRef,
+    updateWorkspace,
+  })
 
   // Panes can be added from the library while no layout exists yet (the "No layouts yet" state),
   // but the autosave above only writes to a selected workspace — so they used to vanish on
@@ -598,27 +541,6 @@ export default function LegalTerminal({
     setFocusedId(id)
   }
 
-  const flushPendingSave = async () => {
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current)
-      saveTimerRef.current = null
-      const pending = pendingSaveRef.current
-      pendingSaveRef.current = null
-      if (pending) {
-        const save = updateWorkspace.mutateAsync({
-          id: pending.workspaceId,
-          preset: pending.layoutJson.preset,
-          layoutJson: pending.layoutJson,
-        })
-        inFlightSaveRef.current = save
-        save.finally(() => {
-          if (inFlightSaveRef.current === save) inFlightSaveRef.current = null
-        })
-      }
-    }
-    await inFlightSaveRef.current
-  }
-
   const selectWorkspace = async (id: string) => {
     await flushPendingSave()
     paneAnimations.capturePaneState()
@@ -703,11 +625,7 @@ export default function LegalTerminal({
     const removed = !!selectedWorkspaceId && seenWorkspaceIdsRef.current.has(selectedWorkspaceId) && !current.has(selectedWorkspaceId)
     seenWorkspaceIdsRef.current = current
     if (!removed || deleteWorkspace.isPending) return
-    if (pendingSaveRef.current?.workspaceId === selectedWorkspaceId) pendingSaveRef.current = null
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current)
-      saveTimerRef.current = null
-    }
+    dropPendingSave(selectedWorkspaceId)
     const [fallback] = workspaces
     if (fallback) {
       selectWorkspace(fallback.id)
@@ -759,6 +677,7 @@ export default function LegalTerminal({
 
   return (
     <PaneActivityContext.Provider value={paneActivity}>
+    <PaneUpdatedContext.Provider value={paneUpdatedAt}>
     <DocumentViewerProvider caseId={caseId}>
     <div ref={rootRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background font-['Inter'] text-foreground">
         {/* Case row */}
@@ -813,6 +732,7 @@ export default function LegalTerminal({
                 type="button"
                 onClick={() => {
                   refreshAnalysis.reset()
+                  setRefreshFull(false)
                   setConfirmRefreshOpen(true)
                 }}
                 disabled={!!runningPane || viewOnly}
@@ -876,6 +796,18 @@ export default function LegalTerminal({
                     </p>
                   </div>
                 </div>
+                <label className="mb-3 flex cursor-pointer items-start gap-2 rounded-md border border-border bg-muted/40 p-2.5">
+                  <input
+                    type="checkbox"
+                    checked={refreshFull}
+                    onChange={(e) => setRefreshFull(e.target.checked)}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-brand-gold"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-semibold text-foreground">{t("refreshAnalysisFull")}</span>
+                    <span className="mt-0.5 block text-[11px] leading-relaxed text-muted-foreground">{t("refreshAnalysisFullHint")}</span>
+                  </span>
+                </label>
                 {refreshAnalysis.isError ? (
                   <p className="text-[11px] text-danger" role="alert">
                     {refreshBlockedBy
@@ -907,7 +839,7 @@ export default function LegalTerminal({
                   <button
                     type="button"
                     disabled={refreshAnalysis.isPending}
-                    onClick={() => refreshAnalysis.mutate(undefined, { onSuccess: close })}
+                    onClick={() => refreshAnalysis.mutate(refreshFull ? { full: true } : undefined, { onSuccess: close })}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-gold px-3 text-[10px] font-semibold uppercase tracking-[1px] text-brand-gold-foreground transition-colors hover:bg-brand-gold/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-60"
                   >
                     {refreshAnalysis.isPending ? (
@@ -928,8 +860,8 @@ export default function LegalTerminal({
             activeId={selectedWorkspaceId}
             onSelect={selectWorkspace}
             onClose={(id) => {
-              const tab = workspaces.find((w) => w.id === id)
-              if (tab) setLayoutPendingDelete({ id: tab.id, name: layoutDisplayName(tab.name) })
+              const tab = layoutTabs.find((w) => w.id === id)
+              if (tab) setLayoutPendingDelete({ id: tab.id, name: tab.name })
             }}
             onNew={openLayoutBuilder}
             onRename={(id, name) => renameWorkspace.mutate({ id, name })}
@@ -1224,6 +1156,7 @@ export default function LegalTerminal({
       </div>
     </div>
     </DocumentViewerProvider>
+    </PaneUpdatedContext.Provider>
     </PaneActivityContext.Provider>
   )
 }

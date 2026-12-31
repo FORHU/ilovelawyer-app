@@ -173,6 +173,7 @@
   "badgeRuns_other": "{{count}} takbo",
   "paneUpdating": "Ina-update — may bagong laman na paparating",
   "paneFresh": "Na-update mula nang huli mong tingnan",
+  "paneUpdatedAt": "Na-update noong {{when}}",
   "badgeDecisions": "{{count}} desisyon sa buong kaso",
   "badgeTheories": "{{count}} theories",
   "focusNext": "Next {{date}}",
@@ -916,5 +917,7 @@
   "saveAsWorkflowHint": "Also saved as a workflow. It keeps each display's layout and panes, not exact sizes.",
   "createAndSaveWorkflow": "Create and save as workflow",
   "workflowSaved": "Saved “{{name}}” to My workflows.",
-  "workflowSaveFailed": "Your layout was created, but the workflow could not be saved. Try again from the Workflows window."
+  "workflowSaveFailed": "Your layout was created, but the workflow could not be saved. Try again from the Workflows window.",
+  "refreshAnalysisFull": "Patakbuhin muli ang lahat ng hakbang",
+  "refreshAnalysisFullHint": "Karaniwang nilalaktawan ng refresh ang mga hakbang na hindi nagbago ang mga dokumento at edit. Lagyan ito ng tsek para patakbuhin muli ang lahat, halimbawa pagkatapos mapahusay ang AI. Mas matagal ito at mas malaki ang magagamit sa iyong AI allowance."
 }

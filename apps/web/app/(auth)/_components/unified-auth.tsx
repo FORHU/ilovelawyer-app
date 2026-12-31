@@ -12,6 +12,7 @@ import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { getTenantCodeConfig, tenantI18nContext } from "@/config/tenant-codes";
 import { googleOAuthClientId } from "@/config/google-oauth";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 import { TermsReviewDialog } from "./terms-review-dialog";
@@ -732,7 +733,7 @@ function UnifiedAuthContent() {
                       {verifyOtpMutation.isPending ? t("otp.verifying") : t("otp.verify")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Confirm the 6-digit code sent to your email</TooltipContent>
+                  <TooltipContent><TooltipText id="confirmEmailCode" /></TooltipContent>
                 </Tooltip>
 
                 <div className="flex items-center justify-between">
@@ -748,7 +749,7 @@ function UnifiedAuthContent() {
                         {resendCooldown > 0 ? t("otp.resendIn", { time: formatCountdown(resendCooldown) }) : t("otp.resend")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Send a new verification code</TooltipContent>
+                    <TooltipContent><TooltipText id="sendNewCode" /></TooltipContent>
                   </Tooltip>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -770,7 +771,7 @@ function UnifiedAuthContent() {
                         {t("otp.changeEmail")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Go back and correct your email address</TooltipContent>
+                    <TooltipContent><TooltipText id="correctEmail" /></TooltipContent>
                   </Tooltip>
                 </div>
               </div>
@@ -811,13 +812,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowLinkPw(!showLinkPw)}
-                          aria-label={showLinkPw ? "Hide password" : "Show password"}
+                          aria-label={showLinkPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showLinkPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showLinkPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showLinkPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                 </div>
@@ -839,7 +840,7 @@ function UnifiedAuthContent() {
                       {googleLinkMutation.isPending ? t("googleLink.connecting") : t("googleLink.connect")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Confirm your password to connect Google sign-in to this account</TooltipContent>
+                  <TooltipContent><TooltipText id="confirmPasswordForGoogle" /></TooltipContent>
                 </Tooltip>
 
                 <div className="flex items-center justify-between">
@@ -860,7 +861,7 @@ function UnifiedAuthContent() {
                         {t("googleLink.forgotPassword")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Recover access to your account</TooltipContent>
+                    <TooltipContent><TooltipText id="recoverAccess" /></TooltipContent>
                   </Tooltip>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -876,7 +877,7 @@ function UnifiedAuthContent() {
                         {t("googleLink.back")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Return to the sign-in form</TooltipContent>
+                    <TooltipContent><TooltipText id="signInForm" /></TooltipContent>
                   </Tooltip>
                 </div>
               </form>
@@ -916,13 +917,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowRequiredNewPw(!showRequiredNewPw)}
-                          aria-label={showRequiredNewPw ? "Hide password" : "Show password"}
+                          aria-label={showRequiredNewPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showRequiredNewPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showRequiredNewPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showRequiredNewPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                   {requiredNewPassword && (
@@ -961,13 +962,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowRequiredConfirmPw(!showRequiredConfirmPw)}
-                          aria-label={showRequiredConfirmPw ? "Hide password" : "Show password"}
+                          aria-label={showRequiredConfirmPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showRequiredConfirmPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showRequiredConfirmPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showRequiredConfirmPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                   {requiredConfirmPassword && requiredNewPassword !== requiredConfirmPassword && (
@@ -1000,7 +1001,7 @@ function UnifiedAuthContent() {
                         : t("forcedPasswordUpdate.updatePassword")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Save your new password and continue signing in</TooltipContent>
+                  <TooltipContent><TooltipText id="saveNewPasswordContinue" /></TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -1019,7 +1020,7 @@ function UnifiedAuthContent() {
                       {t("forcedPasswordUpdate.back")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Return to the sign-in form</TooltipContent>
+                  <TooltipContent><TooltipText id="signInForm" /></TooltipContent>
                 </Tooltip>
               </form>
             </>
@@ -1112,13 +1113,13 @@ function UnifiedAuthContent() {
                           <button
                             type="button"
                             onClick={() => setShowSigninPw(!showSigninPw)}
-                            aria-label={showSigninPw ? "Hide password" : "Show password"}
+                            aria-label={showSigninPw ? t("hidePassword") : t("showPassword")}
                             className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                           >
                             {showSigninPw ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>{showSigninPw ? "Hide password" : "Show password"}</TooltipContent>
+                        <TooltipContent>{showSigninPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
@@ -1138,7 +1139,7 @@ function UnifiedAuthContent() {
                           </span>
                         </div>
                       </TooltipTrigger>
-                      <TooltipContent>Stay signed in on this device</TooltipContent>
+                      <TooltipContent><TooltipText id="staySignedIn" /></TooltipContent>
                     </Tooltip>
 
                     <Tooltip>
@@ -1152,7 +1153,7 @@ function UnifiedAuthContent() {
                           {t("login.forgotPasswordLink")}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>Recover access to your account</TooltipContent>
+                      <TooltipContent><TooltipText id="recoverAccess" /></TooltipContent>
                     </Tooltip>
                   </div>
 
@@ -1173,7 +1174,7 @@ function UnifiedAuthContent() {
                         {loginMutation.isPending ? t("login.signingIn") : t("login.signIn")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Log in with your email and password</TooltipContent>
+                    <TooltipContent><TooltipText id="loginEmailPassword" /></TooltipContent>
                   </Tooltip>
 
                   {googleOAuthClientId && (
@@ -1205,7 +1206,7 @@ function UnifiedAuthContent() {
                             </span>
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>Skip the password and log in with your Google account</TooltipContent>
+                        <TooltipContent><TooltipText id="loginGoogle" /></TooltipContent>
                       </Tooltip>
                     </>
                   )}
@@ -1234,7 +1235,7 @@ function UnifiedAuthContent() {
                             </span>
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>Create your account instantly using Google</TooltipContent>
+                        <TooltipContent><TooltipText id="createAccountGoogle" /></TooltipContent>
                       </Tooltip>
 
                       <div className="flex items-center gap-4">
@@ -1324,13 +1325,13 @@ function UnifiedAuthContent() {
                             <button
                               type="button"
                               onClick={() => setShowSignupPw(!showSignupPw)}
-                              aria-label={showSignupPw ? "Hide password" : "Show password"}
+                              aria-label={showSignupPw ? t("hidePassword") : t("showPassword")}
                               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                             >
                               {showSignupPw ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>{showSignupPw ? "Hide password" : "Show password"}</TooltipContent>
+                          <TooltipContent>{showSignupPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                         </Tooltip>
                         )}
                       </div>
@@ -1374,13 +1375,13 @@ function UnifiedAuthContent() {
                             <button
                               type="button"
                               onClick={() => setShowConfirmSignupPw(!showConfirmSignupPw)}
-                              aria-label={showConfirmSignupPw ? "Hide password" : "Show password"}
+                              aria-label={showConfirmSignupPw ? t("hidePassword") : t("showPassword")}
                               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                             >
                               {showConfirmSignupPw ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>{showConfirmSignupPw ? "Hide password" : "Show password"}</TooltipContent>
+                          <TooltipContent>{showConfirmSignupPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                         </Tooltip>
                         )}
                       </div>
@@ -1466,7 +1467,7 @@ function UnifiedAuthContent() {
                           {signupMutation.isPending ? t("signup.creatingAccount") : t("signup.createAccount")}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>Register your account with the details above</TooltipContent>
+                      <TooltipContent><TooltipText id="registerAccount" /></TooltipContent>
                     </Tooltip>
                   </form>
                 </div>
@@ -1527,7 +1528,7 @@ function UnifiedAuthContent() {
                           {forgotPasswordMutation.isPending ? t("forgotPassword.sending") : t("forgotPassword.sendResetLink")}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>Email a password-reset link to this address</TooltipContent>
+                      <TooltipContent><TooltipText id="emailResetLink" /></TooltipContent>
                     </Tooltip>
                   </form>
                 ) : (
@@ -1553,7 +1554,7 @@ function UnifiedAuthContent() {
                           {t("forgotPassword.backToSignIn")}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>Return to the login screen</TooltipContent>
+                      <TooltipContent><TooltipText id="loginScreen" /></TooltipContent>
                     </Tooltip>
                   </div>
                 ))}
@@ -1588,7 +1589,7 @@ function UnifiedAuthContent() {
                     {t("footer.support")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Contact ilovelawyer support</TooltipContent>
+                <TooltipContent><TooltipText id="contactSupport" /></TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1602,7 +1603,7 @@ function UnifiedAuthContent() {
                     {t("footer.privacy")}
                   </a>
                 </TooltipTrigger>
-                <TooltipContent>View the privacy policy</TooltipContent>
+                <TooltipContent><TooltipText id="privacyPolicy" /></TooltipContent>
               </Tooltip>
             </div>
           </div>

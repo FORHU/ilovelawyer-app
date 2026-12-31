@@ -8,6 +8,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Calendar } from "@workspace/ui/components/calendar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog";
@@ -37,6 +38,7 @@ import {
 import type { Appointment } from "@/lib/calendar/mutations";
 import { useCasesQuery } from "@/lib/cases/mutations";
 import { dateLocale, useWeekStartsOn } from "@/lib/i18n/date-locale";
+import { useDayPickerLocale } from "@/lib/i18n/day-picker-locale";
 
 // Day cells have a fixed height (see CalendarDayCell) — 1 visible item plus an overflow
 // label is what reliably fits without the cell growing or clipping mid-line.
@@ -232,11 +234,11 @@ function ErrorBanner({ message, onDismiss }: { message: string; onDismiss: () =>
       <p className="text-xs">{message}</p>
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" onClick={onDismiss} className="ml-auto cursor-pointer text-red-700 hover:text-red-900 dark:text-red-300 dark:hover:text-red-100" aria-label="Dismiss error">
+          <button type="button" onClick={onDismiss} className="ml-auto cursor-pointer text-red-700 hover:text-red-900 dark:text-red-300 dark:hover:text-red-100" aria-label={t("dismissError")}>
             <X className="size-3.5" />
           </button>
         </TooltipTrigger>
-        <TooltipContent>Dismiss error</TooltipContent>
+        <TooltipContent><TooltipText id="dismissError" /></TooltipContent>
       </Tooltip>
     </div>
   );
@@ -316,6 +318,7 @@ function PlannerPanel({
   const [isCheckingOverlap, setIsCheckingOverlap] = React.useState(false);
   const { t } = useTranslation("calendar");
   const weekStartsOn = useWeekStartsOn();
+  const dayPickerLocale = useDayPickerLocale();
 
   const createAppointment = useCreateAppointmentMutation();
   const updateAppointment = useUpdateAppointmentMutation();
@@ -597,6 +600,7 @@ function PlannerPanel({
     <Card className="w-full shrink-0 backdrop-blur-sm lg:w-[340px]" size="sm">
       <CardContent className="flex flex-col gap-4">
         <Calendar
+          locale={dayPickerLocale}
           mode="single"
           selected={selectedDate}
           onSelect={(date) => date && onSelectDay(date)}
@@ -920,6 +924,7 @@ function PlannerPanel({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-auto p-2">
                     <Calendar
+                      locale={dayPickerLocale}
                       mode="single"
                       selected={editDate}
                       defaultMonth={editDate}
@@ -1168,6 +1173,7 @@ export default function CalendarPage() {
   }
   const [currentMonth, setCurrentMonth] = React.useState<Date>(() => startOfMonth(initialDateFromParam()));
   const weekStartsOn = useWeekStartsOn();
+  const dayPickerLocale = useDayPickerLocale();
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(initialDateFromParam);
 
   const from = toDateKey(startOfMonth(currentMonth));
@@ -1327,7 +1333,7 @@ export default function CalendarPage() {
                         {t("retry")}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>Retry loading this month&rsquo;s schedule</TooltipContent>
+                    <TooltipContent><TooltipText id="retryMonthSchedule" /></TooltipContent>
                   </Tooltip>
                 </div>
               )}
@@ -1339,6 +1345,7 @@ export default function CalendarPage() {
               ) : (
               <CalendarItemsContext.Provider value={{ itemsByDate, selectedDate, onSelectDay: handleSelectDay }}>
                 <Calendar
+                  locale={dayPickerLocale}
                   mode="single"
                   selected={selectedDate}
                   onSelect={(date) => date && handleSelectDay(date)}

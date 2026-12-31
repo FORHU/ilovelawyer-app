@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-provider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 
@@ -123,7 +124,7 @@ function ResetPasswordContent() {
                     {t("resetPassword.requestNewLink")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Request a fresh password-reset email</TooltipContent>
+                <TooltipContent><TooltipText id="requestResetEmail" /></TooltipContent>
               </Tooltip>
             </div>
           ) : success ? (
@@ -143,7 +144,7 @@ function ResetPasswordContent() {
                     {t("resetPassword.signIn")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Go to the login page with your new password</TooltipContent>
+                <TooltipContent><TooltipText id="loginWithNewPassword" /></TooltipContent>
               </Tooltip>
             </div>
           ) : (
@@ -177,13 +178,13 @@ function ResetPasswordContent() {
                       <button
                         type="button"
                         onClick={() => setShowNew(!showNew)}
-                        aria-label={showNew ? "Hide password" : "Show password"}
+                        aria-label={showNew ? t("hidePassword") : t("showPassword")}
                         className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>{showNew ? "Hide password" : "Show password"}</TooltipContent>
+                    <TooltipContent>{showNew ? t("hidePassword") : t("showPassword")}</TooltipContent>
                   </Tooltip>
                 </div>
                 {newPassword && (
@@ -219,13 +220,13 @@ function ResetPasswordContent() {
                       <button
                         type="button"
                         onClick={() => setShowConfirm(!showConfirm)}
-                        aria-label={showConfirm ? "Hide password" : "Show password"}
+                        aria-label={showConfirm ? t("hidePassword") : t("showPassword")}
                         className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </TooltipTrigger>
-                    <TooltipContent>{showConfirm ? "Hide password" : "Show password"}</TooltipContent>
+                    <TooltipContent>{showConfirm ? t("hidePassword") : t("showPassword")}</TooltipContent>
                   </Tooltip>
                 </div>
                 {confirmPassword && !passwordsMatch && (
@@ -250,7 +251,7 @@ function ResetPasswordContent() {
                     {resetPasswordMutation.isPending ? t("resetPassword.resetting") : t("resetPassword.resetPassword")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Save your new password and secure your account</TooltipContent>
+                <TooltipContent><TooltipText id="saveNewPasswordSecure" /></TooltipContent>
               </Tooltip>
             </form>
           )}
@@ -269,7 +270,7 @@ function ResetPasswordContent() {
                   {t("footer.signIn")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Return to the login screen</TooltipContent>
+              <TooltipContent><TooltipText id="loginScreen" /></TooltipContent>
             </Tooltip>
           </div>
         </div>

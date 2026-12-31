@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { Download, Pause, Play, RotateCcw, RotateCw, X } from "lucide-react";
 import { AudioOverviewWaveform } from "@/components/audio-overview/audio-overview-waveform";
+import { useTranslation } from "react-i18next";
 
 /** One host-colored span of the recording, as percentages — see hostBands in audio-overview-sync. */
 export interface AudioOverviewBand {
@@ -73,6 +74,7 @@ export function AudioOverviewPlayerBar({
   waveformMedia?: HTMLAudioElement | null;
   formatDuration: (seconds: number) => string;
 }) {
+  const { t } = useTranslation("case-portfolio");
   // This bar is Audio Overview's Current view specifically (both its callers — Studio and the
   // terminal panel — use it that way); History rows use the "history" waveform scheme so the two
   // views stay visually distinct at a glance.
@@ -109,7 +111,7 @@ export function AudioOverviewPlayerBar({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close player"
+        aria-label={t("audioPlayer.close")}
         style={area("close")}
         className="flex h-6 w-6 shrink-0 items-center justify-center justify-self-end self-start rounded-full text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover hover:text-foreground"
       >
@@ -120,7 +122,7 @@ export function AudioOverviewPlayerBar({
           <div
             role="slider"
             tabIndex={0}
-            aria-label="Seek audio"
+            aria-label={t("audioPlayer.seek")}
             aria-valuemin={0}
             aria-valuemax={Math.floor(duration)}
             aria-valuenow={Math.floor(currentTime)}
@@ -149,7 +151,7 @@ export function AudioOverviewPlayerBar({
             value={Math.min(currentTime, duration || currentTime)}
             onChange={(e) => onSeek(Number(e.target.value))}
             className="w-full accent-brand-gold"
-            aria-label="Seek"
+            aria-label={t("audioPlayer.seek")}
           />
         )}
       </div>
@@ -179,7 +181,7 @@ export function AudioOverviewPlayerBar({
       <button
         type="button"
         onClick={onCycleRate}
-        aria-label={`Playback speed ${playbackRate}×, change speed`}
+        aria-label={t("audioPlayer.speed", { rate: playbackRate })}
         style={area("speed")}
         className={`min-w-10 justify-self-start border border-border px-2 font-mono text-foreground transition-colors hover:border-muted-foreground ${
           compact ? "h-6.5 rounded text-[10.5px]" : "h-7 rounded-full text-[11px]"
@@ -190,7 +192,7 @@ export function AudioOverviewPlayerBar({
       <button
         type="button"
         onClick={() => onSkip(-10)}
-        aria-label="Back 10 seconds"
+        aria-label={t("audioPlayer.back10")}
         style={area("back")}
         className={`relative flex shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover ${compact ? "h-8 w-8" : "h-8.5 w-8.5"}`}
       >
@@ -200,7 +202,7 @@ export function AudioOverviewPlayerBar({
       <button
         type="button"
         onClick={onTogglePlay}
-        aria-label={isPlaying ? "Pause" : "Play"}
+        aria-label={isPlaying ? t("workspace.audioOverviewPause") : t("workspace.audioOverviewPlay")}
         style={area("play")}
         className={`flex shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-gold-foreground transition-[filter] hover:brightness-110 ${
           compact ? "h-10 w-10" : "h-11.5 w-11.5"
@@ -211,7 +213,7 @@ export function AudioOverviewPlayerBar({
       <button
         type="button"
         onClick={() => onSkip(10)}
-        aria-label="Forward 10 seconds"
+        aria-label={t("audioPlayer.forward10")}
         style={area("fwd")}
         className={`relative flex shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover ${compact ? "h-8 w-8" : "h-8.5 w-8.5"}`}
       >
@@ -222,8 +224,8 @@ export function AudioOverviewPlayerBar({
         <button
           type="button"
           onClick={onDownload}
-          aria-label="Download audio"
-          title="Download"
+          aria-label={t("audioPlayer.download")}
+          title={t("audioPlayer.download")}
           style={area("dl")}
           className="flex h-7 w-7 items-center justify-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover hover:text-foreground"
         >
@@ -276,6 +278,7 @@ export function AudioOverviewMiniPlayer({
   onOpen: () => void;
   formatDuration: (seconds: number) => string;
 }) {
+  const { t } = useTranslation("case-portfolio");
   return (
     <div className="flex w-full items-center gap-3 rounded-xl border border-border px-3 py-2.5 transition-colors hover:border-brand-gold/40 hover:bg-muted dark:hover:bg-overlay-hover">
       <button
@@ -284,7 +287,7 @@ export function AudioOverviewMiniPlayer({
           e.stopPropagation();
           onTogglePlay();
         }}
-        aria-label={isPlaying ? "Pause" : "Play"}
+        aria-label={isPlaying ? t("workspace.audioOverviewPause") : t("workspace.audioOverviewPlay")}
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-gold-foreground transition-colors hover:bg-brand-gold/85"
       >
         {isPlaying ? <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> : <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />}
