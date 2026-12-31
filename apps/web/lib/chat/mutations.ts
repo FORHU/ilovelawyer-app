@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, isNotFoundError } from "@/lib/fetch"
+import { useLanguageStore } from "@/lib/store/language.store"
 import { chatKeys } from "@/lib/query-keys"
 import { getNotificationSocket } from "@/lib/notifications/socket"
 import type { MindMapItem, TraceStep } from "@/lib/chat/mind-map-parser"
 import type { MindMapEditRequest } from "@/components/chat/mind-map/types"
 import type { DecisionRecordPayload } from "@/lib/terminal/types"
 import type { ConfidencePayload } from "@/lib/chat/confidence"
+import type { ProposedEdit } from "@/lib/chat/proposed-edit"
 
 export interface ChatSession {
   session_id: string
@@ -179,6 +181,9 @@ export interface ChatMessage {
    * absent otherwise and on assistant messages. */
   urgent?: boolean | null
   intent?: string | null
+  /** A Terminal edit this case chat reply offers on a confirm card (ilovelawyer-api
+   * ChatTerminalEditSvc), with where it stands. Absent on every other message. */
+  proposedEdit?: ProposedEdit | null
 }
 
 export type CitationRankTier = "HIGH" | "MEDIUM" | "LOW"
@@ -407,7 +412,17 @@ export async function sendChatMessage({
 }): Promise<SendChatMessageResult> {
   return apiFetch<SendChatMessageResult>(`/api/chat/consultations/${consultationId}/messages`, {
     method: "POST",
-    body: JSON.stringify({ message, sessionId, documentContext, caseDocumentId, documentIds, caseId }),
+    // The language the UI is showing, so the AI writes its decision records and reasoning in it
+    // even when this one message was typed in another language.
+    body: JSON.stringify({
+      message,
+      sessionId,
+      documentContext,
+      caseDocumentId,
+      documentIds,
+      caseId,
+      uiLanguage: useLanguageStore.getState().language,
+    }),
   })
 }
 

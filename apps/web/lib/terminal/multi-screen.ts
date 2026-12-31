@@ -207,7 +207,9 @@ export function computePanelBadges(
         : data.mindMap.lastGeneratedAt ? (data.mindMap.isStale ? t("badgeStale") : t("badgeReady")) : undefined,
     redTeam: data.redTeamAssessment ? t("badgeReady") : undefined,
     procedure: (() => {
-      const open = data.procedure.items.filter((i) => !i.done).length
+      // To-dos only, as the panel's own "x of y done" counts them: approach points are items too,
+      // but never ticked, so counting them read "18 to-dos" over a list of 13.
+      const open = data.procedure.items.filter((i) => i.kind.toUpperCase() !== "STRATEGY" && !i.done).length
       return open > 0 ? t("badgeToDos", { count: open }) : undefined
     })(),
     legalIssues: byCategory("LEGAL_ISSUE"),

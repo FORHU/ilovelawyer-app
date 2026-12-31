@@ -73,9 +73,11 @@ describe("Create case: Confidential option", () => {
     expect(container.querySelector("#confidential")).toBeNull()
   })
 
-  it("stays on KR", async () => {
+  // KR turned case sharing off in its own config (#1187), so the switch can't bring this back.
+  it.each(["true", "false"] as const)("is not offered on KR either, with the switch %s", async (value) => {
+    vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", value)
     await renderFilingStep("KR")
-    expect(container.querySelector("#confidential")).not.toBeNull()
+    expect(container.querySelector("#confidential")).toBeNull()
   })
 
   it.each(["UK", "PH"] as const)("is offered on %s once the switch is off", async (tenant) => {

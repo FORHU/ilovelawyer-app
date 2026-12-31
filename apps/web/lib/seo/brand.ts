@@ -1,15 +1,16 @@
 // Brand-level entity data, so Google can tie "ilovelawyer" / "I Love Lawyer" to one entity
 // that owns the apex, ph. and uk. sites. Only verifiable facts go here.
 
+import { SOCIAL_LINKS } from "@/config/social-links"
+
 export const BRAND_ORIGIN = "https://ilovelawyer.com"
 export const BRAND_NAME = "ilovelawyer"
 export const BRAND_ALTERNATE_NAMES = ["I Love Lawyer"]
 
-// ilovelawyer's OWN official profiles (LinkedIn, X, etc.). Left empty on purpose: the only
-// profile we know of belongs to the developer (Forhu AI, below), and listing it here would
-// claim it is ilovelawyer's. Add real ilovelawyer profiles as they exist — consistent sameAs
+// ilovelawyer's OWN official profiles, the same ones the footer links to. Never the developer's
+// (Forhu AI, below): listing those here would claim they are ilovelawyer's. Consistent sameAs
 // links are the strongest brand-matching signal.
-export const BRAND_SAME_AS: string[] = []
+export const BRAND_SAME_AS: string[] = SOCIAL_LINKS.map((link) => link.href)
 
 export const DEVELOPER_NAME = "Forhu AI"
 

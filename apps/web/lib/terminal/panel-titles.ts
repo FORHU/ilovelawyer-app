@@ -25,3 +25,13 @@ export const PANEL_TITLES: Record<PanelId, string> = {
   theories: "Theories",
   trace: "AI Reasoning",
 }
+
+type Translate = (key: string, options?: { defaultValue?: string }) => string
+
+/** A pane's title in the reader's language — `t` must be bound to the "terminal" namespace. Falls
+ * back to the English PANEL_TITLES name (and then to the id) when the key is missing.
+ * PANEL_TITLES itself stays English: panelShortCode and the chat's "jump to pane" match read it. */
+export function panelTitle(t: Translate, id: PanelId | string): string {
+  const english = PANEL_TITLES[id as PanelId]
+  return t(`panelTitles.${id}`, { defaultValue: english ?? id })
+}

@@ -49,10 +49,28 @@ export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const { heroVideos, heroPosters, heroAlts } = getTenantCodeConfig(tenantCode).landingAssets;
   const hasVideos = !!heroVideos;
+  // The hero videos are several MB each, so none downloads while the page itself is loading: the
+  // posters show straight away and the active slide's video starts once the page has loaded.
+  // With the browser's data saver on they never load, and the slides advance like image slides.
+  const [videoMode, setVideoMode] = useState<"waiting" | "play" | "off">("waiting");
+  const playVideos = hasVideos && videoMode === "play";
 
-  // Loads/restarts the active slide's video. With reduced motion on, nothing autoplays.
   useEffect(() => {
     if (!hasVideos) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const start = () => setVideoMode(connection?.saveData ? "off" : "play");
+    if (document.readyState === "complete") {
+      const timer = setTimeout(start, 0);
+      return () => clearTimeout(timer);
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, [hasVideos]);
+
+  // Loads/restarts the active slide's video. With reduced motion on, nothing autoplays, so
+  // nothing is downloaded either: the poster is what shows.
+  useEffect(() => {
+    if (!playVideos || reduce) return;
     const active = videoRefs.current[index];
     if (!active) return;
     videoRefs.current.forEach((v, i) => {
@@ -62,16 +80,18 @@ export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
     active.currentTime = 0;
     // The browser may refuse or interrupt autoplay (power saving, a background tab, autoplay
     // policy) — the slide's poster stays up, so that's not an error worth surfacing.
-    if (!reduce) active.play().catch(() => {});
-  }, [index, reduce, hasVideos]);
+    active.play().catch(() => {});
+  }, [index, reduce, playVideos]);
 
-  // Image slides have no "ended" event to advance on, so they move on a timer instead (not at all
-  // with reduced motion, where the visitor uses the next button).
+  // Image slides (and video slides with data saver on, showing only their posters) have no
+  // "ended" event to advance on, so they move on a timer instead (not at all with reduced motion,
+  // where the visitor uses the next button).
+  const timedSlides = !hasVideos || videoMode === "off";
   useEffect(() => {
-    if (hasVideos || reduce) return;
+    if (!timedSlides || reduce) return;
     const timer = setTimeout(() => setIndex((i) => (i + 1) % SLIDE_KEYS.length), IMAGE_SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [index, hasVideos, reduce]);
+  }, [index, timedSlides, reduce]);
 
   const advance = () => setIndex((i) => (i + 1) % SLIDE_KEYS.length);
 
@@ -93,7 +113,7 @@ export function HeroSectionBase({ tenantCode }: { tenantCode: TenantCode }) {
                 poster={heroPosters[i]}
                 muted
                 playsInline
-                preload={i === 0 ? "auto" : "metadata"}
+                preload="none"
                 onEnded={reduce ? undefined : advance}
                 className="absolute inset-0 w-full h-full object-cover"
               />

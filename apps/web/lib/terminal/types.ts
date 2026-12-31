@@ -1181,3 +1181,10 @@ export interface TraceEvent {
   summary: string
   createdAt: string
 }
+
+export interface TraceTurnEvents {
+  events: TraceEvent[]
+  /** KR only: PENDING while steps are being put into the app's language, FAILED when that didn't
+   * work this time. Steps with no translation come as they were saved. */
+  translation?: "PENDING" | "FAILED"
+}

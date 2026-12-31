@@ -31,7 +31,7 @@
       "number": "Seksyon 02",
       "title": "Mga Account ng Gumagamit",
       "paragraphs": [
-        "Upang ma-access ang ilang premium na feature, kabilang ang AI-driven na case management at transkripsyon, kailangan mong magrehistro ng account. Kinakatawan at ginagarantiya mo na ang lahat ng impormasyong ibinigay sa pagpaparehistro ay tumpak, kasalukuyan, at kumpleto."
+        "Upang ma-access ang ilang premium na feature, kabilang ang AI-driven na case management, kailangan mong magrehistro ng account. Kinakatawan at ginagarantiya mo na ang lahat ng impormasyong ibinigay sa pagpaparehistro ay tumpak, kasalukuyan, at kumpleto."
       ],
       "bullets": [
         "Ang pagiging kumpidensyal ng mga login credential ay nasa account holder lamang.",
@@ -81,5 +81,11 @@
     "preparingTitle": "Inihahanda pa ang abisong ito",
     "preparingBody": "Tinatapos pa namin kasama ang aming mga abogado ang privacy notice para sa site na ito, at ilalathala namin ito rito. Para sa mga tanong tungkol sa iyong data habang hinihintay ito: ilovelawyer@forhu.ai.",
     "comingSoon": "Malapit na"
+  },
+  "cookieConsent": {
+    "message": "Gusto naming gumamit ng Google Analytics cookies para makita kung paano ginagamit ang aming mga pampublikong pahina. Hindi ito gagana hangga't hindi ka pumapayag.",
+    "accept": "Tanggapin",
+    "reject": "Tanggihan",
+    "details": "Detalye ng cookies"
   }
 }

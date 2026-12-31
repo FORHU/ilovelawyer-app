@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -29,9 +30,12 @@ import { TerminalPanelBody } from "@/components/terminal/terminal-panels"
 import { PaneActivityMark } from "@/components/terminal/pane-activity"
 import { Pane, PaneCode } from "@/components/terminal/panel-kit"
 import { PaneFeedbackButton } from "@/components/feedback/pane-feedback-button"
+import { StripScrollArrow } from "@/components/terminal/strip-scroll-arrow"
+import { useHorizontalOverflow } from "@/hooks/use-horizontal-overflow"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import type { ArrangementValue, CaseSnapshot, PanelId, PanelLayout } from "@/lib/terminal/types"
 import { onlyKnownPanels } from "@/lib/terminal/drop-unknown-panels"
+import { PANEL_CATEGORY, PANE_CATEGORY_META, PANE_CATEGORY_ORDER, type PaneCategory } from "@/components/terminal/terminal-pane-categories"
 
 // "dates" is permanently folded into Evidence & Timeline (TerminalPanelBody renders it as
 // null) — redTeam is a real, addable panel now, not force-hidden the way it used to be.
@@ -684,11 +688,15 @@ function ColumnsArrangement({
   onDragPreview,
   screenCount,
   onMoveToScreen,
+  onRequestAddToColumn,
 }: ArrangementBodyProps & {
   columnCount: number
   columnWidths: number[]
   onSetColumnWidths: (widths: number[]) => void
   onPatchPanel: (id: PanelId, patch: Partial<PanelLayout>) => void
+  /** Shows the "Add a panel" slot in every empty column (#1196). Omitted when no pane is left to
+   * add, so an empty column then stays plain. */
+  onRequestAddToColumn?: (columnIndex: number) => void
 }) {
   const gridRef = useRef<HTMLDivElement>(null)
   const columnDragRef = useRef<{ index: number; startX: number; widths: number[] } | null>(null)
@@ -745,20 +753,24 @@ function ColumnsArrangement({
       {columns.map((columnPanels, columnIndex) => (
         <div key={columnIndex} className="relative flex min-h-0 min-w-0 flex-col" style={{ flex: `${widths[columnIndex]} 0 0%` }}>
           <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-1.5">
-            <ColumnStack
-              panels={columnPanels}
-              caseId={caseId}
-              snapshot={snapshot}
-              labelFor={labelFor}
-              onToggleMaximize={onToggleMaximize}
-              onHide={onHide}
-              onPopOut={onPopOut}
-              onJumpToPanel={onJumpToPanel}
-              onPatchPanel={onPatchPanel}
-              t={t}
-              screenCount={screenCount}
-              onMoveToScreen={onMoveToScreen}
-            />
+            {columnPanels.length === 0 && onRequestAddToColumn ? (
+              <AddPanelSlot onClick={() => onRequestAddToColumn(columnIndex)} t={t} />
+            ) : (
+              <ColumnStack
+                panels={columnPanels}
+                caseId={caseId}
+                snapshot={snapshot}
+                labelFor={labelFor}
+                onToggleMaximize={onToggleMaximize}
+                onHide={onHide}
+                onPopOut={onPopOut}
+                onJumpToPanel={onJumpToPanel}
+                onPatchPanel={onPatchPanel}
+                t={t}
+                screenCount={screenCount}
+                onMoveToScreen={onMoveToScreen}
+              />
+            )}
           </div>
           {columnIndex < columnCount - 1 && (
             <div
@@ -778,6 +790,26 @@ function ColumnsArrangement({
         </div>
       ))}
     </div>
+  )
+}
+
+// An empty Columns-mode column's placeholder (#1196): a dashed card the height of the column,
+// styled like the panes' own "+ Add …" rows. Opens TerminalCanvas's add-panel picker for this column.
+function AddPanelSlot({ onClick, t }: { onClick: () => void; t: (key: string, opts?: Record<string, unknown>) => string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border/80 bg-card/40 px-4 text-center transition-colors hover:border-brand-gold/50 hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60"
+    >
+      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gold/30 bg-brand-gold/10 text-brand-gold">
+        <Plus className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="text-[10px] font-semibold uppercase tracking-[1px] text-muted-foreground transition-colors group-hover:text-brand-gold">
+        {t("addPanelSlot")}
+      </span>
+      <span className="max-w-[14rem] text-[11px] leading-4 text-muted-foreground">{t("addPanelSlotHint")}</span>
+    </button>
   )
 }
 
@@ -913,7 +945,128 @@ function ColumnStack({
   )
 }
 
-// One large focused pane plus a clickable stack of the rest.
+// Chrome-style horizontal tab strip for Focus: every open pane (the focused one included, in its
+// usual order) as a tab. The focused tab is joined to the pane below it, like Chrome's active
+// tab sits on its toolbar; the rest stay muted. Tabs shrink only down to a width that still shows
+// most pane names (the tooltip has the full name); past that the strip scrolls sideways, with
+// ‹ › buttons at its ends while it overflows, the scrollbar hidden and the mouse wheel mapped to
+// horizontal, sharing layout-tab-strip's overflow logic.
+// Arrow keys/Home/End move between tabs; Enter/Space focuses one (manual activation, since
+// switching mounts that pane's body).
+function FocusTabStrip({
+  panels,
+  focusId,
+  labelFor,
+  summaries,
+  onFocus,
+  idPrefix,
+  tabPanelId,
+  t,
+}: {
+  panels: PanelLayout[]
+  focusId: PanelId | undefined
+  labelFor: (panel: PanelLayout | { id: PanelId }) => string
+  summaries: Partial<Record<PanelId, string>>
+  onFocus: (id: PanelId) => void
+  idPrefix: string
+  tabPanelId: string
+  t: (key: string, opts?: Record<string, unknown>) => string
+}) {
+  const overflow = useHorizontalOverflow<HTMLDivElement>(panels)
+  const scrollerRef = overflow.ref
+
+  // Bring the focused tab into view when it changes (e.g. a pane focused from the Panel Library),
+  // so it never sits hidden behind the overflow.
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    const tab = focusId ? scroller?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(focusId)}"]`) : null
+    if (!scroller || !tab) return
+    if (tab.offsetLeft < scroller.scrollLeft) {
+      scroller.scrollTo({ left: tab.offsetLeft - 8, behavior: "smooth" })
+    } else if (tab.offsetLeft + tab.offsetWidth > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollTo({ left: tab.offsetLeft + tab.offsetWidth - scroller.clientWidth + 8, behavior: "smooth" })
+    }
+  }, [focusId, panels.length])
+
+  const onTabKeyDown = (index: number, e: KeyboardEvent<HTMLButtonElement>) => {
+    const last = panels.length - 1
+    const next =
+      e.key === "ArrowRight" ? (index === last ? 0 : index + 1)
+      : e.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null
+    if (next === null) return
+    e.preventDefault()
+    scrollerRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+  }
+
+  return (
+    // -mb-[2px] + z-10 lays the strip over the pane's top border/ring, so the focused tab's fill
+    // covers it and the tab reads as part of the pane below.
+    <div className="relative z-10 -mb-[2px] flex h-9 shrink-0 items-end gap-1 px-4">
+      {overflow.overflowing && (
+        <StripScrollArrow direction="left" onClick={() => overflow.scrollBy(-1)} disabled={overflow.atStart} label={t("focusPaneTabsScrollLeft")} />
+      )}
+      <div
+        ref={scrollerRef}
+        role="tablist"
+        aria-label={t("focusPaneTabs")}
+        aria-orientation="horizontal"
+        onScroll={overflow.onScroll}
+        onWheel={overflow.onWheel}
+        className="relative flex h-full min-w-0 flex-1 items-end overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {panels.map((panel, index) => {
+          const active = panel.id === focusId
+          const label = labelFor(panel)
+          const summary = summaries[panel.id]
+          // Chrome draws a thin divider between two resting tabs, never beside the active one.
+          const divider = !active && index < panels.length - 1 && panels[index + 1]?.id !== focusId
+          return (
+            <Tooltip key={panel.id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  role="tab"
+                  id={`${idPrefix}-tab-${panel.id}`}
+                  data-tab-id={panel.id}
+                  aria-selected={active}
+                  aria-current={active ? "true" : undefined}
+                  aria-controls={active ? tabPanelId : undefined}
+                  tabIndex={active ? 0 : -1}
+                  // The focused tab is already showing; clicking it again changes nothing.
+                  onClick={() => {
+                    if (!active) onFocus(panel.id)
+                  }}
+                  onKeyDown={(e) => onTabKeyDown(index, e)}
+                  className={`relative flex min-w-[11rem] max-w-[13.5rem] shrink grow basis-[13.5rem] items-center gap-1.5 rounded-t-xl border border-b-0 px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-gold/60 ${
+                    active
+                      ? "h-full border-border bg-muted text-foreground before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-b-full before:bg-brand-gold"
+                      : "h-[calc(100%-2px)] border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-overlay-hover"
+                  } ${divider ? "after:absolute after:bottom-2 after:right-0 after:top-2 after:w-px after:bg-border" : ""}`}
+                >
+                  <PaneCode panelId={panel.id} />
+                  <span className="min-w-0 flex-1 truncate text-[10px] font-semibold uppercase tracking-[1.2px]">{label}</span>
+                  <PaneActivityMark panelId={panel.id} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <span className="block font-semibold">{label}</span>
+                {summary && <span className="block opacity-80">{summary}</span>}
+              </TooltipContent>
+            </Tooltip>
+          )
+        })}
+      </div>
+      {overflow.overflowing && (
+        <StripScrollArrow direction="right" onClick={() => overflow.scrollBy(1)} disabled={overflow.atEnd} label={t("focusPaneTabsScrollRight")} />
+      )}
+    </div>
+  )
+}
+
+// One large focused pane, topped by a Chrome-style tab strip of every open pane.
 function FocusArrangement({
   panels,
   caseId,
@@ -938,63 +1091,65 @@ function FocusArrangement({
   focusedId: PanelId | null
   onFocus: (id: PanelId) => void
 }) {
+  const idPrefix = useId()
+  const tabPanelId = `${idPrefix}-tabpanel`
   const stackable = panels.filter((p) => p.id !== "chat")
   const focusId = focusedId && stackable.some((p) => p.id === focusedId) ? focusedId : stackable[0]?.id
   const focusPanel = stackable.find((p) => p.id === focusId)
-  const stackRest = stackable.filter((p) => p.id !== focusId)
+  const summaries: Partial<Record<PanelId, string>> = {}
+  for (const p of stackable) {
+    const summary = stackSummaries[p.id] ?? panelBadges[p.id]
+    if (summary) summaries[p.id] = summary
+  }
 
   return (
     <div
       className="grid h-full min-h-0 gap-3"
-      style={{ gridTemplateColumns: "minmax(280px,1.4fr) 260px minmax(260px,1fr)" }}
+      style={{ gridTemplateColumns: "minmax(320px,1.6fr) minmax(260px,1fr)" }}
       {...dropHandlers(onDrop, onDragPreview)}
     >
-      <Pane
-        flipId={focusPanel?.id}
-        className="relative min-h-0"
-        header={
-          focusPanel && (
-            <div className="terminal-pane-header flex h-9 shrink-0 items-center gap-2 border-b border-border bg-muted px-3">
-              <PaneCode panelId={focusPanel.id} />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-foreground">{labelFor(focusPanel)}</span>
-              <PaneActivityMark panelId={focusPanel.id} />
-              <PaneHeaderActions
-                t={t}
-                panelId={focusPanel.id}
-                isMaximized={false}
-                onToggleMaximize={() => onToggleMaximize(focusPanel.id)}
-                onHide={() => onHide(focusPanel.id)}
-                onPopOut={onPopOut ? () => onPopOut(focusPanel.id) : undefined}
-                screenCount={screenCount}
-                currentScreen={focusPanel.screen ?? 0}
-                onMoveToScreen={onMoveToScreen ? (screen) => onMoveToScreen(focusPanel.id, screen) : undefined}
-              />
-            </div>
-          )
-        }
-      >
-        <div className="min-h-0 flex-1 overflow-hidden bg-card">
-          {focusPanel && <AnimatedPanelBody panelId={focusPanel.id} caseId={caseId} snapshot={snapshot} onJumpToPanel={onJumpToPanel} />}
-        </div>
-      </Pane>
-      <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
-        {stackRest.map((panel) => {
-          const summary = stackSummaries[panel.id] ?? panelBadges[panel.id]
-          return (
-            <button
-              key={panel.id}
-              type="button"
-              onClick={() => onFocus(panel.id)}
-              className="flex flex-col gap-1 rounded-2xl border border-border bg-card px-3 py-2.5 text-left transition-colors hover:border-brand-gold/40"
-            >
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[1.2px] text-foreground">{labelFor(panel)}</span>
-                <PaneActivityMark panelId={panel.id} />
-              </span>
-              {summary && <span className="line-clamp-2 text-[11px] leading-4 text-muted-foreground">{summary}</span>}
-            </button>
-          )
-        })}
+      <div className="flex min-h-0 min-w-0 flex-col">
+        {stackable.length > 0 && (
+          <FocusTabStrip
+            panels={stackable}
+            focusId={focusId}
+            labelFor={labelFor}
+            summaries={summaries}
+            onFocus={onFocus}
+            idPrefix={idPrefix}
+            tabPanelId={tabPanelId}
+            t={t}
+          />
+        )}
+        <Pane
+          flipId={focusPanel?.id}
+          className="relative min-h-0 flex-1"
+          {...(focusPanel ? { role: "tabpanel", id: tabPanelId, "aria-labelledby": `${idPrefix}-tab-${focusPanel.id}` } : {})}
+          header={
+            focusPanel && (
+              <div className="terminal-pane-header flex h-9 shrink-0 items-center gap-2 border-b border-border bg-muted px-3">
+                <PaneCode panelId={focusPanel.id} />
+                <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-foreground">{labelFor(focusPanel)}</span>
+                <PaneActivityMark panelId={focusPanel.id} />
+                <PaneHeaderActions
+                  t={t}
+                  panelId={focusPanel.id}
+                  isMaximized={false}
+                  onToggleMaximize={() => onToggleMaximize(focusPanel.id)}
+                  onHide={() => onHide(focusPanel.id)}
+                  onPopOut={onPopOut ? () => onPopOut(focusPanel.id) : undefined}
+                  screenCount={screenCount}
+                  currentScreen={focusPanel.screen ?? 0}
+                  onMoveToScreen={onMoveToScreen ? (screen) => onMoveToScreen(focusPanel.id, screen) : undefined}
+                />
+              </div>
+            )
+          }
+        >
+          <div className="min-h-0 flex-1 overflow-hidden bg-card">
+            {focusPanel && <AnimatedPanelBody panelId={focusPanel.id} caseId={caseId} snapshot={snapshot} onJumpToPanel={onJumpToPanel} />}
+          </div>
+        </Pane>
       </div>
       <Pane
         pinned
@@ -1019,6 +1174,87 @@ function FocusArrangement({
         </div>
       </Pane>
     </div>
+  )
+}
+
+// The "Add a panel" slot's picker: only panes that aren't open yet, grouped like the Panel Library.
+// Rendered at the stage level (not inside the column) so its backdrop covers the whole canvas, the
+// same way legal-terminal.tsx's replace-pane picker does.
+function AddPanelPicker({
+  columnIndex,
+  panelIds,
+  labelFor,
+  t,
+  onPick,
+  onClose,
+}: {
+  columnIndex: number
+  panelIds: PanelId[]
+  labelFor: (panel: { id: PanelId }) => string
+  t: (key: string, opts?: Record<string, unknown>) => string
+  onPick: (id: PanelId) => void
+  onClose: () => void
+}) {
+  const titleId = useId()
+  const groups: { category?: PaneCategory; ids: PanelId[] }[] = [
+    ...PANE_CATEGORY_ORDER.map((category) => ({ category, ids: panelIds.filter((id) => PANEL_CATEGORY[id] === category) })),
+    { ids: panelIds.filter((id) => !PANEL_CATEGORY[id]) },
+  ]
+
+  return (
+    <ModalOverlay
+      onClose={onClose}
+      labelledBy={titleId}
+      backdropClassName="absolute inset-0 z-[95] flex items-center justify-center bg-background/50"
+      className="w-80 rounded-lg border border-border bg-card p-3 shadow-2xl focus:outline-none"
+    >
+      {(close) => (
+        <>
+          <p id={titleId} className="mb-2 text-xs font-semibold text-foreground">
+            {t("addPanelPickerTitle", { column: columnIndex + 1 })}
+          </p>
+          <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+            {groups
+              .filter((group) => group.ids.length > 0)
+              .map((group) => {
+                const meta = group.category ? PANE_CATEGORY_META[group.category] : undefined
+                const Icon = meta?.icon
+                return (
+                  <div key={group.category ?? "other"}>
+                    {meta && (
+                      <p className="mb-1 flex items-center gap-1.5 px-2 text-[10px] font-semibold uppercase tracking-[1px] text-muted-foreground">
+                        {Icon && <Icon className="h-3 w-3" aria-hidden="true" />}
+                        {t(meta.labelKey)}
+                      </p>
+                    )}
+                    <ul className="flex flex-col gap-0.5">
+                      {group.ids.map((id) => (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            onClick={() => onPick(id)}
+                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-muted dark:hover:bg-overlay-hover"
+                          >
+                            <Plus className="h-3 w-3 shrink-0 text-brand-gold" aria-hidden="true" />
+                            <span className="min-w-0 flex-1 truncate">{labelFor({ id })}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              })}
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t("cancel")}
+          </button>
+        </>
+      )}
+    </ModalOverlay>
   )
 }
 
@@ -1073,6 +1309,12 @@ export interface TerminalCanvasProps {
 
   emptyStateAction?: { label: string; onClick: () => void }
 
+  /** Columns mode's "Add a panel" slot (#1196): panes that aren't open yet (see panesNotOpen) and
+   * where a picked one goes. Each empty column shows the slot only while both are given and the
+   * list isn't empty — a window that can't add panes (a secondary canvas) just leaves them out. */
+  addablePanels?: PanelId[]
+  onAddPanelToColumn?: (id: PanelId, columnIndex: number) => void
+
   /** Extra content rendered inside the stage (e.g. legal-terminal.tsx's New Layout / Replace
    * Pane dialogs), positioned exactly where they sat before extraction. */
   children?: ReactNode
@@ -1115,11 +1357,16 @@ export function TerminalCanvas({
   onDropAtRect,
   onDragPreviewUpdate,
   emptyStateAction,
+  addablePanels,
+  onAddPanelToColumn,
   children,
 }: TerminalCanvasProps) {
   // Last line of defence: render only panes this version knows. Layouts are cleaned where they are loaded
   // (dropUnknownPanels), but an unknown id that arrives any other way must not reach PaneCode, which crashes on it.
   const visiblePanels = useMemo(() => onlyKnownPanels(requestedPanels), [requestedPanels])
+  // Which empty column the add-panel picker is filling, if it's open.
+  const [addToColumn, setAddToColumn] = useState<number | null>(null)
+  const canAddToColumn = !!onAddPanelToColumn && !!addablePanels && addablePanels.length > 0
   const resizeRef = useRef<ResizeDrag | null>(null)
   const moveRef = useRef<MoveDrag | null>(null)
   // Drag/resize used to call a full layout update on every raw pointermove — a measured cause
@@ -1459,6 +1706,20 @@ export function TerminalCanvas({
           onDragPreview={onDragPreviewUpdate}
           screenCount={screenCount}
           onMoveToScreen={onMoveToScreen}
+          onRequestAddToColumn={canAddToColumn ? setAddToColumn : undefined}
+        />
+      )}
+      {arrangement === "columns" && addToColumn !== null && canAddToColumn && (
+        <AddPanelPicker
+          columnIndex={addToColumn}
+          panelIds={addablePanels!}
+          labelFor={labelFor}
+          t={t}
+          onPick={(id) => {
+            onAddPanelToColumn!(id, addToColumn)
+            setAddToColumn(null)
+          }}
+          onClose={() => setAddToColumn(null)}
         />
       )}
 

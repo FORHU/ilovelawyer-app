@@ -64,7 +64,7 @@ describe("uploadFilesInChunks", () => {
           ],
         }
       }
-      if (url.endsWith("/confirm")) return [{ id: "d1" }, { id: "d2" }]
+      if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }, { id: "d2" }], failed: [] }
       return undefined
     })
 
@@ -98,6 +98,87 @@ describe("uploadFilesInChunks", () => {
     expect(apiFetch.mock.calls.some(([url]) => url.endsWith("/confirm"))).toBe(false)
   })
 
+  it("never reports less progress when a part is retried", async () => {
+    const file = sizedFile("hearing.mp4", 200 * MB)
+    let failedOnce = false
+    putPartToS3.mockImplementation(async (url: string, _blob: Blob, onProgress?: (f: number) => void) => {
+      if (url === "p1" && !failedOnce) {
+        failedOnce = true
+        onProgress?.(0.9)
+        throw new Error("Network error uploading to storage")
+      }
+      onProgress?.(0.2)
+      onProgress?.(1)
+      return `"etag-${url}"`
+    })
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
+      }
+      if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
+      return undefined
+    })
+    const seen: number[] = []
+    const result = await uploadFilesInChunks({ files: [file], caseId: "c1", onFileProgress: (_f, fraction) => seen.push(fraction) })
+    expect(result.confirmed).toHaveLength(1)
+    expect(seen.length).toBeGreaterThan(2)
+    seen.forEach((fraction, i) => expect(fraction).toBeGreaterThanOrEqual(seen[i - 1] ?? 0))
+    expect(seen.at(-1)).toBe(1)
+  })
+
+  it("fails only the file confirm refused, with its own reason, and releases just that one (#1183)", async () => {
+    const real = sizedFile("real.pdf", 10)
+    const notes = sizedFile("notes.txt", 20)
+    const fake = sizedFile("fake.pdf", 30)
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) {
+        return { items: ["k-real", "k-notes", "k-fake"].map((key) => ({ key, uploadUrl: `https://s3/${key}` })) }
+      }
+      if (url.endsWith("/confirm")) {
+        return {
+          documents: [{ id: "d-real" }, { id: "d-notes" }],
+          failed: [{ key: "k-fake", name: "fake.pdf", error: "fake.pdf doesn't look like a real .pdf file." }],
+        }
+      }
+      return undefined
+    })
+    const settled: [string, string, string | undefined][] = []
+
+    const result = await uploadFilesInChunks({
+      files: [real, notes, fake],
+      caseId: "c1",
+      onFileSettled: (file, status, error) => settled.push([file.name, status, error]),
+    })
+
+    expect(result.confirmed.map((d) => d.id)).toEqual(["d-real", "d-notes"])
+    expect(result.succeededFiles).toEqual([real, notes])
+    expect(result.failed).toEqual([{ file: fake, reason: "fake.pdf doesn't look like a real .pdf file." }])
+    expect(settled).toEqual(
+      expect.arrayContaining([
+        ["real.pdf", "done", undefined],
+        ["notes.txt", "done", undefined],
+        ["fake.pdf", "failed", "fake.pdf doesn't look like a real .pdf file."],
+      ]),
+    )
+    const cancel = apiFetch.mock.calls.find(([url]) => url.endsWith("/cancel"))!
+    expect(body(cancel).items).toEqual([{ key: "k-fake" }])
+  })
+
+  it("fails every file with its own reason when confirm refuses them all", async () => {
+    const a = sizedFile("a.pdf", 10)
+    const b = sizedFile("b.pdf", 10)
+    apiFetch.mockImplementation(async (url: string) => {
+      if (url.endsWith("/presign")) return { items: [{ key: "ka", uploadUrl: "u" }, { key: "kb", uploadUrl: "u" }] }
+      if (url.endsWith("/confirm")) {
+        return { documents: [], failed: [{ key: "ka", name: "a.pdf", error: "a is bad" }, { key: "kb", name: "b.pdf", error: "b is bad" }] }
+      }
+      return undefined
+    })
+    const result = await uploadFilesInChunks({ files: [a, b], caseId: "c1" })
+    expect(result.confirmed).toEqual([])
+    expect(result.failed.map((f) => f.reason)).toEqual(["a is bad", "b is bad"])
+  })
+
   it("completes parts whose ETag couldn't be read without one, uploading each part once (ilovelawyer-api#845)", async () => {
     const file = sizedFile("hearing.mp4", 250 * MB)
     // Part 2's ETag was readable, parts 1 and 3 weren't (bucket CORS doesn't expose ETag).
@@ -113,7 +194,7 @@ describe("uploadFilesInChunks", () => {
           ],
         }
       }
-      if (url.endsWith("/confirm")) return [{ id: "d1" }]
+      if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
       return undefined
     })
 
@@ -139,7 +220,7 @@ describe("uploadFilesInChunks", () => {
       if (url.endsWith("/presign")) {
         return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: partNumbers.map((n) => ({ partNumber: n, url: `p${n}` })) } }] }
       }
-      if (url.endsWith("/confirm")) return [{ id: "d1" }]
+      if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
       return undefined
     })
 
@@ -214,7 +295,7 @@ describe("uploadFilesInChunks", () => {
           return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
         }
         if (url.endsWith("/multipart/complete")) return complete(++attempts)
-        if (url.endsWith("/confirm")) return [{ id: "d1" }]
+        if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
         return undefined
       })
       const running = uploadFilesInChunks({ files: [sizedFile("hearing.mp4", 150 * MB)], caseId: "c1" })
@@ -283,7 +364,7 @@ describe("uploadFilesInChunks", () => {
       apiFetch.mockImplementation(async (url: string) => {
         if (url.endsWith("/presign")) return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
         if (url.endsWith("/multipart/complete") && ++attempts === 1) throw Object.assign(retryable(), { body: { retryAfter: 3 } })
-        if (url.endsWith("/confirm")) return [{ id: "d1" }]
+        if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
         return undefined
       })
       const running = uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1" })
@@ -335,7 +416,7 @@ describe("uploadFilesInChunks", () => {
       apiFetch.mockImplementation(async (url: string) => {
         if (url.endsWith("/presign")) return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }] } }] }
         if (url.endsWith("/multipart/complete") && ++attempts === 1) throw Object.assign(retryable(), { retryAfter: 60 })
-        if (url.endsWith("/confirm")) return [{ id: "d1" }]
+        if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
         return undefined
       })
       const running = uploadFilesInChunks({ files: [sizedFile("a.mp4", 100 * MB + 1)], caseId: "c1" })
@@ -362,7 +443,7 @@ describe("uploadFilesInChunks", () => {
       if (url.endsWith("/presign")) {
         return { items: [{ key: "k1", multipart: { uploadId: "up-1", partSize: 100 * MB, parts: [{ partNumber: 1, url: "p1" }, { partNumber: 2, url: "p2" }] } }] }
       }
-      if (url.endsWith("/confirm")) return [{ id: "d1" }]
+      if (url.endsWith("/confirm")) return { documents: [{ id: "d1" }], failed: [] }
       return undefined
     })
 

@@ -2,7 +2,48 @@
   "emptyState": {
     "heading": "Expert Legal Consultation",
     "subheading": "Secure, AI-powered legal analysis and case drafting for the modern practitioner.",
-    "summarizeDocumentPrompt": "Summarize \"{{fileName}}\""
+    "summarizeDocumentPrompt": "Summarize \"{{fileName}}\"",
+    "greeting": "What can I help you with, {{name}}?",
+    "prompts": [
+      "Draft a demand letter",
+      "Check a citation",
+      "Assess illegal-dismissal remedies",
+      "Summarize an attached contract",
+      "Explain the elements of breach of contract",
+      "Draft a cease-and-desist letter",
+      "Review a non-disclosure agreement",
+      "Outline the small-claims filing process",
+      "Explain a tenant's rights in an eviction",
+      "Draft an employment termination notice",
+      "Explain the statute of limitations for a claim",
+      "Summarize a court decision"
+    ],
+    "prompts_UK": [
+      "Draft a letter before claim",
+      "Check a citation",
+      "Assess unfair dismissal remedies",
+      "Summarise an attached contract",
+      "Explain the elements of breach of contract",
+      "Draft a cease and desist letter",
+      "Review a non-disclosure agreement",
+      "Outline the small claims track process",
+      "Explain a tenant's rights in a possession claim",
+      "Draft a letter of dismissal",
+      "Explain the limitation period for a claim",
+      "Summarise a court judgment"
+    ],
+    "prompts_KR": [
+      "Draft a certified-mail demand letter (naeyong-jeungmyeong)",
+      "Check a cited precedent",
+      "Review the requirements for an unfair dismissal remedy application",
+      "Summarize an attached contract",
+      "Explain the requirements for a damages claim for breach of obligation",
+      "Review a non-disclosure agreement",
+      "Outline the small claims procedure",
+      "Explain how to claim the return of a lease deposit",
+      "Explain the extinctive prescription period for a claim",
+      "Summarize a Supreme Court decision"
+    ]
   },
   "consultationFiles": {
     "open": "Files",
@@ -43,7 +84,17 @@
     "viewOnlyShared": "Read-only: this case was shared with you to view.",
     "trialUsedUp": "You've used all your trial answers. Create an account to keep asking.",
     "trialCreateAccount": "Create account",
-    "freeCreditSpent": "You've used your free AI credit, so new questions can't be sent."
+    "freeCreditSpent": "You've used your free AI credit, so new questions can't be sent.",
+    "alreadyAttached_one": "{{count}} file was already attached, so it wasn't added again.",
+    "alreadyAttached_other": "{{count}} files were already attached, so they weren't added again.",
+    "attachmentBusy": "Wait for the current response to finish before attaching files.",
+    "attachmentUnsupportedType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}.",
+    "attachmentLimitHit": "Only {{max}} files can be attached at once — the rest weren't added.",
+    "voiceMessageTitle": "Voice message",
+    "transcriptionFailed": "Couldn't transcribe that recording. It's still saved on the Transcription page.",
+    "voiceLabel": "Voice",
+    "cancelRecording": "Cancel recording",
+    "sendLabel": "Send"
   },
   "microphoneError": "Microphone access is required to record. Please allow microphone permissions and try again.",
   "sendError": "Something went wrong. Please try again.",
@@ -112,7 +163,8 @@
     "scheduleDateLabel": "Date",
     "scheduleTimeLabel": "Time",
     "scheduleSubmit": "Schedule",
-    "scheduling": "Scheduling…"
+    "scheduling": "Scheduling…",
+    "authoritiesCited": "authorities cited"
   },
   "mindMap": {
     "chatTab": "Chat",
@@ -139,7 +191,21 @@
     "time": "Time",
     "generate": "Generate timeline",
     "generating": "Generating…",
-    "generateError": "Last generation failed."
+    "generateError": "Last generation failed.",
+    "optional": "optional",
+    "sourceDoc": "Source document",
+    "noDoc": "No source document",
+    "page": "Page",
+    "cancel": "Cancel",
+    "save": "Save",
+    "editDate": "Edit date",
+    "errTitle": "Enter a title for the event.",
+    "errDate": "Choose the date it happened.",
+    "errPage": "Enter a page inside the document.",
+    "addHint": "Record a dated fact for this case. Link it to the document that proves it.",
+    "addTitleLabel": "Event title",
+    "addTitlePh": "e.g. Termination letter issued",
+    "addFailed": "Could not add the event. Try again."
   },
   "email": {
     "action": "Email",
@@ -216,7 +282,8 @@
     "restore": "Restore",
     "restoreCancelDeletion": "Restore and cancel deletion",
     "loadingPreview": "Loading preview…",
-    "previewEmpty": "This consultation has no messages."
+    "previewEmpty": "This consultation has no messages.",
+    "organization": "Organization"
   },
   "grounding": {
     "summary": "{{checked}} claims checked against the bundle · {{problems}} need attention",
@@ -251,8 +318,58 @@
       "sourced": "Conclusion from a source",
       "unsourced": "No source"
     },
+    "why": {
+      "quoted": "Quoted from {{source}}",
+      "quotedGeneric": "Quoted from a source the AI retrieved",
+      "sourced": "Based on {{source}}",
+      "sourcedGeneric": "Based on a source the AI retrieved",
+      "unsourced": "No source the AI retrieved supports this sentence"
+    },
     "linkRing": "Link to a source the AI retrieved",
     "unsourcedList": "No source behind these",
     "jumpHint": "Show in chat"
+  },
+  "chat": {
+    "jumpToPanel": "Open {{panel}} pane"
+  },
+  "savedPrompts": {
+    "title": "Saved prompts",
+    "sectionTitle": "Saved prompts",
+    "open": "Saved prompts",
+    "search": "Search prompts",
+    "loading": "Loading prompts…",
+    "loadError": "Couldn't load your saved prompts. Try again in a moment.",
+    "empty": "No saved prompts yet. Use \"Save as prompt\" under a message you sent.",
+    "noMatch": "No prompts match your search.",
+    "firm": "Shared with your firm",
+    "personal": "Only you",
+    "hint": "Picking one puts it in the message box to edit before you send.",
+    "manage": "Manage",
+    "saveTitle": "Save as prompt",
+    "editTitle": "Edit prompt",
+    "saveDescription": "Save text you use often, then pick it from the chat box next time.",
+    "nameLabel": "Name",
+    "textLabel": "Prompt text",
+    "textHint": "{{count}} of {{max}} characters",
+    "shareLabel": "Share with my firm",
+    "shareHint": "Everyone in your firm can use it. You, owners and admins can change it.",
+    "saveError": "Couldn't save the prompt. Try again in a moment.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save",
+    "saveAsPrompt": "Save as prompt",
+    "managerSubtitle": "Your own prompts and the ones your firm shares.",
+    "new": "New prompt",
+    "managerEmpty": "No saved prompts yet.",
+    "sharedBy": "Shared with the firm by {{name}}",
+    "you": "you",
+    "someone": "a former member",
+    "onlyYou": "Only you can see this",
+    "edit": "Edit",
+    "share": "Share with firm",
+    "unshare": "Stop sharing",
+    "removeFromFirm": "Remove from firm",
+    "archive": "Archive",
+    "confirmArchive": "Archive it?"
   }
 }

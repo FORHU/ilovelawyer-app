@@ -63,10 +63,10 @@ export function TerminalShowcaseSectionBase({ tenantCode }: { tenantCode: Tenant
               onClick={(e: React.MouseEvent<HTMLAnchorElement>) => void handleCtaClick(e)}
               className="text-xs tracking-[1.2px] uppercase font-semibold px-6 py-3 rounded-full bg-white text-[#0b0b0b] hover:opacity-85 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0b]"
             >
-              {t("terminal.cta")}
+              {tenantCode === "UK" ? "Sign in to the pilot" : t("terminal.cta")}
             </Link>
           </TooltipTrigger>
-          <TooltipContent>{t("capabilities.tileTooltip")}</TooltipContent>
+          <TooltipContent>{tenantCode === "UK" ? "Sign in to open the Legal Terminal" : t("capabilities.tileTooltip")}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -196,7 +196,7 @@ function PanelCarousel({ panels, tenantCode }: { panels: LandingPanel[]; tenantC
         <>
           <button
             type="button"
-            aria-label="Rewind"
+            aria-label={t("terminal.rewind")}
             tabIndex={-1}
             className={`${arrowClass} -left-2 lg:flex`}
             onMouseEnter={() => (dirRef.current = -FAST_FORWARD)}
@@ -206,7 +206,7 @@ function PanelCarousel({ panels, tenantCode }: { panels: LandingPanel[]; tenantC
           </button>
           <button
             type="button"
-            aria-label="Fast-forward"
+            aria-label={t("terminal.fastForward")}
             tabIndex={-1}
             className={`${arrowClass} -right-2 lg:flex`}
             onMouseEnter={() => (dirRef.current = FAST_FORWARD)}
@@ -270,7 +270,7 @@ function PanelCard({
   const description = t(`terminal.cards.${cardKeyOf(panel)}`);
   return (
     <Link
-      href="/signup"
+      href={tenantCode === "UK" ? "/trial" : "/signup"}
       aria-hidden={duplicate || undefined}
       tabIndex={duplicate ? -1 : undefined}
       title={description}

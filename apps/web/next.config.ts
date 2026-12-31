@@ -53,6 +53,18 @@ const nextConfig: NextConfig = {
   // Next's default gzip compression buffers the whole response before flushing,
   // which breaks the incremental chat streaming proxied through rewrites() below.
   compress: false,
+  // public/ files are served with max-age=0 by default, so every visit re-checked the multi-MB
+  // landing videos and images. They change rarely; a day's cache (then a week of background
+  // revalidation) keeps repeat visits fast. The names aren't versioned, so a replaced file can
+  // take up to a day to reach returning visitors — give a new file a new name if it must show at once.
+  async headers() {
+    return [
+      {
+        source: "/landing/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ]
+  },
   // Transcription was removed as a feature; old links and bookmarks land on the app home.
   async redirects() {
     return [

@@ -4,7 +4,8 @@
       "capabilities": "Capabilities",
       "legalTerminal": "Legal Terminal",
       "firms": "Firms",
-      "resources": "Resources"
+      "resources": "Resources",
+      "contact": "Contact"
     },
     "signIn": "Log in",
     "getStarted": "Get started",
@@ -609,7 +610,7 @@
         "intro": "Authorities for a claim by an adult child.",
         "rows": [
           { "title": "Inheritance (Provision for Family and Dependants) Act 1975, s 1(1)(c)", "note": "Claim by a child of the deceased", "status": "STATUTE" },
-          { "title": "Ilott v The Blood Foundation", "note": "[2017] UKSC 17", "status": "ON POINT" },
+          { "title": "Ilott v The Blue Cross and others", "note": "[2017] UKSC 17", "status": "ON POINT" },
           { "title": "Re Jennings", "note": "[1994] Ch 286", "status": "ADVERSE" }
         ]
       },
@@ -707,7 +708,9 @@
           { "title": "Transfer of property", "note": "s 2(1)(c) · not sought at present", "status": "OPEN" }
         ]
       }
-    }
+    },
+    "rewind": "Rewind",
+    "fastForward": "Fast-forward"
   },
   "trial": {
     "heading": "Try a consultation before you sign up",
@@ -824,8 +827,35 @@
       }
     }
   },
+  "contact": {
+    "heading": "Contact us",
+    "intro": "Questions about your account, your firm or the platform? Send us a message and the ilovelawyer team will reply by email.",
+    "emailInstead": "Prefer email? Write to",
+    "topic": {
+      "demo": "Demo request",
+      "pilot": "UK pilot access"
+    },
+    "form": {
+      "name": "Your name",
+      "email": "Email",
+      "firm": "Firm",
+      "optional": "(optional)",
+      "subject": "Subject",
+      "message": "Message",
+      "required": "required",
+      "privacy": "We use these details only to reply to you. Leave out passwords, invitation links and client or case details.",
+      "send": "Send message",
+      "sending": "Sending…",
+      "failed": "We couldn't send your message just now. Please try again, or email us at",
+      "tooMany": "You've sent several messages just now. Please try again later, or email us at"
+    },
+    "sent": {
+      "heading": "Message sent",
+      "body": "Thanks for getting in touch. We'll reply to the email address you gave us.",
+      "another": "Send another message"
+    }
+  },
   "footer": {
-    "operator": "ilovelawyer is operated by FORHU Inc., a Delaware corporation (File No. 10371682). Representative: Jungkwan Shin. 30 Wall Street, 8th Floor, New York, NY 10005, USA. Contact: ilovelawyer@forhu.ai.",
     "columns": {
       "product": {
         "heading": "Product",
@@ -859,7 +889,8 @@
         "links": {
           "helpCentre": "Help centre and FAQ",
           "documentUpload": "Document upload",
-          "calendar": "Calendar"
+          "calendar": "Calendar",
+          "contact": "Contact us"
         }
       },
       "company": {
@@ -869,6 +900,7 @@
           "careers": "Careers",
           "termsOfService": "Terms of use",
           "privacyPolicy": "Privacy policy",
+          "cookieSettings": "Cookie settings",
           "accessibility": "Accessibility"
         }
       }

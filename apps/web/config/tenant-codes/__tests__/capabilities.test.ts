@@ -5,11 +5,12 @@ describe("getTenantCapabilities / isFeatureEnabled", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", undefined))
   afterEach(() => vi.unstubAllEnvs())
 
-  // The switch holds features off per site. KR keeps Share: only UK and PH lose it (#1144).
+  // What no site has with the switch on. Case sharing is off everywhere: the switch takes it from
+  // UK and PH (#1144), and KR's own config no longer offers it (#1187).
   const HELD_OFF = {
     PH: ["organization", "plans", "caseSharing"],
     UK: ["organization", "plans", "caseSharing"],
-    KR: ["organization", "plans"],
+    KR: ["organization", "plans", "caseSharing"],
   } as const
 
   it.each([undefined, "false", "TRUE", "true"])("applies the build override only for literal true (%s)", (value) => {
@@ -22,10 +23,20 @@ describe("getTenantCapabilities / isFeatureEnabled", () => {
     }
   })
 
-  it.each(["PH", "UK", "KR"] as const)("%s has Organization, Plans and case sharing with the switch off", (site) => {
-    for (const feature of ["organization", "plans", "caseSharing"] as const) {
+  it.each(["PH", "UK", "KR"] as const)("%s has Organization and Plans with the switch off", (site) => {
+    for (const feature of ["organization", "plans"] as const) {
       expect(getStatus(site, feature)).toBe("available")
     }
+  })
+
+  // #1187: no site shows Share. UK and PH still carry "available" in their configs and lose it to
+  // the switch; KR is off in its config, so it stays hidden in a build without the switch.
+  it("offers case sharing on no site, and on KR with the switch off as well", () => {
+    expect(getStatus("KR", "caseSharing")).toBe("coming-soon")
+    expect(isFeatureEnabled("KR", "caseSharing")).toBe(false)
+    for (const site of ["PH", "UK"] as const) expect(getStatus(site, "caseSharing")).toBe("available")
+    vi.stubEnv("NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO", "true")
+    for (const site of ["PH", "UK", "KR"] as const) expect(isFeatureEnabled(site, "caseSharing")).toBe(false)
   })
 
   it.each(["PH", "UK", "KR"] as const)("the switch holds off only what it should on %s", (site) => {

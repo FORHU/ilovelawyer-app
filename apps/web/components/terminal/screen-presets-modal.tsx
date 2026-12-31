@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { RefreshCw } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import { PANEL_TITLES } from "@/components/terminal/legal-terminal"
+import { panelTitle } from "@/lib/terminal/panel-titles"
 import { PresetDetail } from "@/components/terminal/preset-detail"
 import { PresetList } from "@/components/terminal/preset-list"
 import { PopupSetupStep } from "@/components/terminal/popup-setup-step"
@@ -387,7 +387,7 @@ export function ScreenPresetsModal({ open, onOpenChange, detectedCount, detected
               {selected && !blocked && confirming && (
                 <div>
                   <p className="text-sm text-foreground leading-relaxed">
-                    {t("presetWillHide", { panels: panelsHiddenByPreset(layout!, selected).map((id) => PANEL_TITLES[id]).join(", ") })}
+                    {t("presetWillHide", { panels: panelsHiddenByPreset(layout!, selected).map((id) => panelTitle(t, id)).join(", ") })}
                   </p>
                   <div className="mt-5 flex items-center justify-end gap-3">
                     <button

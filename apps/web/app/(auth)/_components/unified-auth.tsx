@@ -1,7 +1,7 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useGoogleLogin } from "@react-oauth/google";
+import { useGoogleLogin, type UseGoogleLoginOptionsImplicitFlow } from "@react-oauth/google";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ArrowLeft, Eye, EyeOff, Mail } from "lucide-react";
@@ -10,6 +10,7 @@ import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { ThemeToggle } from "@/components/theme-provider";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { getTenantCodeConfig, tenantI18nContext } from "@/config/tenant-codes";
+import { googleOAuthClientId } from "@/config/google-oauth";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
@@ -20,6 +21,7 @@ import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { useCaseLawyerInviteLookupQuery } from "@/lib/auth/case-lawyer-invite";
 import { LAWYER_INVITE_PARAM, useLawyerInviteLookupQuery } from "@/lib/auth/lawyer-invite";
 import { resolveInviteBannerState, resolveLawyerInviteBanner, resolvePostAuthDestination, resolveRedeemableInviteToken } from "./post-auth-invite";
+import { useReplacedSession } from "./replaced-session";
 
 import {
   sanitizeNextPath,
@@ -32,6 +34,7 @@ import {
   useLoginMutation,
   useSendOtpMutation,
   useSignupMutation,
+  useLogoutMutation,
   useUpdateRequiredPasswordMutation,
   useVerifyOtpMutation,
 } from "@/lib/auth/mutations";
@@ -41,7 +44,16 @@ type Tab = "signin" | "signup" | "recover";
 const OTP_LENGTH = 6;
 // Where an invited user with no organization yet goes to accept their invite.
 const ORGANIZATION_PATH = "/homepage/organization";
-const RESEND_COOLDOWN_SECONDS = 30;
+// Matches the API's EMAIL_VERIFICATION_RESEND_COOLDOWN_MS, which equals the code's 3-minute expiry:
+// a new code can be asked for once the last one has expired. A resend inside it is ignored there.
+const RESEND_COOLDOWN_SECONDS = 3 * 60;
+
+/** A countdown in seconds as m:ss ("2:59"). */
+function formatCountdown(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
 
 function tabFromParam(value: string | null): Tab {
   if (value === "signup") return "signup";
@@ -51,6 +63,18 @@ function tabFromParam(value: string | null): Tab {
 
 const inputClass =
   "w-full border border-border rounded-xl border-b-2 bg-transparent px-3 py-4 text-base text-foreground placeholder-muted-foreground outline-none focus:border-brand-gold transition-colors";
+
+function GoogleSignInClient({
+  launchRef,
+  onSuccess,
+  onError,
+}: Pick<UseGoogleLoginOptionsImplicitFlow, "onSuccess" | "onError"> & {
+  launchRef: Ref<() => void>;
+}) {
+  const launch = useGoogleLogin({ onSuccess, onError });
+  useImperativeHandle(launchRef, () => launch, [launch]);
+  return null;
+}
 
 function UnifiedAuthContent() {
   const { t } = useTranslation("auth");
@@ -75,7 +99,7 @@ function UnifiedAuthContent() {
     lookup: inviteLookup.data,
   });
 
-  const [tab, setTab] = useState<Tab>(() => tabFromParam(searchParams.get("tab")));
+  const [requestedTab, setTab] = useState<Tab>(() => tabFromParam(searchParams.get("tab")));
   const [error, setError] = useState<string | null>(null);
   const tenantCodeHint = useTenantCodeHint();
   const tenantCodeConfig = getTenantCodeConfig(tenantCodeHint);
@@ -96,6 +120,17 @@ function UnifiedAuthContent() {
     site: tenantCodeHint,
   });
   const lawyerInviteEmail = lawyerInviteBanner.kind === "valid" ? lawyerInviteBanner.email : null;
+  // Someone else was signed in when this invite link opened (see replaced-session.tsx): say who,
+  // and offer to sign them out here, keeping the invite link and its lookup.
+  const replacedSession = useReplacedSession();
+  const signOutReplaced = useLogoutMutation({
+    onSignedOut: replacedSession.dismiss,
+    keepQuery: (queryKey) => queryKey[0] === "lawyer-invite",
+  });
+  // Firm invitations use the existing email-bound organization flow.
+  const firmInviteEmail = searchParams.get("invite") === "1" ? searchParams.get("email") : null;
+  const canSignUp = tenantCodeHint !== "UK" || !!lawyerInviteEmail || inviteBannerState.kind === "valid" || !!firmInviteEmail;
+  const tab = requestedTab === "signup" && !canSignUp ? "signin" : requestedTab;
 
   // Sign in fields
   const [signinEmail, setSigninEmail] = useState("");
@@ -123,7 +158,7 @@ function UnifiedAuthContent() {
   }
   // From that invite link (&invite=1), or a lawyer invitation: the invite is for that address only,
   // so it can't be changed.
-  const inviteEmailLocked = (searchParams.get("invite") === "1" && !!searchParams.get("email")) || !!lawyerInviteEmail;
+  const inviteEmailLocked = !!firmInviteEmail || !!lawyerInviteEmail;
   const [signupPassword, setSignupPassword] = useState("");
   const [confirmSignupPassword, setConfirmSignupPassword] = useState("");
   const [showSignupPw, setShowSignupPw] = useState(false);
@@ -150,6 +185,7 @@ function UnifiedAuthContent() {
   // tab launched it — and the remember/Terms choices in effect at that moment — are captured
   // in refs by launchGoogle rather than read from (possibly stale) state inside the callback.
   const googleTokenRef = useRef<string | null>(null);
+  const googleLoginRef = useRef<(() => void) | null>(null);
   const googleRememberRef = useRef(true);
   const googleAcceptedTermsRef = useRef(false);
   // Sign-up tab's Google button clicked before agreeing — resume the popup once they agree.
@@ -182,6 +218,7 @@ function UnifiedAuthContent() {
   }, [resendCooldown]);
 
   function selectTab(next: Tab) {
+    if (next === "signup" && !canSignUp) return;
     setTab(next);
     setError(null);
     // Keeps the other params (an invite link's next/email) so switching tabs doesn't lose them.
@@ -252,6 +289,11 @@ function UnifiedAuthContent() {
           // Keep the token and retry with it once they agree (see the second
           // TermsReviewDialog below), rather than sending them through the popup again.
           if (code === "TERMS_ACCEPTANCE_REQUIRED") {
+            if (!canSignUp) {
+              googleTokenRef.current = null;
+              setError("Use the link in your invitation email to set up your account.");
+              return;
+            }
             googleTermsAgreedRef.current = false;
             setGoogleTermsOpen(true);
             return;
@@ -270,14 +312,6 @@ function UnifiedAuthContent() {
     );
   }
 
-  const googleLogin = useGoogleLogin({
-    onSuccess: ({ access_token }) => {
-      googleTokenRef.current = access_token;
-      submitGoogle(access_token, googleAcceptedTermsRef.current);
-    },
-    onError: () => setError(t("login.googleError")),
-  });
-
   /** The sign-in tab honors its Remember checkbox; the sign-up tab always remembers, same as
    * a password signup's verify-otp session. The sign-up tab also requires the Terms first —
    * if not yet agreed, the Terms dialog opens and its onAgree resumes the popup. */
@@ -290,7 +324,7 @@ function UnifiedAuthContent() {
       return;
     }
     googleAcceptedTermsRef.current = source === "signup";
-    googleLogin();
+    googleLoginRef.current?.();
   }
 
   function handleGoogleTermsOpenChange(open: boolean) {
@@ -398,6 +432,7 @@ function UnifiedAuthContent() {
 
   function handleSignUp(e: React.SyntheticEvent) {
     e.preventDefault();
+    if (!canSignUp) return;
     if (!isPasswordValid(signupPassword)) {
       setError(t("signup.passwordRequirements.notMet"));
       return;
@@ -545,6 +580,16 @@ function UnifiedAuthContent() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
+      {googleOAuthClientId && (
+        <GoogleSignInClient
+          launchRef={googleLoginRef}
+          onSuccess={({ access_token }) => {
+            googleTokenRef.current = access_token;
+            submitGoogle(access_token, googleAcceptedTermsRef.current);
+          }}
+          onError={() => setError(t("login.googleError"))}
+        />
+      )}
       {/* LEFT — fixed navy brand panel, unaffected by theme (see reset-password/page.tsx) */}
       <AuthBrandPanel />
 
@@ -569,7 +614,9 @@ function UnifiedAuthContent() {
           <ThemeToggle />
         </div>
 
-        <div className="w-full max-w-md flex flex-col gap-8 my-auto">
+        {/* pt-20 clears the absolute back arrow, language menu and theme toggle above. It sits on
+            the column, not on each heading, so an invite banner above the heading clears them too. */}
+        <div className="w-full max-w-md flex flex-col gap-8 my-auto pt-20">
           {inviteBannerState.kind === "valid" && (
             <div className="border border-brand-gold bg-accent px-4 py-3">
               <p className="text-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
@@ -596,10 +643,33 @@ function UnifiedAuthContent() {
               </p>
             </div>
           )}
+          {lawyerInviteBanner.kind === "valid" && replacedSession.email && !otpStep && (
+            <div className="border border-border bg-accent/40 px-4 py-3 flex items-center justify-between gap-4">
+              <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
+                <Trans
+                  t={t}
+                  i18nKey="lawyerInvite.signedInAs"
+                  values={{ email: replacedSession.email }}
+                  components={{ bold: <span className="font-semibold text-foreground" /> }}
+                />
+              </p>
+              <button
+                type="button"
+                onClick={() => signOutReplaced.mutate()}
+                disabled={signOutReplaced.isPending}
+                className="shrink-0 text-sm font-semibold text-foreground underline underline-offset-4 hover:text-brand-gold disabled:opacity-50 transition-colors"
+                style={{ fontFamily: "Inter, sans-serif" }}
+              >
+                {t("lawyerInvite.signOut")}
+              </button>
+            </div>
+          )}
           {lawyerInviteBanner.kind === "unavailable" && !otpStep && (
             <div className="border border-border bg-accent/40 px-4 py-3">
               <p className="text-muted-foreground text-sm" style={{ fontFamily: "Inter, sans-serif" }}>
-                {t("lawyerInvite.unavailable")}
+                {tenantCodeHint === "UK"
+                  ? "This invitation link no longer works. Contact the person who invited you to check your access."
+                  : t("lawyerInvite.unavailable")}
               </p>
             </div>
           )}
@@ -613,7 +683,7 @@ function UnifiedAuthContent() {
 
           {otpStep ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
@@ -675,7 +745,7 @@ function UnifiedAuthContent() {
                         className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold cursor-pointer bg-transparent border-0 hover:text-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                         style={{ fontFamily: "Inter, sans-serif" }}
                       >
-                        {resendCooldown > 0 ? t("otp.resendIn", { seconds: resendCooldown }) : t("otp.resend")}
+                        {resendCooldown > 0 ? t("otp.resendIn", { time: formatCountdown(resendCooldown) }) : t("otp.resend")}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>Send a new verification code</TooltipContent>
@@ -707,7 +777,7 @@ function UnifiedAuthContent() {
             </>
           ) : googleLinkEmail ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("googleLink.heading")}
                 </h1>
@@ -741,13 +811,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowLinkPw(!showLinkPw)}
-                          aria-label={showLinkPw ? "Hide password" : "Show password"}
+                          aria-label={showLinkPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showLinkPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showLinkPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showLinkPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                 </div>
@@ -813,7 +883,7 @@ function UnifiedAuthContent() {
             </>
           ) : passwordUpdateRequired ? (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1 className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12">
                   {t("forcedPasswordUpdate.heading")}
                 </h1>
@@ -846,13 +916,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowRequiredNewPw(!showRequiredNewPw)}
-                          aria-label={showRequiredNewPw ? "Hide password" : "Show password"}
+                          aria-label={showRequiredNewPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showRequiredNewPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showRequiredNewPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showRequiredNewPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                   {requiredNewPassword && (
@@ -891,13 +961,13 @@ function UnifiedAuthContent() {
                         <button
                           type="button"
                           onClick={() => setShowRequiredConfirmPw(!showRequiredConfirmPw)}
-                          aria-label={showRequiredConfirmPw ? "Hide password" : "Show password"}
+                          aria-label={showRequiredConfirmPw ? t("hidePassword") : t("showPassword")}
                           className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                         >
                           {showRequiredConfirmPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>{showRequiredConfirmPw ? "Hide password" : "Show password"}</TooltipContent>
+                      <TooltipContent>{showRequiredConfirmPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                     </Tooltip>
                   </div>
                   {requiredConfirmPassword && requiredNewPassword !== requiredConfirmPassword && (
@@ -955,7 +1025,7 @@ function UnifiedAuthContent() {
             </>
           ) : (
             <>
-              <div className="flex flex-col gap-1 pt-20">
+              <div className="flex flex-col gap-1">
                 <h1
                   className="font-['Libre_Caslon_Text'] font-normal text-[40px] text-foreground leading-12"
                 >
@@ -978,7 +1048,7 @@ function UnifiedAuthContent() {
 
               {/* Tab navigation */}
               <div className="flex gap-8 border-b border-border pb-px">
-                {tabs.map(({ key, labelKey, tooltip }) => {
+                {tabs.filter(({ key }) => key !== "signup" || canSignUp).map(({ key, labelKey, tooltip }) => {
                   const active = tab === key;
                   return (
                     <Tooltip key={key}>
@@ -1042,13 +1112,13 @@ function UnifiedAuthContent() {
                           <button
                             type="button"
                             onClick={() => setShowSigninPw(!showSigninPw)}
-                            aria-label={showSigninPw ? "Hide password" : "Show password"}
+                            aria-label={showSigninPw ? t("hidePassword") : t("showPassword")}
                             className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                           >
                             {showSigninPw ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>{showSigninPw ? "Hide password" : "Show password"}</TooltipContent>
+                        <TooltipContent>{showSigninPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
@@ -1106,35 +1176,39 @@ function UnifiedAuthContent() {
                     <TooltipContent>Log in with your email and password</TooltipContent>
                   </Tooltip>
 
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 h-px border-t border-border" />
-                    <span
-                      className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      {t("login.or")}
-                    </span>
-                    <div className="flex-1 h-px border-t border-border" />
-                  </div>
-
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => launchGoogle("signin")}
-                        className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
+                  {googleOAuthClientId && (
+                    <>
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1 h-px border-t border-border" />
                         <span
-                          className="text-foreground text-base tracking-[3.2px] uppercase"
+                          className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
                           style={{ fontFamily: "Inter, sans-serif" }}
                         >
-                          {googleMutation.isPending ? t("login.connecting") : t("login.continueWithGoogle")}
+                          {t("login.or")}
                         </span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>Skip the password and log in with your Google account</TooltipContent>
-                  </Tooltip>
+                        <div className="flex-1 h-px border-t border-border" />
+                      </div>
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => launchGoogle("signin")}
+                            className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <span
+                              className="text-foreground text-base tracking-[3.2px] uppercase"
+                              style={{ fontFamily: "Inter, sans-serif" }}
+                            >
+                              {googleMutation.isPending ? t("login.connecting") : t("login.continueWithGoogle")}
+                            </span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Skip the password and log in with your Google account</TooltipContent>
+                      </Tooltip>
+                    </>
+                  )}
                 </form>
               )}
 
@@ -1145,32 +1219,36 @@ function UnifiedAuthContent() {
                     <span style={{ fontFamily: "Inter, sans-serif" }}>{tenantCodeConfig.displayName}</span>
                   </div>
 
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => launchGoogle("signup")}
-                        className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <span className="text-foreground text-base font-semibold" style={{ fontFamily: "Inter, sans-serif" }}>
-                          {googleMutation.isPending ? t("signup.connecting") : t("signup.continueWithGoogle")}
-                        </span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>Create your account instantly using Google</TooltipContent>
-                  </Tooltip>
+                  {googleOAuthClientId && (
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => launchGoogle("signup")}
+                            className="w-full bg-background border border-border rounded-xl flex items-center justify-center gap-3 px-px py-4.25 cursor-pointer hover:bg-accent dark:hover:bg-overlay-hover dark:hover:bg-overlay-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <span className="text-foreground text-base font-semibold" style={{ fontFamily: "Inter, sans-serif" }}>
+                              {googleMutation.isPending ? t("signup.connecting") : t("signup.continueWithGoogle")}
+                            </span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Create your account instantly using Google</TooltipContent>
+                      </Tooltip>
 
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 h-px border-t border-border" />
-                    <span
-                      className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      {t("signup.or")}
-                    </span>
-                    <div className="flex-1 h-px border-t border-border" />
-                  </div>
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1 h-px border-t border-border" />
+                        <span
+                          className="text-muted-foreground text-xs tracking-[1.2px] uppercase font-semibold"
+                          style={{ fontFamily: "Inter, sans-serif" }}
+                        >
+                          {t("signup.or")}
+                        </span>
+                        <div className="flex-1 h-px border-t border-border" />
+                      </div>
+                    </>
+                  )}
 
                   <form onSubmit={handleSignUp} className="flex flex-col gap-5">
                     <div className="flex flex-col gap-2">
@@ -1246,13 +1324,13 @@ function UnifiedAuthContent() {
                             <button
                               type="button"
                               onClick={() => setShowSignupPw(!showSignupPw)}
-                              aria-label={showSignupPw ? "Hide password" : "Show password"}
+                              aria-label={showSignupPw ? t("hidePassword") : t("showPassword")}
                               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                             >
                               {showSignupPw ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>{showSignupPw ? "Hide password" : "Show password"}</TooltipContent>
+                          <TooltipContent>{showSignupPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                         </Tooltip>
                         )}
                       </div>
@@ -1296,13 +1374,13 @@ function UnifiedAuthContent() {
                             <button
                               type="button"
                               onClick={() => setShowConfirmSignupPw(!showConfirmSignupPw)}
-                              aria-label={showConfirmSignupPw ? "Hide password" : "Show password"}
+                              aria-label={showConfirmSignupPw ? t("hidePassword") : t("showPassword")}
                               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer bg-transparent border-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
                             >
                               {showConfirmSignupPw ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent>{showConfirmSignupPw ? "Hide password" : "Show password"}</TooltipContent>
+                          <TooltipContent>{showConfirmSignupPw ? t("hidePassword") : t("showPassword")}</TooltipContent>
                         </Tooltip>
                         )}
                       </div>
@@ -1362,7 +1440,7 @@ function UnifiedAuthContent() {
                         if (googleAfterTermsRef.current) {
                           googleAfterTermsRef.current = false;
                           googleAcceptedTermsRef.current = true;
-                          googleLogin();
+                          googleLoginRef.current?.();
                         }
                       }}
                     />

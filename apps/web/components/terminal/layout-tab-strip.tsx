@@ -1,7 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Pencil, Plus, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Pencil, Plus, X } from "lucide-react"
+import { useHorizontalOverflow } from "@/hooks/use-horizontal-overflow"
+import { StripScrollArrow } from "@/components/terminal/strip-scroll-arrow"
 
 interface LayoutTabStripProps {
   tabs: { id: string; name: string }[]
@@ -16,7 +18,6 @@ interface LayoutTabStripProps {
   labels: { close: string; newLayout: string; scrollLeft: string; scrollRight: string; rename: string; renameHint: string; renameKeys: string }
 }
 
-const SCROLL_STEP_PX = 240
 const EDGE_PADDING_PX = 8
 // Matches the backend's updateWorkspaceSchema name limit.
 const MAX_NAME_LENGTH = 120
@@ -29,8 +30,8 @@ const MAX_EDIT_WIDTH_CH = 28
 // scrolls with the mouse wheel, keeps the active tab in view, and pins "New layout" outside the
 // scroller so it's always reachable.
 export default function LayoutTabStrip({ tabs, activeId, onSelect, onClose, onNew, onRename, readOnly = false, labels }: LayoutTabStripProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null)
-  const [overflow, setOverflow] = useState({ overflowing: false, atStart: true, atEnd: true })
+  const overflow = useHorizontalOverflow<HTMLDivElement>(tabs)
+  const scrollerRef = overflow.ref
   // Inline rename (double-click a tab title). `draft` is what's being typed; the tab's real name
   // only changes once it's committed via onRename.
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -61,31 +62,6 @@ export default function LayoutTabStrip({ tabs, activeId, onSelect, onClose, onNe
     if (tab && name && name !== tab.name) onRename(tab.id, name)
   }
 
-  const measure = useCallback(() => {
-    const el = scrollerRef.current
-    if (!el) return
-    const overflowing = el.scrollWidth > el.clientWidth + 1
-    setOverflow((prev) => {
-      const next = {
-        overflowing,
-        atStart: el.scrollLeft <= 1,
-        atEnd: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1,
-      }
-      return prev.overflowing === next.overflowing && prev.atStart === next.atStart && prev.atEnd === next.atEnd ? prev : next
-    })
-  }, [])
-
-  useEffect(() => {
-    const el = scrollerRef.current
-    if (!el) return
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    // Tabs added/removed change scrollWidth without resizing the scroller's own box.
-    for (const child of Array.from(el.children)) observer.observe(child)
-    return () => observer.disconnect()
-  }, [measure, tabs])
-
   // Bring the selected tab fully into view when it changes (new layout created, one closed,
   // or the selection restored on load) — otherwise it can sit off-screen behind the overflow.
   useEffect(() => {
@@ -99,26 +75,15 @@ export default function LayoutTabStrip({ tabs, activeId, onSelect, onClose, onNe
     }
   }, [activeId, tabs.length])
 
-  const scrollBy = (direction: -1 | 1) => scrollerRef.current?.scrollBy({ left: direction * SCROLL_STEP_PX, behavior: "smooth" })
-
-  const arrowClass =
-    "flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-overlay-hover"
-
   return (
     <div className="flex min-w-0 flex-1 items-stretch gap-2">
       {overflow.overflowing && (
-        <button type="button" onClick={() => scrollBy(-1)} disabled={overflow.atStart} aria-label={labels.scrollLeft} className={arrowClass}>
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <StripScrollArrow direction="left" onClick={() => overflow.scrollBy(-1)} disabled={overflow.atStart} label={labels.scrollLeft} />
       )}
       <div
         ref={scrollerRef}
-        onScroll={measure}
-        onWheel={(e) => {
-          // A plain mouse wheel only reports deltaY; map it to horizontal so the strip is
-          // scrollable without the (now hidden) scrollbar. Trackpads already send deltaX.
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && scrollerRef.current) scrollerRef.current.scrollLeft += e.deltaY
-        }}
+        onScroll={overflow.onScroll}
+        onWheel={overflow.onWheel}
         className="relative flex min-w-0 items-stretch gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
@@ -213,9 +178,7 @@ export default function LayoutTabStrip({ tabs, activeId, onSelect, onClose, onNe
         })}
       </div>
       {overflow.overflowing && (
-        <button type="button" onClick={() => scrollBy(1)} disabled={overflow.atEnd} aria-label={labels.scrollRight} className={arrowClass}>
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <StripScrollArrow direction="right" onClick={() => overflow.scrollBy(1)} disabled={overflow.atEnd} label={labels.scrollRight} />
       )}
       {!readOnly && (
         <button

@@ -65,7 +65,9 @@ export const useUploadsStore = create<UploadsState>((set) => ({
         const row = b.rows.get(file)
         if (!row || row.status !== "uploading") return b
         const rows = new Map(b.rows)
-        rows.set(file, { ...row, loaded: Math.round(row.size * fraction) })
+        // Never go backwards: a retried part restarts its request at 0, and the panel holds still
+        // until the retry catches up.
+        rows.set(file, { ...row, loaded: Math.max(row.loaded, Math.round(row.size * fraction)) })
         return { ...b, rows }
       }),
     })),

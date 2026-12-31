@@ -140,6 +140,8 @@ export const TRACE_SOURCE_ORDER = [
   "caseFindings",
   "caseOutlook",
   "contradictionScan",
+  "missingEvidence",
+  "crossExamination",
 ] as const
 
 /** How many runs each source has, in TRACE_SOURCE_ORDER with unknown sources last. Sources with no

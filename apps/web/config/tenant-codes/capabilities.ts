@@ -9,16 +9,17 @@ export function isOrganizationPlansDemo(): boolean {
 }
 
 /** NEXT_PUBLIC_ORGANIZATION_PLANS_DEMO=true holds features back that the tenant configs have on:
- * Organization and Plans on every site, and case sharing on UK and PH (KR keeps it). Anything else,
- * including a build without the variable, leaves them all on. */
+ * Organization, Plans and case sharing on every site. Anything else, including a build without the
+ * variable, leaves them all on. KR no longer needs an exception here: its own config turns case
+ * sharing off (#1187), so Share is hidden there with the switch either way. */
 export function getTenantCapabilities(tenantCode: TenantCode | null | undefined): TenantCapabilities {
-  const { code, ui: { capabilities } } = getTenantCodeConfig(tenantCode)
+  const { ui: { capabilities } } = getTenantCodeConfig(tenantCode)
   if (!isOrganizationPlansDemo()) return capabilities
   return {
     ...capabilities,
     organization: "coming-soon",
     plans: "coming-soon",
-    caseSharing: code === "KR" ? capabilities.caseSharing : "coming-soon",
+    caseSharing: "coming-soon",
   }
 }
 

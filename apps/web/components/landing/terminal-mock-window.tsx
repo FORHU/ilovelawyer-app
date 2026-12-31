@@ -5,7 +5,7 @@ import { Maximize2, Pin, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TenantCode } from "@/lib/tenant-code/resolve-host";
 import { siteVariantKey } from "@/lib/i18n/site-variant-key";
-import { cardKeyOf, cardTitleOf, type DetailedMockKey, type LandingPanel } from "@/components/landing/terminal-panel-cards";
+import { cardKeyOf, cardTitleOf, type LandingPanel } from "@/components/landing/terminal-panel-cards";
 
 // Static miniature "screenshots" of Legal Terminal panes for the landing page's panel carousel.
 // Purely presentational. Five cards have a hand-built layout (`terminal.mocks`); every other pane
@@ -131,7 +131,15 @@ function PaneHeader({ title, extra }: { title: string; extra?: ReactNode }) {
   );
 }
 
-export function TerminalMockWindow({ panel, tenantCode }: { panel: LandingPanel; tenantCode: TenantCode }) {
+export function TerminalMockWindow({
+  panel,
+  tenantCode,
+  placement = "landing",
+}: {
+  panel: LandingPanel;
+  tenantCode: TenantCode;
+  placement?: "landing" | "inline";
+}) {
   const { t } = useTranslation("landing");
   // Explicit `_UK` / `_KR` key rather than i18next's `context` option: context is not applied when
   // the value is a nested object, so it would silently keep returning the Philippine sample data.
@@ -307,7 +315,7 @@ export function TerminalMockWindow({ panel, tenantCode }: { panel: LandingPanel;
         />
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold text-white">{m.thread}</span>
-          <span className="text-[6.5px] text-brand-gold">{m.scope}</span>
+          {placement === "landing" && <span className="text-[6.5px] text-brand-gold">{m.scope}</span>}
         </div>
         <div className="max-w-[85%] self-end rounded-lg bg-[#232323] p-1.5 text-white">{m.question}</div>
         <div className="text-[6.5px] uppercase tracking-[0.05em] text-white/50">{m.source}</div>
@@ -330,7 +338,9 @@ export function TerminalMockWindow({ panel, tenantCode }: { panel: LandingPanel;
   return (
     <div
       aria-hidden="true"
-      className="absolute bottom-10 left-[8%] -right-[6%] flex h-[300px] flex-col overflow-hidden rounded-[14px] bg-[#0b0b0b] shadow-[0_20px_40px_rgba(0,0,0,0.45)]"
+      className={`flex flex-col overflow-hidden rounded-[14px] bg-[#0b0b0b] shadow-[0_20px_40px_rgba(0,0,0,0.45)] ${
+        placement === "inline" ? "mt-auto min-h-[340px]" : "absolute bottom-10 left-[8%] -right-[6%] h-[300px]"
+      }`}
     >
       <div className="flex h-7 shrink-0 items-center gap-2.5 border-b border-white/10 px-2.5">
         <span className="font-['Libre_Caslon_Text'] text-[11px] tracking-[-0.02em] text-white">ilovelawyer</span>

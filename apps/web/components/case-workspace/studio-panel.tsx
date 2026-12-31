@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play } from "lucide-react";
+import { Workflow, Clock, Table as TableIcon, AudioLines, Files, Scale, PanelRight, PanelRightClose, ChevronLeft, ChevronRight, ChevronDown, Loader2, Download, Search, Play, FilePen, AlertTriangle } from "lucide-react";
 import { CaseBriefContent } from "@/components/case-brief/case-brief-content";
+import { DraftDocumentPanel } from "@/components/drafting/draft-document-panel";
+import { useAuthStore } from "@/lib/store/auth.store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { MindMap } from "@/components/chat/mind-map";
 import { CaseTimelineView } from "@/components/cases/case-timeline";
@@ -33,10 +36,11 @@ import {
   useLatestAudioOverviewQuery,
   usePaneRegenerate,
   useRecordAudioOverviewMutation,
+  useRefreshAnalysisMutation,
 } from "@/lib/terminal/mutations";
 import { caseRefreshRewriting } from "@/lib/terminal/case-refresh-stage";
 import { PaneLoadingState, RegenerateButton } from "@/components/terminal/panel-kit";
-import { useCanContributeToCase } from "@/lib/cases/permissions";
+import { useCanContributeToCase, useCanEditCase } from "@/lib/cases/permissions";
 import { useGraphViewQuery } from "@/lib/graph-view/mutations";
 import { getActiveMindMap, getActiveMindMapRecord } from "@/lib/chat/mind-map-parser";
 import { useMindMapExpansion, type MindMapExpansionTarget } from "@/lib/chat/use-mind-map-expansion";
@@ -45,8 +49,10 @@ import { caseMindMapStaleDetail } from "@/lib/case-workspace/case-mind-map-statu
 import { chatKeys } from "@/lib/query-keys";
 import { dateLocale } from "@/lib/i18n/date-locale";
 import { formatMoney } from "@/lib/terminal/damages-format";
+import { useCaseAiRedactionsQuery } from "@/lib/ai-redactions/queries";
+import { formatRedactionCounts } from "@/lib/ai-redactions/format";
 
-export type StudioTileKind = "documents" | "decisions" | "mindmap" | "timeline" | "dataTable" | "audioOverview" | "caseBrief";
+export type StudioTileKind = "documents" | "decisions" | "mindmap" | "timeline" | "dataTable" | "audioOverview" | "caseBrief" | "drafting";
 
 interface DataTableRow {
   type: string;
@@ -66,7 +72,7 @@ const FINDING_CATEGORY_ORDER: FindingCategory[] = [
 
 // Findings/Damages categories are SCREAMING_SNAKE_CASE enum values (LEGAL_ISSUE,
 // ATTORNEYS_FEES, ...) with no existing display-label translation anywhere in the app —
-// PANEL_TITLES in legal-terminal.tsx is the same kind of hardcoded-English precedent for
+// PANEL_TITLES in lib/terminal/panel-titles.ts is the same kind of hardcoded-English precedent for
 // category-ish labels, so this matches rather than introducing a new one-off i18n key per enum
 // value across three languages for what's a data-density convenience view.
 function formatCategory(value: string | null | undefined): string {
@@ -148,10 +154,12 @@ interface StudioPanelProps {
  * DocumentFolderBrowser this used to render in the (now Related-Cases-only) Sources panel,
  * reused as-is; only where it's surfaced moved, not how documents are stored or uploaded. */
 export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange, width, isResizing, onOpenMindMap, onOpenDataTable, onConsultationCreated, fullWidth = false, className = "flex" }: StudioPanelProps) {
-  const { t } = useTranslation("case-portfolio");
+  const { t, i18n } = useTranslation("case-portfolio");
   // The shared pane controls' wording (RegenerateButton, updating lines) lives in the Terminal's strings.
   const { t: tTerminal } = useTranslation("terminal");
   const [openTile, setOpenTile] = useState<StudioTileKind | null>(null);
+  // Drafting templates exist for PH only for now (ilovelawyer-api constants/drafting-templates.ts).
+  const draftingAvailable = useAuthStore((s) => s.organization?.tenantCode) === "PH";
   const [isGeneratingLocal, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState(false);
   const [audioOverviewView, setAudioOverviewView] = useState<AudioOverviewView>("current");
@@ -180,7 +188,8 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // Same PENDING-polling query DocumentFolderBrowser's own indexing badge uses — reused here
   // rather than duplicated, so the Documents tile and the detail view it opens always agree.
   const caseDocumentsQuery = useCaseDocumentsQuery(caseId);
-  const sharedEvidence = useStudioEvidence(caseId);
+  // Only a case opened from a client's case can hold the client's shared files (FORHU/ilovelawyer-app#1211).
+  const sharedEvidence = useStudioEvidence(caseId, caseRecord?.id === caseId && !!caseRecord.copiedFromCaseId);
   const caseDocumentCount = caseDocumentsQuery.data?.length ?? 0;
   const documentCount = caseDocumentCount + sharedEvidence.rows.length;
   const readyDocumentCount = caseDocumentsQuery.data?.filter((doc) => doc.ragStatus === "READY").length ?? 0;
@@ -209,6 +218,11 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     unsharedClientDocumentCount > 0
       ? t("workspace.unsharedClientDocuments", { count: unsharedClientDocumentCount })
       : undefined;
+  // How many ID numbers the API hid from this case's text before it reached the AI (counts only).
+  const aiRedactionsQuery = useCaseAiRedactionsQuery(caseId);
+  const aiRedactionList = formatRedactionCounts(aiRedactionsQuery.data?.total, (type, count) => t(`aiRedactions.types.${type}`, { count }));
+  const aiRedactionNote = aiRedactionList ? t("aiRedactions.caseTotal", { list: aiRedactionList }) : undefined;
+  const documentsTileDetail = [unsharedClientDocumentsNote, aiRedactionNote].filter(Boolean).join(" ") || undefined;
   const { data: session } = useChatSessionQuery();
   const queryClient = useQueryClient();
   // Lifted up from CaseTimelineView (same query key, so this doesn't add a second network
@@ -237,6 +251,33 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
   // analysis run (the Terminal's panes and header use the run, not its waves). The waves only decide
   // when data reloads early — the timeline as wave 1 ends, the Data Table as waves 1 and 2 end.
   const isAnalysisRunning = caseRefreshJob.data?.status === "IN_PROGRESS";
+  // A run that ended FAILED (the API's time limit, or a restart mid-run) leaves the tiles on their
+  // last results, so say so and offer to run the analysis again (api#947).
+  const isAnalysisFailed = caseRefreshJob.data?.status === "FAILED";
+  // The job keeps one row per case, so a FAILED status is always the latest run: no run has
+  // finished since. Saying when it failed keeps an old failure from reading as something that
+  // just happened.
+  const analysisFailedAt = isAnalysisFailed && caseRefreshJob.data?.finishedAt ? new Date(caseRefreshJob.data.finishedAt) : null;
+  const analysisFailedText = analysisFailedAt && !Number.isNaN(analysisFailedAt.getTime())
+    ? t("workspace.analysisFailedAt", {
+      when: analysisFailedAt.toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }),
+    })
+    : t("workspace.analysisFailed");
+  const refreshAnalysis = useRefreshAnalysisMutation(caseId);
+  // POST /refresh takes edit access (CaseRefreshSvc.beginQueued), which is more than contributing.
+  const canEditCase = useCanEditCase(caseId);
+  // While it runs: which of the three waves it's on and for how long, so a long run doesn't read
+  // as frozen. Re-rendered once a minute for the minutes.
+  const [analysisNow, setAnalysisNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isAnalysisRunning) return;
+    const timer = setInterval(() => setAnalysisNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [isAnalysisRunning]);
+  const analysisMinutes = isAnalysisRunning && caseRefreshJob.data
+    ? Math.max(0, Math.floor((analysisNow - new Date(caseRefreshJob.data.startedAt).getTime()) / 60_000))
+    : 0;
+  const analysisStep = caseRefreshJob.data?.stage === "wave3" ? 3 : caseRefreshJob.data?.stage === "wave2" ? 2 : 1;
   const isAnalysisRewritingTimeline = caseRefreshRewriting(caseRefreshJob.data, "timeline");
   const isRegeneratingTimeline = timelineRegen.running && !timelineRegen.busy;
   const isGeneratingTimeline = isRegeneratingTimeline || isAnalysisRunning;
@@ -282,7 +323,8 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     });
     snap.damages.forEach((d) => {
       rows.push({
-        type: `${t("workspace.dataTableTypeDamage")} · ${formatCategory(d.kind)}`,
+        // The kind alone: "Damage · Damage" said the same word twice.
+        type: d.kind === "REMEDY" ? tTerminal("damageKindRemedy") : tTerminal("damageKindDamage"),
         label: d.title,
         detail: d.amount != null ? formatMoney(d.amount, snap.damagesSummary.currency) : "—",
       });
@@ -302,7 +344,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
     );
     findingsByCategory.forEach((f) => {
       rows.push({
-        type: formatCategory(f.category),
+        type: t(`workspace.dataTableFinding_${f.category}`, { defaultValue: formatCategory(f.category) }),
         label: f.label,
         // The finding's own sub-line (burden, the work that would close it, the document
         // reference) and the document it's drawn from — "AI-generated" on every row said nothing.
@@ -312,7 +354,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
       });
     });
     return rows;
-  }, [snapshotQuery.data, t]);
+  }, [snapshotQuery.data, t, tTerminal]);
   // Unconditional (not gated on the tile being open) so a map can start generating in the
   // background the moment a consultation exists — see the auto-generate effect below — and the
   // collapsed tile itself can show a "Generating…" spinner before the user ever opens it.
@@ -585,7 +627,9 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               ? t("workspace.audioOverviewTile")
               : openTile === "caseBrief"
                 ? t("workspace.downloadCaseBrief")
-                : null;
+                : openTile === "drafting"
+                  ? t("drafting.tile")
+                  : null;
 
   return (
     <aside
@@ -685,6 +729,49 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
 
       {(!expanded || !openTile) && (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+          {expanded && isAnalysisRunning && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {t("workspace.analysisRunning", { step: analysisStep, count: analysisMinutes })}
+            </p>
+          )}
+          {expanded && isAnalysisFailed && (
+            <div className="flex items-center justify-between gap-3 border border-border bg-accent/40 px-3 py-2" role="alert">
+              <p className="text-xs text-muted-foreground">{analysisFailedText}</p>
+              {canEditCase && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    refreshAnalysis.mutate(undefined, {
+                      onError: () => toast.error(t("workspace.analysisRetryFailed")),
+                    })
+                  }
+                  disabled={refreshAnalysis.isPending}
+                  className="shrink-0 text-xs font-medium text-foreground underline underline-offset-2 cursor-pointer bg-transparent border-0 disabled:opacity-50"
+                >
+                  {t("workspace.analysisRetry")}
+                </button>
+              )}
+            </div>
+          )}
+          {/* The collapsed rail has no room for those lines, so it shows one icon for each: a
+           * spinner while the analysis runs, a warning when it didn't finish. Either opens Studio. */}
+          {!expanded && (isAnalysisRunning || isAnalysisFailed) && (
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => onExpandedChange(true)}
+                aria-label={isAnalysisRunning ? t("workspace.analysisRunning", { step: analysisStep, count: analysisMinutes }) : analysisFailedText}
+                title={isAnalysisRunning ? t("workspace.analysisRunning", { step: analysisStep, count: analysisMinutes }) : analysisFailedText}
+                className="flex w-9 items-center justify-center rounded-xl border border-border px-0 py-2.5 hover:bg-muted dark:hover:bg-overlay-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50"
+              >
+                {isAnalysisRunning ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          )}
           {/* One column on phones (the mobile full-width Studio tab) — a 2-up grid there left
            * every tile's icon/label/note cramped. Two columns from tablet width up. */}
           <div className={expanded ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col items-center gap-2"}>
@@ -699,7 +786,7 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               iconSpinning={isIndexingDocuments}
               label={isIndexingDocuments ? t("workspace.documentsIndexing") : t("workspace.documentsTab")}
               note={documentsNote}
-              detail={unsharedClientDocumentsNote}
+              detail={documentsTileDetail}
               expanded={expanded}
               onClick={() => openStudioTile("documents")}
             />
@@ -814,6 +901,17 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
               expanded={expanded}
               onClick={() => openStudioTile("caseBrief")}
             />
+            {/* PH lawyer features plan, feature 11: drafting templates, opened inline like the
+             * tiles above. The draft itself is written in the case chat. PH cases only for now. */}
+            {draftingAvailable && (
+              <StudioTile
+                icon={FilePen}
+                label={t("drafting.tile")}
+                note={t("drafting.tileNote")}
+                expanded={expanded}
+                onClick={() => openStudioTile("drafting")}
+              />
+            )}
           </div>
         </div>
       )}
@@ -912,6 +1010,14 @@ export function StudioPanel({ caseId, consultationId, expanded, onExpandedChange
             )
           ) : openTile === "caseBrief" ? (
             <CaseBriefContent caseId={caseId} />
+          ) : openTile === "drafting" ? (
+            <DraftDocumentPanel
+              caseId={caseId}
+              onDrafted={(newConsultationId) => {
+                setOpenTile(null);
+                onConsultationCreated?.(newConsultationId);
+              }}
+            />
           ) : openTile === "mindmap" ? (
             mindMapLoadingLabel ? (
               <PaneLoadingState fill>{mindMapLoadingLabel}</PaneLoadingState>

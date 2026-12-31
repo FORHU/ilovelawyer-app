@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-
-const DEFAULT_HEIGHT = 460;
+import { revealFooterFocus } from "@/lib/landing/smooth-scroll-to";
 
 /**
  * ScrollSmoother-safe footer reveal. CSS `position: sticky` and a GSAP ScrollTrigger pin
@@ -14,7 +13,7 @@ const DEFAULT_HEIGHT = 460;
  *
  * The footer renders `position: fixed` at the viewport's bottom edge, portaled OUTSIDE the
  * ScrollSmoother wrapper (fixed elements must be, same as the navbar) with a z-index below
- * the page's own opaque sections (see scroll-smoother-provider.tsx's z-10 on #smooth-content).
+ * the page's own opaque sections (see scroll-smoother-provider.tsx's z-10 on #smooth-wrapper).
  * A same-height, empty spacer is left in the normal scroll flow at the footer's natural
  * position, inside the smoothed content — it's the only thing reserving scroll room. Once
  * the page has scrolled past every opaque section, that spacer is all that's left on
@@ -23,8 +22,10 @@ const DEFAULT_HEIGHT = 460;
  */
 export function FooterRevealPortal({ children }: { children: ReactNode }) {
   const footerRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(DEFAULT_HEIGHT);
+  const [height, setHeight] = useState(0);
+  const [fitsViewport, setFitsViewport] = useState(false);
   const [portalTarget, setPortalTarget] = useState<Element | null>(null);
+  const reveal = portalTarget !== null && fitsViewport;
 
   useEffect(() => {
     setPortalTarget(document.getElementById("footer-reveal-portal-target"));
@@ -33,11 +34,13 @@ export function FooterRevealPortal({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
-    // Floored and 1px short of the footer's real (often fractional) height, not scrollHeight
-    // (rounded, so it can come out taller than the footer): a spacer even a subpixel taller than
-    // the footer leaves a hairline seam above it where the page's white background shows through.
-    // Undershooting just tucks 1px of the footer's own top padding under the last section.
-    const update = () => setHeight(Math.max(0, Math.floor(el.getBoundingClientRect().height) - 1));
+    const update = () => {
+      const footerHeight = el.getBoundingClientRect().height;
+      // A spacer slightly shorter than the footer avoids a seam above the reveal.
+      setHeight(Math.max(0, Math.floor(footerHeight) - 1));
+      // Let tall footers scroll with the page so their first links remain reachable.
+      setFitsViewport(footerHeight <= window.innerHeight);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
@@ -46,29 +49,34 @@ export function FooterRevealPortal({ children }: { children: ReactNode }) {
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-    // portalTarget, not []: the footer div only exists once the portal target has been found, so
-    // on the first run footerRef is still null. Depending on it re-runs this once the footer is
-    // actually mounted; otherwise the spacer stays at DEFAULT_HEIGHT and leaves a gap (or cuts
-    // the footer off) whenever the real footer height differs from it.
-  }, [portalTarget]);
+    // Moving between the page and the portal replaces the observed DOM node.
+  }, [reveal]);
+
+  const footer = (
+    <div
+      ref={footerRef}
+      className={reveal ? "fixed inset-x-0 bottom-0 z-0" : "pointer-events-auto"}
+      onFocus={(event) => {
+        const target = event.target;
+        if (!target.matches(":focus-visible")) return;
+
+        // Let the browser finish its own focus scroll before aligning the smoother.
+        requestAnimationFrame(() => {
+          if (document.activeElement === target) revealFooterFocus(target, reveal);
+        });
+      }}
+    >
+      {children}
+    </div>
+  );
+
+  if (!reveal) return footer;
 
   return (
     <>
-      {/* Reserves scroll room inside the smoothed content — intentionally empty. Carries the
-          id nav links scroll to, since the portaled footer below is `position: fixed` and
-          always sits at the same viewport-relative spot, not a meaningful scroll target.
-          Click-through past this gap to the portaled footer beneath it relies on
-          #smooth-content itself being `pointer-events-none` (see scroll-smoother-provider.tsx)
-          — putting `pointer-events-none` on just this spacer isn't enough, since #smooth-content
-          spans this same screen rect once scrolled to the end and would still catch the click. */}
+      {/* The smoother reserves scroll room while the fixed footer sits behind main. */}
       <div id="footer-spacer" aria-hidden style={{ height }} />
-      {portalTarget &&
-        createPortal(
-          <div ref={footerRef} className="fixed inset-x-0 bottom-0 z-0">
-            {children}
-          </div>,
-          portalTarget,
-        )}
+      {createPortal(footer, portalTarget)}
     </>
   );
 }

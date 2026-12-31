@@ -243,7 +243,7 @@ function TheoryCard({
           <p className="leading-5 font-medium text-foreground">{theory.title}</p>
           <p className="mt-1 text-[12px] leading-4 text-muted-foreground">{theory.thesis}</p>
         </div>
-        <Badge tone={STATUS_TONE[theory.status]}>{theory.status}</Badge>
+        <Badge tone={STATUS_TONE[theory.status]}>{t(`theoryStatus_${theory.status}`)}</Badge>
       </div>
 
       {isFork && (
@@ -501,6 +501,8 @@ function TheorySection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[10px] font-semibold tracking-[1.4px] text-muted-foreground uppercase">
           {label}
+          {/* The gap is only margin; the hidden dot keeps "주장 · 12" from reading as "주장12". */}
+          {count > 0 && <span className="sr-only"> · </span>}
           {count > 0 && <span className="ml-1.5 tabular-nums text-muted-foreground/60">{count}</span>}
         </p>
         {canAdd && !open && (

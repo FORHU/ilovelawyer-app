@@ -140,8 +140,15 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
   const setFeedbackOpen = useFeedbackStore((s) => s.setOpen);
   const guideOpen = useTourStore((s) => s.guideOpen);
   const feedbackOpen = useFeedbackStore((s) => s.open);
+  // The uppercase + 1px tracking chrome style is for Latin capitals; Hangul has no case, and the
+  // letter-spacing pulls its syllables apart, so Korean gets plain, slightly larger text instead.
+  const isKorean = (i18n.resolvedLanguage ?? i18n.language ?? "").startsWith("ko");
+  const latinLabel = isKorean ? "text-[11px] normal-case tracking-normal" : "text-[10px] uppercase tracking-[1px]";
+  // Never wraps: below 2xl (1536px) the label hides and the pill becomes a round icon button (the
+  // tooltip and aria-label still name it), from 2xl it shows icon + label on one line. With every
+  // label out (English, trial pill on) the header needs ~1480px, so 2xl is the first width it fits.
   const pillClass = (active: boolean) =>
-    `inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border pl-2.5 pr-3 text-[10px] uppercase tracking-[1px] text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "border-foreground bg-muted" : "border-border"}`;
+    `inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border 2xl:w-auto 2xl:px-3.5 ${latinLabel} text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "border-foreground bg-muted" : "border-border"}`;
   // Both are right-hand drawers, so opening one closes the other.
   const openFeedback = () => {
     openGuide(false);
@@ -176,6 +183,8 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
   const freeCredit = useFreeCredit();
   // The free credit is shown in the site's currency (won on KR), grouped the site's way.
   const siteLocale = getTenantCodeConfig(tenantCode).locale;
+  const freeCreditAmount = freeCredit ? formatPrice(freeCredit.display.left, { locale: siteLocale, cents: true }) : "";
+  const freeCreditText = freeCredit ? (freeCredit.spent ? t("userMenu.creditSpent") : t("userMenu.creditLeft", { amount: freeCreditAmount })) : undefined;
   // Account-wide AI allowance (cases aren't billed individually) — shown so a lawyer can see a
   // top-up applied and isn't "being cheated"; { limited: false } for a non-LAWYER account.
   const { data: accountAllowance } = useAccountAiAllowanceQuery();
@@ -219,7 +228,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
   // up whenever a dot appeared, so it no longer sat inline with the other labels.
   const getSubTabClass = (tabName: string) => {
     const baseClasses =
-      "relative inline-flex items-center text-[10px] tracking-[1px] uppercase transition-all duration-200 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+      `relative inline-flex shrink-0 items-center whitespace-nowrap ${latinLabel} transition-all duration-200 rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`;
 
     if (activeTab === tabName) {
       return `${baseClasses} text-foreground font-bold opacity-100`;
@@ -259,7 +268,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
        * equal outer columns keep the nav at the true horizontal center of the screen, which a
        * flex-1 nav only manages when the logo and the icon group happen to be the same width. */}
       <div
-        className={`w-full h-16 items-center justify-between gap-4 px-6 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8 ${
+        className={`w-full h-16 items-center justify-between gap-4 px-6 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-6 xl:gap-12 xl:px-10 2xl:gap-16 ${
           mobileHeaderMerged ? "hidden lg:grid" : "flex"
         }`}
       >
@@ -271,7 +280,7 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
           <Logo forBackground="auto" size={40} />
         </Link>
 
-        <nav className="hidden lg:flex items-center justify-center gap-7 text-[10px] tracking-[1px]">
+        <nav className={`hidden lg:flex items-center justify-center gap-4 xl:gap-6 2xl:gap-7 ${latinLabel}`}>
           <Tooltip>
             <TooltipTrigger asChild>
               <Link href="/homepage" className={getSubTabClass("consultation")}>
@@ -334,9 +343,9 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
         </nav>
 
         {/* Icons are now inside the main flex row */}
-        <div className="hidden lg:flex justify-self-end items-center gap-5 text-foreground">
+        <div className="hidden lg:flex justify-self-end items-center gap-3 xl:gap-4 text-foreground">
           <span data-tour-id="header-lang" className="inline-flex">
-            <LanguageSwitcher />
+            <LanguageSwitcher collapseLabel />
           </span>
 
           <Tooltip>
@@ -349,8 +358,8 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 aria-pressed={feedbackOpen}
                 className={pillClass(feedbackOpen)}
               >
-                <MessageSquareText className="size-3" aria-hidden="true" />
-                {t("feedback.button", { defaultValue: "Feedback" })}
+                <MessageSquareText className="size-3.5 shrink-0 2xl:size-3" aria-hidden="true" />
+                <span className="hidden 2xl:inline">{t("feedback.button", { defaultValue: "Feedback" })}</span>
               </button>
             </TooltipTrigger>
             <TooltipContent>{t("feedback.open", { defaultValue: "Send feedback" })}</TooltipContent>
@@ -366,8 +375,8 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
                 aria-pressed={guideOpen}
                 className={pillClass(guideOpen)}
               >
-                <Sparkles className="size-3" aria-hidden="true" />
-                {tTour("guide.button")}
+                <Sparkles className="size-3.5 shrink-0 2xl:size-3" aria-hidden="true" />
+                <span className="hidden 2xl:inline">{tTour("guide.button")}</span>
               </button>
             </TooltipTrigger>
             <TooltipContent>{tTour("guide.open")}</TooltipContent>
@@ -386,14 +395,18 @@ export default function GlobalHeader({ activeTab }: GlobalHeaderProps) {
 
           {freeCredit && (
             <span
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-[0.5px] tabular-nums ${
+              // Narrower screens show less, never a wrap: the badge alone below xl, badge + amount below
+              // 2xl, the full sentence from 2xl. The full sentence is always the hover title.
+              title={freeCreditText}
+              className={`hidden sm:inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-1.5 font-semibold tabular-nums xl:px-3 ${isKorean ? "text-[11px]" : "text-[10px] tracking-[0.5px]"} ${
                 freeCredit.spent ? "border-destructive/40 text-destructive" : "border-brand-gold/50 text-foreground"
               }`}
             >
-              <span className="rounded-full bg-brand-gold px-1.5 py-px text-[9px] uppercase tracking-[1px] text-brand-gold-foreground">
+              <span className={`shrink-0 rounded-full bg-brand-gold px-2 py-0.5 text-brand-gold-foreground ${isKorean ? "text-[10px]" : "text-[9px] uppercase tracking-[1px]"}`}>
                 {t("userMenu.trialBadge")}
               </span>
-              {freeCredit.spent ? t("userMenu.creditSpent") : t("userMenu.creditLeft", { amount: formatPrice(freeCredit.display.left, { locale: siteLocale, cents: true }) })}
+              <span className="hidden xl:inline 2xl:hidden">{freeCreditAmount}</span>
+              <span className="hidden 2xl:inline">{freeCreditText}</span>
             </span>
           )}
 

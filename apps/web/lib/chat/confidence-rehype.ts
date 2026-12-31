@@ -43,6 +43,8 @@ export interface ConfidenceRehypeOptions {
   spans: readonly ConfidenceSpan[]
   /** Builds the DOM id for a span's first <mark> from its index in `spans` — omit for no ids. */
   idFor?: (spanIndex: number) => string
+  /** The mark's hover text (title) — omit to show the span's own `why`. */
+  titleFor?: (span: ConfidenceSpan) => string | undefined
 }
 
 const BLOCK_TAGS = new Set(["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "dt", "dd"])
@@ -89,6 +91,10 @@ function buildBlock(segments: Segment[]): Block {
   const map: Block["map"] = []
   let pendingSpace = false
   segments.forEach((seg, si) => {
+    // Rendered text in NFC, like the quotes (see normalize): looks identical, and keeps the
+    // character map below one-to-one with the text node it marks up.
+    const nfc = seg.node.value.normalize("NFC")
+    if (nfc !== seg.node.value) seg.node.value = nfc
     const v = seg.node.value
     for (let i = 0; i < v.length; i++) {
       const ch = v[i]!
@@ -126,7 +132,9 @@ function collectBlocks(node: HastNode, out: Block[]) {
   }
 }
 
-const normalize = (s: string) => s.replace(/\s+/g, " ").trim()
+// NFC on both sides (quotes here, the rendered text in buildBlock): Hangul can arrive decomposed
+// (NFD jamo) on either side, and an exact substring search would then silently miss.
+const normalize = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim()
 
 function overlaps(claimed: Array<[number, number]>, start: number, end: number) {
   return claimed.some(([s, e]) => start < e && end > s)
@@ -143,19 +151,25 @@ function findUnclaimed(block: Block, quote: string): number {
   return -1
 }
 
-function markElement(text: string, span: ConfidenceSpan, id: string | undefined): HastElement {
+function markElement(text: string, span: ConfidenceSpan, id: string | undefined, title: string | undefined): HastElement {
   const properties: Record<string, unknown> = {
     className: ["conf-span"],
     dataTier: span.tier,
   }
-  if (span.why) properties.title = span.why
+  if (title) properties.title = title
   if (id) properties.id = id
   return { type: "element", tagName: "mark", properties, children: [{ type: "text", value: text }] }
 }
 
 /** Splits each claimed character range back onto the original text nodes, replacing every
  * affected text node with plain-text and <mark> pieces in place. */
-function applyClaims(block: Block, claims: Claim[], spans: readonly ConfidenceSpan[], idFor?: (i: number) => string) {
+function applyClaims(
+  block: Block,
+  claims: Claim[],
+  spans: readonly ConfidenceSpan[],
+  idFor?: (i: number) => string,
+  titleFor?: (span: ConfidenceSpan) => string | undefined,
+) {
   // Per segment: ranges in the segment's own offsets.
   const perSeg = new Map<number, Array<{ s: number; e: number; spanIndex: number; first: boolean }>>()
   for (const c of claims) {
@@ -179,7 +193,8 @@ function applyClaims(block: Block, claims: Claim[], spans: readonly ConfidenceSp
     for (const r of ranges) {
       if (r.s > pos) pieces.push({ type: "text", value: node.value.slice(pos, r.s) })
       const span = spans[r.spanIndex]!
-      pieces.push(markElement(node.value.slice(r.s, r.e), span, r.first && idFor ? idFor(r.spanIndex) : undefined))
+      const title = titleFor ? titleFor(span) : span.why
+      pieces.push(markElement(node.value.slice(r.s, r.e), span, r.first && idFor ? idFor(r.spanIndex) : undefined, title))
       pos = r.e
     }
     if (pos < node.value.length) pieces.push({ type: "text", value: node.value.slice(pos) })
@@ -216,7 +231,7 @@ export function applyConfidenceToTree(tree: HastNode, options: ConfidenceRehypeO
       break
     }
   }
-  claimsByBlock.forEach((claims, block) => applyClaims(block, claims, spans, options.idFor))
+  claimsByBlock.forEach((claims, block) => applyClaims(block, claims, spans, options.idFor, options.titleFor))
   return matched
 }
 

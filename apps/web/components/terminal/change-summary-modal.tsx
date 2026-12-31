@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, History, Pencil, X } from "lucide-react"
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, History, MessageSquare, Pencil, X } from "lucide-react"
 import {
   canViewChangeSummary,
   changeSummaryDays,
@@ -27,6 +27,7 @@ import {
   describeEditLines,
   mergeHistory,
   pickHistoryItem,
+  shownHistoryFilter,
   sessionAuthor,
   sessionKey,
   type EditSession,
@@ -35,13 +36,15 @@ import {
   type ManualEditValue,
 } from "@/lib/terminal/manual-edits"
 import { useAuthStore } from "@/lib/store/auth.store"
+import { useChatFocusStore } from "@/lib/store/chat-focus.store"
 import {
   readDismissedChangeSummary,
   subscribeDismissedChangeSummaries,
   writeDismissedChangeSummary,
 } from "@/lib/terminal/change-summary-dismissal"
-import { PANEL_TITLES } from "@/lib/terminal/panel-titles"
+import { PANEL_TITLES, panelTitle } from "@/lib/terminal/panel-titles"
 import type { PanelId } from "@/lib/terminal/types"
+import { dateLocale } from "@/lib/i18n/date-locale"
 import { ModalOverlay } from "@/components/terminal/terminal-canvas"
 
 // Most new documents named under the headline before the rest are counted.
@@ -102,7 +105,7 @@ export function ChangeSummaryButton({ unseen, onClick }: { unseen: boolean; onCl
 /** A calendar day key (YYYY-MM-DD) formatted for reading. The key is already the viewer's day, so
  * it's formatted as UTC to keep the browser from shifting it. */
 function formatDay(day: string, options: Intl.DateTimeFormatOptions): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: "UTC" })
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { ...options, timeZone: "UTC" })
 }
 
 /**
@@ -320,17 +323,20 @@ export function ChangeSummaryModal({
 }) {
   const { t } = useTranslation("terminal")
   const viewerId = useAuthStore((state) => state.user?.id)
+  const focusChat = useChatFocusStore((state) => state.focus)
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", [])
   const [selectedDay, setSelectedDay] = useState(() => dayKeyOf(summary.createdAt, timeZone))
   // null = the newest entry of the selected day.
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [filter, setFilterState] = useState<HistoryFilter>(readHistoryFilter)
+  const [savedFilter, setFilterState] = useState<HistoryFilter>(readHistoryFilter)
 
   const daysQuery = useChangeSummaryDaysQuery(caseId, summary.id, timeZone)
   const days = changeSummaryDays(summary, daysQuery.data, timeZone)
   const runsQuery = useChangeSummaryHistoryQuery(caseId, summary.id, selectedDay, timeZone)
   const sessionsQuery = useManualEditSessionsQuery(caseId, summary.id, selectedDay, timeZone)
   const runs = changeSummaryHistory(summary, runsQuery.data, selectedDay, timeZone)
+  // A saved filter that would hide every entry of the day gives way to All, for this view only.
+  const filter = shownHistoryFilter(runs, sessionsQuery.data ?? [], savedFilter)
   const items = mergeHistory(runs, sessionsQuery.data ?? [], filter)
   const selected = pickHistoryItem(items, selectedKey)
   const selectedRun = selected?.type === "run" ? selected.run : undefined
@@ -371,15 +377,15 @@ export function ChangeSummaryModal({
     return t(key, {
       ...values,
       ...("changes" in values ? { changes: t("changeCount", { count: Number(values.changes) }) } : {}),
-      ...("pane" in values ? { pane: PANEL_TITLES[values.pane as PanelId] } : {}),
+      ...("pane" in values ? { pane: panelTitle(t, values.pane as PanelId) } : {}),
     })
   }
   const when = (iso: string, style: "full" | "time") => {
     const date = new Date(iso)
     if (Number.isNaN(date.getTime())) return ""
     return style === "time"
-      ? date.toLocaleTimeString(undefined, { timeStyle: "short" })
-      : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+      ? date.toLocaleTimeString(dateLocale(), { timeStyle: "short" })
+      : date.toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" })
   }
   const span = (session: EditSession) => {
     const from = when(session.startedAt, "time")
@@ -431,12 +437,44 @@ export function ChangeSummaryModal({
         close()
         onOpenPane(pane)
       }}
-      aria-label={t("changeOpenPaneLabel", { pane: PANEL_TITLES[pane] })}
+      aria-label={t("changeOpenPaneLabel", { pane: panelTitle(t, pane) })}
       className="shrink-0 text-[10px] font-semibold uppercase tracking-[1px] text-brand-gold hover:underline"
     >
       {t("changeOpenPane")}
     </button>
   )
+
+  // An edit applied from the case chat: a link that opens the Chat pane at the prompt behind it, or
+  // just a label when that prompt is in a chat this case can't see.
+  const viaChat = (edit: ManualEdit, close: () => void) => {
+    if (!edit.sourceMessageId) return null
+    const prompt = edit.sourcePrompt
+    const className = "inline-flex items-center gap-0.5 align-baseline text-[10px] text-muted-foreground"
+    if (!prompt) {
+      return (
+        <span className={className}>
+          <MessageSquare className="h-3 w-3" aria-hidden="true" />
+          {t("editViaChat")}
+        </span>
+      )
+    }
+    return (
+      <button
+        type="button"
+        title={prompt.content}
+        aria-label={t("editViaChatLabel", { prompt: prompt.content })}
+        onClick={() => {
+          focusChat({ caseId, consultationId: prompt.consultationId, messageId: prompt.messageId })
+          close()
+          onOpenPane("chat")
+        }}
+        className={`${className} text-brand-gold hover:underline`}
+      >
+        <MessageSquare className="h-3 w-3" aria-hidden="true" />
+        {t("editViaChat")}
+      </button>
+    )
+  }
 
   const filters: { value: HistoryFilter; label: string }[] = [
     { value: "all", label: t("historyFilterAll") },
@@ -570,9 +608,15 @@ export function ChangeSummaryModal({
                 <ul className="grid gap-2">
                   {describeEditLines(selectedSession).map((line) => (
                     <li key={line.pane} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                      <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{PANEL_TITLES[line.pane] ?? line.pane}</span>
+                      <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{panelTitle(t, line.pane)}</span>
                       <span className="min-w-0 flex-1 text-foreground">
-                        {line.edits.map(editText).join("; ")}
+                        {line.edits.map((edit, i) => (
+                          <Fragment key={edit.id}>
+                            {i > 0 && "; "}
+                            {editText(edit)}
+                            {edit.sourceMessageId && <> {viaChat(edit, close)}</>}
+                          </Fragment>
+                        ))}
                         {line.more > 0 ? `; ${t("editMore", { count: line.more })}` : ""}
                       </span>
                       {PANEL_TITLES[line.pane] && openPaneButton(line.pane, close)}
@@ -605,7 +649,7 @@ export function ChangeSummaryModal({
                     <ul className="grid gap-2">
                       {runLines.map((line, i) => (
                         <li key={`${line.pane}-${i}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                          <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{PANEL_TITLES[line.pane]}</span>
+                          <span className="w-40 shrink-0 text-[11px] text-muted-foreground">{panelTitle(t, line.pane)}</span>
                           <span className={`min-w-0 flex-1 ${line.notUpdated ? "text-progress" : "text-foreground"}`}>{line.parts.map(text).join(", ")}</span>
                           {openPaneButton(line.pane, close)}
                         </li>

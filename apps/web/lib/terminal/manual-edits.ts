@@ -1,5 +1,5 @@
 import type { CaseChangeSummary } from "./change-summary"
-import type { PanelId } from "./types"
+import type { DecisionSourcePrompt, PanelId } from "./types"
 
 // Lawyers' manual edits in the Terminal's panes, grouped into editing sessions — the "What changed"
 // modal shows them beside the AI runs. Mirrors ilovelawyer-api's types/manual-edit.ts and
@@ -26,6 +26,7 @@ export type ManualEditAction =
   | "recomputed"
   | "expanded"
   | "reverted"
+  | "restored"
 
 export type ManualEditValue = string | number | boolean | null
 
@@ -46,6 +47,11 @@ export interface ManualEdit {
   /** The item's name when it was edited, kept after a delete. */
   label: string
   changes: ManualEditChange[] | null
+  /** The chat reply this edit was applied from; null for an edit made in the pane. */
+  sourceMessageId: string | null
+  /** The prompt behind that reply, the same shape as a decision's. Null for an edit made in the
+   * pane, and for one applied from a chat that isn't on this case (whose wording stays private). */
+  sourcePrompt: DecisionSourcePrompt | null
   createdAt: string
 }
 
@@ -85,6 +91,16 @@ export function mergeHistory(runs: CaseChangeSummary[], sessions: EditSession[],
     ...(filter === "analysis" ? [] : sessions.map((session) => ({ type: "edits" as const, key: sessionKey(session.id), at: session.endedAt, session }))),
   ]
   return items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+}
+
+/**
+ * The filter a day's History is shown with. The one this browser saved, unless it would leave a day
+ * that has entries showing none: then All, without saving it. A saved "Edits" otherwise hid the run
+ * the modal had just opened for, and the header read "No pane changed" (UK dev, Dec 30).
+ */
+export function shownHistoryFilter(runs: CaseChangeSummary[], sessions: EditSession[], filter: HistoryFilter): HistoryFilter {
+  if (filter === "all" || mergeHistory(runs, sessions, filter).length > 0) return filter
+  return mergeHistory(runs, sessions, "all").length > 0 ? "all" : filter
 }
 
 /** The Terminal's pane order, so a session's lines read the way the panes are laid out. */

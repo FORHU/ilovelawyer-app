@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { FloatingDelayGroup } from "@floating-ui/react";
 import { isInternalLibraryHref } from "@/lib/law/internal-library-link";
 import { convertHtmlAnchors } from "@/lib/law/html-anchors";
+import { rehypeStrongMarkers } from "@/lib/chat/strong-rehype";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,7 @@ import {
   CONFIDENCE_TIERS,
   citationConfidenceByHref,
   confidenceSpanElementId,
+  confidenceWhyText,
   type ConfidenceSpan,
   type ConfidenceTier,
 } from "@/lib/chat/confidence";
@@ -312,9 +314,11 @@ function DecisionSummaryRow({ decision }: { decision: DecisionRecordPayload }) {
 
 // The backend appends a `[RELATED_QUERIES][...][/RELATED_QUERIES]` suffix intended
 // to drive a future "suggested follow-up" UI. That feature doesn't exist yet, so
-// strip it rather than let it leak into the visible response.
-function stripRelatedQueries(content: string): string {
-  return content.replace(/\[RELATED_QUERIES\][\s\S]*?\[\/RELATED_QUERIES\]/gi, "").trimEnd();
+// strip it rather than let it leak into the visible response. The model sometimes leaves
+// off the closing tag (seen on PH dev, Dec 2026), so an unclosed block is stripped to the
+// end of the reply too: the block is always the reply's last part.
+export function stripRelatedQueries(content: string): string {
+  return content.replace(/\[RELATED_QUERIES\][\s\S]*?(?:\[\/RELATED_QUERIES\]|$)/gi, "").trimEnd();
 }
 
 // Defense-in-depth for messages persisted before ilovelawyer-api's response-parser.ts
@@ -390,6 +394,12 @@ const AssistantMessage = React.memo(function AssistantMessage({
   const ranks = React.useMemo(() => new Map((citationRanking ?? []).map((r) => [r.href, r])), [citationRanking]);
   const confidenceOn = useConfidenceViewStore((s) => s.on);
   const showConfidence = confidenceOn && (confidenceSpans?.length ?? 0) > 0;
+  // Hover text in the reader's language where the span carries a why_code (KR answers).
+  const { t: tHomepage } = useTranslation("homepage");
+  const confidenceTitle = React.useCallback(
+    (span: ConfidenceSpan) => confidenceWhyText(span, (key, options) => tHomepage(key, options) as string),
+    [tHomepage],
+  );
   const citationConfidence = React.useMemo(
     () => (showConfidence ? citationConfidenceByHref(confidenceSpans!) : null),
     [showConfidence, confidenceSpans],
@@ -398,17 +408,19 @@ const AssistantMessage = React.memo(function AssistantMessage({
     () =>
       showConfidence
         ? [
+            rehypeStrongMarkers,
             [
               rehypeConfidence,
               {
                 spans: confidenceSpans!,
                 idFor:
                   confidenceTurnIndex !== undefined ? (i: number) => confidenceSpanElementId(confidenceTurnIndex, i) : undefined,
+                titleFor: confidenceTitle,
               },
             ] as [typeof rehypeConfidence, Parameters<typeof rehypeConfidence>[0]],
           ]
-        : [],
-    [showConfidence, confidenceSpans, confidenceTurnIndex],
+        : [rehypeStrongMarkers],
+    [showConfidence, confidenceSpans, confidenceTurnIndex, confidenceTitle],
   );
   // Subscribed directly (not a prop) so a click anywhere that calls setActiveHighlight —
   // currently only SourcesPanel — re-renders every bubble to move the highlight, without

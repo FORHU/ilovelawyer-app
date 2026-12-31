@@ -6,12 +6,14 @@ import { usePathname } from "next/navigation";
 import { Ban } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageShell } from "@/components/page-shell";
+import { LandingNavbar } from "@/components/landing/navbar";
+import { FooterSectionBase } from "@/components/landing/footer-section-base";
+import { LandingLocaleProvider } from "@/components/landing/landing-locale-provider";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { useTenantCodeHint } from "@/components/tenant-code-provider";
 import { tenantI18nContext } from "@/config/tenant-codes";
 import { siteVariantKey } from "@/lib/i18n/site-variant-key";
 import { Logo } from "@/components/logo";
-import { LegalPageBackButton } from "@/components/legal-page-back-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 
 interface Section {
@@ -37,15 +39,13 @@ export default function TermsPage() {
 
   return (
     <PageShell className="bg-gradient-to-b from-slate-100 via-slate-300 to-[#3d4763] dark:from-background dark:via-muted dark:to-brand-navy-950 print:min-h-0 print:bg-none print:bg-white">
-      <main className="mx-auto max-w-5xl px-6 pb-20 pt-28 print:max-w-none print:p-0">
-        {isPublic && (
-          <div className="mb-8 flex flex-col items-start gap-1 print:hidden">
-            <Link href="/" aria-label="ilovelawyer" className="inline-block">
-              <Logo forBackground="current" size={28} className="text-foreground" />
-            </Link>
-            <LegalPageBackButton />
-          </div>
-        )}
+      {/* The public page wears the landing site's header, like every page the footer links to. */}
+      {isPublic && (
+        <div className="contents print:hidden">
+          <LandingNavbar overHero={false} sectionLinks={false} sticky />
+        </div>
+      )}
+      <main className={`mx-auto max-w-5xl px-6 pb-20 print:max-w-none print:p-0 ${isPublic ? "pt-12 sm:pt-20" : "pt-28"}`}>
         {/* "Download PDF" is the browser's print dialog, so print gets its own look: no chrome, no
             shadows, and light high-contrast tokens pinned here so printing from dark mode (or with
             the screen's faint muted grey) doesn't come out washed out or inverted. */}
@@ -135,54 +135,64 @@ export default function TermsPage() {
         </article>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#0b132b]/95 print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <Logo forBackground="dark" size={24} />
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/50">
-              {t("footerTagline")}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2 text-xs text-white/60 sm:items-end">
-            <div className="flex flex-wrap gap-x-4 gap-y-1 sm:justify-end">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link href="/terms" className="font-semibold text-white">
-                    {t("footerLinks.termsOfService")}
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>View the Terms of Service</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link href="/privacy" className="transition-colors hover:text-white">
-                    {t("footerLinks.privacyPolicy")}
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>View the Privacy Policy</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link href="/terms" className="transition-colors hover:text-white">
-                    {t("footerLinks.regulatoryCompliance")}
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>View our regulatory compliance statement</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link href="/terms" className="transition-colors hover:text-white">
-                    {t("footerLinks.contactUs")}
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>Get in touch with our team</TooltipContent>
-              </Tooltip>
-            </div>
-            <p className="text-white/40">{t("copyright", { year: new Date().getFullYear() })}</p>
-          </div>
+      {/* The public page shares the landing site's footer, like every other page that footer links to.
+          The in-app copy (/homepage/term) and an unrecognised host keep the compact legal footer. */}
+      {isPublic && hostTenant ? (
+        <div className="print:hidden">
+          <LandingLocaleProvider tenantCode={hostTenant} className="contents">
+            <FooterSectionBase tenantCode={hostTenant} standalone currentPage="/terms" />
+          </LandingLocaleProvider>
         </div>
-      </footer>
+      ) : (
+        <footer className="border-t border-white/10 bg-[#0b132b]/95 print:hidden">
+          <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <Logo forBackground="dark" size={24} />
+              <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/50">
+                {t("footerTagline")}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2 text-xs text-white/60 sm:items-end">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 sm:justify-end">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link href="/terms" className="font-semibold text-white">
+                      {t("footerLinks.termsOfService")}
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>View the Terms of Service</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link href="/privacy" className="transition-colors hover:text-white">
+                      {t("footerLinks.privacyPolicy")}
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>View the Privacy Policy</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link href="/terms" className="transition-colors hover:text-white">
+                      {t("footerLinks.regulatoryCompliance")}
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>View our regulatory compliance statement</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link href="/terms" className="transition-colors hover:text-white">
+                      {t("footerLinks.contactUs")}
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>Get in touch with our team</TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="text-white/40">{t("copyright", { year: new Date().getFullYear() })}</p>
+            </div>
+          </div>
+        </footer>
+      )}
     </PageShell>
   );
 }

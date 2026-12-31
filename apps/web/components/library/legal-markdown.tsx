@@ -1,6 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
+import { rehypeStrongMarkers } from "@/lib/chat/strong-rehype";
 
 const components: Components = {
   h1: ({ children }) => <h2 className="font-['Libre_Caslon_Text'] text-2xl text-foreground mt-6 mb-2 first:mt-0">{children}</h2>,
@@ -58,7 +59,7 @@ export default function LegalMarkdown({ content, title }: { content: string; tit
   const body = stripLeadingDuplicateHeading(content, title);
   return (
     <div className="text-sm text-foreground leading-relaxed">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeStrongMarkers]} components={components}>
         {body}
       </ReactMarkdown>
     </div>

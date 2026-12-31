@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { withoutQueued } from "@/lib/uploads/queued-files";
 import { PageShell } from "@/components/page-shell";
 import { RequiredMark } from "@workspace/ui/components/input";
 import CustomSelect from "@/components/ui/custom-select";
@@ -153,6 +154,7 @@ function CreateCasePageContent() {
     uploadedFiles: [] as UploadedFile[],
   });
   const [caseTitleError, setCaseTitleError] = useState(false);
+  const [clientSideError, setClientSideError] = useState(false);
   const [showAllParties, setShowAllParties] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -380,15 +382,35 @@ function CreateCasePageContent() {
 
     if (accepted.length === 0) return;
 
-    const entries: UploadedFile[] = accepted.map((file) => ({
-      id: generateId(),
-      file,
-      status: "pending",
-    }));
-    setFormData((prev) => ({
-      ...prev,
-      uploadedFiles: [...prev.uploadedFiles, ...entries],
-    }));
+    queueNew(accepted.map((file) => ({ id: generateId(), file, status: "pending" })));
+  };
+
+  // The queue as of the last change, kept in step by queueNew itself and by every other change
+  // (a remove, a clear) through the effect.
+  const queuedFilesRef = useRef(formData.uploadedFiles);
+  useEffect(() => {
+    queuedFilesRef.current = formData.uploadedFiles;
+  }, [formData.uploadedFiles]);
+
+  // A drop while the picker is open, then Open, hands over the same files twice as separate File
+  // objects (#1212). Each file is queued once: one already in the list (same name, size, last
+  // change and folder) is skipped, with a note saying how many were.
+  const queueNew = (entries: UploadedFile[]) => {
+    // Against what's queued right now, not this render's formData: a folder drop that resolves
+    // late lands after files queued in between, and the note would miscount them.
+    const fresh = withoutQueued(queuedFilesRef.current, entries);
+    queuedFilesRef.current = [...queuedFilesRef.current, ...fresh];
+    const skipped = entries.length - fresh.length;
+    if (skipped > 0) {
+      toast.info(
+        t("sectionEvidence.alreadyAttached", {
+          defaultValue: `${skipped} file(s) were already attached, so they weren't added again.`,
+          count: skipped,
+        })
+      );
+    }
+    if (fresh.length === 0) return;
+    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...withoutQueued(prev.uploadedFiles, fresh)] }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -413,7 +435,7 @@ function CreateCasePageContent() {
     const entries: UploadedFile[] = collected.files
       .filter((f) => keep.has(f.file))
       .map(({ file, dir }) => ({ id: generateId(), file, dir: dir || undefined, status: "pending" }));
-    setFormData((prev) => ({ ...prev, uploadedFiles: [...prev.uploadedFiles, ...entries] }));
+    queueNew(entries);
   };
 
 
@@ -491,6 +513,10 @@ function CreateCasePageContent() {
       focusCaseTitle();
       return;
     }
+    if (step === 2 && !formData.clientSide) {
+      setClientSideError(true);
+      return;
+    }
     const next = Math.min(3, step + 1);
     setStep(next);
     setMaxStepReached((m) => Math.max(m, next));
@@ -522,6 +548,11 @@ function CreateCasePageContent() {
       focusCaseTitle();
       return;
     }
+    if (!formData.clientSide) {
+      setStep(2);
+      setClientSideError(true);
+      return;
+    }
     if (hasFilesUploading) return;
 
     try {
@@ -539,8 +570,11 @@ function CreateCasePageContent() {
         const newCase = await createCase({
           caseName: formData.caseTitle.trim(),
           parties: parties.length > 0 ? parties : undefined,
+          // The court / venue the lawyer typed in step 1. It used to be dropped here, so the
+          // overview, Red Team and the case brief all said no court was set.
+          jurisdiction: formData.jurisdiction.trim() || undefined,
           ukJurisdiction: formData.ukJurisdiction || undefined,
-          clientSide: formData.clientSide || undefined,
+          clientSide: formData.clientSide,
           confidential: !inPortfolio && confidential ? true : undefined,
         });
         caseId = newCase.id;
@@ -775,10 +809,6 @@ function CreateCasePageContent() {
                         value={formData.jurisdiction}
                         onChange={(e) => handleInputChange("jurisdiction", e.target.value)}
                       />
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        {t("sectionIdentity.persistenceNotice")}
-                      </p>
                     </div>
                   )}
                 </section>
@@ -875,10 +905,20 @@ function CreateCasePageContent() {
                     <CustomSelect
                       id="clientSide"
                       value={formData.clientSide}
-                      onChange={(v) => handleInputChange("clientSide", v)}
-                      options={CLIENT_SIDE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+                      onChange={(v) => {
+                        setClientSideError(false);
+                        handleInputChange("clientSide", v);
+                      }}
+                      options={CLIENT_SIDE_OPTIONS.filter((o) => o.value).map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+                      placeholder={t("sectionParties.clientSidePlaceholder")}
                       triggerTooltip="Which side of the case you represent"
                     />
+                    {clientSideError && (
+                      <p role="alert" className="flex items-center gap-1.5 text-xs text-red-600">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        {t("sectionParties.clientSideRequired")}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">{t("sectionParties.clientSideHint")}</p>
                   </div>
                 </section>

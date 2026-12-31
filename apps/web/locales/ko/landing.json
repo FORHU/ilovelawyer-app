@@ -2,9 +2,10 @@
   "navbar": {
     "links": {
       "capabilities": "기능",
-      "legalTerminal": "리걸 터미널",
+      "legalTerminal": "법률 터미널",
       "firms": "로펌",
-      "resources": "리소스"
+      "resources": "리소스",
+      "contact": "문의하기"
     },
     "signIn": "로그인",
     "getStarted": "시작하기",
@@ -49,8 +50,8 @@
       "line2": "한눈에 관리하세요",
       "line1_KR": "모든 사건을,",
       "line2_KR": "한눈에",
-      "subtext_KR": "리걸 터미널은 최대 열아홉 가지 사건 정보 패널을 원하는 대로 배치합니다.",
-      "subtext": "리걸 터미널은 열아홉 가지 사건 정보 패널을 원하는 대로 배치합니다."
+      "subtext_KR": "법률 터미널은 최대 열아홉 가지 사건 정보 패널을 원하는 대로 배치합니다.",
+      "subtext": "법률 터미널은 열아홉 가지 사건 정보 패널을 원하는 대로 배치합니다."
     },
     "slideThree": {
       "line1": "변호사와 AI가",
@@ -74,7 +75,7 @@
       "AI 법률 리서치",
       "사건 파일",
       "Case Workspace",
-      "리걸 터미널",
+      "법률 터미널",
       "리서치 라이브러리",
       "문서 업로드",
       "캘린더",
@@ -122,7 +123,7 @@
   },
   "terminal": {
     "heading": "하나의 워크스페이스, 원하는 대로 배치하세요",
-    "body": "리걸 터미널은 스스로 배치하는 소송 조종석입니다. 열아홉 가지 패널 유형을 격자에 고정되지 않고 자유롭게 끌어다 놓고 크기를 조절할 수 있습니다. 하나, 둘, 넷, 여섯 개의 패널 중 원하는 구성으로 시작한 뒤, 나만의 레이아웃을 저장하고 어떤 기기에서든 불러오세요.",
+    "body": "법률 터미널은 스스로 배치하는 소송 조종석입니다. 열아홉 가지 패널 유형을 격자에 고정되지 않고 자유롭게 끌어다 놓고 크기를 조절할 수 있습니다. 하나, 둘, 넷, 여섯 개의 패널 중 원하는 구성으로 시작한 뒤, 나만의 레이아웃을 저장하고 어떤 기기에서든 불러오세요.",
     "cta": "터미널 열기",
     "categories": {
       "all": "전체",
@@ -1021,7 +1022,9 @@
         "title": "AI Legal Assistant",
         "subtitle": "질문하면 사건에 근거한 답변을 받습니다"
       }
-    }
+    },
+    "rewind": "뒤로 넘기기",
+    "fastForward": "앞으로 넘기기"
   },
   "trial": {
     "heading": "가입 전에 상담을 체험해 보세요",
@@ -1239,8 +1242,35 @@
       }
     }
   },
+  "contact": {
+    "heading": "문의하기",
+    "intro": "계정, 로펌 또는 플랫폼에 관해 궁금한 점이 있으신가요? 메시지를 보내 주시면 ilovelawyer 팀이 이메일로 답변드립니다.",
+    "emailInstead": "이메일이 더 편하신가요? 다음 주소로 보내 주세요:",
+    "topic": {
+      "demo": "데모 요청",
+      "pilot": "영국 파일럿 참여 신청"
+    },
+    "form": {
+      "name": "이름",
+      "email": "이메일",
+      "firm": "로펌",
+      "optional": "(선택)",
+      "subject": "제목",
+      "message": "메시지",
+      "required": "필수",
+      "privacy": "입력하신 정보는 답변을 드리는 데에만 사용합니다. 비밀번호, 초대 링크, 의뢰인이나 사건 정보는 적지 마세요.",
+      "send": "메시지 보내기",
+      "sending": "보내는 중…",
+      "failed": "지금은 메시지를 보낼 수 없습니다. 다시 시도하시거나 다음 주소로 이메일을 보내 주세요:",
+      "tooMany": "짧은 시간에 메시지를 여러 번 보내셨습니다. 잠시 후 다시 시도하시거나 다음 주소로 이메일을 보내 주세요:"
+    },
+    "sent": {
+      "heading": "메시지를 보냈습니다",
+      "body": "문의해 주셔서 감사합니다. 입력하신 이메일 주소로 답변드리겠습니다.",
+      "another": "다른 메시지 보내기"
+    }
+  },
   "footer": {
-    "operator": "ilovelawyer는 FORHU Inc.(미국 델라웨어주 법인, File No. 10371682)가 운영합니다. 대표: Jungkwan Shin · 주소: 30 Wall Street, 8th Floor, New York, NY 10005, USA · 고객 문의: ilovelawyer@forhu.ai",
     "columns": {
       "product": {
         "heading": "제품",
@@ -1248,7 +1278,7 @@
           "aiConsultation": "AI 법률 리서치",
           "caseFiles": "사건 파일",
           "caseWorkspace": "사건 작업 공간",
-          "legalTerminal": "리걸 터미널",
+          "legalTerminal": "법률 터미널",
           "researchLibrary": "리서치 라이브러리"
         }
       },
@@ -1274,7 +1304,8 @@
         "links": {
           "helpCentre": "고객센터 및 FAQ",
           "documentUpload": "문서 업로드",
-          "calendar": "캘린더"
+          "calendar": "캘린더",
+          "contact": "문의하기"
         }
       },
       "company": {
@@ -1284,6 +1315,7 @@
           "careers": "채용",
           "termsOfService": "서비스 약관",
           "privacyPolicy": "개인정보 처리방침",
+          "cookieSettings": "쿠키 설정",
           "accessibility": "접근성"
         }
       }

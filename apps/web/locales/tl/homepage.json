@@ -2,7 +2,22 @@
   "emptyState": {
     "heading": "Dalubhasang Konsultasyon Legal",
     "subheading": "Secure, AI-powered na legal analysis at case drafting para sa modernong practitioner.",
-    "summarizeDocumentPrompt": "Ibuod ang \"{{fileName}}\""
+    "summarizeDocumentPrompt": "Ibuod ang \"{{fileName}}\"",
+    "greeting": "Ano ang maitutulong ko sa iyo, {{name}}?",
+    "prompts": [
+      "Gumawa ng demand letter",
+      "Suriin ang isang citation",
+      "Tasahin ang mga remedyo sa illegal dismissal",
+      "Ibuod ang isang kalakip na kontrata",
+      "Ipaliwanag ang mga elemento ng paglabag sa kontrata",
+      "Gumawa ng cease-and-desist letter",
+      "Repasuhin ang isang non-disclosure agreement",
+      "Ilarawan ang proseso ng paghahain ng small claims",
+      "Ipaliwanag ang mga karapatan ng nangungupahan sa isang eviction",
+      "Gumawa ng abiso ng pagwawakas ng trabaho",
+      "Ipaliwanag ang statute of limitations para sa isang paghahabol",
+      "Ibuod ang isang desisyon ng korte"
+    ]
   },
   "consultationFiles": {
     "open": "Mga file",
@@ -37,7 +52,9 @@
     "dropFilesHint": "I-drop ang mga file dito para ilakip",
     "indexing": "Ini-index para sa chat…",
     "indexingHint": "Pwede nang magpadala. Magagamit ng chat ang file kapag tapos na ang indexing.",
-    "indexingFailed": "Hindi na-index ang file na ito para sa chat."
+    "indexingFailed": "Hindi na-index ang file na ito para sa chat.",
+    "alreadyAttached_one": "{{count}} file ay nakalakip na, kaya hindi na ito idinagdag ulit.",
+    "alreadyAttached_other": "{{count}} file ay nakalakip na, kaya hindi na idinagdag ulit."
   },
   "attachment": {
     "viewFile": "Tingnan ang {{fileName}}",
@@ -236,8 +253,55 @@
       "sourced": "Konklusyon mula sa source",
       "unsourced": "Walang source"
     },
+    "why": {
+      "quoted": "Sinipi mula sa {{source}}",
+      "quotedGeneric": "Sinipi mula sa sanggunian na kinuha ng AI",
+      "sourced": "Batay sa {{source}}",
+      "sourcedGeneric": "Batay sa sanggunian na kinuha ng AI",
+      "unsourced": "Walang sanggunian na kinuha ng AI ang sumusuporta sa pangungusap na ito"
+    },
     "linkRing": "Link sa source na kinuha ng AI",
     "unsourcedList": "Walang source sa likod ng mga ito",
     "jumpHint": "Ipakita sa chat"
+  },
+  "savedPrompts": {
+    "title": "Mga naka-save na prompt",
+    "sectionTitle": "Mga naka-save na prompt",
+    "open": "Mga naka-save na prompt",
+    "search": "Maghanap ng prompt",
+    "loading": "Kinukuha ang mga prompt…",
+    "loadError": "Hindi makuha ang iyong mga naka-save na prompt. Subukan ulit mamaya.",
+    "empty": "Wala pang naka-save na prompt. Gamitin ang \"I-save bilang prompt\" sa ilalim ng mensaheng ipinadala mo.",
+    "noMatch": "Walang prompt na tugma sa hinanap mo.",
+    "firm": "Ibinahagi sa iyong firm",
+    "personal": "Ikaw lang",
+    "hint": "Kapag pumili ka, mapupunta ito sa kahon ng mensahe para ma-edit bago ipadala.",
+    "manage": "Pamahalaan",
+    "saveTitle": "I-save bilang prompt",
+    "editTitle": "I-edit ang prompt",
+    "saveDescription": "I-save ang tekstong madalas mong gamitin, at piliin ito sa chat sa susunod.",
+    "nameLabel": "Pangalan",
+    "textLabel": "Teksto ng prompt",
+    "textHint": "{{count}} sa {{max}} na karakter",
+    "shareLabel": "Ibahagi sa aking firm",
+    "shareHint": "Magagamit ito ng lahat sa iyong firm. Ikaw, ang mga owner at admin ang makakapagbago nito.",
+    "saveError": "Hindi ma-save ang prompt. Subukan ulit mamaya.",
+    "cancel": "Kanselahin",
+    "saving": "Sine-save…",
+    "save": "I-save",
+    "saveAsPrompt": "I-save bilang prompt",
+    "managerSubtitle": "Ang sarili mong mga prompt at ang mga ibinahagi ng iyong firm.",
+    "new": "Bagong prompt",
+    "managerEmpty": "Wala pang naka-save na prompt.",
+    "sharedBy": "Ibinahagi sa firm ni {{name}}",
+    "you": "ikaw",
+    "someone": "isang dating miyembro",
+    "onlyYou": "Ikaw lang ang nakakakita nito",
+    "edit": "I-edit",
+    "share": "Ibahagi sa firm",
+    "unshare": "Itigil ang pagbabahagi",
+    "removeFromFirm": "Alisin sa firm",
+    "archive": "I-archive",
+    "confirmArchive": "I-archive ito?"
   }
 }

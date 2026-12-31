@@ -88,8 +88,19 @@ function locateTreeNode(root: MindMapItem, id: string | null): { item: MindMapIt
   return walk(root, 0);
 }
 
-function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isStale, staleDetail, regenerating, regeneratingLabel = 'Regenerating…', onRegenerate, expansion, documentNames }: MindMapProps) {
+function MindMapInner({ rootTitle: rootTitleProp, data, consultationId, isStale, staleDetail, regenerating, regeneratingLabel: regeneratingLabelProp, onRegenerate, expansion, documentNames }: MindMapProps) {
   const { t } = useTranslation('case-portfolio');
+  const rootTitle = rootTitleProp ?? t('mindMapControls.defaultRootTitle');
+  const regeneratingLabel = regeneratingLabelProp ?? t('mindMapControls.regenerating');
+  // React Flow's default edge label ("Edge from <id> to <id>") reads out internal node ids; name
+  // the two nodes instead, in the display language.
+  const labelEdges = useCallback((graphNodes: Node[], graphEdges: Edge[]): Edge[] => {
+    const labelOf = (id: string) => {
+      const label = graphNodes.find((n) => n.id === id)?.data?.label;
+      return typeof label === 'string' && label.trim() ? label : id;
+    };
+    return graphEdges.map((e) => ({ ...e, ariaLabel: t('mindMapControls.edgeLabel', { from: labelOf(e.source), to: labelOf(e.target) }) }));
+  }, [t]);
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -412,7 +423,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
 
   useEffect(() => {
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-      const { nodes: newNodes, edges: newEdges } = buildMindMapGraph(data, layout, collapsedIds, rootTitle);
+      const { nodes: newNodes, edges: builtEdges } = buildMindMapGraph(data, layout, collapsedIds, rootTitle);
+      const newEdges = labelEdges(newNodes, builtEdges);
       setNodes(newNodes);
       setEdges(newEdges);
 
@@ -447,7 +459,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
         console.error('Failed to recover map data:', e);
       }
     }
-  }, [data, layout, collapsedIds, collapseDefaultPending, rootTitle, setNodes, setEdges, localStorageKey]);
+  }, [data, layout, collapsedIds, collapseDefaultPending, rootTitle, setNodes, setEdges, localStorageKey, labelEdges]);
 
   const handleLayoutChange = (newLayout: MindMapLayout) => {
     // A new layout is a new picture of the map: always refit it.
@@ -463,12 +475,12 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
       return;
     }
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-      const { nodes: newNodes, edges: newEdges } = buildMindMapGraph(data, layout, collapsedIds, rootTitle);
+      const { nodes: newNodes, edges: builtEdges } = buildMindMapGraph(data, layout, collapsedIds, rootTitle);
       setNodes(newNodes);
-      setEdges(newEdges);
+      setEdges(labelEdges(newNodes, builtEdges));
       setTimeout(fitReadable, 100);
     }
-  }, [data, layout, collapsedIds, rootTitle, setNodes, setEdges, fitReadable, is3D]);
+  }, [data, layout, collapsedIds, rootTitle, setNodes, setEdges, fitReadable, is3D, labelEdges]);
 
   const saveToSlot = (idx: number) => {
     setSlots(prev => {
@@ -734,7 +746,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
           className={is3D ? MIND_MAP_CHROME.toggleOn : MIND_MAP_CHROME.toggleOff}
         >
           {is3D ? <Monitor size={14} /> : <Box size={14} />}
-          <span className="text-[8px] md:text-[9px] uppercase tracking-widest leading-none">{is3D ? '2D' : '3D'}</span>
+          <span className="text-[8px] md:text-[9px] uppercase tracking-widest leading-none">{is3D ? t('mindMapControls.view2d') : t('mindMapControls.view3d')}</span>
         </button>
 
         {/* MINIMIZED Structure Selector — 2D only: its layouts, levels and highlight all act on
@@ -746,21 +758,21 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
             className={MIND_MAP_CHROME.accentBtn}
           >
             <Layout size={12} />
-            <span className="text-[9px] uppercase tracking-wider leading-none">Structure</span>
+            <span className="text-[9px] uppercase tracking-wider leading-none">{t('mindMapControls.structure')}</span>
           </button>
 
           {isLayoutMenuOpen && (
             <div className={MIND_MAP_CHROME.menu}>
               <div className={MIND_MAP_CHROME.menuHeader}>
-                <span className={MIND_MAP_CHROME.menuHeaderLabel}>Layout Models</span>
+                <span className={MIND_MAP_CHROME.menuHeaderLabel}>{t('mindMapControls.layoutModels')}</span>
               </div>
               <div className="p-1 grid grid-cols-1">
                 {[
-                  { id: 'horizontal', name: 'Strategic Flow', icon: '→' },
-                  { id: 'vertical', name: 'Legal Hierarchy', icon: '↓' },
-                  { id: 'dual', name: 'Dual Perspective', icon: '↔' },
-                  { id: 'radial', name: 'Radial Layout', icon: '○' },
-                  { id: 'compact', name: 'Dense Analysis', icon: '▩' }
+                  { id: 'horizontal', name: t('mindMapControls.layoutHorizontal'), icon: '→' },
+                  { id: 'vertical', name: t('mindMapControls.layoutVertical'), icon: '↓' },
+                  { id: 'dual', name: t('mindMapControls.layoutDual'), icon: '↔' },
+                  { id: 'radial', name: t('mindMapControls.layoutRadial'), icon: '○' },
+                  { id: 'compact', name: t('mindMapControls.layoutCompact'), icon: '▩' }
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -820,8 +832,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
             type="button"
             onClick={requestRegenerate}
             disabled={regenerating}
-            title={regenerating ? regeneratingLabel : 'Regenerate mind map'}
-            aria-label={regenerating ? regeneratingLabel : 'Regenerate mind map'}
+            title={regenerating ? regeneratingLabel : t('mindMapControls.regenerate')}
+            aria-label={regenerating ? regeneratingLabel : t('mindMapControls.regenerate')}
             className={MIND_MAP_CHROME.regenerateIconBtn}
           >
             {regenerating ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
@@ -839,8 +851,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
             type="button"
             onClick={requestRegenerate}
             disabled={regenerating}
-            title={regenerating ? regeneratingLabel : `${staleDetail ?? 'Case has new activity since this map was generated'} · Regenerate`}
-            aria-label={regenerating ? regeneratingLabel : `Stale mind map: ${staleDetail ?? 'the case has new activity since it was generated'}. Regenerate`}
+            title={regenerating ? regeneratingLabel : t('mindMapControls.staleTitle', { detail: staleDetail ?? t('mindMapControls.staleDefault') })}
+            aria-label={regenerating ? regeneratingLabel : t('mindMapControls.staleAria', { detail: staleDetail ?? t('mindMapControls.staleDefault') })}
             className={MIND_MAP_CHROME.staleIconBtn}
           >
             {regenerating ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
@@ -851,7 +863,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
           className={MIND_MAP_CHROME.fullBtn}
         >
           <Maximize size={12} />
-          <span className="hidden sm:inline text-[9px] uppercase tracking-wider">{isFullScreen ? 'Exit' : 'Full'}</span>
+          <span className="hidden sm:inline text-[9px] uppercase tracking-wider">{isFullScreen ? t('mindMapControls.exitFull') : t('mindMapControls.full')}</span>
         </button>
       </div>
 
@@ -891,21 +903,24 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
           <button
             onClick={() => is3D ? mindMap3DRef.current?.zoomIn() : zoomIn()}
             className={MIND_MAP_CHROME.hubBtn}
-            title="Zoom In"
+            title={t('mindMapControls.zoomIn')}
+            aria-label={t('mindMapControls.zoomIn')}
           >
             <Plus size={14} />
           </button>
           <button
             onClick={() => is3D ? mindMap3DRef.current?.zoomOut() : zoomOut()}
             className={MIND_MAP_CHROME.hubBtn}
-            title="Zoom Out"
+            title={t('mindMapControls.zoomOut')}
+            aria-label={t('mindMapControls.zoomOut')}
           >
             <Minus size={14} />
           </button>
           <button
             onClick={() => is3D ? mindMap3DRef.current?.recenter() : fitView({ padding: FIT_PADDING, duration: 800 })}
             className={MIND_MAP_CHROME.hubBtnSm}
-            title="Recenter"
+            title={t('mindMapControls.recenter')}
+            aria-label={t('mindMapControls.recenter')}
           >
             <Target size={14} />
           </button>
@@ -916,7 +931,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
           <button
             onClick={() => setIsMemoryOpen(!isMemoryOpen)}
             className={isMemoryOpen ? MIND_MAP_CHROME.hubBtnActive : MIND_MAP_CHROME.hubBtnIdle}
-            title="Snapshots"
+            title={t('mindMapControls.snapshots')}
+            aria-label={t('mindMapControls.snapshots')}
           >
             <Save size={14} />
           </button>
@@ -924,7 +940,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
           {/* Pop-out Dropdown - Snug position */}
           {isMemoryOpen && (
             <div className={MIND_MAP_CHROME.memory}>
-              <div className={MIND_MAP_CHROME.memoryTitle}>Saved Structures</div>
+              <div className={MIND_MAP_CHROME.memoryTitle}>{t('mindMapControls.savedStructures')}</div>
               <div className="flex flex-col gap-2">
                 {[0, 1, 2].map(idx => (
                   <div key={idx} className={MIND_MAP_CHROME.memoryRow}>
@@ -937,7 +953,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
                         onClick={() => { saveToSlot(idx); setIsMemoryOpen(false); }}
                         className={MIND_MAP_CHROME.memorySave}
                       >
-                        SAVE
+                        {t('mindMapControls.save')}
                       </button>
                       {slots[idx] && (
                         <>
@@ -946,10 +962,11 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
                             onClick={() => { loadFromSlot(idx); setIsMemoryOpen(false); }}
                             className={MIND_MAP_CHROME.memoryLoad}
                           >
-                            LOAD
+                            {t('mindMapControls.load')}
                           </button>
                           <button
                             onClick={() => deleteSlot(idx)}
+                            aria-label={t('mindMapControls.deleteSnapshot', { index: idx + 1 })}
                             className="p-1 px-1.5 text-muted-foreground hover:text-red-400 rounded-md transition-colors"
                           >
                             <Trash2 size={10} />
@@ -970,7 +987,8 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
         <button
           onClick={resetLayout}
           className="p-1.5 text-muted-foreground hover:text-red-500 transition-all group active:scale-95"
-          title="Reset Map"
+          title={t('mindMapControls.reset')}
+          aria-label={t('mindMapControls.reset')}
         >
           <RotateCcw size={14} className="group-hover:rotate-[-45deg] transition-transform" />
         </button>
@@ -1039,7 +1057,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
                       const lines = desc.split('\n').map((l: string) => l.replace(/^[-*]\s*/, '').trim()).filter(Boolean);
                       return (
                         <div className="flex flex-col gap-3">
-                          <span className={MIND_MAP_CHROME.detailLabel}>Key Evidence</span>
+                          <span className={MIND_MAP_CHROME.detailLabel}>{t('mindMapControls.keyEvidence')}</span>
                           <ul className="space-y-2">
                             {lines.map((line: string, i: number) => (
                               <li key={i} className="text-[14px] text-muted-foreground flex items-start gap-2 leading-tight">
@@ -1173,7 +1191,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
                                 <div className="flex flex-col min-w-0 flex-1">
                                   <span className="text-sm font-medium truncate text-foreground">{item.name}</span>
                                   {isMissingUrl ? (
-                                    <span className="text-[10px] text-muted-foreground">Preview not available</span>
+                                    <span className="text-[10px] text-muted-foreground">{t('mindMapControls.previewUnavailable')}</span>
                                   ) : (
                                     <a href={item.url} target="_blank" rel="noreferrer" className="text-[10px] text-brand-gold hover:text-foreground uppercase tracking-[0.15em] font-bold transition-all w-fit">
                                       Open Original Source ↗
@@ -1214,7 +1232,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
                     <div className="text-3xl">🎵</div>
                     <div className="flex-1 min-w-0">
                       <h4 className="text-foreground font-bold truncate">{playingAudio.name}</h4>
-                      <p className="text-muted-foreground text-sm">Now Playing</p>
+                      <p className="text-muted-foreground text-sm">{t('mindMapControls.nowPlaying')}</p>
                     </div>
                   </div>
                   <button
@@ -1234,7 +1252,7 @@ function MindMapInner({ rootTitle = "Case Analysis", data, consultationId, isSta
                     return (
                       <div className="w-full py-8 rounded-lg bg-muted border border-dashed border-border flex flex-col items-center justify-center text-center">
                         <span className="text-2xl mb-2 grayscale opacity-50">🔇</span>
-                        <span className="text-muted-foreground text-sm font-semibold">Preview Not Available</span>
+                        <span className="text-muted-foreground text-sm font-semibold">{t('mindMapControls.previewUnavailable')}</span>
                         <span className="text-muted-foreground/80 text-xs mt-1">This audio file was uploaded offline or its URL has expired.</span>
                       </div>
                     );

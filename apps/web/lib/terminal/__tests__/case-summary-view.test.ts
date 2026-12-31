@@ -44,3 +44,26 @@ describe("buildSummaryView key issues", () => {
     expect(view.openIssues.value).toBe(view.findings.length)
   })
 })
+
+describe("buildSummaryView next deadline", () => {
+  const now = new Date("2026-12-29T09:00:00Z")
+  const snapshot = (nextDate: unknown) =>
+    ({
+      findings: [],
+      risks: [],
+      documents: [],
+      procedure: { deadlines: [] },
+      nextDate,
+      riskAnalysis: null,
+      case: { parties: [], actionType: null, jurisdiction: null },
+    }) as unknown as CaseSnapshot
+
+  it("doesn't show a past timeline event, like the date a lease was signed, as an overdue deadline", () => {
+    expect(buildSummaryView(snapshot({ id: "t1", title: "임대차계약 체결", occurredOn: "2024-01-25T00:00:00Z" }), now).deadline).toBeNull()
+  })
+
+  it("still shows an upcoming date", () => {
+    const view = buildSummaryView(snapshot({ id: "e1", title: "변론기일", dateTime: "2027-01-08T01:00:00Z" }), now)
+    expect(view.deadline?.days).toBe(10)
+  })
+})

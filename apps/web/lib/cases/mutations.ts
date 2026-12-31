@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import i18next from "i18next"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { apiFetch, apiFetchRaw } from "@/lib/fetch"
 import i18n from "@/lib/i18n/i18n"
@@ -154,12 +155,13 @@ export interface CreateCasePayload {
   /** Legacy single-string form ("Name (Designation); …"); prefer `parties`. */
   partyInvolved?: string
   parties?: { name: string; designation: string }[]
+  /** The free-text court / venue from step 1 ("서울중앙지방법원"). */
+  jurisdiction?: string
   /** England and Wales / Scotland / Northern Ireland — UK-tenant-only, see Case.ukJurisdiction
-   * on the backend. Distinct from the free-text court/venue `jurisdiction` field, which this
-   * payload doesn't send yet (see CaseRecord above). */
+   * on the backend. Distinct from the free-text court/venue `jurisdiction` above. */
   ukJurisdiction?: string
-  /** Which side the lawyer acts for; omitted when not chosen yet (it can be set later). */
-  clientSide?: ClientSide
+  /** Which side the lawyer acts for — required, and fixed once the case exists. */
+  clientSide: ClientSide
   notes?: string
   /** An organization case hidden from the rest of the firm from the start; the creator manages
    * who else can see it. Not for a portfolio case, which is already private. */
@@ -187,8 +189,6 @@ export interface UpdateCasePayload {
   notes?: string
   /** England and Wales / Scotland / Northern Ireland — UK-tenant-only. */
   ukJurisdiction?: string
-  /** Changing it makes the API regenerate the case's findings on the next Terminal load. */
-  clientSide?: ClientSide | null
 }
 
 export function useUpdateCaseMutation() {
@@ -330,9 +330,11 @@ export interface UserDocument {
 
 export interface BulkUploadResult {
   /** Documents the backend confirmed, in the same order as the input `files` minus any that
-   * failed the presign/S3-PUT step (those never reach the confirm call at all). */
+   * failed the presign/S3-PUT step (those never reach the confirm call at all) or that confirm
+   * refused. */
   confirmed: UserDocument[]
-  /** Files whose presign, S3 PUT, or confirm call failed, with why. */
+  /** Files whose presign, S3 PUT, or confirm failed, with why: each file's own reason when
+   * confirm refused just that file (e.g. a .pdf that isn't really a PDF). */
   failed: { file: File; reason: string }[]
   /** Parallel to `confirmed` — which input File each confirmed document came from. */
   succeededFiles: File[]
@@ -362,7 +364,9 @@ export interface UploadHooks {
   onFileSettled?: (file: File, status: "done" | "failed" | "cancelled", error?: string) => void
 }
 
-/** Sends one file to S3: a single PUT, or its parts (each retried) and then the API's complete. */
+/** Sends one file to S3: a single PUT, or its parts (each retried) and then the API's complete.
+ * A retried part keeps the bytes it had reached until the retry passes them, so the progress it
+ * reports never goes backwards. */
 async function sendToStorage(item: PresignedUpload, file: File, contentType: string, onProgress?: (fraction: number) => void, signal?: AbortSignal) {
   if ("uploadUrl" in item) return putFileToS3(item.uploadUrl, file, contentType, onProgress, signal)
   const { uploadId, partSize, parts } = item.multipart
@@ -374,7 +378,7 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
     for (let attempt = 0; attempt < PART_ATTEMPTS && !signal?.aborted; attempt += 1) {
       try {
         const etag = await putPartToS3(part.url, blob, (fraction) => {
-          sent[i] = fraction * blob.size
+          sent[i] = Math.max(sent[i] ?? 0, fraction * blob.size)
           report()
         }, signal)
         // A part S3 accepted whose ETag the browser couldn't read goes up without one; the API
@@ -382,7 +386,6 @@ async function sendToStorage(item: PresignedUpload, file: File, contentType: str
         return etag ? { partNumber: part.partNumber, etag } : { partNumber: part.partNumber }
       } catch (err) {
         lastError = err
-        sent[i] = 0
       }
     }
     throw lastError ?? new Error("Upload to storage was cancelled")
@@ -468,6 +471,13 @@ async function completeMultipart(body: string, ids: { key: string; uploadId: str
   if (status === undefined || status === 401 || status === 403) throw lastError
   console.error("Completing a multipart upload failed", { ...ids, err: lastError })
   throw new Error(i18n.t("uploads.couldNotFinish", { ns: "common" }), { cause: lastError })
+}
+
+/** POST /api/lawyer/uploads/confirm's answer: the documents made, in the order of the items that
+ * passed, and each refused item with its own reason (ilovelawyer-api#888). */
+export interface ConfirmUploadsResponse {
+  documents: UserDocument[]
+  failed: { key: string; name: string; error: string }[]
 }
 
 /** Frees the space reserved for files that won't be confirmed (failed or cancelled), and drops
@@ -564,7 +574,7 @@ export async function uploadFilesInChunks({
       })
     } else if (succeeded.length > 0) {
       try {
-        const docs = await apiFetch<UserDocument[]>("/api/lawyer/uploads/confirm", {
+        const { documents, failed: refused } = await apiFetch<ConfirmUploadsResponse>("/api/lawyer/uploads/confirm", {
           method: "POST",
           body: JSON.stringify({
             items: succeeded.map(({ file, item, contentType, placement }) => ({
@@ -579,9 +589,19 @@ export async function uploadFilesInChunks({
             consultationId,
           }),
         })
-        confirmed.push(...docs)
-        succeededFiles.push(...succeeded.map(({ file }) => file))
-        succeeded.forEach(({ file }) => onFileSettled?.(file, "done"))
+        // Only the refused files fail, each with its own reason; the rest are confirmed, and
+        // `documents` lines up with them in order.
+        const refusedByKey = new Map(refused.map((r) => [r.key, r.error]))
+        const accepted = succeeded.filter(({ item }) => !refusedByKey.has(item.key))
+        confirmed.push(...documents)
+        succeededFiles.push(...accepted.map(({ file }) => file))
+        accepted.forEach(({ file }) => onFileSettled?.(file, "done"))
+        succeeded.forEach(({ file, item }) => {
+          const reason = refusedByKey.get(item.key)
+          if (reason === undefined) return
+          unconfirmed.push(item)
+          fail(file, reason)
+        })
       } catch (err) {
         const reason = err instanceof Error ? err.message : "Confirm request failed"
         succeeded.forEach(({ file, item }) => {
@@ -632,7 +652,7 @@ export async function runTrackedUpload({
 
 /** "3 files" or the one file's name, for an upload panel row. */
 function filesLabel(files: File[]): string {
-  return files.length === 1 ? files[0]!.name : `${files.length} files`
+  return files.length === 1 ? files[0]!.name : i18next.t("uploads.fileCount", { ns: "common", count: files.length })
 }
 
 /** Uploads any number of files to a case, through uploadFilesInChunks (the lawyer upload

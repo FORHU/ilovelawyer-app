@@ -7,8 +7,11 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { I18nProvider } from "@/components/i18n-provider"
 import { TenantCodeProvider } from "@/components/tenant-code-provider"
 import { GoogleOAuthProvider } from "@react-oauth/google"
+import { googleOAuthClientId } from "@/config/google-oauth"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import { Toaster } from "@workspace/ui/components/sonner"
+import { UiLabelsProvider } from "@workspace/ui/components/ui-labels"
+import { useTranslation } from "react-i18next"
 import type { TenantCode } from "@/lib/tenant-code/resolve-host"
 import { useNotificationSocket } from "@/lib/notifications/queries"
 import { useTourStore } from "@/lib/store/tour.store"
@@ -46,6 +49,13 @@ function NotificationSocketBridge() {
 
 // Toasts wait while a tour is on screen — they'd land on top of its spotlight or step card (sonner's
 // z-index is far above the tour's) — and show once it ends, the tour's own "done" toast included.
+// The shared UI package has no translations of its own: hand it the display language's words for
+// what it says to screen readers ("(required)", the X button of a dialog).
+function TranslatedUiLabels({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation("common")
+  return <UiLabelsProvider labels={{ required: t("uiLabels.required"), close: t("uiLabels.close") }}>{children}</UiLabelsProvider>
+}
+
 function TourAwareToaster() {
   const tourActive = useTourStore((s) => s.tourActive)
   return <Toaster hold={tourActive} />
@@ -60,13 +70,15 @@ export function Providers({
 }) {
   const queryClient = getQueryClient()
 
-  return (
-    <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ""}>
+  const providers = (
+    <>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <I18nProvider tenantCodeHint={tenantCodeHint}>
             <TenantCodeProvider tenantCode={tenantCodeHint}>
-              <TooltipProvider>{children}</TooltipProvider>
+              <TranslatedUiLabels>
+                <TooltipProvider>{children}</TooltipProvider>
+              </TranslatedUiLabels>
             </TenantCodeProvider>
           </I18nProvider>
         </ThemeProvider>
@@ -74,6 +86,10 @@ export function Providers({
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
       <TourAwareToaster />
-    </GoogleOAuthProvider>
+    </>
   )
+
+  return googleOAuthClientId ? (
+    <GoogleOAuthProvider clientId={googleOAuthClientId}>{providers}</GoogleOAuthProvider>
+  ) : providers
 }

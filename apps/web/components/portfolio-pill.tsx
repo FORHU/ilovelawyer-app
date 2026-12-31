@@ -21,7 +21,7 @@ export function PortfolioPill() {
         <button
           type="button"
           onClick={() => switchWorkspace("organization")}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-brand-gold/40 bg-brand-gold/10 pl-3 pr-2 text-[11px] font-semibold text-amber-700 transition-colors hover:bg-brand-gold/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 dark:text-brand-gold"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-gold/40 bg-brand-gold/10 pl-3 pr-2 text-[11px] font-semibold text-amber-700 transition-colors hover:bg-brand-gold/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 dark:text-brand-gold"
         >
           <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
           {t("portfolioView.portfolioTab")}

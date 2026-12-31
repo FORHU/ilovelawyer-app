@@ -59,12 +59,16 @@
     "clientSideUnset": "Not set",
     "clientSideClaimant": "Claimant / prosecution",
     "clientSideRespondent": "Respondent / defence",
-    "clientSideHint": "Weaknesses and strengths are written from this side. You can change it later."
+    "clientSideHint": "Weaknesses and strengths are written from this side. It can't be changed after the case is created.",
+    "clientSidePlaceholder": "Select a side",
+    "clientSideRequired": "Choose which side you act for."
   },
   "sectionEvidence": {
     "folderProgress": "{{done}} of {{count}}",
     "folderFiles": "{{count}} files",
     "chooseFolder": "Or choose a folder",
+    "alreadyAttached_one": "{{count}} file was already attached, so it wasn't added again.",
+    "alreadyAttached_other": "{{count}} files were already attached, so they weren't added again.",
     "folderFilesSkipped": "{{count}} file(s) skipped — unsupported type.",
     "heading": "III. Evidentiary Submissions",
     "subheading": "Attach any documents to be indexed with this filing.",
@@ -74,7 +78,8 @@
     "attachedDossiers": "Attached Documents ({{count}}):",
     "retryUpload": "Retry uploading {{fileName}}",
     "removeFile": "Remove {{fileName}}",
-    "uploadFailed": "Upload failed."
+    "uploadFailed": "Upload failed.",
+    "unsupportedFileType": "{{fileNames}} — unsupported file type, wasn't added. Supported formats: {{formats}}."
   },
   "submitting": "Submitting…",
   "initiateFiling": "Initiate Filing",

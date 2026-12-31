@@ -60,6 +60,14 @@ const EXTENSION_CONTENT_TYPES: Record<string, string> = {
   mp4: "video/mp4",
   m4a: "audio/mp4",
   wav: "audio/wav",
+  // A screen or webcam recording from Chrome. Transcribed, and analysed as video.
+  webm: "video/webm",
+  // mov (the iPhone's default), avi and mkv (common in CCTV exports) need the API's MediaConvert
+  // to pull their sound out, so they are offered only once it is set up there
+  // (NEXT_PUBLIC_VIDEO_CONTAINER_FORMATS=true, alongside the API's MEDIACONVERT_ROLE_ARN).
+  ...(process.env.NEXT_PUBLIC_VIDEO_CONTAINER_FORMATS === "true"
+    ? { mov: "video/quicktime", avi: "video/x-msvideo", mkv: "video/x-matroska" }
+    : {}),
 }
 
 export function resolveContentType(file: File): string {

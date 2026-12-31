@@ -3,10 +3,14 @@ import { Geist_Mono, Inter, Libre_Caslon_Text, Source_Serif_4 } from "next/font/
 
 import "@workspace/ui/globals.css"
 import { Providers } from "@/components/providers"
+import { CookieConsentBanner } from "@/components/cookie-consent-banner"
+import { GoogleTag } from "@/components/google-tag"
 import { cn } from "@workspace/ui/lib/utils";
 import { getTenantCodeHint } from "@/lib/tenant-code/get-tenant-code-hint"
 import { getRequestOrigin } from "@/lib/tenant-code/get-request-origin"
 import { getTenantCodeConfig } from "@/config/tenant-codes"
+import enCommon from "@/locales/en/common.json"
+import koCommon from "@/locales/ko/common.json"
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'})
 
@@ -43,14 +47,18 @@ const FALLBACK_ORIGIN = "https://ilovelawyer.com"
 export async function generateMetadata(): Promise<Metadata> {
   const [tenantCode, origin] = await Promise.all([getTenantCodeHint(), getRequestOrigin()])
 
+  // The tab title is server-rendered before the display language is known, so it follows the
+  // site's default language (Korean on the KR site).
+  const meta = getTenantCodeConfig(tenantCode).defaultLanguage === "ko" ? koCommon.meta : enCommon.meta
+
   return {
     metadataBase: new URL(tenantCode === null ? FALLBACK_ORIGIN : origin),
     title: {
-      default: "ilovelawyer — Legal Intelligence Platform",
+      default: meta.title,
       template: "%s · ilovelawyer",
     },
-    description: "AI-native case management, legal research, and drafting built for practicing lawyers.",
-    // Default-deny: every route that doesn't explicitly opt back in (only app/page.tsx does)
+    description: meta.description,
+    // Default-deny: every route that doesn't explicitly opt back in
     // stays unindexed — this is also the only lever available for app/(auth)/** and
     // app/(protected)/**, since those are all "use client" and can't export their own metadata.
     robots: { index: false, follow: false },
@@ -144,7 +152,11 @@ export default async function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, libreCaslonText.variable, readingSerif.variable)}
     >
       <body suppressHydrationWarning>
-        <Providers tenantCodeHint={tenantCodeHint}>{children}</Providers>
+        <Providers tenantCodeHint={tenantCodeHint}>
+          {children}
+          <GoogleTag />
+          <CookieConsentBanner />
+        </Providers>
       </body>
     </html>
   )

@@ -9,7 +9,9 @@ export type StudioEvidence = NonNullable<EngagementMessage["attachment"]> & {
   processingState?: "PENDING" | "PROCESSING" | "READY" | "FAILED"
 }
 
-type EvidencePage = { items: StudioEvidence[]; nextCursor: string | null }
+/** `engaged: false` = the case has no engaged client, so there is nothing to poll for.
+ * Older API builds answer 404 instead and leave the field out. */
+type EvidencePage = { items: StudioEvidence[]; nextCursor: string | null; engaged?: boolean }
 const evidenceKey = ["studio-evidence"] as const
 
 // The event identifies the engagement, not the lawyer's matter, and may precede the
@@ -20,11 +22,13 @@ export async function refreshStudioEvidence(client: QueryClient) {
   await client.invalidateQueries(active)
 }
 
-export function useStudioEvidence(caseId: string) {
+/** `linked`: the case was opened from a client's case (`copiedFromCaseId` set). A case the
+ * lawyer made has no client files to list (FORHU/ilovelawyer-app#1211). */
+export function useStudioEvidence(caseId: string, linked: boolean) {
   const userId = useAuthStore(state => state.accessToken ? state.user?.id : undefined)
   const workspace = useAuthStore(state => state.workspace)
   const organizationId = useAuthStore(activeWorkspaceId)
-  const enabled = !!userId && workspace !== "shared"
+  const enabled = linked && !!userId && workspace !== "shared"
   const evidence = useQuery({
     queryKey: [...evidenceKey, caseId, userId, workspace, organizationId],
     queryFn: async ({ signal }) => {
@@ -38,6 +42,7 @@ export function useStudioEvidence(caseId: string) {
           if (!auth.accessToken || auth.user?.id !== userId || auth.workspace !== workspace || activeWorkspaceId(auth) !== organizationId) {
             return { allowed: false, rows: [] }
           }
+          if (page.engaged === false) return { allowed: false, rows: [] }
           for (const row of page.items) {
             if (row.availability === "available") rows.set(row.revisionId, row)
           }
