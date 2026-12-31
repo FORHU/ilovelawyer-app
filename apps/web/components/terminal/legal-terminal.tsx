@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import { FatalRiskBanner } from "@/components/terminal/terminal-panels"
 import { ChangeSummaryButton, ChangeSummaryModal, useChangeSummaryModal } from "@/components/terminal/change-summary-modal"
-import { PaneActivityContext, useDamagesActivity } from "@/components/terminal/pane-activity"
+import { PaneActivityContext, PaneUpdatedContext, useDamagesActivity } from "@/components/terminal/pane-activity"
 import {
   HIDDEN_PANELS,
   ModalOverlay,
@@ -53,6 +53,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspac
 import {
   useAiJobStatus,
   useRefreshAnalysisMutation,
+  usePaneUpdatedAt,
   useRunningPaneRegenerate,
   paneForJobKind,
   useApplyWorkspaceMutation,
@@ -213,6 +214,9 @@ export default function LegalTerminal({
   const [replaceTarget, setReplaceTarget] = useState<PanelId | null>(null)
   // "Refresh analysis" asks first: a run is a dozen AI calls over every document of the case.
   const [confirmRefreshOpen, setConfirmRefreshOpen] = useState(false)
+  // The dialog's "rerun every step" box: off by default, so a refresh only reruns what changed.
+  const [refreshFull, setRefreshFull] = useState(false)
+  const paneUpdatedAt = usePaneUpdatedAt(caseId)
   // Toolbar "Workflows" button — rearranges the current tab via ScreenPresetsModal.
   const [presetsModalOpen, setPresetsModalOpen] = useState(false)
   // "+ New Layout" — opens the drag-and-drop layout builder instead (LayoutBuilderModal).
@@ -673,6 +677,7 @@ export default function LegalTerminal({
 
   return (
     <PaneActivityContext.Provider value={paneActivity}>
+    <PaneUpdatedContext.Provider value={paneUpdatedAt}>
     <DocumentViewerProvider caseId={caseId}>
     <div ref={rootRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background font-['Inter'] text-foreground">
         {/* Case row */}
@@ -727,6 +732,7 @@ export default function LegalTerminal({
                 type="button"
                 onClick={() => {
                   refreshAnalysis.reset()
+                  setRefreshFull(false)
                   setConfirmRefreshOpen(true)
                 }}
                 disabled={!!runningPane || viewOnly}
@@ -790,6 +796,18 @@ export default function LegalTerminal({
                     </p>
                   </div>
                 </div>
+                <label className="mb-3 flex cursor-pointer items-start gap-2 rounded-md border border-border bg-muted/40 p-2.5">
+                  <input
+                    type="checkbox"
+                    checked={refreshFull}
+                    onChange={(e) => setRefreshFull(e.target.checked)}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-brand-gold"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-semibold text-foreground">{t("refreshAnalysisFull")}</span>
+                    <span className="mt-0.5 block text-[11px] leading-relaxed text-muted-foreground">{t("refreshAnalysisFullHint")}</span>
+                  </span>
+                </label>
                 {refreshAnalysis.isError ? (
                   <p className="text-[11px] text-danger" role="alert">
                     {refreshBlockedBy
@@ -821,7 +839,7 @@ export default function LegalTerminal({
                   <button
                     type="button"
                     disabled={refreshAnalysis.isPending}
-                    onClick={() => refreshAnalysis.mutate(undefined, { onSuccess: close })}
+                    onClick={() => refreshAnalysis.mutate(refreshFull ? { full: true } : undefined, { onSuccess: close })}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-gold px-3 text-[10px] font-semibold uppercase tracking-[1px] text-brand-gold-foreground transition-colors hover:bg-brand-gold/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 disabled:opacity-60"
                   >
                     {refreshAnalysis.isPending ? (
@@ -1138,6 +1156,7 @@ export default function LegalTerminal({
       </div>
     </div>
     </DocumentViewerProvider>
+    </PaneUpdatedContext.Provider>
     </PaneActivityContext.Provider>
   )
 }

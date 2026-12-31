@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next"
 import { Loader2 } from "lucide-react"
 import { useAiJobStatus } from "@/lib/terminal/mutations"
 import type { CaseSnapshot, PanelId } from "@/lib/terminal/types"
+import { dateLocale } from "@/lib/i18n/date-locale"
+import { shortAgo } from "@/lib/terminal/pane-updated"
 import { advanceDamagesTracker, damagesActivityOf, damagesItemCount, initialDamagesTracker } from "@/lib/terminal/damages-activity"
 
 /**
@@ -38,6 +40,30 @@ export function PaneActivityMark({ panelId }: { panelId: PanelId }) {
     )
   }
   return null
+}
+
+/** When each pane's content was last made (usePaneUpdatedAt), for PaneUpdatedMark. */
+export const PaneUpdatedContext = createContext<Partial<Record<PanelId, string>>>({})
+
+/** "2 hr. ago" next to a pane's name: when its content was last made, by the case analysis or the
+ * pane's own Regenerate. The full date and time are in its tooltip. Nothing while the pane is
+ * updating (the spinner says that), or for a pane no run has written yet. */
+export function PaneUpdatedMark({ panelId }: { panelId: PanelId }) {
+  const { t, i18n } = useTranslation("terminal")
+  const at = useContext(PaneUpdatedContext)[panelId]
+  const activity = useContext(PaneActivityContext)[panelId]
+  if (!at || activity === "busy") return null
+  const full = new Date(at).toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" })
+  return (
+    <time
+      dateTime={at}
+      title={t("paneUpdatedAt", { when: full })}
+      className="hidden shrink-0 whitespace-nowrap text-[10px] font-normal normal-case tracking-normal text-muted-foreground sm:inline"
+    >
+      <span className="sr-only">{t("paneUpdatedAt", { when: full })}</span>
+      <span aria-hidden="true">{shortAgo(at, i18n.language)}</span>
+    </time>
+  )
 }
 
 /**
