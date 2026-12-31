@@ -93,6 +93,7 @@
     "hideFailures": "Itago ang mga pumalyang file",
     "secondsLeft": "{{count}} seg na lang",
     "minutesLeft": "{{count}} min na lang",
-    "hoursLeft": "{{count}} oras na lang"
+    "hoursLeft": "{{count}} oras na lang",
+    "couldNotFinish": "Hindi natapos ang upload. Pakisubukang muli o makipag-ugnayan sa support."
   }
 }
