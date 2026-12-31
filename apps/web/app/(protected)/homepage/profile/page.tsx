@@ -38,6 +38,7 @@ import {
   useUpdateCurrentUserMutation,
 } from "@/lib/user/mutations";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDelayedLoading } from "@workspace/ui/hooks/use-delayed-loading";
 import { dateLocale } from "@/lib/i18n/date-locale";
@@ -528,7 +529,7 @@ export default function ProfilePage() {
                             {updateName.isPending ? t("fullName.saving") : t("fullName.save")}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>Save your updated display name</TooltipContent>
+                        <TooltipContent><TooltipText id="saveDisplayName" /></TooltipContent>
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -541,7 +542,7 @@ export default function ProfilePage() {
                             {t("fullName.cancel")}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>Discard changes to your name</TooltipContent>
+                        <TooltipContent><TooltipText id="discardNameChanges" /></TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
@@ -633,7 +634,7 @@ export default function ProfilePage() {
                             {updateUsername.isPending ? t("username.saving") : t("username.save")}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>Save your new username</TooltipContent>
+                        <TooltipContent><TooltipText id="saveUsername" /></TooltipContent>
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -646,7 +647,7 @@ export default function ProfilePage() {
                             {t("username.cancel")}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent>Discard changes to your username</TooltipContent>
+                        <TooltipContent><TooltipText id="discardUsernameChanges" /></TooltipContent>
                       </Tooltip>
                     </div>
                   </div>
@@ -777,7 +778,7 @@ export default function ProfilePage() {
                     {logout.isPending ? t("security.loggingOut") : t("security.logout")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Sign out of this device</TooltipContent>
+                <TooltipContent><TooltipText id="signOutDevice" /></TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -831,7 +832,7 @@ export default function ProfilePage() {
                       {t("yourData.download.button")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Download a copy of your data</TooltipContent>
+                  <TooltipContent><TooltipText id="downloadDataCopy" /></TooltipContent>
                 </Tooltip>
               </div>
             </div>
@@ -903,7 +904,7 @@ export default function ProfilePage() {
                       {cancelDeletion.isPending ? t("dangerZone.deleteAccount.cancelling") : t("dangerZone.deleteAccount.cancelButton")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Keep your account and cancel the scheduled deletion</TooltipContent>
+                  <TooltipContent><TooltipText id="cancelScheduledDeletion" /></TooltipContent>
                 </Tooltip>
               </div>
             ) : (
@@ -928,7 +929,7 @@ export default function ProfilePage() {
                       {t("dangerZone.deleteAccount.button")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Open the account-deletion confirmation dialog</TooltipContent>
+                  <TooltipContent><TooltipText id="openDeleteAccount" /></TooltipContent>
                 </Tooltip>
               </div>
             )}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AlertTriangle, CalendarClock, Eye, EyeOff, Loader2, LogOut, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 
 const inputClass =
@@ -81,7 +82,7 @@ export default function DeleteAccountModal({
                   {t("dangerZone.deleteAccount.successLogoutButton")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Finish signing out. Sign back in within 30 days to keep your account</TooltipContent>
+              <TooltipContent><TooltipText id="finishSignOut" /></TooltipContent>
             </Tooltip>
           </div>
         </DialogContent>
@@ -184,7 +185,7 @@ export default function DeleteAccountModal({
                   {t("dangerZone.cancel")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Keep your account and close this dialog</TooltipContent>
+              <TooltipContent><TooltipText id="keepAccount" /></TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -197,7 +198,7 @@ export default function DeleteAccountModal({
                   {isPending ? t("dangerZone.deleteAccount.deleting") : t("dangerZone.deleteAccount.confirmButton")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Permanently delete your account and all data</TooltipContent>
+              <TooltipContent><TooltipText id="deleteAccountPermanently" /></TooltipContent>
             </Tooltip>
           </div>
         </form>

@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-provider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { isPasswordValid } from "@/lib/auth/password-policy";
 
@@ -123,7 +124,7 @@ function ResetPasswordContent() {
                     {t("resetPassword.requestNewLink")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Request a fresh password-reset email</TooltipContent>
+                <TooltipContent><TooltipText id="requestResetEmail" /></TooltipContent>
               </Tooltip>
             </div>
           ) : success ? (
@@ -143,7 +144,7 @@ function ResetPasswordContent() {
                     {t("resetPassword.signIn")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Go to the login page with your new password</TooltipContent>
+                <TooltipContent><TooltipText id="loginWithNewPassword" /></TooltipContent>
               </Tooltip>
             </div>
           ) : (
@@ -250,7 +251,7 @@ function ResetPasswordContent() {
                     {resetPasswordMutation.isPending ? t("resetPassword.resetting") : t("resetPassword.resetPassword")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Save your new password and secure your account</TooltipContent>
+                <TooltipContent><TooltipText id="saveNewPasswordSecure" /></TooltipContent>
               </Tooltip>
             </form>
           )}
@@ -269,7 +270,7 @@ function ResetPasswordContent() {
                   {t("footer.signIn")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Return to the login screen</TooltipContent>
+              <TooltipContent><TooltipText id="loginScreen" /></TooltipContent>
             </Tooltip>
           </div>
         </div>

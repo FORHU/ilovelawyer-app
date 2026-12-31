@@ -15,6 +15,7 @@ import { tenantI18nContext } from "@/config/tenant-codes";
 import { siteVariantKey } from "@/lib/i18n/site-variant-key";
 import { Logo } from "@/components/logo";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 
 interface Section {
   number: string;
@@ -128,7 +129,7 @@ export default function TermsPage() {
                     {t("downloadPdf")}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Print or save these terms as a PDF</TooltipContent>
+                <TooltipContent><TooltipText id="printTerms" /></TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -161,7 +162,7 @@ export default function TermsPage() {
                       {t("footerLinks.termsOfService")}
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent>View the Terms of Service</TooltipContent>
+                  <TooltipContent><TooltipText id="termsOfService" /></TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -169,7 +170,7 @@ export default function TermsPage() {
                       {t("footerLinks.privacyPolicy")}
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent>View the Privacy Policy</TooltipContent>
+                  <TooltipContent><TooltipText id="privacyPolicy" /></TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -177,7 +178,7 @@ export default function TermsPage() {
                       {t("footerLinks.regulatoryCompliance")}
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent>View our regulatory compliance statement</TooltipContent>
+                  <TooltipContent><TooltipText id="complianceStatement" /></TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -185,7 +186,7 @@ export default function TermsPage() {
                       {t("footerLinks.contactUs")}
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent>Get in touch with our team</TooltipContent>
+                  <TooltipContent><TooltipText id="getInTouch" /></TooltipContent>
                 </Tooltip>
               </div>
               <p className="text-white/40">{t("copyright", { year: new Date().getFullYear() })}</p>

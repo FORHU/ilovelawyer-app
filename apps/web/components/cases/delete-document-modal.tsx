@@ -2,6 +2,7 @@
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 
 interface DeleteDocumentModalProps {
@@ -61,7 +62,7 @@ export default function DeleteDocumentModal({ doc, isDeleting, onConfirm, onClos
                 {t("editModal.cancel")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Keep this document and close without removing it</TooltipContent>
+            <TooltipContent><TooltipText id="keepDocument" /></TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>

@@ -3,6 +3,7 @@ import { Archive, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CaseRecord } from "@/lib/cases/mutations";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 
 interface ArchiveCaseModalProps {
@@ -62,7 +63,7 @@ export default function ArchiveCaseModal({ caseRecord, isArchiving, onConfirm, o
                 {t("editModal.cancel")}
               </button>
             </TooltipTrigger>
-            <TooltipContent>Keep this case active and close without archiving</TooltipContent>
+            <TooltipContent><TooltipText id="keepCaseActive" /></TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>

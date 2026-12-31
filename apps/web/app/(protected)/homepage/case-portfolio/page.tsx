@@ -44,6 +44,7 @@ import {
   type UpdateCasePayload,
 } from "@/lib/cases/mutations";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 import { Pagination } from "@/components/ui/pagination";
 import { dateLocale } from "@/lib/i18n/date-locale";
 import { CaseOrigin, useInPortfolio } from "@/components/cases/case-origin";
@@ -587,7 +588,7 @@ export default function CaseManagerDashboard() {
                   {t("statusToggle.active")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Show active cases</TooltipContent>
+              <TooltipContent><TooltipText id="showActiveCases" /></TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -600,7 +601,7 @@ export default function CaseManagerDashboard() {
                   {t("statusToggle.archived")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Show archived cases</TooltipContent>
+              <TooltipContent><TooltipText id="showArchivedCases" /></TooltipContent>
             </Tooltip>
           </div>
 
@@ -1048,7 +1049,7 @@ export default function CaseManagerDashboard() {
                       <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Start a new case intake form</TooltipContent>
+                  <TooltipContent><TooltipText id="newCaseIntake" /></TooltipContent>
                 </Tooltip>
               </div>
 

@@ -9,6 +9,7 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-provider";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipText } from "@/components/tooltip-text";
 
 function LoginLinkContent() {
   const { t } = useTranslation("auth");
@@ -79,7 +80,7 @@ function LoginLinkContent() {
                   {t("loginLink.goToLogin")}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Return to the login screen</TooltipContent>
+              <TooltipContent><TooltipText id="loginScreen" /></TooltipContent>
             </Tooltip>
           </div>
         </div>
