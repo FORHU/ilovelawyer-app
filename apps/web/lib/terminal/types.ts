@@ -673,6 +673,9 @@ export interface CaseFinding {
   modelTag: FindingTag | null
   modelImpact: number | null
   jevCheckedAt: string | null
+  /** When a lawyer last changed an AI row's headline, sub-line or pill. A regeneration keeps
+   * such a row as the lawyer left it. Null for untouched rows. */
+  lawyerEditedAt?: string | null
   createdAt: string
   updatedAt: string
 }

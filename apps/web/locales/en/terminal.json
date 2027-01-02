@@ -457,6 +457,8 @@
   "archivedDocumentsHint": "Archive a document here first — only archived documents can be removed for good.",
   "saving": "Saving…",
   "noFindings": "Nothing recorded yet. Add one below — suggestions appear automatically once the case's analysis updates.",
+  "findingHeadline": "Headline",
+  "findingEditedKept": "Edited by you. Regenerate keeps your wording.",
   "aiGenerated": "AI-generated",
   "groundedIn": "Source: {{doc}}",
   "sceneGapSource": "Scene gap: {{scene}}",
