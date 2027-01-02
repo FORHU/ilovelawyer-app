@@ -28,6 +28,7 @@ import { FolderPickerInput } from "@/components/uploads/folder-picker-input";
 import TopicNavigator from "@/components/chat/topic-navigator";
 import VoiceDictate from "@/components/chat/voice-dictate";
 import { AUTO_MINDMAP_PROMPT, AUTO_AUDIO_OVERVIEW_PROMPT } from "@/lib/chat/auto-prompts";
+import { messageDocumentIds } from "@/lib/chat/message-documents";
 import { useTopicNavigator, evidenceQuoteElementId } from "@/lib/chat/use-topic-navigator";
 import { useSendingConsultationsStore } from "@/lib/store/sending-consultations.store";
 import { useConsultationPanelsStore } from "@/lib/store/consultation-panels.store";
@@ -2030,11 +2031,10 @@ export default function ConsultationChat({
           })
           .filter((a): a is MessageAttachment => a !== null)
       : undefined;
-    // Message-scoped linkage (ADR 0012) — lets these documents survive a refetch/navigation
-    // instead of only existing as blob URLs in this component instance's local state. Gated on
-    // enableFileChips for the same reason `attachments` is: Case Chat has no chip UI to show them
-    // with, so there's no point linking there yet.
-    const documentIds = enableFileChips && docs.length > 0 ? docs.map((d) => d.id) : undefined;
+    // Message-scoped linkage (ADR 0012) — sent from every chat, chips or not: the API waits for
+    // linked files to be read (and a video's analysis to finish) before it replies. Only the chips
+    // themselves stay behind enableFileChips (see `attachments` above).
+    const documentIds = messageDocumentIds(docs);
 
     setInputMessage("");
     setQueuedFiles([]);
