@@ -51,6 +51,7 @@ import {
 } from "@/components/terminal/panel-kit"
 import { cn } from "@workspace/ui/lib/utils"
 import { FolderPickerInput } from "@/components/uploads/folder-picker-input"
+import { savedText } from "@/lib/terminal/saved-text"
 
 /** What makes one rated-finding panel (Legal Issues, Weaknesses, …) different from another. */
 export interface RatedFindingConfig {
@@ -185,8 +186,9 @@ export function RatedFindingPanel({
 
   const toggle = (f: CaseFinding) => {
     setOpen(open === f.id ? null : f.id)
-    setDetail(f.detail ?? "")
-    setHeadline(f.label)
+    // The edit boxes open on the saved text, not its translation into the app's language (api#963).
+    setDetail(savedText(f, "detail") ?? "")
+    setHeadline(savedText(f, "label"))
     jevCheck.reset()
   }
   const jevError = jevCheck.error as (Error & { status?: number }) | null
@@ -241,8 +243,8 @@ export function RatedFindingPanel({
             const dim = f.jev && config.dimSubLine ? config.dimSubLine(f.jev) : false
             // Only what changed is sent: a PATCH with a new headline or sub-line marks an AI row as
             // the lawyer's, so an untouched field mustn't count as an edit.
-            const headlineChanged = headline.trim() !== "" && headline.trim() !== f.label
-            const detailChanged = detail.trim() !== (f.detail ?? "")
+            const headlineChanged = headline.trim() !== "" && headline.trim() !== savedText(f, "label")
+            const detailChanged = detail.trim() !== (savedText(f, "detail") ?? "")
             const unchanged = !headlineChanged && !detailChanged
             return (
               <PanelRow key={f.id} className={catalogRowClass}>
@@ -355,10 +357,10 @@ export function RatedFindingPanel({
                           <button
                             type="button"
                             onClick={() => {
-                              setDetail(f.detail ?? "")
-                              setHeadline(f.label)
+                              setDetail(savedText(f, "detail") ?? "")
+                              setHeadline(savedText(f, "label"))
                             }}
-                            disabled={update.isPending || (detail === (f.detail ?? "") && headline === f.label)}
+                            disabled={update.isPending || (detail === (savedText(f, "detail") ?? "") && headline === savedText(f, "label"))}
                             className={ghostBtnClass}
                           >
                             {t("cancel")}

@@ -39,6 +39,7 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { useLinkedTodos } from "@/lib/terminal/linked-todos"
 import { ToChecklistButton } from "@/components/terminal/to-checklist-button"
 import { dateLocale } from "@/lib/i18n/date-locale"
+import { withSavedText } from "@/lib/terminal/saved-text"
 
 // The status pill, same look as the finding panels' (Weaknesses' Open / Material): done means
 // awarded or received.
@@ -316,7 +317,7 @@ export function DamagePanel({
       {editing !== null && !viewOnly ? (
         <DamageHeadEditorDialog
           key={editing}
-          head={editorHead}
+          head={editorHead && withSavedText(editorHead)}
           pending={saving}
           onCancel={() => setEditing(null)}
           onSave={(body) => {
