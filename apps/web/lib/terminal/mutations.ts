@@ -521,7 +521,8 @@ const SNAPSHOT_TRANSLATION_POLL_MS = 3_000
 export function useCaseSnapshotQuery(caseId: string) {
   const language = useLanguageStore((s) => s.language)
   const queryKey = terminalKeys.snapshot(caseId, language)
-  return useQuery({
+  const queryClient = useQueryClient()
+  const query = useQuery({
     queryKey,
     queryFn: () => apiFetch<CaseSnapshot>(`/api/my-cases/${caseId}/snapshot`, { headers: { "X-App-Language": language } }),
     enabled: !!caseId,
@@ -536,6 +537,15 @@ export function useCaseSnapshotQuery(caseId: string) {
       return data?.hasSharedOutlooks ? 5000 : SNAPSHOT_IDLE_POLL_MS
     },
   })
+  // The Witnesses and Legal Issues panes read the graph view, which shows the same translations: once
+  // the snapshot's are in, fetch it again so those panes switch too.
+  const translation = query.isPlaceholderData ? undefined : query.data?.translation
+  const wasPending = useRef(false)
+  useEffect(() => {
+    if (wasPending.current && translation !== "PENDING") queryClient.invalidateQueries({ queryKey: graphViewKeys.all(caseId) })
+    wasPending.current = translation === "PENDING"
+  }, [translation, caseId, queryClient])
+  return query
 }
 
 /** One day's change summaries, newest first (up to the API's 50) — the "What changed" modal's
