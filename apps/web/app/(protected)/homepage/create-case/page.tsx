@@ -33,12 +33,9 @@ import { useAuthStore } from "@/lib/store/auth.store";
 import { useInPortfolio } from "@/components/cases/case-origin";
 import { useCapabilityEnabled } from "@/components/capability-gate";
 import { getTenantCodeConfig, UK_JURISDICTION_LABEL_KEYS } from "@/config/tenant-codes";
+import { PARTY_DESIGNATION_OPTIONS, usePartyDesignationLabel } from "@/lib/cases/party-designations";
 
-const DESIGNATION_OPTIONS = [
-  { value: "Petitioner / Plaintiff", labelKey: "designations.petitionerPlaintiff" },
-  { value: "Respondent / Defendant", labelKey: "designations.respondentDefendant" },
-  { value: "Intervenor / Third-Party", labelKey: "designations.intervenorThirdParty" },
-] as const;
+const DESIGNATION_OPTIONS = PARTY_DESIGNATION_OPTIONS;
 
 // "" = not chosen yet; the lawyer can still set it from the case's overview later.
 const CLIENT_SIDE_OPTIONS = [
@@ -135,6 +132,7 @@ function CreateCasePageContent() {
   const { t } = useTranslation("create-case");
   const router = useRouter();
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode);
+  const designationLabel = usePartyDesignationLabel();
   const tenantConfig = getTenantCodeConfig(tenantCode);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
@@ -876,7 +874,7 @@ function CreateCasePageContent() {
                               legend={t("sectionParties.designationLabel")}
                               value={party.designation}
                               onChange={(v) => updateParty(party.id, "designation", v)}
-                              options={DESIGNATION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+                              options={DESIGNATION_OPTIONS.map((o) => ({ value: o.value, label: designationLabel(o.value) }))}
                             />
                           </div>
                         </div>
@@ -950,12 +948,11 @@ function CreateCasePageContent() {
                       {namedParties.length > 0 ? (
                         <ul className="flex flex-col gap-1.5">
                           {summaryParties.map((p) => {
-                            const option = DESIGNATION_OPTIONS.find((o) => o.value === p.designation);
                             return (
                               <li key={p.id} className="flex items-baseline justify-between gap-3">
                                 <span className="min-w-0 [overflow-wrap:anywhere]">{p.name.trim()}</span>
                                 <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                  {splitDesignationLabel(option ? t(option.labelKey) : p.designation)[0]}
+                                  {splitDesignationLabel(designationLabel(p.designation))[0]}
                                 </span>
                               </li>
                             );

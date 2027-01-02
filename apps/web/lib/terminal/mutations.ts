@@ -98,6 +98,7 @@ export type AiGenerationKind =
   | "weaknessRegenerate"
   | "strengthRegenerate"
   | "legalIssueRegenerate"
+  | "lawPrecedentRegenerate"
   | "attackRegenerate"
   | "defenseRegenerate"
   | "witnessRefresh"
@@ -254,6 +255,8 @@ const PANE_REGENERATE = {
   weaknesses: { path: "/findings/regenerate", kind: "weaknessRegenerate", body: { category: "WEAKNESS" } },
   attack: { path: "/findings/regenerate", kind: "attackRegenerate", body: { category: "ATTACK_STRATEGY" } },
   defense: { path: "/findings/regenerate", kind: "defenseRegenerate", body: { category: "DEFENSE_STRATEGY" } },
+  // New authorities for the Legal Issues as they stand (UK and PH; the API refuses it on KR).
+  lawPrecedent: { path: "/authorities/regenerate", kind: "lawPrecedentRegenerate" },
   witnesses: { path: "/witnesses/refresh", kind: "witnessRefresh" },
   damages: { path: "/damages/refresh", kind: "damagesRefresh" },
   reconstruction: { path: "/reconstruction/generate", kind: "caseReconstruction" },
@@ -322,6 +325,7 @@ const PANE_JOB_PANEL: Partial<Record<AiGenerationKind, PanelId>> = {
   weaknessRegenerate: "weaknesses",
   attackRegenerate: "attackStrategy",
   defenseRegenerate: "defenseStrategy",
+  lawPrecedentRegenerate: "law",
   witnessRefresh: "witnesses",
   damagesRefresh: "damages",
   caseReconstruction: "caseReconstruction",

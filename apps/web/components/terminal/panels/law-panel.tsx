@@ -11,6 +11,7 @@ import {
   usePaneRegenerate,
 } from "@/lib/terminal/mutations"
 import { useCanContributeToCase } from "@/lib/cases/permissions"
+import { useAuthStore } from "@/lib/store/auth.store"
 import type {
   AuthorityStance,
   CaseSnapshot,
@@ -146,7 +147,12 @@ export function LawPanel({
 
   const { authorities, summary } = snapshot.law
   const grounds = snapshot.findings.filter((finding) => finding.category === "LEGAL_ISSUE")
-  const regen = usePaneRegenerate(caseId, "legalIssues")
+  // UK and PH: the pane's own run, new authorities for the Legal Issues as they are. A KR case's
+  // authorities come from the lawyer's citation checks, so there the only AI output to redo is the
+  // grounds themselves: Legal Issues' Regenerate, as before.
+  const tenantCode = useAuthStore((s) => s.organization?.tenantCode)
+  const ownRegenerate = tenantCode !== "KR"
+  const regen = usePaneRegenerate(caseId, ownRegenerate ? "lawPrecedent" : "legalIssues")
   const loadingLabel = usePaneLoadingLabel(regen)
   const groundLabel = (authority: SnapshotAuthority) =>
     grounds.find((ground) => ground.id === authority.findingId)?.label
@@ -154,11 +160,10 @@ export function LawPanel({
   return (
     <PanelBody gap="4">
       <div className="flex flex-col gap-3">
-        {/* The grounds an authority is pinned to are the case's legal-issue findings, so this
-            pane's Regenerate is Legal Issues' (which updates too). */}
+        {/* The grounds an authority is pinned to are the case's legal-issue findings. */}
         <div className="flex items-start justify-between gap-3">
           <p className={catalogBlurbClass}>{t("lawGroundsNote", { count: grounds.length })}</p>
-          <RegenerateButton regen={regen} hint={t("regenerateGroundsHint")} />
+          <RegenerateButton regen={regen} hint={t(ownRegenerate ? "regenerateAuthoritiesHint" : "regenerateGroundsHint")} />
         </div>
       {loadingLabel ? (
         <PaneLoadingState>{loadingLabel}</PaneLoadingState>
