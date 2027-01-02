@@ -1,13 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { AlertCircle, Clapperboard, Clock, Loader2, PauseCircle } from "lucide-react"
+import { AlertCircle, Clapperboard, Clock, Loader2, PauseCircle, RotateCcw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import LegalMarkdown from "@/components/library/legal-markdown"
 import type { UserDocument } from "@/lib/cases/mutations"
-import { lastVideoStage, useVideoAnalysis, viewOf } from "@/lib/cases/video-analysis"
+import { lastVideoStage, useRetryVideoAnalysis, useVideoAnalysis, viewOf } from "@/lib/cases/video-analysis"
 
 const CHIP = "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase"
 
@@ -19,8 +19,38 @@ export function VideoAnalysisBadge({ doc }: { doc: UserDocument }) {
   const [open, setOpen] = useState(false)
   const { data } = useVideoAnalysis(doc.caseId, doc)
   const view = viewOf(data, lastVideoStage(doc.id))
+  const retry = useRetryVideoAnalysis(doc.caseId, doc.id)
 
   if (view.kind === "hidden") return null
+
+  if (view.kind === "failed") {
+    const { icon, label, hint, tone } = describe(view, t)
+    return (
+      <span className="inline-flex items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className={`${CHIP} ${tone}`}>
+              {icon}
+              {label}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{retry.isError ? t("detail.videoRetryError", { defaultValue: "Couldn't start the analysis again. Try again in a moment." }) : hint}</TooltipContent>
+        </Tooltip>
+        <button
+          type="button"
+          disabled={retry.isPending}
+          onClick={(e) => {
+            e.stopPropagation()
+            retry.mutate()
+          }}
+          className={`${CHIP} bg-muted text-foreground hover:bg-muted/70 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`}
+        >
+          {retry.isPending ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-3 w-3" aria-hidden="true" />}
+          {t("detail.videoRetry", { defaultValue: "Try again" })}
+        </button>
+      </span>
+    )
+  }
 
   if (view.kind === "done") {
     return (
@@ -124,7 +154,7 @@ function describe(view: Exclude<ReturnType<typeof viewOf>, { kind: "hidden" } | 
       return {
         icon: <AlertCircle className="h-3 w-3" aria-hidden="true" />,
         label: t("detail.videoFailed", { defaultValue: "Video analysis failed" }),
-        hint: t("detail.videoFailedHint", { defaultValue: "Chat can still search the transcript. An admin can run the analysis again." }),
+        hint: t("detail.videoFailedHint", { defaultValue: "Chat can still search the transcript. Press Try again to run the analysis again." }),
         tone: "bg-red-500/10 text-red-600 dark:bg-red-400/10 dark:text-red-400",
       }
   }

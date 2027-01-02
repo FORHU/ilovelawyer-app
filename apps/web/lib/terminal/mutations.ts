@@ -4,6 +4,9 @@ import { apiFetch, apiFetchRaw } from "@/lib/fetch"
 import { fetchAiJobStatus } from "@/lib/terminal/ai-job-batch"
 import { paneUpdatedAt } from "@/lib/terminal/pane-updated"
 import { retryTerminalRead } from "@/lib/terminal/read-state"
+import { whileSwitchingLanguage } from "@/lib/terminal/trace-queries"
+import { useLanguageStore } from "@/lib/store/language.store"
+import type { SupportedLanguage } from "@/lib/i18n/languages"
 import { accountAiAllowanceKey } from "@/lib/account/ai-allowance"
 import { clientRequestKeys } from "@/lib/query-keys"
 import type { AudioOverviewMarkTiming, AudioOverviewTurn, AudioOverviewTurnCheck } from "@/lib/chat/mutations"
@@ -62,8 +65,10 @@ export const terminalKeys = {
   // screenCount is currently on screen.
   screenPresetsAll: () => [...terminalKeys.all, "screen-presets"] as const,
   screenPresets: (screenCount: number) => [...terminalKeys.all, "screen-presets", screenCount] as const,
-  snapshot: (caseId: string) =>
-    [...terminalKeys.all, "snapshot", caseId] as const,
+  // With the app's language last, since a KR case's panes come back in it (ilovelawyer-api#963). Without
+  // it, the prefix of every language's snapshot of the case, for invalidating and patching them all.
+  snapshot: (caseId: string, language?: SupportedLanguage) =>
+    [...terminalKeys.all, "snapshot", caseId, ...(language ? [language] : [])] as const,
   timeline: (caseId: string) =>
     [...terminalKeys.all, "timeline", caseId] as const,
   rules: () => [...terminalKeys.all, "procedure-rules"] as const,
@@ -93,6 +98,7 @@ export type AiGenerationKind =
   | "weaknessRegenerate"
   | "strengthRegenerate"
   | "legalIssueRegenerate"
+  | "lawPrecedentRegenerate"
   | "attackRegenerate"
   | "defenseRegenerate"
   | "witnessRefresh"
@@ -249,6 +255,8 @@ const PANE_REGENERATE = {
   weaknesses: { path: "/findings/regenerate", kind: "weaknessRegenerate", body: { category: "WEAKNESS" } },
   attack: { path: "/findings/regenerate", kind: "attackRegenerate", body: { category: "ATTACK_STRATEGY" } },
   defense: { path: "/findings/regenerate", kind: "defenseRegenerate", body: { category: "DEFENSE_STRATEGY" } },
+  // New authorities for the Legal Issues as they stand (UK and PH; the API refuses it on KR).
+  lawPrecedent: { path: "/authorities/regenerate", kind: "lawPrecedentRegenerate" },
   witnesses: { path: "/witnesses/refresh", kind: "witnessRefresh" },
   damages: { path: "/damages/refresh", kind: "damagesRefresh" },
   reconstruction: { path: "/reconstruction/generate", kind: "caseReconstruction" },
@@ -317,6 +325,7 @@ const PANE_JOB_PANEL: Partial<Record<AiGenerationKind, PanelId>> = {
   weaknessRegenerate: "weaknesses",
   attackRegenerate: "attackStrategy",
   defenseRegenerate: "defenseStrategy",
+  lawPrecedentRegenerate: "law",
   witnessRefresh: "witnesses",
   damagesRefresh: "damages",
   caseReconstruction: "caseReconstruction",
@@ -500,6 +509,8 @@ export function useTerminalWorkspacesQuery(caseId: string) {
 // own edits, on every AI job and document socket event, and on window focus, so this only covers
 // a collaborator's edit or a missed socket event (Legal Terminal plan, change 12).
 const SNAPSHOT_IDLE_POLL_MS = 120_000
+/** While a KR case's panes are being translated into the app's language (ilovelawyer-api#963). */
+const SNAPSHOT_TRANSLATION_POLL_MS = 3_000
 
 /** staleTime 0 for the same reason as useAiJobStatus above, and for a second one specific to
  * this query: a corpus change made from the Workspace (upload/delete) can trigger an automatic
@@ -508,14 +519,33 @@ const SNAPSHOT_IDLE_POLL_MS = 120_000
  * its own staleTime 0, landing on the Terminal after such a change would show the pre-change
  * snapshot for up to 5 minutes regardless of what useAiJobStatus does. */
 export function useCaseSnapshotQuery(caseId: string) {
-  return useQuery({
-    queryKey: terminalKeys.snapshot(caseId),
-    queryFn: () => apiFetch<CaseSnapshot>(`/api/my-cases/${caseId}/snapshot`),
+  const language = useLanguageStore((s) => s.language)
+  const queryKey = terminalKeys.snapshot(caseId, language)
+  const queryClient = useQueryClient()
+  const query = useQuery({
+    queryKey,
+    queryFn: () => apiFetch<CaseSnapshot>(`/api/my-cases/${caseId}/snapshot`, { headers: { "X-App-Language": language } }),
     enabled: !!caseId,
     retry: retryTerminalRead,
     staleTime: 0,
-    refetchInterval: query => query.state.data?.hasSharedOutlooks ? 5000 : SNAPSHOT_IDLE_POLL_MS,
+    // Switching the language keeps the panes as they are until the case comes back in the new one.
+    placeholderData: whileSwitchingLanguage(queryKey),
+    refetchInterval: query => {
+      const data = query.state.data
+      // Some lines are still being translated: ask again soon, then the panes swap to them.
+      if (data?.translation === "PENDING") return SNAPSHOT_TRANSLATION_POLL_MS
+      return data?.hasSharedOutlooks ? 5000 : SNAPSHOT_IDLE_POLL_MS
+    },
   })
+  // The Witnesses and Legal Issues panes read the graph view, which shows the same translations: once
+  // the snapshot's are in, fetch it again so those panes switch too.
+  const translation = query.isPlaceholderData ? undefined : query.data?.translation
+  const wasPending = useRef(false)
+  useEffect(() => {
+    if (wasPending.current && translation !== "PENDING") queryClient.invalidateQueries({ queryKey: graphViewKeys.all(caseId) })
+    wasPending.current = translation === "PENDING"
+  }, [translation, caseId, queryClient])
+  return query
 }
 
 /** One day's change summaries, newest first (up to the API's 50) — the "What changed" modal's

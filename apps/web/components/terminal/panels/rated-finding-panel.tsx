@@ -51,6 +51,7 @@ import {
 } from "@/components/terminal/panel-kit"
 import { cn } from "@workspace/ui/lib/utils"
 import { FolderPickerInput } from "@/components/uploads/folder-picker-input"
+import { savedText } from "@/lib/terminal/saved-text"
 
 /** What makes one rated-finding panel (Legal Issues, Weaknesses, …) different from another. */
 export interface RatedFindingConfig {
@@ -93,6 +94,9 @@ export interface RatedFindingConfig {
 }
 
 const UNRATED = { tone: "neutral" as Tone, label: "findingUnrated" }
+
+/** A headline is a short statement; the longest AI ones run to about 200 characters. */
+const FINDING_HEADLINE_MAX_LENGTH = 300
 
 // Done sinks to the bottom; otherwise the order the API lists them in (position, then newest
 // first) — re-applied here since the graph-view projection doesn't keep it.
@@ -162,6 +166,9 @@ export function RatedFindingPanel({
   const [newTag, setNewTag] = useState<FindingTag | "">("")
   const [open, setOpen] = useState<string | null>(null)
   const [detail, setDetail] = useState("")
+  // The open row's headline, editable like its sub-line (an AI row's too: the lawyer's wording is
+  // kept through a regeneration, see CaseFinding.lawyerEditedAt).
+  const [headline, setHeadline] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
   const folderInputRef = useRef<HTMLInputElement>(null)
   const { upload, uploadFolder, isUploading, canUpload } = useCaseDocumentUpload(caseId)
@@ -179,7 +186,9 @@ export function RatedFindingPanel({
 
   const toggle = (f: CaseFinding) => {
     setOpen(open === f.id ? null : f.id)
-    setDetail(f.detail ?? "")
+    // The edit boxes open on the saved text, not its translation into the app's language (api#963).
+    setDetail(savedText(f, "detail") ?? "")
+    setHeadline(savedText(f, "label"))
     jevCheck.reset()
   }
   const jevError = jevCheck.error as (Error & { status?: number }) | null
@@ -232,6 +241,11 @@ export function RatedFindingPanel({
             const isDone = config.doneTag !== undefined && f.tag === config.doneTag
             const subLine = f.detail ?? config.detailFallback?.(f) ?? null
             const dim = f.jev && config.dimSubLine ? config.dimSubLine(f.jev) : false
+            // Only what changed is sent: a PATCH with a new headline or sub-line marks an AI row as
+            // the lawyer's, so an untouched field mustn't count as an edit.
+            const headlineChanged = headline.trim() !== "" && headline.trim() !== savedText(f, "label")
+            const detailChanged = detail.trim() !== (savedText(f, "detail") ?? "")
+            const unchanged = !headlineChanged && !detailChanged
             return (
               <PanelRow key={f.id} className={catalogRowClass}>
                 <button
@@ -306,9 +320,23 @@ export function RatedFindingPanel({
                         className="flex flex-col gap-2"
                         onSubmit={(e) => {
                           e.preventDefault()
-                          update.mutate({ id: f.id, detail: detail.trim() || null })
+                          if (unchanged) return
+                          update.mutate({
+                            id: f.id,
+                            ...(headlineChanged ? { label: headline.trim() } : {}),
+                            ...(detailChanged ? { detail: detail.trim() || null } : {}),
+                          })
                         }}
                       >
+                        <input
+                          value={headline}
+                          onChange={(e) => setHeadline(e.target.value)}
+                          maxLength={FINDING_HEADLINE_MAX_LENGTH}
+                          placeholder={t("findingHeadline")}
+                          aria-label={t("findingHeadline")}
+                          aria-invalid={headline.trim() === "" || undefined}
+                          className={`w-full text-[13px] font-medium ${fieldClass}`}
+                        />
                         {/* A textarea that grows with its text (field-sizing), so a long detail wraps
                             in full instead of scrolling out of a one-line input. Enter saves; Shift+Enter breaks the line. */}
                         <textarea
@@ -328,16 +356,19 @@ export function RatedFindingPanel({
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => setDetail(f.detail ?? "")}
-                            disabled={update.isPending || detail === (f.detail ?? "")}
+                            onClick={() => {
+                              setDetail(savedText(f, "detail") ?? "")
+                              setHeadline(savedText(f, "label"))
+                            }}
+                            disabled={update.isPending || (detail === (savedText(f, "detail") ?? "") && headline === savedText(f, "label"))}
                             className={ghostBtnClass}
                           >
                             {t("cancel")}
                           </button>
                           <button
                             type="submit"
-                            disabled={update.isPending || detail.trim() === (f.detail ?? "")}
-                            className={update.isPending || detail.trim() === (f.detail ?? "") ? ghostBtnClass : primaryBtnClass}
+                            disabled={update.isPending || unchanged}
+                            className={update.isPending || unchanged ? ghostBtnClass : primaryBtnClass}
                           >
                             {t("save")}
                           </button>
@@ -353,6 +384,8 @@ export function RatedFindingPanel({
                             {t("aiGenerated")}
                           </span>
                         ) : null}
+                        {/* Says up front that Regenerate won't undo the lawyer's wording. */}
+                        {isAi && f.lawyerEditedAt ? <span>{t("findingEditedKept")}</span> : null}
                         {f.sourceLabel ? (
                           <span className="inline-flex min-w-0 items-center gap-1">
                             <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />

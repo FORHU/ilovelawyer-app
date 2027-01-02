@@ -545,6 +545,9 @@ export interface CaseSnapshot {
   outlook?: CaseOutlook | null
   outlookHistory?: { band: OutlookBand; confidence: ConfidenceLevel; createdAt: string }[]
   hasSharedOutlooks?: boolean
+  /** KR only, absent when every line is in the app's language: some AI-written lines are still being
+   * translated into it (PENDING, ask again) or couldn't be this time (FAILED, shown as written). */
+  translation?: "PENDING" | "FAILED"
   /** What the last analysis refresh changed, pane by pane (lib/terminal/change-summary.ts). Null
    * until the case's first refresh after it shipped; absent on an API that predates it. */
   latestChangeSummary?: CaseChangeSummary | null
@@ -673,6 +676,9 @@ export interface CaseFinding {
   modelTag: FindingTag | null
   modelImpact: number | null
   jevCheckedAt: string | null
+  /** When a lawyer last changed an AI row's headline, sub-line or pill. A regeneration keeps
+   * such a row as the lawyer left it. Null for untouched rows. */
+  lawyerEditedAt?: string | null
   createdAt: string
   updatedAt: string
 }

@@ -9,13 +9,10 @@ import { CharCount } from "@/components/ui/char-count";
 import { PARTY_NAME_MAX_LENGTH } from "@/lib/cases/limits";
 import { useUpdateCaseMutation, type CaseRecord, type Party } from "@/lib/cases/mutations";
 import { useCanEditCase } from "@/lib/cases/permissions";
+import { PARTY_DESIGNATION_OPTIONS, usePartyDesignationLabel } from "@/lib/cases/party-designations";
 
 // Same values the API validates against (PARTY_DESIGNATIONS) and the create/edit-case forms offer.
-const DESIGNATION_OPTIONS = [
-  { value: "Petitioner / Plaintiff", labelKey: "designations.petitionerPlaintiff" },
-  { value: "Respondent / Defendant", labelKey: "designations.respondentDefendant" },
-  { value: "Intervenor / Third-Party", labelKey: "designations.intervenorThirdParty" },
-] as const;
+const DESIGNATION_OPTIONS = PARTY_DESIGNATION_OPTIONS;
 
 const NEW_PARTY = "new";
 
@@ -39,10 +36,7 @@ export function useOverviewParties(caseRecord: CaseRecord | undefined) {
 
   const parties = caseRecord?.parties ?? [];
 
-  const designationLabel = (value: string) => {
-    const option = DESIGNATION_OPTIONS.find((o) => o.value === value);
-    return option ? t(option.labelKey, { ns: "create-case" }) : value;
-  };
+  const designationLabel = usePartyDesignationLabel();
 
   const save = (next: Party[], onDone: () => void) => {
     if (!caseRecord) return;
@@ -136,7 +130,7 @@ export function useOverviewParties(caseRecord: CaseRecord | undefined) {
       <CustomSelect
         value={designation}
         onChange={setDesignation}
-        options={DESIGNATION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey, { ns: "create-case" }) }))}
+        options={DESIGNATION_OPTIONS.map((o) => ({ value: o.value, label: designationLabel(o.value) }))}
         triggerTooltip={t("overview.partyDesignation")}
       />
       <div className="flex items-center justify-end gap-1.5">

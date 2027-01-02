@@ -842,7 +842,7 @@ export function useDeleteCaseDocumentMutation() {
       )
       // Same patch applied to the Legal Terminal's case snapshot — see the matching comment on
       // useUploadCaseDocumentsMutation's onSuccess for why this second query needs it too.
-      queryClient.setQueryData<CaseSnapshot>(terminalKeys.snapshot(caseId), (old) =>
+      queryClient.setQueriesData<CaseSnapshot>({ queryKey: terminalKeys.snapshot(caseId) }, (old) =>
         old ? { ...old, documents: old.documents.filter((d) => d.id !== documentId) } : old,
       )
       // The API clears documentId on this document's timeline events, so refetch them too.

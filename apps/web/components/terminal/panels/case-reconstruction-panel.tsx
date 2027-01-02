@@ -35,6 +35,7 @@ import {
   secondaryTextClass,
   RegenerateButton,
 } from "@/components/terminal/panel-kit"
+import { withSavedText } from "@/lib/terminal/saved-text"
 
 type ReconstructionRegister = "general" | "court" | "opposing"
 
@@ -52,6 +53,14 @@ function registerText(
   if (register === "general") return reconstruction.narrative
   if (register === "court") return reconstruction.narrativeCourt ?? ""
   return reconstruction.narrativeOpposing ?? ""
+}
+
+/** What an edit box opens on: the register as saved, not as translated for the app's language. */
+function registerDraft(
+  reconstruction: CaseSnapshot["reconstruction"],
+  register: ReconstructionRegister
+): string {
+  return registerText(reconstruction && withSavedText(reconstruction), register)
 }
 
 function buildUpdatePayload(
@@ -96,9 +105,9 @@ export function CaseReconstructionPanel({
   const setEditingFor = (register: ReconstructionRegister, value: boolean) =>
     setEditing((prev) => ({ ...prev, [register]: value }))
   const [drafts, setDrafts] = useState<Record<ReconstructionRegister, string>>({
-    general: registerText(reconstruction, "general"),
-    court: registerText(reconstruction, "court"),
-    opposing: registerText(reconstruction, "opposing"),
+    general: registerDraft(reconstruction, "general"),
+    court: registerDraft(reconstruction, "court"),
+    opposing: registerDraft(reconstruction, "opposing"),
   })
   const [dirty, setDirty] = useState<Record<ReconstructionRegister, boolean>>({
     general: false,
@@ -146,9 +155,9 @@ export function CaseReconstructionPanel({
     if (!pendingDraftSyncRef.current) return
     pendingDraftSyncRef.current = false
     setDrafts((prev) => ({
-      general: dirty.general ? prev.general : registerText(reconstruction, "general"),
-      court: dirty.court ? prev.court : registerText(reconstruction, "court"),
-      opposing: dirty.opposing ? prev.opposing : registerText(reconstruction, "opposing"),
+      general: dirty.general ? prev.general : registerDraft(reconstruction, "general"),
+      court: dirty.court ? prev.court : registerDraft(reconstruction, "court"),
+      opposing: dirty.opposing ? prev.opposing : registerDraft(reconstruction, "opposing"),
     }))
     setEditing((prev) => ({
       general: dirty.general && prev.general,
@@ -164,6 +173,9 @@ export function CaseReconstructionPanel({
   const activeDraft = drafts[activeRegister]
   const activeDirty = dirty[activeRegister]
   const activeText = registerText(reconstruction, activeRegister)
+  // What the read view shows: the register in the app's language, or the lawyer's unsaved draft. The
+  // edit box alone opens on the text as saved.
+  const shownText = activeDirty ? activeDraft : activeText
 
   return (
     <PanelBody gap="3">
@@ -312,12 +324,12 @@ export function CaseReconstructionPanel({
             {narrative && !editing[activeRegister] && (activeRegister === "general" || activeText) && (
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-foreground/70 tabular-nums">
-                  {t("readTimeMinutes", { n: Math.max(1, Math.round(activeDraft.split(/\s+/).length / 200)) })}
+                  {t("readTimeMinutes", { n: Math.max(1, Math.round(shownText.split(/\s+/).length / 200)) })}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
-                    void navigator.clipboard?.writeText(activeDraft).then(() => {
+                    void navigator.clipboard?.writeText(shownText).then(() => {
                       setCopied(true)
                       setTimeout(() => setCopied(false), 1500)
                     })
@@ -347,13 +359,13 @@ export function CaseReconstructionPanel({
             <EmptyNote>{t("registerNotGenerated")}</EmptyNote>
           ) : activeRegister === "general" && !editing.general ? (
             <AttributedMarkdown
-              content={activeDraft}
+              content={shownText}
               claims={reconstruction?.claims ?? []}
               className="max-w-none"
             />
           ) : activeRegister !== "general" && !editing[activeRegister] ? (
             <p className="font-[family-name:var(--font-reading)] text-[15px] leading-7 text-pretty whitespace-pre-wrap text-foreground">
-              {activeDraft}
+              {shownText}
             </p>
           ) : (
             <textarea
