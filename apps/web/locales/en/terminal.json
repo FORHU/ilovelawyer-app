@@ -620,7 +620,7 @@
     "UNANSWERED": "not yet rebutted"
   },
   "witnessSummary": "What they can speak to (optional)",
-  "witnessesIntro": "Statement status for the custodians named in the complaint.",
+  "witnessesIntro": "Statement status for the witnesses named in the case.",
   "witnessReady": "Ready",
   "witnessAdverse": "Adverse",
   "witnessOutstanding": "Incomplete",
