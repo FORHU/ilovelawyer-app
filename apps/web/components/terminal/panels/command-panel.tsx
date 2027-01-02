@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { partyDesignationLabelKey } from "@/lib/cases/party-designations"
+import { usePartyDesignationLabel } from "@/lib/cases/party-designations"
 import { ArrowDown, ArrowUp, Plus } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
@@ -211,6 +211,7 @@ export function CommandPanel({
   caseId: string
 }) {
   const { t, i18n } = useTranslation("terminal")
+  const designationLabel = usePartyDesignationLabel()
   const dense = useTerminalDisplayStore((state) => state.highDensity)
   const createRisk = useCreateRiskMutation(caseId)
   // A view-only person on a confidential case reads the key issues but can't add or edit them.
@@ -331,9 +332,7 @@ export function CommandPanel({
               <div key={party.id} className="rounded-2xl border border-border p-3">
                 {party.designation ? (
                   <p className={labelTextClass}>
-                    {partyDesignationLabelKey(party.designation)
-                      ? t(partyDesignationLabelKey(party.designation) as string, { ns: "create-case" })
-                      : party.designation}
+                    {designationLabel(party.designation)}
                   </p>
                 ) : null}
                 <p className="mt-1 text-[13px] leading-snug font-semibold text-foreground">{party.name}</p>

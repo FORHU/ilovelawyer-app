@@ -87,7 +87,10 @@
   "designations": {
     "petitionerPlaintiff": "Petitioner / Plaintiff",
     "respondentDefendant": "Respondent / Defendant",
-    "intervenorThirdParty": "Intervenor / Third-Party"
+    "intervenorThirdParty": "Intervenor / Third-Party",
+    "petitionerPlaintiff_UK": "Claimant / Applicant",
+    "respondentDefendant_UK": "Defendant / Respondent",
+    "intervenorThirdParty_UK": "Third Party / Intervener"
   },
   "ukJurisdictions": {
     "englandAndWales": "England and Wales",

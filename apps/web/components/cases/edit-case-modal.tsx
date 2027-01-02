@@ -13,12 +13,9 @@ import { TooltipText } from "@/components/tooltip-text";
 import { Dialog, DialogContent, DialogTitle } from "@workspace/ui/components/dialog";
 import { useAuthStore } from "@/lib/store/auth.store";
 import { getTenantCodeConfig, UK_JURISDICTION_LABEL_KEYS } from "@/config/tenant-codes";
+import { PARTY_DESIGNATION_OPTIONS, usePartyDesignationLabel } from "@/lib/cases/party-designations";
 
-const DESIGNATION_OPTIONS = [
-  { value: "Petitioner / Plaintiff", labelKey: "designations.petitionerPlaintiff" },
-  { value: "Respondent / Defendant", labelKey: "designations.respondentDefendant" },
-  { value: "Intervenor / Third-Party", labelKey: "designations.intervenorThirdParty" },
-] as const;
+const DESIGNATION_OPTIONS = PARTY_DESIGNATION_OPTIONS;
 
 interface Party {
   id: string;
@@ -45,6 +42,7 @@ export default function EditCaseModal({ caseRecord, isSubmitting, onSubmit, onCl
   const [notes, setNotes] = useState(caseRecord.notes ?? "");
   const [ukJurisdiction, setUkJurisdiction] = useState(caseRecord.ukJurisdiction ?? "");
   const tenantCode = useAuthStore((s) => s.organization?.tenantCode);
+  const designationLabel = usePartyDesignationLabel();
   const ukJurisdictionOptions = getTenantCodeConfig(tenantCode).ui.caseIntake.ukJurisdictionOptions;
   const [nameError, setNameError] = useState(false);
   const nextPartyIdRef = useRef(parties.length + 1);
@@ -228,7 +226,7 @@ export default function EditCaseModal({ caseRecord, isSubmitting, onSubmit, onCl
                         id={`edit-party-designation-${party.id}`}
                         value={party.designation}
                         onChange={(v) => updateParty(party.id, "designation", v)}
-                        options={DESIGNATION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey, { ns: "create-case" }) }))}
+                        options={DESIGNATION_OPTIONS.map((o) => ({ value: o.value, label: designationLabel(o.value) }))}
                       />
                     </div>
                   </div>
