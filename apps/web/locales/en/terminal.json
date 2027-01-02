@@ -479,6 +479,7 @@
   "regenerateReconstructionHint": "Regenerate the narrative, scenes, storyboard and event chain. Panes built on it catch up at the next Refresh analysis.",
   "lawGroundsNote_one": "Authorities are pinned to grounds from Legal Issues ({{count}} ground).",
   "lawGroundsNote_other": "Authorities are pinned to grounds from Legal Issues ({{count}} grounds).",
+  "regenerateAuthoritiesHint": "Suggest authorities again for the legal issues as they stand. Legal Issues stays as it is.",
   "regenerateGroundsHint": "Regenerate the legal issues these grounds come from. Legal Issues updates too.",
   "reconstructionConfirmRegenerate": "Replace your edited narrative with a new AI version?",
   "reconstructionReplaceEdits": "Replace",
